@@ -16,9 +16,9 @@
  *   cusps stay the Ascendant and Midheaven. Whole Sign and Equal houses are counted from the composite
  *   Ascendant, as for a birth chart: midpoints of sign boundaries would cut signs in half.
  */
-import type { AspectType, ChartView, HouseSystem, NatalAspect, NatalHouses, NatalPlanet } from "@/types";
+import type { ChartView, HouseSystem, NatalAspect, NatalHouses, NatalPlanet } from "@/types";
 import { forwardArc, houseOf, normalizeDegrees } from "@/lib/natal/angles";
-import { NATAL_ASPECT_ANGLES, natalOrb } from "@/lib/natal/orbs";
+import { findNatalAspects } from "@/lib/natal/aspects";
 import { ZODIAC_SIGNS } from "@/lib/zodiac";
 
 /** Arcs this close to 180° count as exactly opposite, so rounding can't make the choice depend on order. */
@@ -32,38 +32,18 @@ const OPPOSITE_TOLERANCE = 1e-9;
 export function nearMidpoint(x: number, y: number): number {
   const arc = forwardArc(x, y);
   if (Math.abs(arc - 180) < OPPOSITE_TOLERANCE) {
-    return Math.min(normalizeDegrees(x + 90), normalizeDegrees(x + 270));
+    // Either midpoint, folded into [0°, 180°) and rounded past float noise, so both orders agree.
+    const folded = normalizeDegrees(x + 90) % 180;
+    return (Math.round(folded * 1e6) / 1e6) % 180;
   }
   return normalizeDegrees(arc < 180 ? x + arc / 2 : x - (360 - arc) / 2);
 }
 
 /** Systems whose 10th cusp is the Midheaven: their cusps are midpoints of the matching cusps. */
-const QUADRANT: readonly HouseSystem[] = ["placidus", "koch", "porphyry", "regiomontanus"];
+export const QUADRANT_SYSTEMS: readonly HouseSystem[] = ["placidus", "koch", "porphyry", "regiomontanus"];
 
-/** The composite's aspect between two of its planets, or null: as for a birth chart, with natal orbs. */
-function aspectBetween(a: NatalPlanet, b: NatalPlanet) {
-  const diff = Math.abs(a.longitude - b.longitude) % 360;
-  const separation = diff > 180 ? 360 - diff : diff;
-  for (const [type, angle] of Object.entries(NATAL_ASPECT_ANGLES) as [AspectType, number][]) {
-    const orb = Math.abs(separation - angle);
-    if (orb <= natalOrb(type, a.planet, b.planet)) return { type, orb: Math.round(orb * 10) / 10 };
-  }
-  return null;
-}
-
-/** Major aspects between the composite's planets, tightest first. */
-export function compositeAspects(planets: NatalPlanet[]): NatalAspect[] {
-  const aspects: NatalAspect[] = [];
-  for (let i = 0; i < planets.length; i++) {
-    for (let j = i + 1; j < planets.length; j++) {
-      const aspect = aspectBetween(planets[i], planets[j]);
-      if (!aspect) continue;
-      const [planetA, planetB] = [planets[i].planet, planets[j].planet];
-      aspects.push({ id: `${planetA}-${aspect.type}-${planetB}`, planetA, planetB, aspect });
-    }
-  }
-  return aspects.sort((x, y) => x.aspect.orb - y.aspect.orb);
-}
+/** Major aspects between the composite's planets, tightest first: as for a birth chart, with natal orbs. */
+export const compositeAspects = (planets: NatalPlanet[]): NatalAspect[] => findNatalAspects(planets);
 
 /** The composite's angles and houses, or nothing unless both charts have theirs. */
 function compositeHouses(a: ChartView, b: ChartView): Pick<ChartView, "angles" | "houses"> {
@@ -79,7 +59,7 @@ function compositeHouses(a: ChartView, b: ChartView): Pick<ChartView, "angles" |
   // charts ended up in different systems, the composite uses Whole Sign as well.
   const system: HouseSystem = a.houses.system === b.houses.system ? a.houses.system : "whole-sign";
   const twelve = (first: number) => Array.from({ length: 12 }, (_, i) => normalizeDegrees(first + 30 * i));
-  const cusps = QUADRANT.includes(system)
+  const cusps = QUADRANT_SYSTEMS.includes(system)
     ? a.houses.cusps.map((cusp, i) => fromMidheaven(cusp, b.houses!.cusps[i]))
     : system === "equal"
       ? twelve(ascendant)

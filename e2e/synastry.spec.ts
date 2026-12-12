@@ -159,8 +159,10 @@ for (const example of [
     test("gives the composite houses when both birth times are known", async ({ page }) => {
       const readings = new ReadingsPage(page, example.language);
       await page.goto(localizedHref("/synastry", example.language));
+      await readings.waitForHydration();
       await readings.fillBirthDetails();
       await page.getByRole("button", { name: example.useDetails, exact: true }).click();
+      await expect(page.getByRole("heading", { name: example.second })).toBeFocused();
       await readings.fillBirthDetails("1985-01-02", "08:15");
       await page.getByRole("button", { name: example.useDetails, exact: true }).click();
 

@@ -4,6 +4,7 @@ import { cardVariants } from "@josefinaestevez/ui";
 import ApproximateMark from "@/components/ApproximateMark";
 import ChartWheel from "@/components/ChartWheel";
 import { usePersonLanguage } from "@/components/ForSelf";
+import { QUADRANT_SYSTEMS } from "@/lib/composite";
 import { compositeCopy } from "@/lib/composite-copy";
 import { chartApproximate } from "@/lib/explain-sections";
 import { define, PLANET_ROLES } from "@/lib/glossary";
@@ -111,7 +112,7 @@ export default function CompositeChart({ composite }: { composite: ChartView }) 
           <p>{t.note}</p>
           {houses ? (
             <p>
-              {t.housesNote}
+              {QUADRANT_SYSTEMS.includes(houses.system) ? t.housesNote : t.housesFromAscendant}
               {houses.fallback && ` ${t.wholeSignFallback}`}
             </p>
           ) : (

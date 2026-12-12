@@ -68,6 +68,9 @@ describe("nearMidpoint", () => {
     expect(nearMidpoint(280, 100)).toBe(10);
     expect(nearMidpoint(0, 180)).toBe(90);
     expect(nearMidpoint(180, 0)).toBe(90);
+    // Within float noise of opposite, across 0° Aries, both orders still agree.
+    expect(nearMidpoint(270 - 1e-11, 90)).toBe(nearMidpoint(90, 270 - 1e-11));
+    expect(nearMidpoint(90, 270 - 1e-11)).toBe(0);
   });
 
   it("is the same with the two charts swapped", () => {
