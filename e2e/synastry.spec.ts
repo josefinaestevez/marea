@@ -30,6 +30,10 @@ for (const example of [
     footnote: "* Written by an AI, inspired by the two birth charts.",
     swap: "Swap inside and outside",
     change: "Change Ana",
+    composite: "The relationship as one chart",
+    compositeSun: /Sun · .+ \d+°\d{2}′.*identity, vitality and purpose/,
+    compositeNoHouses: "The composite’s houses need both birth times.",
+    compositeHouse: /Sun · .+ \d+°\d{2}′ · \d+(st|nd|rd|th) house/,
   },
   {
     language: "es",
@@ -58,6 +62,10 @@ for (const example of [
     footnote: "* Escrito por una IA, inspirado en las dos cartas natales.",
     swap: "Intercambiar dentro y fuera",
     change: "Cambiar Ana",
+    composite: "La relación como una sola carta",
+    compositeSun: /Sol · .+ \d+°\d{2}′.*identidad, vitalidad y propósito/,
+    compositeNoHouses: "Las casas de la carta compuesta necesitan las dos horas de nacimiento.",
+    compositeHouse: /Sol · .+ \d+°\d{2}′ · Casa \d+\.ª/,
   },
 ] as const) {
   test.describe(`Synastry (${example.language})`, () => {
@@ -111,6 +119,14 @@ for (const example of [
       await expect(page.getByRole("heading", { name: example.leoOnAna })).toBeVisible();
       await expect(page.getByRole("heading", { name: example.anaOnLeo })).toHaveCount(0);
 
+      // The composite: one chart from the midpoints, each planet with its sign and role; no houses without
+      // Leo's birth time.
+      const composite = page.getByRole("region", { name: example.composite });
+      await expect(composite.getByRole("heading", { level: 3 })).toHaveText(example.composite);
+      await expect(composite.getByRole("img")).toBeVisible();
+      await expect(composite.getByRole("listitem").filter({ hasText: example.compositeSun })).toBeVisible();
+      await expect(composite.getByText(example.compositeNoHouses)).toBeVisible();
+
       // The summary is asked for only on request, with both people's details and no names.
       expect(summaries.bodies).toHaveLength(0);
       await page.getByRole("button", { name: example.summaryButton, exact: true }).click();
@@ -138,6 +154,19 @@ for (const example of [
       await expect(page.getByRole("heading", { name: example.second })).toBeFocused();
       await expect(page.getByLabel(example.name)).toHaveValue("Ana");
       await expect(readings.birthDate).toHaveValue("1990-06-15");
+    });
+
+    test("gives the composite houses when both birth times are known", async ({ page }) => {
+      const readings = new ReadingsPage(page, example.language);
+      await page.goto(localizedHref("/synastry", example.language));
+      await readings.fillBirthDetails();
+      await page.getByRole("button", { name: example.useDetails, exact: true }).click();
+      await readings.fillBirthDetails("1985-01-02", "08:15");
+      await page.getByRole("button", { name: example.useDetails, exact: true }).click();
+
+      const composite = page.getByRole("region", { name: example.composite });
+      await expect(composite.getByRole("listitem").filter({ hasText: example.compositeHouse })).toBeVisible();
+      await expect(composite.getByText(example.compositeNoHouses)).toHaveCount(0);
     });
   });
 }

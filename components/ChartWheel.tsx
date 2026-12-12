@@ -33,7 +33,16 @@ const ELEMENT_CLASSES = [
 /** Systems whose cusps 1/4/7/10 are the Ascendant, IC, Descendant and Midheaven. */
 export const QUADRANT_SYSTEMS: HouseSystem[] = ["placidus", "koch", "porphyry", "regiomontanus"];
 
-export default function ChartWheel({ chart, label }: { chart: ChartView; label: string }) {
+export default function ChartWheel({
+  chart,
+  label,
+  nodes = true,
+}: {
+  chart: ChartView;
+  label: string;
+  /** Whether to draw the lunar nodes: the composite chart leaves them out, as its lists do. */
+  nodes?: boolean;
+}) {
   const left = chart.angles?.ascendant ?? 0;
 
   const { point, line } = wheelProjection(left);
@@ -47,7 +56,7 @@ export default function ChartWheel({ chart, label }: { chart: ChartView; label: 
       retrograde: p.retrograde,
       node: false,
     })),
-    ...[chart.nodes.north, chart.nodes.south].map((n) => ({
+    ...(nodes ? [chart.nodes.north, chart.nodes.south] : []).map((n) => ({
       key: n.node,
       longitude: n.longitude,
       symbol: NODE_SYMBOLS[n.node],

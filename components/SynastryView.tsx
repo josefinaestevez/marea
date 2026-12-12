@@ -26,6 +26,7 @@ import SaveReading from "@/components/SaveReading";
 import SaveReadingGuest from "@/components/SaveReadingGuest";
 import SummaryOnRequest from "@/components/SummaryOnRequest";
 import BalanceTable from "@/components/synastry/BalanceTable";
+import CompositeChart from "@/components/synastry/CompositeChart";
 import { useAuthUser } from "@/components/useAuthUser";
 import { useProfiles } from "@/components/useProfiles";
 import { balanceCopy } from "@/lib/balance-copy";
@@ -859,6 +860,8 @@ export function SynastryCharts({
             <AngleList from={b} to={a} contacts={overlay.bOnA} a={a} b={b} chartA={overlay.a} chartB={overlay.b} />
           </div>
         </section>
+
+        <CompositeChart composite={overlay.composite} />
 
         <Terms />
         {(!overlay.a.birthTimeKnown || !overlay.b.birthTimeKnown) && (

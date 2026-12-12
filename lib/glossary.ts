@@ -45,7 +45,8 @@ export type GlossaryTerm =
   | "birth time accuracy"
   | "solar return"
   | "bi-wheel"
-  | "synastry";
+  | "synastry"
+  | "composite";
 
 export interface GlossaryText {
   /** The term's name, as a heading. */
@@ -900,6 +901,24 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
       why: "Describe la dinámica de un vínculo, sea o no de pareja: dónde fluye con facilidad y dónde hay roces.",
       where:
         "En la página de sinastría: dos cartas natales en una misma rueda, con los aspectos entre ellas agrupados por tema y los planetas de cada persona en las casas de la otra.",
+    },
+  },
+  composite: {
+    group: "techniques",
+    en: {
+      name: "Composite chart",
+      definition: "One chart for a relationship, with each planet at the midpoint of two people’s positions of it.",
+      why: "Where synastry compares two people, the composite reads the bond itself as a third thing, with its own tone, needs and tensions.",
+      where:
+        "On the Synastry page, after the houses: its wheel, positions and aspects. Its houses need both birth times.",
+    },
+    es: {
+      name: "Carta compuesta",
+      definition:
+        "Una sola carta para un vínculo, con cada planeta en el punto medio de sus posiciones en las cartas de dos personas.",
+      why: "Mientras la sinastría compara a dos personas, la carta compuesta lee el vínculo en sí como algo propio, con su tono, sus necesidades y sus tensiones.",
+      where:
+        "En la página de sinastría, después de las casas: su rueda, sus posiciones y sus aspectos. Sus casas necesitan las dos horas de nacimiento.",
     },
   },
 };

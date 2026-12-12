@@ -76,10 +76,11 @@ export function synastryCacheKey(
     coordinate(data.lon),
     view.houses?.system ?? "none",
   ];
-  // The prompt's version: a new one (v2 added the angle contacts, #198) doesn't reuse summaries of the old.
+  // The prompt's version: a new one (v2 added the angle contacts, #198, v3 the composite, #201) doesn't
+  // reuse summaries of the old.
   const fields = [
     "synastry",
-    "v2",
+    "v3",
     language,
     forSelf ? "self" : "other",
     ...person(a, overlay.a),
@@ -101,6 +102,19 @@ function personFacts(chart: ChartView): string {
     .join(", ");
   const rising = chart.angles ? `; Ascendant in ${toZodiacDegree(chart.angles.ascendant).sign}` : "";
   return `${planets}${rising}.`;
+}
+
+const COMPOSITE_PLANETS: Planet[] = ["Sun", "Moon", "Venus"];
+
+/** The composite chart's main placements (lib/composite.ts), as a prompt line. */
+function compositeFacts(composite: ChartView): string {
+  return `${composite.planets
+    .filter((p) => COMPOSITE_PLANETS.includes(p.planet))
+    .map((p) => {
+      const unsure = p.planet === "Moon" && !composite.birthTimeKnown ? " (uncertain: a birth time is unknown)" : "";
+      return `${p.planet} in ${toZodiacDegree(p.longitude).sign}${unsure}`;
+    })
+    .join(", ")}.`;
 }
 
 /** Builds the prompt from the computed charts only, as shown with the reader's settings. */
@@ -149,6 +163,7 @@ export function buildSynastryPrompt(overlay: SynastryOverlay, forSelf = true): s
     `\n\nPlanets on the other person's Ascendant or Midheaven (conjunct, or opposite: on the Descendant or IC):` +
     `\n${angles("First person's planets on the second person's angles", overlay.a, overlay.b, overlay.aOnB)}` +
     `\n${angles("Second person's planets on the first person's angles", overlay.b, overlay.a, overlay.bOnA)}` +
+    `\n\nThe composite chart (the relationship as one chart, from the midpoints of the two): ${compositeFacts(overlay.composite)}` +
     `\n\nPlease write the summary of the dynamics between these two people.`
   );
 }
