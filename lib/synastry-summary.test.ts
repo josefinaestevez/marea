@@ -67,6 +67,16 @@ describe("buildSynastryPrompt", () => {
     expect(buildSynastryPrompt(both)).not.toContain("angles: unknown");
   });
 
+  it("gives the composite's Sun, Moon and Venus signs, the Moon uncertain without both birth times", () => {
+    expect(buildSynastryPrompt(overlay)).toMatch(
+      /\nThe composite chart \(.*\): Sun in \w+, Moon in \w+ \(uncertain: a birth time is unknown\), Venus in \w+\.\n/
+    );
+    const both = synastryOverlay(computeSynastry(timed, timed), settings);
+    expect(buildSynastryPrompt(both)).toMatch(
+      /\nThe composite chart \(.*\): Sun in Cancer, Moon in \w+, Venus in \w+\.\n/
+    );
+  });
+
   it("doesn't call the first person the reader when they aren't", () => {
     expect(buildSynastryPrompt(overlay, false)).toMatch(/^The first person: /);
   });

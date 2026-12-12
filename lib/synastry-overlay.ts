@@ -14,6 +14,7 @@ import type {
   SynastryReading,
   SynastryTheme,
 } from "@/types";
+import { compositeChart } from "@/lib/composite";
 import { findAngleContacts } from "@/lib/natal/angle-contacts";
 import { chartBalance, combineBalances, type Balance } from "@/lib/natal/balance";
 import { houseOf } from "@/lib/natal/angles";
@@ -120,6 +121,8 @@ export interface SynastryOverlay {
   balance: { a: Balance; b: Balance; together: Balance };
   /** Each theme with its aspects, tightest first; themes without aspects are left out. */
   themes: { theme: SynastryTheme; aspects: SynastryAspect[] }[];
+  /** The relationship as one chart, from the midpoints of the two (lib/composite.ts, #201). */
+  composite: ChartView;
 }
 
 function inHouses(planets: ChartView["planets"], other: ChartView) {
@@ -150,5 +153,6 @@ export function synastryOverlay(reading: SynastryReading, settings: ChartSetting
       theme,
       aspects: reading.aspects.filter((aspect) => aspect.theme === theme),
     })).filter(({ aspects }) => aspects.length > 0),
+    composite: compositeChart(a, b),
   };
 }
