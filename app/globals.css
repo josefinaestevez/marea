@@ -74,7 +74,8 @@
 }
 
 @media (width < 40rem) {
-  .site-header nav {
+  /* Only the header's own nav: the account menu's nav sits inside the header too. */
+  .site-header > nav {
     mask-image: linear-gradient(to right, #000 calc(100% - var(--nav-fade)), transparent);
     animation: nav-fade-out linear both;
     animation-timeline: scroll(self inline);
