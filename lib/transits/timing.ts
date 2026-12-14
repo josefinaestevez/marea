@@ -72,13 +72,23 @@ export function transitTiming(
   const t0 = now.getTime();
   const orbAt = (t: number) => Math.abs(arc(longitudeAt(new Date(t)), natalLongitude) - ASPECT_ANGLES[type]);
 
-  // Samples from today outward each way, stopping where the aspect leaves its orb.
-  // A bound is known only when the aspect leaves its orb within the range.
+  // Samples from today outward each way, stopping where the aspect leaves its orb. A bound is known
+  // only when it leaves within the range; it is then narrowed to the minute between the last sample in
+  // orb and the first out of it.
   const walk = (direction: 1 | -1) => {
     const inOrb: { t: number; orb: number }[] = [];
     for (let t = t0 + direction * step; Math.abs(t - t0) <= range; t += direction * step) {
       const orb = orbAt(t);
-      if (orb > maxOrb) return { inOrb, bound: inOrb.at(-1)?.t ?? t0 };
+      if (orb > maxOrb) {
+        let inside = inOrb.at(-1)?.t ?? t0;
+        let outside = t;
+        while (Math.abs(outside - inside) > 60_000) {
+          const middle = (inside + outside) / 2;
+          if (orbAt(middle) > maxOrb) outside = middle;
+          else inside = middle;
+        }
+        return { inOrb, bound: inside };
+      }
       inOrb.push({ t, orb });
     }
     return { inOrb, bound: undefined };
@@ -89,9 +99,12 @@ export function transitTiming(
   const start = back.bound;
   const end = forward.bound;
 
-  // Each local minimum is a pass; refine it to the minute with a ternary search.
+  // Each local minimum is a pass; refine it to the minute with a ternary search. A sample at the edge of
+  // the search counts only when the aspect leaves its orb beyond it: otherwise the pass lies further out.
   const passes: { t: number; orb: number }[] = [];
   for (let i = 0; i < samples.length; i++) {
+    if (i === 0 && start === undefined) continue;
+    if (i === samples.length - 1 && end === undefined) continue;
     const prev = samples[i - 1]?.orb ?? Infinity;
     const next = samples[i + 1]?.orb ?? Infinity;
     if (samples[i].orb <= prev && samples[i].orb < next) {
@@ -107,11 +120,12 @@ export function transitTiming(
       passes.push({ t, orb: orbAt(t) });
     }
   }
-  // The next pass if there is one, otherwise the last.
-  const pass = passes.find((p) => p.t >= t0) ?? passes.at(-1);
-
   const nudge = Math.min(step, HOUR);
   const applying = orbAt(t0 + nudge) < orbAt(t0);
+  // Building: the next pass. Fading: the one just behind, even if a retrograde loop brings another.
+  const pass = applying
+    ? (passes.find((p) => p.t >= t0) ?? passes.at(-1))
+    : ([...passes].reverse().find((p) => p.t <= t0) ?? passes[0]);
 
   const timing: TransitTiming = {
     motion: applying ? "applying" : "separating",

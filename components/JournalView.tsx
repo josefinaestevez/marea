@@ -445,7 +445,7 @@ function SavedReading({ owner, id, heading }: { owner: string; id: string; headi
             ) : snapshot.kind === "solar-return" ? (
               <SavedSolarReturn snapshot={snapshot.reading} />
             ) : (
-              <TransitReading {...snapshot.reading} />
+              <TransitReading {...snapshot.reading} calculatedFor={snapshot.calculatedFor} />
             )}
             <div className="mt-8 space-y-2">
               <Button

@@ -14,6 +14,8 @@ interface TransitCardProps {
   transit: Transit;
   /** Depends on a birth time that wasn't given (a transit to the natal Moon). */
   approximate?: boolean;
+  /** When the reading was calculated: its timing reads from then, so a saved reading stays true. */
+  calculatedFor?: string;
 }
 
 const INTENSITY_BADGES: Record<TransitIntensity, string> = {
@@ -22,7 +24,7 @@ const INTENSITY_BADGES: Record<TransitIntensity, string> = {
   mild: "text-text-secondary border border-text-secondary/10",
 };
 
-export default function TransitCard({ transit, approximate = false }: TransitCardProps) {
+export default function TransitCard({ transit, approximate = false, calculatedFor }: TransitCardProps) {
   const { t, language, locale, names } = useLanguage();
   const { transitPlanet, natalPlanet, aspect, intensity } = transit;
   const label = t.transitCard.label(transit);
@@ -76,7 +78,14 @@ export default function TransitCard({ transit, approximate = false }: TransitCar
       <p className="font-text text-sm leading-relaxed text-text-secondary">{description}</p>
 
       {transit.timing && (
-        <TimingLine timing={transit.timing} planet={transitPlanet} t={t.transitCard} locale={locale} />
+        <TimingLine
+          timing={transit.timing}
+          planet={transitPlanet}
+          t={t.transitCard}
+          locale={locale}
+          approximate={approximate}
+          calculatedFor={calculatedFor}
+        />
       )}
 
       <ExplainThis
@@ -136,13 +145,17 @@ function TimingLine({
   planet,
   t,
   locale,
+  approximate,
+  calculatedFor,
 }: {
   timing: TransitTiming;
   planet: Planet;
   t: Translations["transitCard"];
   locale: string;
+  approximate: boolean;
+  calculatedFor?: string;
 }) {
-  const now = new Date();
+  const now = calculatedFor ? new Date(calculatedFor) : new Date();
   const sameDay = (date: Date) => date.toDateString() === now.toDateString();
   const day = (date: Date) =>
     date.toLocaleDateString(locale, {
@@ -151,26 +164,32 @@ function TimingLine({
       ...(date.getFullYear() !== now.getFullYear() && { year: "numeric" }),
     });
   const time = (date: Date) => date.toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" });
-  const when = (date: Date) => (sameDay(date) ? t.today(time(date)) : t.on(day(date)));
+  // "Today" only on a reading from today; a saved one names its day.
+  const readingIsToday = now.toDateString() === new Date().toDateString();
+  const when = (date: Date) =>
+    sameDay(date) ? (readingIsToday ? t.today(time(date)) : t.on(`${day(date)}, ${time(date)}`)) : t.on(day(date));
 
   const peak = timing.exact ?? timing.closest;
   const peakDate = peak ? new Date(peak) : undefined;
   const past = peakDate ? peakDate.getTime() < now.getTime() : false;
   const end = timing.end ? new Date(timing.end) : undefined;
-  const parts = [
-    peakDate
-      ? `${t.motion[timing.motion]}: ${(timing.exact ? t.exact : t.closest)(when(peakDate), past)}`
-      : t.motion[timing.motion],
-    // A short transit (the Moon's) ends within hours, so its end gets a time too.
-    end &&
-      t.until(
-        sameDay(end) ? time(end) : end.getTime() - now.getTime() < 2 * DAY ? `${day(end)}, ${time(end)}` : day(end)
-      ),
-  ].filter(Boolean);
+  // Without a birth time, the natal Moon may be hours (or, for slow planets, weeks) off: only the motion.
+  const parts = approximate
+    ? [t.motion[timing.motion]]
+    : [
+        peakDate
+          ? `${t.motion[timing.motion]}: ${(timing.exact ? t.exact : t.closest)(when(peakDate), past)}`
+          : t.motion[timing.motion],
+        // A short transit (the Moon's) ends within hours, so its end gets a time too.
+        end &&
+          t.until(
+            sameDay(end) ? time(end) : end.getTime() - now.getTime() < 2 * DAY ? `${day(end)}, ${time(end)}` : day(end)
+          ),
+      ];
 
   return (
     <div className="mt-2 font-text text-xs leading-relaxed text-text-muted">
-      <p>{parts.join(" · ")}</p>
+      <p>{parts.filter(Boolean).join(" · ")}</p>
       {timing.station && <p>{t.station(planet, timing.station)}</p>}
     </div>
   );

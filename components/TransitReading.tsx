@@ -23,12 +23,15 @@ export default function TransitReading({
   birthTimeKnown,
   timeNoticeShown = false,
   onOpenChart,
+  calculatedFor,
 }: {
   transits: Transit[];
   natalPositions: PlanetPosition[];
   birthTimeKnown?: boolean;
   timeNoticeShown?: boolean;
   onOpenChart?: () => void;
+  /** When the reading was calculated, which the cards' timing reads from. */
+  calculatedFor?: string;
 }) {
   const { copy, t, locale, names } = usePersonLanguage();
   const approximate = birthTimeKnown === false;
@@ -43,6 +46,7 @@ export default function TransitReading({
       key={transit.id}
       transit={transit}
       approximate={approximate && dependsOnBirthTime(transit.natalPlanet)}
+      calculatedFor={calculatedFor}
     />
   );
 

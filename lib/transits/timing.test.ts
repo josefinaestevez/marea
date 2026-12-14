@@ -45,9 +45,32 @@ describe("transitTiming", () => {
     expect(timing.station).toBe("retrograde");
   });
 
-  it("leaves the end out when the transit outlasts the search", () => {
-    const timing = transitTiming("Pluto", 100, "conjunction", 2, now, steady(99, 0.001));
-    expect(timing.end).toBeUndefined();
+  it("leaves the end and the peak out when the transit outlasts the search", () => {
+    const building = transitTiming("Pluto", 100, "conjunction", 2, now, steady(99, 0.001));
+    expect(building).toMatchObject({ motion: "applying" });
+    expect(building.end).toBeUndefined();
+    expect(building.exact).toBeUndefined();
+    expect(building.closest).toBeUndefined();
+    const fading = transitTiming("Pluto", 100, "conjunction", 2, now, steady(101, 0.001));
+    expect(fading).toMatchObject({ motion: "separating" });
+    expect(fading.closest).toBeUndefined();
+  });
+
+  it("narrows the end of the run to the minute", () => {
+    // 1° a day from 98°: leaves the 3° orb at 103°, five days from now.
+    const timing = transitTiming("Mars", 100, "conjunction", 3, now, steady(98, 1));
+    expect(Math.abs(new Date(timing.end!).getTime() - (now.getTime() + 5 * DAY))).toBeLessThan(2 * 60_000);
+  });
+
+  it("names the pass just behind a fading transit, even when a later loop brings another", () => {
+    // Exact a day ago, moving away, then turning back for a second pass in about 20 days.
+    const loop = (date: Date) => {
+      const days = (date.getTime() - now.getTime()) / DAY;
+      return 100 + 0.01 * (days + 1) * (19 - days);
+    };
+    const timing = transitTiming("Saturn", 100, "conjunction", 3, now, loop);
+    expect(timing.motion).toBe("separating");
+    expect(Math.abs(new Date(timing.exact!).getTime() - (now.getTime() - DAY))).toBeLessThan(5 * 60_000);
   });
 
   it("works with the real sky: the Moon is exact within hours of a transit to it", () => {
