@@ -17,7 +17,7 @@ export type LocalSupabase = {
 const ENV = "PHASE_E2E_LOCAL_SUPABASE";
 const LOOPBACK = new Set(["127.0.0.1", "localhost", "[::1]"]);
 
-/** The API port Phase's own local stack listens on, from supabase/config.jsonc. */
+/** The API port this app's own local stack listens on, from supabase/config.jsonc. */
 function phaseApiPort(): string {
   const config = readFileSync(join(process.cwd(), "supabase", "config.jsonc"), "utf8");
   const port = /"api"\s*:\s*\{[^}]*"port"\s*:\s*(\d+)/.exec(config)?.[1];
@@ -48,7 +48,7 @@ function readStatus(): LocalSupabase {
 }
 
 /**
- * Phase's running local Supabase (`npm run supabase:start`). Read with `supabase status` once in
+ * this app's running local Supabase (`npm run supabase:start`). Read with `supabase status` once in
  * the runner and handed to the workers through the environment. Only a loopback URL on the API port
  * in supabase/config.jsonc is accepted, so the tests can never touch the hosted project or another
  * local stack (e.g. Veyra's on the default port).
@@ -65,7 +65,7 @@ export function localSupabase(): LocalSupabase {
   }
   if (!url || !LOOPBACK.has(url.hostname) || url.port !== phaseApiPort()) {
     throw new Error(
-      `Refusing to run the signed-in tests against ${config.url || "an empty URL"}: only Phase's local Supabase (port ${phaseApiPort()}) is allowed.`
+      `Refusing to run the signed-in tests against ${config.url || "an empty URL"}: only this app's local Supabase (port ${phaseApiPort()}) is allowed.`
     );
   }
   if (!config.publishableKey || !config.serviceRoleKey) throw new Error("`supabase status` returned no API keys.");

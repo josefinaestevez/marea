@@ -1,14 +1,15 @@
 import type { Language } from "@/lib/language";
 import { COMPARISON_ORBS } from "@/lib/natal/orbs";
 import { EMPHASIS, type ThemeSource } from "@/lib/solar-return-themes";
+import { ANGULAR_ORB, type ReturnAngle } from "@/lib/solar-return-glance";
+
+/** "a, b and c". */
+const join = (items: readonly string[], and: string) =>
+  items.length <= 1 ? (items[0] ?? "") : `${items.slice(0, -1).join(", ")} ${and} ${items.at(-1)}`;
 
 // The orbs the aspects note states, from the calculation itself so the two can't drift apart.
 const { luminary, other } = COMPARISON_ORBS.conjunction;
 const sextile = COMPARISON_ORBS.sextile;
-
-/** "a, b and c": the items, the last joined with `and`. */
-const listOf = (items: string[], and: string) =>
-  items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} ${and} ${items.at(-1)}`;
 
 type ThemeSourceCopy = Record<Exclude<ThemeSource, "ruler">, string> & { ruler: (planet: string) => string };
 
@@ -79,7 +80,7 @@ export const solarReturnCopy = {
       themesNote:
         "Areas of life the year points at in more than one way. A solar return is classically read through repetition: what comes up twice is usually read as carrying more of the year's weight.",
       noThemes: "No area of life comes up more than once this year.",
-      themeLine: (house: string, theme: string, sources: string[]) => `${house} (${theme}): ${listOf(sources, "and")}.`,
+      themeLine: (house: string, theme: string, sources: string[]) => `${house} (${theme}): ${join(sources, "and")}.`,
       themeSources: {
         focus: "the year's focus (the Sun's house in the year's chart)",
         ascendant: "where the year's Ascendant falls in the birth chart",
@@ -115,6 +116,46 @@ export const solarReturnCopy = {
         disclaimer:
           "Written by an AI, inspired by this solar return. A prompt for reflection, not a forecast of what will happen.",
       },
+    },
+    glance: {
+      title: "The year at a glance",
+      intro: "The markers a solar return is classically read by, before the details below.",
+      ascendant: "The year's Ascendant",
+      /** "Capricorn rising this year". */
+      ascendantHeading: (sign: string) => `${sign} rising this year`,
+      ascendantLead: (forSelf: boolean) =>
+        `In a solar return the Ascendant is read as the tone of the year: the way ${
+          forSelf ? "you" : "they"
+        } may meet what it brings. Read the text below for these twelve months, not for a lifetime.`,
+      ruler: "Ruler of the year",
+      /** "Saturn, ruler of Capricorn rising, in Aries in the year's 4th house: …" */
+      rulerText: (planet: string, rising: string, sign: string, house: string, theme: string) =>
+        `${planet}, ruler of ${rising} rising, in ${sign} in the year's ${house} house: much of the year's energy may go to the area of ${theme}.`,
+      angular: "Angular planets",
+      angles: {
+        ascendant: "Ascendant",
+        descendant: "Descendant",
+        midheaven: "Midheaven",
+        ic: "IC",
+      } satisfies Record<ReturnAngle, string>,
+      /** "Saturn in the 4th house, 0.2° from the IC: structure, commitment and responsibility." */
+      angularText: (planet: string, house: string, role: string, near?: { angle: string; orb: string }) =>
+        `${planet} in the ${house} house${near ? `, ${near.orb}° from the ${near.angle}` : ""}: ${role}.`,
+      angularNote: `A planet counts as on an angle up to ${ANGULAR_ORB}° away, even from the house before it.`,
+      noAngular: "No planet sits in the 1st, 4th, 7th or 10th house or close to an angle this year.",
+      houses: "Where the year leans",
+      sunHouse: (house: string, theme: string) => `Sun in the ${house} house: the year's focus, on ${theme}.`,
+      moonHouse: (house: string, theme: string) =>
+        `Moon in the ${house} house: the year's emotional focus, on ${theme}.`,
+      sunMoonHouse: (house: string, theme: string) =>
+        `Sun and Moon both in the ${house} house: the year's focus and its emotional focus meet in ${theme}.`,
+      /** "Sun, Mercury and Jupiter in the 6th house: extra weight on daily work, routines and health." */
+      emphasised: (planets: string[], house: string, theme: string) =>
+        `${join(planets, "and")} in the ${house} house: extra weight on ${theme}.`,
+      balance: "The year's elements and modalities",
+      needsPlace: "The year's Ascendant, its ruler, the angular planets and the houses need a place for the return.",
+      needsBirthTime:
+        "Without a birth time the return moment may be off by up to half a day, which turns the whole chart, so the year's Ascendant, its ruler, the angular planets and the houses are left out here.",
     },
   },
   es: {
@@ -182,7 +223,7 @@ export const solarReturnCopy = {
       themesNote:
         "Áreas de la vida a las que el año apunta de más de una manera. La revolución solar se lee tradicionalmente a través de las repeticiones: lo que aparece dos veces suele leerse como lo que más pesa en el año.",
       noThemes: "Este año ningún área de la vida aparece más de una vez.",
-      themeLine: (house: string, theme: string, sources: string[]) => `${house} (${theme}): ${listOf(sources, "y")}.`,
+      themeLine: (house: string, theme: string, sources: string[]) => `${house} (${theme}): ${join(sources, "y")}.`,
       themeSources: {
         focus: "el foco del año (la casa del Sol en la carta del año)",
         ascendant: "donde cae el Ascendente del año en la carta natal",
@@ -217,6 +258,42 @@ export const solarReturnCopy = {
         disclaimer:
           "Escrito por una IA, inspirado en esta revolución solar. Una invitación a reflexionar, no un pronóstico de lo que va a pasar.",
       },
+    },
+    glance: {
+      title: "El año de un vistazo",
+      intro: "Las claves con las que se lee tradicionalmente una revolución solar, antes de los detalles de abajo.",
+      ascendant: "El Ascendente del año",
+      ascendantHeading: (sign: string) => `Ascendente en ${sign} este año`,
+      ascendantLead: (forSelf: boolean) =>
+        `En la revolución solar, el Ascendente se lee como el tono del año: la manera en que ${
+          forSelf ? "quizá recibas" : "quizá reciba"
+        } lo que traiga. Lee el texto de abajo pensando en estos doce meses, no en toda la vida.`,
+      ruler: "Regente del año",
+      rulerText: (planet: string, rising: string, sign: string, house: string, theme: string) =>
+        `${planet}, regente del Ascendente en ${rising}, en ${sign}, en la casa ${house} del año: buena parte de la energía del año puede ir al área de ${theme}.`,
+      angular: "Planetas angulares",
+      angles: {
+        ascendant: "Ascendente",
+        descendant: "Descendente",
+        midheaven: "Medio Cielo",
+        ic: "Fondo del Cielo (IC)",
+      } satisfies Record<ReturnAngle, string>,
+      angularText: (planet: string, house: string, role: string, near?: { angle: string; orb: string }) =>
+        `${planet} en la casa ${house}${near ? `, a ${near.orb}° del ${near.angle}` : ""}: ${role}.`,
+      angularNote: `Un planeta cuenta como sobre un ángulo hasta a ${ANGULAR_ORB}°, aunque esté en la casa anterior.`,
+      noAngular: "Este año ningún planeta está en las casas 1.ª, 4.ª, 7.ª o 10.ª ni cerca de un ángulo.",
+      houses: "Hacia dónde se inclina el año",
+      sunHouse: (house: string, theme: string) => `Sol en la casa ${house}: el foco del año, en ${theme}.`,
+      moonHouse: (house: string, theme: string) => `Luna en la casa ${house}: el foco emocional del año, en ${theme}.`,
+      sunMoonHouse: (house: string, theme: string) =>
+        `Sol y Luna en la casa ${house}: el foco del año y su foco emocional coinciden en ${theme}.`,
+      emphasised: (planets: string[], house: string, theme: string) =>
+        `${join(planets, "y")} en la casa ${house}: un peso añadido en ${theme}.`,
+      balance: "Elementos y modalidades del año",
+      needsPlace:
+        "El Ascendente del año, su regente, los planetas angulares y las casas requieren un lugar para la revolución.",
+      needsBirthTime:
+        "Sin hora de nacimiento, el momento del retorno puede desviarse hasta medio día, lo que gira toda la carta, así que aquí se omiten el Ascendente del año, su regente, los planetas angulares y las casas.",
     },
   },
 } as const satisfies Record<Language, unknown>;

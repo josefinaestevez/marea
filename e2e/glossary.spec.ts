@@ -2,6 +2,7 @@ import { localizedHref } from "@/lib/localized-href";
 import type { Locator } from "@playwright/test";
 import { expect, test } from "./fixtures/providers";
 import { ReadingsPage } from "./pages/readings";
+import { APP_FULL_NAME } from "@/lib/brand";
 
 /** Types into the search until the count reacts: text typed before hydration is lost, so retry. */
 async function search(field: Locator, status: Locator, query: string, expected: RegExp | string) {
@@ -55,7 +56,7 @@ for (const example of [
     test("lists the terms by group and filters them with an announced count", async ({ page }) => {
       const response = await page.goto("/glossary");
       expect(response?.ok()).toBe(true);
-      await expect(page).toHaveTitle(`${example.title} · Phase`);
+      await expect(page).toHaveTitle(`${example.title} · ${APP_FULL_NAME}`);
       await expect(page.getByRole("heading", { level: 1, name: example.title, exact: true })).toBeVisible();
       for (const group of example.groups) {
         await expect(page.getByRole("heading", { level: 2, name: group, exact: true })).toBeVisible();

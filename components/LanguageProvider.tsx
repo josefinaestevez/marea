@@ -44,7 +44,7 @@ export function LanguageProvider({
   const router = useRouter();
   const pathname = usePathname();
   useEffect(() => {
-    // Migrate preferences from before Phase stored the choice in a cookie.
+    // Migrate preferences from before the app stored the choice in a cookie.
     try {
       if (hasPreference) {
         localStorage.removeItem(LANGUAGE_COOKIE);
@@ -105,7 +105,7 @@ function FooterAnchor({ href, ...props }: LinkProps) {
   );
 }
 
-export function PhaseFooter() {
+export function AppFooter() {
   const { language, copy, href, t } = useLanguage();
   const router = useRouter();
   const [, startTransition] = useTransition();

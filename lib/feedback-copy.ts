@@ -1,8 +1,9 @@
 import type { Language } from "@/lib/language";
 
+import { APP_NAME } from "@/lib/brand";
 const en = {
   title: "Feedback",
-  intro: "Report a bug, suggest an idea, or tell us how Phase feels to use.",
+  intro: `Report a bug, suggest an idea, or tell us how ${APP_NAME} feels to use.`,
   /** Footer link to the page. */
   link: "Feedback",
   type: "What kind of feedback?",
@@ -16,14 +17,14 @@ const en = {
   error: "Something went wrong, so your feedback wasn’t sent. Please try again in a moment.",
   successTitle: "Thank you",
   successMessage: "Your feedback reached us. We read every message.",
-  back: "Back to Phase",
+  back: `Back to ${APP_NAME}`,
 };
 
 export const feedbackCopy: Record<Language, typeof en> = {
   en,
   es: {
     title: "Comentarios",
-    intro: "Cuéntanos un error, una idea, o cómo te resulta usar Phase.",
+    intro: `Cuéntanos un error, una idea, o cómo te resulta usar ${APP_NAME}.`,
     link: "Comentarios",
     type: "¿Qué tipo de comentario?",
     types: { bug: "Error", idea: "Idea", general: "General" },
@@ -36,6 +37,6 @@ export const feedbackCopy: Record<Language, typeof en> = {
     error: "Algo salió mal y no se han enviado tus comentarios. Inténtalo de nuevo en un momento.",
     successTitle: "Gracias",
     successMessage: "Nos han llegado tus comentarios. Leemos cada mensaje.",
-    back: "Volver a Phase",
+    back: `Volver a ${APP_NAME}`,
   },
 };

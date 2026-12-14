@@ -10,9 +10,8 @@ import type { ChartSettings, ChartView, CrossAspect, Planet, SolarReturnComparis
 import { angleContactOrb, findAngleContacts, type AngleContact } from "@/lib/natal/angle-contacts";
 import { houseOf } from "@/lib/natal/angles";
 import { angleContactWeight, aspectWeight, isGenerational } from "@/lib/natal/aspect-weight";
-import { toZodiacDegree } from "@/lib/natal/format";
 import { comparisonOrb } from "@/lib/natal/orbs";
-import { TRADITIONAL_RULERS } from "@/lib/natal/overview";
+import { chartRuler } from "@/lib/natal/overview";
 import { dependsOnBirthTime } from "@/lib/natal/time-sensitive";
 import { chartView } from "@/lib/natal/view";
 import { EMPHASIS, type ThemeSource } from "@/lib/solar-return-themes";
@@ -101,12 +100,13 @@ export function returnKeyContacts(contacts: ReturnKeyContact[], timeKnown: boole
     .map(({ contact }) => contact);
 }
 
-/** The ruler of the return Ascendant's sign (traditional rulers) and its house in the return chart. */
+/**
+ * The ruler of the return Ascendant's sign (chartRuler, traditional rulers, as The year at a glance
+ * shows it) and its house in the return chart; none without a birth time or a return place.
+ */
 export function returnRuler(returnChart: ChartView): ReturnRuler | undefined {
-  if (!returnChart.angles) return undefined;
-  const planet = TRADITIONAL_RULERS[toZodiacDegree(returnChart.angles.ascendant).sign];
-  const house = returnChart.planets.find((p) => p.planet === planet)?.house;
-  return house === undefined ? undefined : { planet, house };
+  const ruler = chartRuler(returnChart)?.ruler;
+  return ruler?.house === undefined ? undefined : { planet: ruler.planet, house: ruler.house };
 }
 
 /** Houses that hold EMPHASIS or more of the placed bodies, in house order. */
