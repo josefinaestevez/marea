@@ -23,29 +23,28 @@ import type { Hemisphere } from "@/lib/natal/overview";
 export const chartCopy = {
   en: {
     title: "At a glance",
-    intro: "What stands out in this chart before the details below.",
+    intro: "What stands out first.",
     bigThree: "The Big Three",
     chartRuler: "Chart ruler",
     balance: "Elements and modalities",
     emphasis: "Emphasis",
     needsBirthTime: "The Ascendant, the chart ruler and the hemispheres need a birth time.",
-    needsPlace:
-      "The Ascendant, the chart ruler and the hemispheres need the birthplace’s coordinates as well as the time.",
+    needsPlace: "The Ascendant, the chart ruler and the hemispheres need the birthplace as well as the time.",
     /** "Mars, ruler of Aries rising, in Leo in the 10th house." */
     ruler: (planet: string, rising: string, sign: string, house?: string) =>
       `${planet}, ruler of ${rising} rising, in ${sign}${house ? ` in the ${house} house` : ""}.`,
     /** "Modern co-ruler: Pluto, in Libra in the 11th house." */
     coRuler: (planet: string, sign: string, house?: string) =>
       `Modern co-ruler: ${planet}, in ${sign}${house ? ` in the ${house} house` : ""}.`,
-    balanceNote: `How the chart’s weight falls: the Sun and Moon count ${BALANCE_WEIGHTS.luminary}, the Ascendant ${BALANCE_WEIGHTS.ascendant} (only with a birth time) and the other planets 1.`,
-    /** "Most of the weight is in air signs, for curiosity and connection, and in cardinal signs, for a push to start things." */
+    balanceNote: `The Sun and Moon count ${BALANCE_WEIGHTS.luminary}, the Ascendant ${BALANCE_WEIGHTS.ascendant} (with a birth time), every other planet 1.`,
+    /** "Leans toward air signs, for curiosity and connection, and cardinal signs, for a push to start things." */
     mostWeight: (elements: Lean<Element> | null, modalities: Lean<Modality> | null) =>
-      `Most of the weight is in ${[elements, modalities]
+      `Leans toward ${[elements, modalities]
         .flatMap((lean) => (lean ? [`${join(lean.keys, "and")} signs, for ${join(lean.qualities, "and")}`] : []))
-        .join(", and in ")}.`,
-    evenlySpread: "The weight is spread fairly evenly across the elements and modalities.",
-    /** "Nothing falls in air signs." */
-    nothingIn: (keys: (Element | Modality)[]) => `Nothing falls in ${join(keys, "or")} signs.`,
+        .join(", and ")}.`,
+    evenlySpread: "An even spread across the elements and modalities.",
+    /** "Nothing in air signs." */
+    nothingIn: (keys: (Element | Modality)[]) => `Nothing in ${join(keys, "or")} signs.`,
     /** "Little weight in earth: 1 of 14." */
     littleIn: (key: Element | Modality, count: string, total: string) =>
       `Little weight in ${key}: ${count} of ${total}.`,
@@ -64,35 +63,35 @@ export const chartCopy = {
           west: "on the western side",
         }[half]
       }.`,
-    noHemisphere: "The planets are spread fairly evenly across the chart’s halves.",
+    noHemisphere: "The planets spread fairly evenly across the chart’s halves.",
   },
   es: {
     title: "De un vistazo",
-    intro: "Lo que destaca en esta carta antes de los detalles de abajo.",
+    intro: "Lo que destaca primero.",
     bigThree: "Sol, Luna y Ascendente",
     chartRuler: "Regente de la carta",
     balance: "Elementos y modalidades",
     emphasis: "Énfasis",
     needsBirthTime: "El Ascendente, el regente de la carta y los hemisferios requieren una hora de nacimiento.",
     needsPlace:
-      "El Ascendente, el regente de la carta y los hemisferios requieren, además de la hora, las coordenadas del lugar de nacimiento.",
+      "El Ascendente, el regente de la carta y los hemisferios requieren, además de la hora, el lugar de nacimiento.",
     ruler: (planet: string, rising: string, sign: string, house?: string) =>
       `${planet}, regente del Ascendente en ${rising}, en ${sign}${house ? `, en la casa ${house}` : ""}.`,
     coRuler: (planet: string, sign: string, house?: string) =>
       `Corregente moderno: ${planet}, en ${sign}${house ? `, en la casa ${house}` : ""}.`,
-    balanceNote: `Cómo se reparte el peso de la carta: el Sol y la Luna cuentan ${BALANCE_WEIGHTS.luminary}, el Ascendente ${BALANCE_WEIGHTS.ascendant} (solo con hora de nacimiento) y los demás planetas 1.`,
+    balanceNote: `El Sol y la Luna cuentan ${BALANCE_WEIGHTS.luminary}, el Ascendente ${BALANCE_WEIGHTS.ascendant} (con hora de nacimiento) y cada uno de los demás planetas, 1.`,
     mostWeight: (elements: Lean<Element> | null, modalities: Lean<Modality> | null) =>
-      `La mayor parte del peso está en ${[
+      `Se inclina hacia los ${[
         ...(elements
           ? [`signos de ${join(elements.keys.map(spanish), "y")}, que aportan ${join(elements.qualities, "y")}`]
           : []),
         ...(modalities
           ? [`signos ${join(modalities.keys.map(spanish), "y")}, que aportan ${join(modalities.qualities, "y")}`]
           : []),
-      ].join(", y en ")}.`,
-    evenlySpread: "El peso se reparte de forma bastante pareja entre los elementos y las modalidades.",
+      ].join(", y los ")}.`,
+    evenlySpread: "Un reparto parejo entre elementos y modalidades.",
     nothingIn: (keys: (Element | Modality)[]) =>
-      `No hay nada en signos ${keys.some(isElement) ? "de " : ""}${join(keys.map(spanish), "ni")}.`,
+      `Nada en signos ${keys.some(isElement) ? "de " : ""}${join(keys.map(spanish), "ni")}.`,
     littleIn: (key: Element | Modality, count: string, total: string) =>
       `Poco peso en ${isElement(key) ? "" : "signos "}${spanish(key)}: ${count} de ${total}.`,
     stelliumInSign: (sign: string, planets: string[]) => `Stellium en ${sign}: ${join(planets, "y")}.`,
@@ -108,7 +107,7 @@ export const chartCopy = {
           west: "en el lado occidental",
         }[half]
       }.`,
-    noHemisphere: "Los planetas se reparten de forma bastante pareja entre las mitades de la carta.",
+    noHemisphere: "Los planetas se reparten bastante por igual entre las mitades de la carta.",
   },
 } as const satisfies Record<Language, unknown>;
 

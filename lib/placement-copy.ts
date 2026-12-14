@@ -13,9 +13,9 @@ import { names } from "@/lib/page-copy";
  */
 export const placementCopy = {
   en: {
-    /** "Venus in Aries in the 5th house: affection, …, expressed directly and boldly, in the area of creativity, …" */
+    /** "Venus in Aries in the 5th house: affection, …, expressed directly and boldly, around creativity, …" */
     line: (planet: string, sign: string, role: string, style: string, house?: { label: string; theme: string }) =>
-      `${planet} in ${sign}${house ? ` in the ${house.label} house` : ""}: ${role}, expressed ${style}${house ? `, in the area of ${house.theme}` : ""}.`,
+      `${planet} in ${sign}${house ? ` in the ${house.label} house` : ""}: ${role}, expressed ${style}${house ? `, around ${house.theme}` : ""}.`,
     /** In a solar return (#207): "This year's Venus in Aries in the 5th house: …" */
     yearPlanet: (planet: string) => `This year's ${planet}`,
     dignityLabel: "Dignity",

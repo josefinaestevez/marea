@@ -18,10 +18,10 @@ describe("aspectPatternsCopy", () => {
   it("names the planets and what they share", () => {
     const [tSquare, trine, cross] = PATTERNS;
     expect(aspectPatternsCopy.en.line(tSquare)).toMatch(
-      /^The Sun and Saturn oppose each other and both square Mars, all in cardinal signs, with Mars as the focal point\.$/
+      /^The Sun opposite Saturn, both square Mars, all in cardinal signs\. Mars is the focal point\.$/
     );
     expect(aspectPatternsCopy.es.line(tSquare)).toMatch(
-      /^El Sol y Saturno están en oposición y ambos en cuadratura con Marte, todos en signos cardinales, con Marte como punto focal\.$/
+      /^El Sol en oposición a Saturno, ambos en cuadratura con Marte, todos en signos cardinales\. Marte es el punto focal\.$/
     );
     expect(aspectPatternsCopy.en.line(trine)).toMatch(
       /^The Moon, Venus and Jupiter trine one another in water signs\.$/
@@ -31,7 +31,7 @@ describe("aspectPatternsCopy", () => {
     );
     // Nothing shared: no "in … signs".
     expect(aspectPatternsCopy.en.line(cross)).toMatch(
-      /^The Sun opposes Saturn and Mars opposes Pluto, and each squares the other pair\.$/
+      /^The Sun opposite Saturn and Mars opposite Pluto, each square the other pair\.$/
     );
   });
 
