@@ -379,8 +379,11 @@ export function Planets({
 }: {
   chart: ChartView;
   idPrefix?: string;
-  /** The birth chart's line for each placement and its dignities (#204), in place of the planet's definition. */
-  placements?: boolean;
+  /**
+   * The birth chart's line for each placement and its dignities (#204), in place of the planet's
+   * definition; "year" frames the lines as a solar return's (#207).
+   */
+  placements?: boolean | "year";
 }) {
   const {
     copy,
@@ -444,7 +447,12 @@ export function Planets({
               </div>
               <p className="mt-1 font-sans text-xs leading-relaxed text-arcana-muted">
                 {placements ? (
-                  placementLine({ planet: planet.planet, sign: position.sign, house: planet.house }, language, forSelf)
+                  placementLine(
+                    { planet: planet.planet, sign: position.sign, house: planet.house },
+                    language,
+                    forSelf,
+                    placements === "year"
+                  )
                 ) : (
                   <>
                     {define(planet.planet, language)}

@@ -180,8 +180,8 @@ export default function AtAGlance({ chart }: { chart: ChartView }) {
   );
 }
 
-/** One chart's element and modality counts, as bars of its total. */
-function BalanceBars({ balance }: { balance: Balance }) {
+/** One chart's element and modality counts, as bars of its total. Shared with the solar return's glance. */
+export function BalanceBars({ balance }: { balance: Balance }) {
   const { language, locale } = usePersonLanguage();
   const t = balanceCopy[language];
   const group = (

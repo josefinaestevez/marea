@@ -17,6 +17,7 @@ import {
   Terms,
 } from "@/components/NatalChartView";
 import PlaceSearch from "@/components/PlaceSearch";
+import ReturnAtAGlance from "@/components/readings/ReturnAtAGlance";
 import SummaryOnRequest from "@/components/SummaryOnRequest";
 import { birthDetailsKey, summaryFor, type SolarReturnSnapshot } from "@/lib/journal";
 import type { Language } from "@/lib/language";
@@ -458,12 +459,15 @@ export function SolarReturnChart({
         {comparing && comparison ? (
           <AgainstBirthChart chart={chart} comparison={comparison} settings={settings} />
         ) : (
-          <figure>
-            <ChartWheel chart={chart} label={chart.houses ? t.wheelLabel : t.wheelLabelNoHouses} />
-            <figcaption className="mt-3 text-center font-sans text-xs text-arcana-muted">
-              {chart.angles ? base.chart.wheelLegend : base.chart.wheelLegendNoHouses}
-            </figcaption>
-          </figure>
+          <>
+            <ReturnAtAGlance chart={chart} />
+            <figure>
+              <ChartWheel chart={chart} label={chart.houses ? t.wheelLabel : t.wheelLabelNoHouses} />
+              <figcaption className="mt-3 text-center font-sans text-xs text-arcana-muted">
+                {chart.angles ? base.chart.wheelLegend : base.chart.wheelLegendNoHouses}
+              </figcaption>
+            </figure>
+          </>
         )}
 
         <ChartSettingsPanel
@@ -482,7 +486,7 @@ export function SolarReturnChart({
                 {t.noHouses}
               </p>
             )}
-            <Planets chart={chart} idPrefix="solar-return" />
+            <Planets chart={chart} idPrefix="solar-return" placements="year" />
             {chart.angles && chart.houses && <AnglesAndHouses chart={chart} idPrefix="solar-return" />}
             <Aspects chart={chart} idPrefix="solar-return" />
           </>
