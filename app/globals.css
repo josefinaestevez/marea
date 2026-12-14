@@ -2,20 +2,25 @@
 @import "@josefinaestevez/ui/theme.css";
 
 /*
- * The app's own palette on the shared arcana tokens: night and bone, with tide as the one accent (see the
+ * The app's own palette on the package's colour roles: night and bone, with tide as the one accent (see the
  * brand brief). Declared after the package's theme, so these values win and its components use them too.
  */
 @theme {
-  --color-arcana-ink: #0a0a0b; /* Night */
-  --color-arcana-parchment: #eeeae2; /* Bone: 16.5:1 on night */
-  --color-arcana-mist: #9a968f; /* Ash: 6.7:1 on night */
-  --color-arcana-muted: #9a968f;
-  --color-arcana-accent: #9fb7bc; /* Tide: 9.4:1 on night */
+  --color-surface: #0a0a0b; /* Night */
+  --color-text: #eeeae2; /* Bone: 16.5:1 on night */
+  --color-text-secondary: #9a968f; /* Ash: 6.7:1 on night */
+  --color-text-muted: #9a968f;
+  --color-accent: #9fb7bc; /* Tide: 9.4:1 on night */
+}
+
+/* The display face: Newsreader, from next/font in app/layout.tsx. Inline, so the variable resolves where it's used. */
+@theme inline {
+  --font-display: var(--font-newsreader), Georgia, serif;
 }
 
 /* Labels above titles sit in ash: the accent is kept for the one thing on a screen that matters most. */
 @utility arcana-eyebrow {
-  color: var(--color-arcana-mist);
+  color: var(--color-text-secondary);
 }
 
 /* Hues that tell aspects and elements apart, on top of the arcana tokens. */

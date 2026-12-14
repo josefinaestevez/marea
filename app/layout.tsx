@@ -8,13 +8,12 @@ import "./globals.css";
 
 import { APP_FULL_NAME } from "@/lib/brand";
 
-// The display serif. It fills the shared package's --font-cormorant variable, which font-serif reads, so the
-// components keep working until the package names its font variables by role (ui#103).
+// The display serif, set as the package's font-display role in app/globals.css.
 const newsreader = Newsreader({
   subsets: ["latin"],
   style: ["normal", "italic"],
   axes: ["opsz"],
-  variable: "--font-cormorant",
+  variable: "--font-newsreader",
   display: "swap",
 });
 
