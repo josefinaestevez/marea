@@ -13,6 +13,17 @@
   --color-accent: #9fb7bc; /* Tide: 9.4:1 on night */
 }
 
+/*
+ * Body text a step larger than Tailwind's defaults (12, 14, 16 and 18px), so readings are easier to read. Only the
+ * sizes change: line heights keep Tailwind's ratios, and headings (xl and up) stay as they are.
+ */
+@theme {
+  --text-xs: 0.8125rem; /* 13px */
+  --text-sm: 0.9375rem; /* 15px */
+  --text-base: 1.0625rem; /* 17px */
+  --text-lg: 1.1875rem; /* 19px */
+}
+
 /* The display face: Newsreader, from next/font in app/layout.tsx. Inline, so the variable resolves where it's used. */
 @theme inline {
   --font-display: var(--font-newsreader, "Newsreader"), Georgia, serif;

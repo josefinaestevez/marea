@@ -41,7 +41,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       data-scroll-behavior="smooth"
       className={`${newsreader.variable} ${inter.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col font-text">
+      <body className="flex min-h-full flex-col font-text text-base">
         <LanguageProvider language={language} hasPreference={hasPreference}>
           {children}
           <AppFooter />
