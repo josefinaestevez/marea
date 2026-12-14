@@ -80,7 +80,8 @@ export default function TransitCard({ transit, approximate = false, calculatedFo
       <h3 className="mb-2 font-display text-base font-medium text-text">{label}</h3>
 
       {/* Description */}
-      <p className="font-text text-sm leading-relaxed text-text-secondary">{description}</p>
+      {/* The one-line prompt speaks to the reader, so it's left out of someone else's reading. */}
+      {forSelf && <p className="font-text text-sm leading-relaxed text-text-secondary">{description}</p>}
 
       {reading && <p className="mt-3 font-text text-sm leading-relaxed text-text/85">{reading}</p>}
 

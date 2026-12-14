@@ -25,6 +25,17 @@ describe("transitReading", () => {
     );
   });
 
+  it("contracts de el and a el in Spanish", () => {
+    const text = transitReading("Mars", "opposition", "Saturn", "es", false);
+    expect(text).toMatch(/^Marte está en el lado opuesto del Saturno natal de esta persona\. /);
+    expect(text).toContain("en sentido contrario al sentido del deber de esta persona");
+    for (const [moving, aspect, natal] of every) {
+      for (const self of [true, false]) {
+        expect(transitReading(moving, aspect, natal, "es", self)).not.toMatch(/(?<!\p{L})(de|a) el(?!\p{L})/u);
+      }
+    }
+  });
+
   it("writes whole paragraphs for the Saturn and Jupiter returns", () => {
     expect(transitReading("Saturn", "conjunction", "Saturn", "en")).toMatch(/^This is your Saturn return/);
     expect(transitReading("Jupiter", "conjunction", "Jupiter", "es", false)).toMatch(

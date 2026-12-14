@@ -190,7 +190,7 @@ const en: Pieces = {
     Sun: "It lasts a few days.",
     Mercury: "It usually lasts a few days, longer when Mercury is retrograde.",
     Venus: "It usually lasts a few days, longer when Venus is retrograde.",
-    Mars: "It tends to last one to three weeks.",
+    Mars: "It tends to last one to three weeks, longer when Mars is retrograde.",
     Jupiter: "Jupiter moves slowly, so this can be a theme for weeks, sometimes months.",
     Saturn: "Saturn moves slowly, so this is more a season than a day: weeks or months.",
     Uranus: "Uranus moves very slowly, so this is a long season, often over a year with its retrogrades.",
@@ -214,9 +214,9 @@ const en: Pieces = {
         "Saturn is a quarter of the way round from where it was when this person was born, which happens about every seven years. It can feel like a test of the structures in their life: work, routines, responsibilities. Something may need adjusting before it can hold. Saturn moves slowly, so this is a season of months.",
     },
     "Jupiter|conjunction|Jupiter": {
-      self: "This is your Jupiter return: Jupiter is back where it was when you were born, about every 12 years. It often brings a sense of new beginnings and more room to grow, and a good moment to ask what you want the next twelve years to be about. You could name one thing you'd like to learn or explore. It lasts a few weeks, sometimes longer.",
+      self: "This is your Jupiter return: Jupiter is back where it was when you were born, about every 12 years. It often brings a sense of new beginnings and more room to grow, and a good moment to ask what you want the next twelve years to be about. You could name one thing you'd like to learn or explore. Jupiter moves slowly, so this can be a theme for weeks, sometimes months.",
       other:
-        "This is this person's Jupiter return: Jupiter is back where it was when they were born, about every 12 years. It often brings a sense of new beginnings and more room to grow, and a good moment to ask what the next twelve years could be about. It lasts a few weeks, sometimes longer.",
+        "This is this person's Jupiter return: Jupiter is back where it was when they were born, about every 12 years. It often brings a sense of new beginnings and more room to grow, and a good moment to ask what the next twelve years could be about. Jupiter moves slowly, so this can be a theme for weeks, sometimes months.",
     },
   },
 };
@@ -364,8 +364,8 @@ const es: Pieces = {
     Moon: "Como todos los tránsitos de la Luna, pasa en unas horas.",
     Sun: "Dura unos días.",
     Mercury: "Suele durar unos días, más si Mercurio está retrógrado.",
-    Venus: "Suele durar unos días, más si Venus está retrógrada.",
-    Mars: "Suele durar entre una y tres semanas.",
+    Venus: "Suele durar unos días, más si Venus está retrógrado.",
+    Mars: "Suele durar entre una y tres semanas, más si Marte está retrógrado.",
     Jupiter: "Júpiter se mueve despacio, así que puede ser un tema durante semanas, a veces meses.",
     Saturn: "Saturno se mueve despacio, así que es más una temporada que un día: semanas o meses.",
     Uranus:
@@ -392,19 +392,22 @@ const es: Pieces = {
         "Saturno está a un cuarto de vuelta de donde estaba cuando nació esta persona, algo que pasa más o menos cada siete años. Puede sentirse como una prueba para las estructuras de su vida: el trabajo, las rutinas, las responsabilidades. Quizá algo necesite un ajuste para sostenerse. Saturno se mueve despacio, así que es una temporada de meses.",
     },
     "Jupiter|conjunction|Jupiter": {
-      self: "Es tu retorno de Júpiter: Júpiter vuelve a donde estaba cuando naciste, más o menos cada 12 años. Suele traer una sensación de empezar de nuevo y más espacio para crecer, y es un buen momento para preguntarte de qué quieres que vayan los próximos doce años. Podrías nombrar una cosa que te gustaría aprender o explorar. Dura unas semanas, a veces más.",
+      self: "Es tu retorno de Júpiter: Júpiter vuelve a donde estaba cuando naciste, más o menos cada 12 años. Suele traer una sensación de empezar de nuevo y más espacio para crecer, y es un buen momento para preguntarte de qué quieres que vayan los próximos doce años. Podrías nombrar una cosa que te gustaría aprender o explorar. Júpiter se mueve despacio, así que puede ser un tema durante semanas, a veces meses.",
       other:
-        "Es el retorno de Júpiter de esta persona: Júpiter vuelve a donde estaba cuando nació, más o menos cada 12 años. Suele traer una sensación de empezar de nuevo y más espacio para crecer, y es un buen momento para pensar de qué podrían ir los próximos doce años. Dura unas semanas, a veces más.",
+        "Es el retorno de Júpiter de esta persona: Júpiter vuelve a donde estaba cuando nació, más o menos cada 12 años. Suele traer una sensación de empezar de nuevo y más espacio para crecer, y es un buen momento para pensar de qué podrían ir los próximos doce años. Júpiter se mueve despacio, así que puede ser un tema durante semanas, a veces meses.",
     },
   },
 };
 
-/** "tu Venus natal", "la Venus natal de esta persona"; "tu Sol natal", "el Sol natal de esta persona". */
+/** "tu Sol natal", "el Sol natal de esta persona", "la Luna natal de esta persona". Venus is masculine, as elsewhere in the app. */
 function natalOf(natal: string, self: boolean) {
   if (self) return `tu ${natal} natal`;
-  const article = ["Luna", "Venus"].includes(natal) ? "la" : "el";
-  return `${article} ${natal} natal de esta persona`;
+  return `${natal === "Luna" ? "la" : "el"} ${natal} natal de esta persona`;
 }
+
+/** Spanish contracts "de el" and "a el" ("encima del Sol", "al sentido del deber"). */
+const contract = (text: string) =>
+  text.replace(/(?<!\p{L})(de|a) el(?!\p{L})/gu, (_, word: string) => (word === "de" ? "del" : "al"));
 
 const PIECES: Record<Language, Pieces> = { en, es };
 
@@ -436,7 +439,7 @@ export function transitReading(
     return `${planet === "Sun" ? "El" : "La"} ${name(planet)}`;
   };
   const natal = pieces.natal[self ? "self" : "other"][natalPlanet];
-  return [
+  const paragraph = [
     pieces.where[aspect](moving(transitPlanet), name(natalPlanet), self),
     pieces.meets[aspect](pieces.brings[transitPlanet], natal),
     pieces.feel[transitPlanet][family],
@@ -445,4 +448,5 @@ export function transitReading(
   ]
     .filter(Boolean)
     .join(" ");
+  return language === "es" ? contract(paragraph) : paragraph;
 }
