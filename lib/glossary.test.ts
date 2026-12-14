@@ -7,6 +7,7 @@ import {
   GLOSSARY_GROUPS,
   GLOSSARY_TERMS,
   PLANET_ROLES,
+  SIGN_STYLES,
   glossaryAnchor,
   glossaryHref,
   normalizeSearch,
@@ -40,6 +41,14 @@ describe("glossary data", () => {
       const role = PLANET_ROLES[planet][language];
       expect(role?.trim(), planet).toBeTruthy();
       expect(role, planet).not.toMatch(language === "en" ? /\byou(r)?\b/i : /(?<!\p{L})(tú|tu|te|ti)(?!\p{L})/iu);
+    }
+  });
+
+  it.each(LANGUAGES)("gives every sign a style phrase in %s, with no “you”", (language) => {
+    for (const sign of ZODIAC_SIGNS) {
+      const style = SIGN_STYLES[sign][language];
+      expect(style?.trim(), sign).toBeTruthy();
+      expect(style, sign).not.toMatch(language === "en" ? /\byou(r)?\b/i : /(?<!\p{L})(tú|tu|te|ti)(?!\p{L})/iu);
     }
   });
 

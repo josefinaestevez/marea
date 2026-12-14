@@ -16,6 +16,8 @@ import { define, type GlossaryTerm } from "@/lib/glossary";
 import GlossaryLink from "@/components/GlossaryLink";
 import { formatDegree, toZodiacDegree } from "@/lib/natal/format";
 import { houseTheme, ordinal } from "@/lib/natal/interpretations";
+import { dignities } from "@/lib/natal/dignity";
+import { dignityLabel, placementCopy, placementLine } from "@/lib/placement-copy";
 import { birthDetailsKey, summaryFor, type SavedChartSummary } from "@/lib/journal";
 import { findSavedChartSummary } from "@/lib/readings/requests";
 import { saveChartSummary } from "@/lib/supabase/profiles";
@@ -211,7 +213,7 @@ export default function NatalChartView({
         </div>
 
         <ChartSettingsPanel settings={settings} onChange={onSettingsChange} hasHouses={Boolean(chart.houses)} />
-        <Planets chart={chart} />
+        <Planets chart={chart} placements />
         {chart.angles && chart.houses && <AnglesAndHouses chart={chart} />}
         <Aspects chart={chart} />
         <Terms />
@@ -369,13 +371,23 @@ function ChartExplain({
   return section ? <ExplainSection className={className} context={context} target={target} section={section} /> : null;
 }
 
-export function Planets({ chart, idPrefix = "chart" }: { chart: ChartView; idPrefix?: string }) {
+export function Planets({
+  chart,
+  idPrefix = "chart",
+  placements = false,
+}: {
+  chart: ChartView;
+  idPrefix?: string;
+  /** The birth chart's line for each placement and its dignities (#204), in place of the planet's definition. */
+  placements?: boolean;
+}) {
   const {
     copy,
     language,
     names,
     t: { chart: t },
   } = usePersonLanguage();
+  const forSelf = useContext(ForSelfContext);
   return (
     <section aria-labelledby={`${idPrefix}-planets`}>
       <h2 id={`${idPrefix}-planets`} className={sectionTitle}>
@@ -413,12 +425,28 @@ export function Planets({ chart, idPrefix = "chart" }: { chart: ChartView; idPre
                     {t.retrograde}
                   </span>
                 )}
+                {placements &&
+                  dignities(planet.planet, position.sign).map((dignity) => (
+                    <span
+                      key={dignity.kind}
+                      className="rounded-full border border-arcana-accent/30 px-2 text-xs text-arcana-accent"
+                    >
+                      <span className="sr-only">{placementCopy[language].dignityLabel}: </span>
+                      {dignityLabel(dignity, language)}
+                    </span>
+                  ))}
                 {approximate(chart, planet.planet) && <ApproximateMark badge />}
               </div>
               <p className="mt-1 font-sans text-xs leading-relaxed text-arcana-muted">
-                {define(planet.planet, language)}
-                {planet.house &&
-                  ` ${copy.inHouse(ordinal(planet.house, language), houseTheme(planet.house, language))}`}
+                {placements ? (
+                  placementLine({ planet: planet.planet, sign: position.sign, house: planet.house }, language, forSelf)
+                ) : (
+                  <>
+                    {define(planet.planet, language)}
+                    {planet.house &&
+                      ` ${copy.inHouse(ordinal(planet.house, language), houseTheme(planet.house, language))}`}
+                  </>
+                )}
               </p>
               <ChartExplain
                 chart={chart}
