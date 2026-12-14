@@ -14,8 +14,8 @@ export default defineConfig({
       reportsDirectory: "coverage",
       reportOnFailure: true,
       thresholds: {
-        // lib/ lines were at 88.08% when this was added (#30); 85 leaves headroom. Raise it over time.
-        "lib/**": { lines: 85 },
+        // lib/ lines were at 91.84% after #246 (88.08% when this was added in #30); 90 leaves headroom. Raise it over time.
+        "lib/**": { lines: 90 },
       },
     },
   },

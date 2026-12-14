@@ -105,7 +105,7 @@ The migrations in [`supabase/migrations/`](supabase/migrations/) create the read
 | `npm run format:check`  | Prettier (`npm run format` fixes)                                       |
 | `npm run typecheck`     | `tsc --noEmit`                                                          |
 | `npm test`              | Vitest: pure logic in `lib/`, API routes                                |
-| `npm run test:coverage` | Same, failing if `lib/` line coverage drops below 85%                   |
+| `npm run test:coverage` | Same, failing if `lib/` line coverage drops below 90%                   |
 | `npm run test:e2e`      | Playwright guest flows in English and Spanish, with axe checks          |
 | `npm run test:e2e:csp`  | The CSP spec against a production build (`next dev` relaxes the policy) |
 | `npm run test:e2e:auth` | Playwright signed-in flows, checking the database as well               |
