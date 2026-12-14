@@ -5,15 +5,21 @@ import { expect, test } from "./fixtures";
 // local stack has no Apple provider, so the test stops the browser at that endpoint and checks where it was sent:
 // the Apple provider, and back to the page it started on through the auth callback.
 
-/** Stops the browser at Supabase's authorize endpoint; the promise resolves with the URL it was sent to. */
-async function catchAuthorize(page: Page): Promise<Promise<URL>> {
+/**
+ * Stops the browser at Supabase's authorize endpoint once the route is in place; `sent` resolves with the URL the
+ * browser was sent to. (Wrapped in an object: an async function returning the promise itself would wait for it.)
+ */
+async function catchAuthorize(page: Page): Promise<{ sent: Promise<URL> }> {
   let resolveUrl: (url: URL) => void = () => {};
   const sent = new Promise<URL>((resolve) => (resolveUrl = resolve));
-  await page.route("**/auth/v1/authorize?**", async (route) => {
-    resolveUrl(new URL(route.request().url()));
-    await route.fulfill({ status: 200, contentType: "text/html", body: "<title>Apple</title>" });
-  });
-  return sent;
+  await page.route(
+    (url) => url.pathname.endsWith("/auth/v1/authorize"),
+    async (route) => {
+      resolveUrl(new URL(route.request().url()));
+      await route.fulfill({ status: 200, contentType: "text/html", body: "<title>Apple</title>" });
+    }
+  );
+  return { sent };
 }
 
 function expectAppleRedirect(authorize: URL, next: string) {
@@ -32,7 +38,7 @@ test("the sign-in page starts Sign in with Apple and comes back to the private p
   const authorize = await catchAuthorize(page);
   await page.getByRole("main").getByRole("button", { name: "Continue with Apple", exact: true }).click();
   // Back to the sign-in page, which goes on to the journal once the session is accepted (as with Google).
-  expectAppleRedirect(await authorize, `/sign-in?next=${encodeURIComponent("/journal")}`);
+  expectAppleRedirect(await authorize.sent, `/sign-in?next=${encodeURIComponent("/journal")}`);
   // Nobody signed in, so nothing was saved.
   expect(await db.readings()).toEqual([]);
 });
@@ -48,6 +54,6 @@ test("the sign-in window starts Sign in with Apple in Spanish and comes back to 
 
   const authorize = await catchAuthorize(page);
   await dialog.getByRole("button", { name: "Continuar con Apple", exact: true }).click();
-  expectAppleRedirect(await authorize, "/es/glossary");
+  expectAppleRedirect(await authorize.sent, "/es/glossary");
   expect(await db.profiles()).toEqual([]);
 });
