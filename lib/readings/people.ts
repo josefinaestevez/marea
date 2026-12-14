@@ -73,3 +73,26 @@ export function linkedPersonId(
   const { resultProfile, submittedData, submittedName } = results;
   return resultProfile ?? (submittedData ? findSavedPerson(people, submittedData, submittedName)?.id : undefined);
 }
+
+/**
+ * The people of a saved comparison (synastry) to add to the reader's saved people: those typed in
+ * with a name (`keepable`), unless someone saved, or added from this page (`added`), already has their
+ * details and name. Two with the same name are both returned: the second is then refused as a
+ * duplicate, and the reader told.
+ */
+export function typedInToKeep<P extends { name: string; birthData: BirthData; profileId?: string; keepable?: boolean }>(
+  people: readonly P[],
+  saved: Profile[],
+  added: readonly { name: string; birthData: BirthData }[] = []
+): P[] {
+  const isSame = (p: P, other: { name: string; birthData: BirthData }) =>
+    sameBirthDetails(other.birthData, p.birthData) && other.name.trim().toLowerCase() === p.name.trim().toLowerCase();
+  return people.filter(
+    (p) =>
+      p.keepable &&
+      !p.profileId &&
+      p.name.trim() &&
+      !findSavedPerson(saved, p.birthData, p.name.trim()) &&
+      !added.some((other) => isSame(p, other))
+  );
+}

@@ -249,12 +249,26 @@ describe("saved synastries", () => {
       a: reading.a,
       b: reading.b,
       aspects: reading.aspects,
+      forSelf: false,
     });
     const text = JSON.stringify(saved);
     // The charts carry each birth moment (the save help says so), but no places or coordinates.
     for (const value of ["Buenos Aires", "Paris", "-34.6037", "48.8566"]) expect(text).not.toContain(value);
     // phase_saved_readings allows 128 KiB a row.
     expect(text.length).toBeLessThan(131072 / 2);
+  });
+
+  it("keeps whether the first person is the reader, and reads older comparisons without it", () => {
+    const mine = synastrySnapshot(reading, [{ ...people[0], isSelf: true }, people[1]]);
+    expect(synastrySnapshotSchema.parse(JSON.parse(JSON.stringify(mine))).forSelf).toBe(true);
+    // The second person being the reader doesn't word it for them: the page words it by the first.
+    expect(synastrySnapshot(reading, [people[0], { ...people[1], isSelf: true }]).forSelf).toBe(false);
+    // Saved before the flag was kept (its copy went with the AI summaries).
+    const older: Partial<typeof mine> = { ...mine };
+    delete older.forSelf;
+    expect(synastrySnapshotSchema.parse(JSON.parse(JSON.stringify(older))).forSelf).toBeUndefined();
+    // The same comparison is the same journal row either way.
+    expect(synastryId("owner-1", mine)).toBe(synastryId("owner-1", synastrySnapshot(reading, people)));
   });
 
   it("is never read as another kind of reading, nor another as a synastry", () => {
