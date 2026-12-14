@@ -2,6 +2,7 @@ import type { HouseSystem, NodeType, Planet, Transit, TransitIntensity } from "@
 
 import type { Language } from "./language";
 import { names } from "./page-copy";
+import { generateTransitDescription } from "./transits/interpretations";
 import { spanishTransitDescription } from "./transits/spanish";
 import { APP_NAME } from "@/lib/brand";
 export type { Language } from "./language";
@@ -130,7 +131,9 @@ export const translations: Record<Language, Translations> = {
     },
     transitCard: {
       label: (transit) => transit.label,
-      description: (transit) => transit.description,
+      // Built here rather than read from `transit.description`, so readings saved before a copy change show the current line.
+      description: ({ transitPlanet, aspect, natalPlanet }) =>
+        generateTransitDescription(transitPlanet, natalPlanet, aspect.type),
       natalPlanet: (planet) => `natal ${planet}`,
       intensity: { strong: "Strong", moderate: "Moderate", mild: "Mild" },
     },

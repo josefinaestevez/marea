@@ -69,7 +69,9 @@ export function generateTransitDescription(transitPlanet: Planet, natalPlanet: P
   if (specific) return specific;
 
   const { quality, feel } = ASPECT_DESCRIPTIONS[aspectType];
-  return `${TRANSIT_PLANET_THEMES[transitPlanet]} ${quality} ${NATAL_PLANET_THEMES[natalPlanet]}. ${feel}`;
+  // A planet back at its own natal place would say the same thing twice ("Mood meets how you feel").
+  const natalTheme = transitPlanet === natalPlanet ? "its place in your chart" : NATAL_PLANET_THEMES[natalPlanet];
+  return `${TRANSIT_PLANET_THEMES[transitPlanet]} ${quality} ${natalTheme}. ${feel}`;
 }
 
 export function generateTransitLabel(transitPlanet: Planet, aspectType: AspectType, natalPlanet: Planet): string {

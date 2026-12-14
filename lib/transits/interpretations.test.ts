@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { names } from "@/lib/page-copy";
 import type { AspectType, Planet } from "@/types";
 import { generateTransitDescription } from "./interpretations";
 import { spanishTransitDescription } from "./spanish";
@@ -41,6 +42,15 @@ describe("transit descriptions", () => {
     );
   });
 
+  it("doesn't repeat itself when a planet meets its own natal place", () => {
+    expect(generateTransitDescription("Moon", "Moon", "conjunction")).toBe(
+      "Mood meets its place in your chart. What is it asking of you?"
+    );
+    expect(spanishTransitDescription("Moon", "conjunction", "Moon")).toBe(
+      "El ánimo se encuentra con su lugar en tu carta. ¿Qué te pide?"
+    );
+  });
+
   it("keeps every line short and leaves the planet names to the label", () => {
     for (const [transit, aspect, natal] of ALL) {
       for (const line of [
@@ -49,6 +59,10 @@ describe("transit descriptions", () => {
       ]) {
         expect(line.split(" ").length).toBeLessThanOrEqual(14);
         expect(line).not.toMatch(/natal|!|—/);
+        for (const planet of PLANETS) {
+          expect(line).not.toContain(planet);
+          expect(line).not.toContain(names.es(planet));
+        }
         expect(line).toMatch(/[.?]$/);
       }
     }

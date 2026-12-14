@@ -3,7 +3,7 @@ import type { AspectType, Planet } from "@/types";
 type SpecificKey = `${Planet}|${AspectType}|${Planet}`;
 
 // Written as Spanish, not translated from lib/transits/interpretations.ts. The card's label already
-// names the planets ("Saturno en cuadratura con tu Sol natal"), so the line under it only says what it
+// names the planets ("Saturno en cuadratura con Sol natal"), so the line under it only says what it
 // feels like and asks.
 const specific: Partial<Record<SpecificKey, string>> = {
   "Saturn|conjunction|Sun": "Toca mirarte de frente. ¿Lo que construyes es tuyo?",
@@ -58,12 +58,12 @@ const connections: Record<AspectType, { verb: string; feel: string }> = {
   sextile: { verb: "abre una puerta a", feel: "Fíjate en ella." },
   square: { verb: "choca con", feel: "¿Hacia dónde apunta?" },
   trine: { verb: "va a favor de", feel: "Aprovéchalo." },
-  opposition: { verb: "tira contra", feel: "¿Dónde está el equilibrio?" },
+  opposition: { verb: "se opone a", feel: "¿Dónde está el equilibrio?" },
 };
 
 export function spanishTransitDescription(transit: Planet, aspect: AspectType, natal: Planet): string {
   const { verb, feel } = connections[aspect];
-  return (
-    specific[`${transit}|${aspect}|${natal}`] ?? `${transitThemes[transit]} ${verb} ${natalThemes[natal]}. ${feel}`
-  );
+  // A planet back at its own natal place would say the same thing twice ("El ánimo … lo que sientes").
+  const natalTheme = transit === natal ? "su lugar en tu carta" : natalThemes[natal];
+  return specific[`${transit}|${aspect}|${natal}`] ?? `${transitThemes[transit]} ${verb} ${natalTheme}. ${feel}`;
 }
