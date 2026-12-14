@@ -74,6 +74,16 @@ for (const example of [
       await expect(page.getByText(example.synastryForm, { exact: true })).toBeVisible();
     });
 
+    test("offer the house system on a solar return without a birth time, which still has houses", async ({ page }) => {
+      await page.goto(path("solar-return"));
+      const readings = new ReadingsPage(page, example.language);
+      await readings.fillBirthDetails("1990-06-15", "");
+      await readings.submit("solarReturn");
+      await page.getByRole("button", { name: example.defaults, exact: true }).click();
+      const dialog = page.getByRole("dialog", { name: example.dialog });
+      await expect(dialog.getByRole("radio", { name: example.wholeSignRadio })).toBeEnabled();
+    });
+
     test("aren't offered for transits, which don't use them", async ({ page }) => {
       await page.goto(path("transits"));
       const readings = new ReadingsPage(page, example.language);

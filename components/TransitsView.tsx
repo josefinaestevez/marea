@@ -475,8 +475,19 @@ function Readings() {
             onSwitch={(id) => leave.afterConfirm(() => switchPerson(id))}
             onChangeDetails={() => leave.afterConfirm(changeDetails)}
             // The charts' settings; transits don't depend on them.
-            settings={view !== "transits" && <ChartSettingsButton hasHouses={Boolean(submittedData.birthTime)} />}
-            controlsRef={setReturnControls}
+            settings={
+              view !== "transits" && (
+                <ChartSettingsButton
+                  // A solar return has houses even without a birth time (cast for its place and moment).
+                  hasHouses={
+                    view === "solar-return"
+                      ? !shownReturn || Boolean(shownReturn.solarReturn.chart.houses)
+                      : Boolean(submittedData.birthTime)
+                  }
+                />
+              )
+            }
+            controlsRef={view === "solar-return" ? setReturnControls : undefined}
             renderAction={(noteTarget) => (
               // Kept mounted on the Birth chart tab (hidden), so what it knows about the save isn't lost.
               <>
@@ -694,7 +705,7 @@ function Readings() {
                       placeKnown={peopleKnown}
                       onPlaceChange={keepPlace}
                       onPick={pickReturn}
-                      controlsTarget={view === "solar-return" ? returnControls : null}
+                      controlsTarget={returnControls}
                     />
                   )}
                 </div>

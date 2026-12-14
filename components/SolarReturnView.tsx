@@ -106,6 +106,8 @@ export default function SolarReturnView({
     setChosen(place);
   }
   const [changingPlace, setChangingPlace] = useState(false);
+  // The place search lives in the results bar, which shows it only on this page: leaving closes it.
+  if (!controlsTarget && changingPlace) setChangingPlace(false);
   // Other details (another person, or a birth time just added) start over.
   const [returnFor, setReturnFor] = useState(birthData);
   if (returnFor !== birthData) {
