@@ -6,17 +6,21 @@ export default defineConfig([
   ...nextVitals,
   ...nextTs,
   {
-    // lib/zod.ts picks Zod Mini (#242) and sets it up for the Content-Security-Policy.
+    // lib/zod.ts picks Zod Mini (#242) and re-exports it name by name.
     ignores: ["lib/zod.ts"],
     rules: {
       "no-restricted-imports": [
         "error",
         {
-          paths: ["zod", "zod/mini"].map((name) => ({
-            name,
-            message: "Import * as z from @/lib/zod: Zod Mini, set up for the CSP.",
-          })),
-          patterns: [{ group: ["zod/*"], message: "Import * as z from @/lib/zod: Zod Mini, set up for the CSP." }],
+          paths: [
+            { name: "zod", message: "Import * as z from @/lib/zod (Zod Mini)." },
+            {
+              name: "@/lib/zod",
+              importNames: ["z"],
+              message: "Import * as z from @/lib/zod: the z object brings all of Zod Mini into the bundle.",
+            },
+          ],
+          patterns: [{ group: ["zod/*"], message: "Import * as z from @/lib/zod (Zod Mini)." }],
         },
       ],
     },
