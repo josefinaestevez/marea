@@ -1,166 +1,161 @@
-# Codebase audit — 2026-12-08
+# Codebase audit — 2026-12-14
 
-Scope: whole project, at `b5d802e` (#114).
+Scope: whole project, at `8e5cfb8` (main after #239, plus the project-template sync in #240). The previous audit (2026-12-08) is in this file's history; its findings F1 to F13 are all fixed or no longer apply.
 
 ## 1. Snapshot
 
-Next.js 16.5 (App Router), React 19, TypeScript strict, Tailwind v4, Supabase with RLS, Gemini, Vitest, Playwright and pgTAP. About 24k lines of tracked code and docs without the lockfile. Lint, type check and build pass, `npm audit` reports 0 vulnerabilities, and `lib/` + `app/api/` line coverage is 93%. The logic layer and tests are unusually careful for a portfolio project; the weak spot is the UI layer, where one component holds most of the app's state.
+Marea Astrology (formerly Phase): Next.js 16.5 (App Router), React 19, TypeScript strict, Tailwind v4 with `@josefinaestevez/ui` 0.6, Supabase with RLS, Upstash for shared rate limits, Resend for feedback, Vitest, Playwright and pgTAP. It has about 39k tracked lines without the lockfile and four readings: transits, birth chart, solar return and synastry. Lint, type check and build pass. `npm audit` reports 0 vulnerabilities, all 989 Vitest tests pass, and overall line coverage of `lib/` and `app/api/` is 91%. The Gemini code is fully gone: the only "Gemini" left is the zodiac sign. Since the last audit the UI layer has improved a lot. `TransitsView` went from 1,282 to 751 lines, Supabase queries moved to `lib/supabase/`, and every view has loading, error and retry states. The weak spots are now the newest pages: they are big files, repeat each other's request code, and are less covered by the accessibility checks.
 
 What an interviewer would notice:
 
-- Good: pure, tested logic in `lib/`; RLS proven with pgTAP; accessibility (focus management, live regions, axe in CI).
-- Bad: `components/TransitsView.tsx` (1,282 lines); Supabase queries written inside components; a 450-line README.
+- **Good:** security work well beyond a portfolio's usual. A nonce CSP, same-origin checks on cookie routes, RLS with row caps proven in pgTAP, and account deletion that checks the session before using the secret key.
+- **Good:** pure, tested logic in `lib/`, and English and Spanish URLs with `hreflang`.
+- **Bad:** `SynastryView.tsx` (1,057 lines, 15 components) and `SolarReturnView.tsx` (759) are the first files to open for the newest features.
+- **Bad:** the readings pages ship the full Zod library to the browser (about 90 KB gzipped) just to check a few responses.
 
 ## 2. Findings
 
-| ID  | Area           | Finding                                                   | Location                                                           | Severity | Effort |
-| --- | -------------- | --------------------------------------------------------- | ------------------------------------------------------------------ | -------- | ------ |
-| F1  | Security       | No per-account limit on saved rows                        | `supabase/migrations/`                                             | High     | S      |
-| F2  | Architecture   | `TransitsView` is a god component                         | `components/TransitsView.tsx:104`                                  | High     | L      |
-| F3  | Architecture   | Supabase queries are spread across six UI files           | `components/`                                                      | Med      | M      |
-| F4  | Error handling | Place search has no timeout, server or client             | `app/api/geocode/route.ts:55`, `components/PlaceSearch.tsx:87`     | Med      | S      |
-| F5  | UI/UX          | Failed loads of journal and saved people offer no retry   | `JournalView.tsx:223,418`, `MyDataView.tsx:115`                    | Med      | S      |
-| F6  | UI/UX          | My data confirms deletes with `window.confirm`            | `components/MyDataView.tsx:61`                                     | Med      | S      |
-| F7  | Error handling | Chart calculation can throw outside `try` in two routes   | `api/chart/summary/route.ts:46`, `api/explain/route.ts:57`         | Low      | S      |
-| F8  | Types          | Summary and place responses are used unvalidated          | `SummaryCard.tsx:75`, `PlaceSearch.tsx:102`                        | Low      | S      |
-| F9  | Architecture   | Sample-data fallback adds a path users should never see   | `lib/transits/index.ts`, `mock-provider.ts`                        | Low      | M      |
-| F10 | Conventions    | A few strings and colours bypass copy modules and tokens  | `NatalChartView.tsx:258`, `ChartWheel.tsx:18`, `lib/symbols.ts:44` | Low      | S      |
-| F11 | UI/UX          | Feedback: server limit differs, focus is lost on success  | `lib/schemas.ts:54`, `FeedbackView.tsx:42`                         | Low      | S      |
-| F12 | Security (CI)  | `ci.yml` has no explicit `permissions`                    | `.github/workflows/ci.yml`                                         | Low      | S      |
-| F13 | Readability    | The sign-in dialog lives inside `AccountMenu` (502 lines) | `components/AccountMenu.tsx:192`                                   | Low      | S      |
+| ID  | Area         | Finding                                                                              | Location                                                                                      | Severity | Effort |
+| --- | ------------ | ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- | -------- | ------ |
+| F1  | Performance  | Full Zod (about 90 KB gzipped) is in the client bundle of eight pages                | `components/PlaceSearch.tsx:7`, `FeedbackView.tsx:9`, `lib/journal.ts:1`, `lib/profiles.ts:1` | Med      | M      |
+| F2  | Duplication  | Three views repeat the same fetch, timeout and abort effect, with unchecked casts    | `NatalChartView.tsx:54`, `SolarReturnView.tsx:138`, `SynastryView.tsx:502`                    | Med      | M      |
+| F3  | Testing      | The axe accessibility checks skip `/solar-return`, `/synastry` and `/sign-in`        | `e2e/accessibility.spec.ts:61,79`                                                             | Med      | S      |
+| F4  | Architecture | `SynastryView.tsx` and `SolarReturnView.tsx` hold a whole page each                  | `components/SynastryView.tsx`, `components/SolarReturnView.tsx`                               | Low      | M      |
+| F5  | Duplication  | `Tag` and `AspectSign` are copied between the solar return and synastry views        | `SolarReturnView.tsx:657,665`, `SynastryView.tsx:879,983`                                     | Low      | S      |
+| F6  | Testing      | `explain-sections.ts` and `reading-history.ts` are logic with little or no unit test | `lib/explain-sections.ts` (24% lines), `lib/reading-history.ts` (0%)                          | Low      | S      |
+| F7  | Security     | The calculation endpoints have no rate limit                                         | `app/api/{chart,transits,solar-return,synastry,birth-details}/route.ts`                       | Low      | S      |
 
 ## 3. Details
 
-### F1. No per-account limit on saved rows
+### F1. Full Zod in the client bundle
 
-**Problem.** RLS limits _whose_ rows an account can write, not _how many_. With the public publishable key and any confirmed account, a script can insert unlimited `phase_saved_readings` (up to 128 KiB each) and `phase_profiles` rows through PostgREST. A few thousand readings would fill the free tier's 500 MB.
+**Problem.** Zod v4's full build is a chunk of its own in the production build (`.next/static/chunks/3ppgmc7gdzfhd.js`, 390 KB raw and 90 KB gzipped, almost all of it `$Zod*`). It loads on `/transits`, `/chart`, `/solar-return`, `/synastry`, `/journal`, `/journal/[id]`, `/feedback` and `/my-data`. It gets there through client imports of modules that build schemas:
 
-**Why it matters.** One account can stop saving for everyone. No data is exposed. Rated High because it can be done today; downgrade if you accept the risk for a demo.
+- `PlaceSearch.tsx:7` validates geocode results with `geocodeResponseSchema`
+- `FeedbackView.tsx:9` imports only two constants from `lib/schemas.ts`, but that pulls in the whole module
+- the journal and profile modules parse saved rows
 
-**Fix.** A migration with a `before insert` trigger per table that rejects inserts over a cap (for example 1,000 readings and 100 people per user), a localized message for that error, and pgTAP tests. It has to reach the hosted project with `supabase db push` (see #121).
+**Why it matters.** It is the largest script on the readings pages and adds parse time on phones, for a handful of small object checks. An interviewer running Lighthouse or looking at the build output will see it.
 
-### F2. `TransitsView` is a god component
+**Fix.** First measure the chunk before and after with `npm run build` and the browser's network panel. Then:
 
-**Problem.** `Readings` is about 650 lines with 20+ `useState`, 8 refs and 7 effects. It owns the form, calculation requests, saved-people writes, today's saved reading, the leave guard, history restore, focus management and all result markup; `LeaveDialog` and date formatters sit in the same file.
-
-**Why it matters.** It is the first file an interviewer opens, and every readings feature has to change it.
-
-**Fix.** Extract in small, behaviour-preserving steps, covered by the existing e2e suites:
-
-1. `components/readings/LeaveDialog.tsx` and `lib/readings/format.ts` (move only).
-2. `useLeaveGuard(unsaved)` — the prompt state, click and `beforeunload` listeners.
-3. `ResultsBar`, `TransitsError` and `ResultsView` components.
-4. `useReadingRequest()` — submit, validate, load and retry, ideally with a `useReducer` replacing the related `useState` calls (`handleReset` currently resets 15 by hand).
-
-### F3. Supabase queries are spread across UI files
-
-**Problem.** `"phase_saved_readings"` is a string literal in `TransitsView.tsx:420`, `SaveReading.tsx:54,58,72` and `JournalView.tsx:30`; profile queries are in `TransitsView`, `MyDataView`, `EditPersonDialog` and `useProfiles`.
-
-**Why it matters.** Components mix UI and persistence, the same filters and error codes (23503, 23505) are repeated, and none of it is unit-testable.
-
-**Fix.** `lib/supabase/readings.ts` and `lib/supabase/profiles.ts` with typed functions (`findLatestReading`, `upsertReading`, `listReadings`, `deleteReading`, `saveProfile`…) that return outcomes the UI switches on. Do it before or with F2.
-
-### F4. Place search has no timeout
-
-**Problem.** The Nominatim `fetch` has no `signal`, and the browser's request has only a cancel-on-typing controller. A hung upstream leaves the spinner running, and the `inFlight` entry makes every identical search join the hung request.
-
-**Fix.**
+1. Move `FEEDBACK_TYPES` and `MAX_FEEDBACK_LENGTH` to a module without Zod, e.g. `lib/feedback.ts`, and import that in `FeedbackView`.
+2. Write the schemas that run in the browser with `zod/mini`. It is the same library with a function-based API and a fraction of the size, and it keeps the `jitless` setting from `lib/zod.ts`. Or check the small geocode response by hand.
 
 ```ts
-const res = await fetch(url, { headers, next: { revalidate }, signal: AbortSignal.timeout(8_000) });
+// before (lib/schemas.ts, imported by PlaceSearch)
+export const geocodeResponseSchema = z.object({ results: z.array(placeSchema) });
+// after (a client-safe module)
+import * as z from "zod/mini";
+export const geocodeResponseSchema = z.object({ results: z.array(placeSchema) });
 ```
 
-and the same in `PlaceSearch`, showing the existing "search failed" message.
+The server routes can keep the full build.
 
-### F5. Failed loads offer no retry
+### F2. The same request effect three times, with unchecked casts
 
-**Problem.** The journal list, a saved reading and saved people show an error line only; the reader has to reload the page. Transits, chart and summaries all offer **Try again**.
+**Problem.** `NatalChartView.tsx:54`, `SolarReturnView.tsx:138` and `SynastryView.tsx:502` each build the same effect, and each casts the reply (`as ChartResponse | null`) without checking it. The shared steps are:
 
-**Fix.** Add the same retry button (bump a `reload` counter; `useProfiles` already returns `reload`).
+- an `AbortController`
+- a `READING_REQUEST_TIMEOUT_MS` timer
+- an `active` flag
+- `fetch(... POST JSON ...)`
+- `res.json().catch(() => null)`, the error check and the cleanup
 
-### F6. My data confirms deletes with `window.confirm`
+`lib/readings/requests.ts` has a fourth version for transits.
 
-**Problem.** The journal and leave flows use the shared `Dialog`; deleting a person or all data uses the browser's native prompt, unstyled and with buttons in the browser's language, not the app's.
+**Why it matters.** A fix to timeouts, error handling or reply checks has to be made four times. The cast means a 200 with an unexpected body renders as if it were a reading.
 
-**Fix.** Generalize `DeleteReadingDialog` into a confirm dialog (title, body, confirm label) and use it for both.
+**Fix.** One hook, e.g. `components/readings/useReadingRequest.ts`. It returns `"loading" | "error" | T`, plus `retry`, and takes the URL, the body, the deps and a small guard for the reply:
 
-### F7. Calculation outside `try` in two routes
+```ts
+const { state, retry } = useReadingRequest("/api/chart", birthData, [birthData], isChartResponse);
+```
 
-**Problem.** `computeNatalChart` is wrapped in `/api/chart` but not in `/api/chart/summary` or `/api/explain`. A throw returns a non-JSON 500, against the shared error format.
+Synastry's 400-with-`person` case can come back as a typed error value. Move one view at a time, behind the existing e2e specs.
 
-**Fix.** Wrap it and return the same JSON 500, with a case in `error-format.test.ts`.
+### F3. The accessibility checks skip the newest pages
 
-### F8. Unvalidated responses
+**Problem.** `e2e/accessibility.spec.ts` runs axe on `/`, `/journal`, `/my-data`, `/glossary` and `/feedback`, and on the forms and results of `/transits` and `/chart`. It doesn't run on `/solar-return` or `/synastry`, the two largest pages, or on `/sign-in`. All three came after the spec was written, and the new Marea theme (#230) changed every color they use.
 
-**Problem.** `SummaryCard` passes `res.json()` straight to state, although `summaryResponseSchema` exists and `ExplanationsProvider` already parses its response. `PlaceSearch` types the geocode response by annotation only.
+**Why it matters.** Contrast or labelling problems on these pages would reach production without a red check. Accessibility is one of the project's selling points.
 
-**Fix.** `setSummary(summaryResponseSchema.parse(value))`; the existing `catch` handles a bad shape.
+**Fix.** Add these pages to the existing loops: the solar return form and results, both synastry steps and the comparison, and `/sign-in`, in both languages. The `ReadingsPage` helpers already fill these forms in `e2e/solar-return.spec.ts` and `e2e/synastry.spec.ts`.
 
-### F9. Sample-data fallback
+### F4. Two view files hold a whole page each
 
-**Problem.** If the ephemeris throws, the app shows made-up transits labelled as sample data. `provider === "mock"` is then checked in several routes and components, and `mock-provider.ts` has 0% coverage.
+**Problem.** `SynastryView.tsx` is 1,057 lines with 15 components: the page, the person steps, the results, the bar, the charts and the aspect, angle and house lists. `SolarReturnView.tsx` is 759 lines. Each component is small and well commented, so this is a file-size problem, not a god component. `components/synastry/` already exists with `BalanceTable` and `CompositeChart`.
 
-**Why it matters.** The error state with **Try again** already exists and is more honest. "Why would you show fake results?" is an easy interview question.
+**Why it matters.** These are the newest features, so they are the files an interviewer will open. Every change to synastry touches the same 1,000-line file.
 
-**Fix.** Remove the provider and let the route return its 500. This changes behaviour and needs a README update.
+**Fix.** Move only, without changing behaviour:
 
-### F10. Strings and colours outside the conventions
+- `PersonStep` and `PersonChoice` to `components/synastry/PersonStep.tsx`
+- `SynastryCharts`, `AspectList`, `AngleList` and `HouseList` to `components/synastry/`
+- the comparison sections of `SolarReturnView` to `components/readings/`, next to `ReturnAtAGlance`
 
-**Problem.** `"(predeterminado)" : "(default)"` is inline although `CLAUDE.md` puts user-facing strings in the copy modules; `TransitCard.tsx:29-66` switches on `language` for labels. Aspect and element colours use raw Tailwind palette classes, against "arcana tokens only".
+### F5. Copied `Tag` and `AspectSign`
 
-**Fix.** Move the strings to `translations.ts`. Keep the semantic colours, but define them once as named tokens in `globals.css`.
+**Problem.** `Tag` (the pill label) and `AspectSign` (symbol and name in the aspect's color) are defined twice, byte for byte, at `SolarReturnView.tsx:657,665` and `SynastryView.tsx:879,983`. `KeyAspects.tsx:44` and `CompositeChart.tsx:93` write the same colored span inline.
 
-### F11. Feedback form
+**Fix.** Put them in `components/readings/AspectSign.tsx` and `Tag.tsx`, and use them in all four places. This fits naturally into F4's batch.
 
-**Problem.** The textarea caps at `MAX_FEEDBACK_LENGTH` (1000) while the API accepts 5000. On success the form unmounts and focus falls to `body`.
+### F6. Untested logic in `lib/`
 
-**Fix.** `.max(MAX_FEEDBACK_LENGTH)` in the schema; focus the success heading (`tabIndex={-1}`).
+**Problem.** Two modules in `lib/` are logic, not copy, and have little or no unit test:
 
-### F12. `ci.yml` permissions
+- `lib/explain-sections.ts` decides what each "What this means" section says about a chart: houses or not, approximate or not, the node signs. It is at 24% line coverage.
+- `lib/reading-history.ts` is the back-button restore store, with its 10-entry cap and owner check. It is at 0%.
 
-**Problem.** The repository default is read-only today, but the workflow doesn't say so (`links.yml` does).
+The copy modules at 0% (`synastry-copy.ts`, `solar-return-copy.ts`) are fine as they are.
 
-**Fix.** Top-level `permissions: { contents: read }`.
+**Fix.** Add `lib/explain-sections.test.ts`: a chart without a birth time gives `approximate: true` and no houses section. Add `lib/reading-history.test.ts` using a jsdom `history`: the 11th draft drops the oldest, and another owner's draft is not returned. With both, the `lib/**` threshold (85) can go up again.
 
-### F13. `AccountMenu.tsx`
+### F7. Calculation endpoints without a rate limit
 
-**Problem.** Trigger, dropdown, sign-in/sign-up/recovery dialog, Google icon and two nearly identical `signOut` functions in one file.
+**Problem.** `/api/geocode`, `/api/feedback`, `/api/account` and the reset form are limited per client (`lib/shared-limit.ts`). The calculation routes aren't: `/api/chart`, `/api/transits`, `/api/solar-return`, `/api/synastry` and `/api/birth-details`. Measured locally, one synastry call takes about 10 ms and one solar return about 5 ms, so this is cheap to call but unbounded.
 
-**Fix.** Move `SignInDialog` to its own file and share one `signOut` helper.
+**Why it matters.** A script can spend function time on Vercel. It cannot reach data. Low, because each call is cheap and stores nothing.
+
+**Fix.** One generous shared limit for all five routes, e.g. `createIpLimit("calculate", { windowMs: 60_000, limit: 60 })`, well above what a person clicking through the app does.
 
 ## 4. Quick wins
 
-F4, F7, F8, F11, F12, then F5 and F6.
+1. F1 step 1: move the two feedback constants out of `lib/schemas.ts`. This takes Zod off `/feedback` in minutes.
+2. F3: add the three pages to the axe spec.
+3. F5: share `Tag` and `AspectSign`.
+4. F7: one shared limit for the calculation routes.
+5. F6: two small test files.
 
 ## 5. Security summary
 
-| Point                          | Status | Note                                                                                                       |
-| ------------------------------ | ------ | ---------------------------------------------------------------------------------------------------------- |
-| Secrets & config               | 🟢     | No keys found in history; `.env*` ignored, `.env.example` present; non-publishable keys fail the build     |
-| Dependencies                   | 🟡     | `npm audit` clean; third-party actions pinned; F12                                                         |
-| Authentication & authorization | 🔴     | RLS on both tables with pgTAP tests; no service-role key in the app; no row quotas (F1)                    |
-| Untrusted input                | 🟢     | Validated at every route; no `dangerouslySetInnerHTML`; redirects checked; model prompts use computed data |
-| Browser hardening              | 🟢     | CSP (inline scripts allowed, documented trade-off), nosniff, frame deny; recovery cookies `HttpOnly`       |
-| Errors & data exposure         | 🟢     | Generic errors, no personal data logged; rate limits are per instance, so best-effort (documented)         |
+- 🟢 **Secrets & config:** no keys in code or git history. `.env*` is ignored and `.env.example` is present. Only the publishable Supabase key is `NEXT_PUBLIC_`, and `next.config.ts` rejects a secret key there. The secret key is used only in `lib/supabase/admin.ts` on the server.
+- 🟢 **Dependencies:** `npm audit` reports 0 issues. Third-party actions are pinned to SHAs, and every workflow sets least-privilege `permissions`. Dependabot runs with a 7-day cooldown.
+- 🟢 **Authentication & authorization:**
+  - RLS covers both tables, with row caps and pgTAP tests.
+  - Private pages redirect on the server (`proxy.ts`).
+  - `/api/account` checks the session and Origin before deleting one user.
+  - Unconfirmed accounts count as signed out.
+- 🟢 **Untrusted input:**
+  - Every API body is validated.
+  - The `next` redirect is limited to site paths (`lib/safe-redirect.ts`).
+  - The one `dangerouslySetInnerHTML` is JSON-LD with `<` escaped.
+  - The geocode proxy builds its upstream URL from fixed parts.
+- 🟢 **Browser hardening:** a nonce CSP on pages, `default-src 'none'` on the API, `nosniff`, `X-Frame-Options: DENY` and `frame-ancestors 'none'`. Auth cookies use `@supabase/ssr` options, and external links have `rel="noopener"`.
+- 🟡 **Errors & data exposure:** API errors are generic, and IPs are stored only as keyed hashes. Limits cover sign-in-adjacent and abusable routes, but not the calculation routes (F7).
 
 ## 6. Strengths
 
-- Calculations checked against Swiss Ephemeris reference charts.
-- Gemini use is bounded: on request only, cached, de-duplicated, capped per minute and day, one retry under a deadline.
-- Password recovery uses a separate short-lived session, bound to the form, with identical responses for unknown addresses.
-- Four CI test layers: Vitest, pgTAP, guest and signed-in Playwright.
-- Client bundle doesn't include the ephemeris.
-
-Not findings: faded accent text (the one case left, `ExplainThis.tsx:61`, is a decorative list marker, as noted in #114). Scalability: journal is paginated; in-memory caches and limits are the first thing to move to a shared store if traffic grows, not worth doing now.
-
-For `/readme` (#116): the environment variable table is split in two by a blank line; "What's next" lists shipped features (#23, #16, #24, #46); the CI section says browser and database tests run on pushes to `main` (pull requests only); far too long.
+- **Security in depth for a small app.** A per-request nonce CSP that Playwright checks against a production build, same-origin checks, RLS with row caps, and account deletion done properly.
+- **Logic separated from UI.** `lib/natal/`, `lib/transits/` and the copy modules are pure and tested. Components call `lib/supabase/` for every query.
+- **Real i18n.** Separate `/es` URLs with `hreflang`, all copy in English and Spanish, and e2e tests in both languages.
+- **Resilience.** Rate limits fall back to memory when Upstash fails. Every request has a timeout and a retry state. Supabase outages don't sign people out.
+- **Tooling.** CI runs lint, types, coverage with a threshold, guest and signed-in Playwright, pgTAP, CodeQL and a migration-order check.
 
 ## 7. Proposed plan
 
-1. `fix: cap saved rows per account` — F1
-2. `fix: harden requests and routes` — F4, F7, F8, F11, F12
-3. `fix: retry and confirm dialogs on journal and My data` — F5, F6
-4. `refactor: move Supabase queries into lib` — F3
-5. `refactor: split TransitsView` — F2 (and F13)
-6. `chore: conventions` — F10
-7. `refactor: drop the sample-data fallback` — F9
+1. **Smaller client bundle (F1):** constants first, then `zod/mini` for the client schemas, with before and after sizes in the PR.
+2. **Accessibility coverage (F3):** spec only.
+3. **Reading request hook (F2):** one hook, then one view per commit.
+4. **Split the big views (F4, F5):** move only, after F2 so the moved code is already the short version.
+5. **Tests and a limit (F6, F7):** two test files, then one shared limit.

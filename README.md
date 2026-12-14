@@ -2,11 +2,13 @@
 
 [![CI](https://github.com/josefinaestevez/phase/actions/workflows/ci.yml/badge.svg)](https://github.com/josefinaestevez/phase/actions/workflows/ci.yml)
 
-An astrology-based reflection app (formerly Phase): today's planetary transits against your birth chart, and the full chart, in plain language. For people who are curious about astrology and don't speak its jargon.
+An astrology reflection app (formerly Phase): your birth chart, today's transits, your solar return and how two charts meet, in plain language, in English and Spanish. For people who are curious about astrology and don't speak its jargon.
 
 ## Demo
 
 **Live:** https://phase-sandy.vercel.app/ (an MVP, built to explore the idea end to end).
+
+TODO: retake both screenshots. They show the app as Phase, with the old theme and the AI summary button that was removed in #238.
 
 ![Today's transits: the strongest aspects to a natal chart, each described in plain language](docs/images/transits.png)
 
@@ -15,14 +17,22 @@ An astrology-based reflection app (formerly Phase): today's planetary transits a
 ## What it does
 
 - **Transits** (`/transits`): today's aspects from the moving planets to your natal planets, each with a description and its terms explained.
-- **Birth chart** (`/chart`): an At a glance overview first (the Sun, Moon and Ascendant signs, each with a short hand-written text, the chart ruler, the element and modality balance, and any stellium or hemisphere emphasis, worked out in the browser without AI), then the SVG wheel, planets (each with one line composed from its role, its sign's style and its house's area of life, and a tag for its domicile, exaltation, detriment or fall), lunar nodes, Ascendant and Midheaven, houses in six systems and natal aspects: the key aspects first (up to five, ranked with the same weighting as synastry's key contacts and the birth chart orbs, without the generational ones among Uranus, Neptune and Pluto), each with its written meaning (“In your chart, …”), then any aspect patterns (T-square, grand trine, grand cross) with the planets and the element or modality they share, then every aspect, its meaning behind “What this can mean”. A solar return's own chart gets the same, framed for the year (“This year, …”), no AI.
+- **Birth chart** (`/chart`): an At a glance overview first: the Sun, Moon and Ascendant signs with a short text for each, the chart ruler, the element and modality balance, and any stellium or hemisphere emphasis. Then the SVG wheel; the planets, each with one line from its role, sign and house and a tag for its dignity; the lunar nodes, Ascendant and Midheaven; houses in six systems; and the aspects: up to five key aspects with what each can mean, any aspect patterns (T-square, grand trine, grand cross), then every aspect.
 - **What this means**: every section opens an explanation built from the glossary: what it is, how to read it and why it matters.
-- **Solar return** (`/solar-return`): the chart for the exact moment the Sun returns to its natal longitude in a year you pick, cast for the birthplace or another place, read against the birth chart first (a bi-wheel, the year's focus, where the return's angles and planets fall in the birth houses, and its aspects to the birth planets, each with what it can mean, the year's planet first: “Between this year's Saturn and your Venus, …”, from the same shared texts as synastry in `lib/interpretations/`), then its own wheel, planets, houses and aspects. Signed-in readers can save a return to the journal (each year and place is its own entry, dated by its return moment, so a future year sorts first), and are asked before leaving one unsaved.
-- **Synastry** (`/synastry`): two birth charts compared, for saved people or details typed in. The key contacts first (up to five, ranked by the planets involved, the aspect and how tight it is, leaving out contacts between the outer planets that a generation shares), then one bi-wheel (the first person inside), the aspects between the two charts grouped by theme (attraction, communication, support, friction), tightest first, and each person's planets in the other's houses, with what each brings there, the focus and bond houses marked, and any planets on the other person's Ascendant or Midheaven (which also count toward the key contacts), each person's element and modality balance next to the two together, then the composite chart, the relationship as one chart: a wheel with each planet at the near midpoint of its two positions, their signs and what each planet brings, the aspects within it, and houses only when both birth times are known (built in the browser from the two charts, so saved comparisons get it too). Each aspect has a short written meaning, no AI: a text written for the two people for the pairs among the Sun, Moon, Mercury, Venus and Mars, and a shared one for every other pair (`lib/interpretations/`), shown under the key contacts and behind “What this can mean” in the theme lists and the composite. Nothing is stored unless a signed-in reader saves the comparison to the journal, which keeps both names and both charts, not the places.
+- **Solar return** (`/solar-return`): the chart for the moment the Sun returns to its natal longitude in a year you pick, cast for the birthplace or another place. It is read against the birth chart first: a bi-wheel, the year at a glance, where the return's angles and planets fall in the birth houses, and its aspects to the birth planets, each with what it can mean. Then comes its own wheel, planets, houses and aspects, framed for the year. Signed-in readers can save each year and place to the journal.
+- **Synastry** (`/synastry`): two birth charts compared, for saved people or details typed in. It shows:
+  - up to five key contacts, ranked by the planets, the aspect and how tight it is (leaving out the outer-planet contacts a generation shares)
+  - a bi-wheel, and the aspects between the two charts grouped by theme (attraction, communication, support, friction)
+  - each person's planets in the other's houses and on the other's Ascendant or Midheaven
+  - each person's element and modality balance
+  - the composite chart, the relationship as one chart
+
+  Each aspect has a short written meaning (`lib/interpretations/`). Nothing is stored unless a signed-in reader saves the comparison, which keeps both names and charts but not the places.
+
 - **A question for today**: a curated reflection question (English and Spanish, no AI) chosen from your strongest transit; not shown on someone else's reading.
 - **Glossary** (`/glossary`) and **feedback** form (`/feedback`).
 - **Optional accounts**: save birth details for yourself and others, keep transit readings, solar returns and synastries in **My journal** (`/journal`), and see, edit or delete what's stored in **My data** (`/my-data`), where **Delete my account** also closes the account itself (`DELETE /api/account`, which deletes the Supabase Auth user with the secret key; their rows go with it by `on delete cascade`). Opening either signed out leads to a sign-in page (`/sign-in`) that comes back to the page after signing in.
-- English and Spanish. The public pages have a Spanish address under `/es` (`/es/chart`, `/es/glossary`, …) with `hreflang` links between the two; the signed-in pages keep one address and follow the saved choice. Everything except accounts and feedback works with no environment variables. There is no AI text: every reading is written from rules and hand-written copy (the Gemini summaries were removed in #234; the last version is commit `be4beb0`).
+- English and Spanish. The public pages have a Spanish address under `/es` (`/es/chart`, `/es/glossary`, …) with `hreflang` links between the two; the signed-in pages keep one address and follow the saved choice. Everything except accounts and feedback works with no environment variables. There is no AI text (see [Technical decisions](#technical-decisions)).
 
 Transits are meant for reflection, not prediction.
 
@@ -32,13 +42,14 @@ Transits are meant for reflection, not prediction.
 - Tailwind CSS 4
 - [astronomy-engine](https://github.com/cosinekitty/astronomy-engine) for positions, `geo-tz` for birthplace time zones, Open-Meteo geocoding (GeoNames) for place search
 - Supabase (auth and Postgres with row-level security), optional
+- Upstash Redis for rate limits shared across instances, optional
 - Resend for feedback email, optional
 - Zod for validation; Vitest, Playwright and pgTAP for tests
 - Hosted on Vercel
 
 ## Built with my libraries
 
-- [`@josefinaestevez/ui`](https://github.com/josefinaestevez/ui): the `arcana` theme (its colour tokens redeclared in `app/globals.css` for this app's night, bone and tide palette, with Newsreader as the display serif) and shared components (header, footer and language switcher, buttons, cards, dialogs, fields, disclosures, 404), shared with Veyra.
+- [`@josefinaestevez/ui`](https://github.com/josefinaestevez/ui): the `arcana` theme (its colour tokens redeclared in `app/globals.css` for this app's night, bone and tide palette, with Newsreader as the display serif) and shared components (header, footer and language switcher, buttons, cards, dialogs, fields, disclosures, spinner, 404), shared with Veyra.
 
 ## Getting started
 
@@ -88,17 +99,18 @@ The migrations in [`supabase/migrations/`](supabase/migrations/) create the read
 
 ## Scripts and checks
 
-| Command                 | What it does                                                   |
-| ----------------------- | -------------------------------------------------------------- |
-| `npm run lint`          | ESLint                                                         |
-| `npm run format:check`  | Prettier (`npm run format` fixes)                              |
-| `npm run typecheck`     | `tsc --noEmit`                                                 |
-| `npm test`              | Vitest: pure logic in `lib/`, API routes                       |
-| `npm run test:coverage` | Same, failing if `lib/` line coverage drops below 85%          |
-| `npm run test:e2e`      | Playwright guest flows in English and Spanish, with axe checks |
-| `npm run test:e2e:auth` | Playwright signed-in flows, checking the database as well      |
-| `npm run test:db`       | pgTAP: row-level security, constraints and functions           |
-| `npm run build`         | Production build                                               |
+| Command                 | What it does                                                            |
+| ----------------------- | ----------------------------------------------------------------------- |
+| `npm run lint`          | ESLint                                                                  |
+| `npm run format:check`  | Prettier (`npm run format` fixes)                                       |
+| `npm run typecheck`     | `tsc --noEmit`                                                          |
+| `npm test`              | Vitest: pure logic in `lib/`, API routes                                |
+| `npm run test:coverage` | Same, failing if `lib/` line coverage drops below 85%                   |
+| `npm run test:e2e`      | Playwright guest flows in English and Spanish, with axe checks          |
+| `npm run test:e2e:csp`  | The CSP spec against a production build (`next dev` relaxes the policy) |
+| `npm run test:e2e:auth` | Playwright signed-in flows, checking the database as well               |
+| `npm run test:db`       | pgTAP: row-level security, constraints and functions                    |
+| `npm run build`         | Production build                                                        |
 
 Before the browser tests, once per Playwright version: `npx playwright install --only-shell chromium`. The guest tests need no accounts or keys, and stub place search and email.
 
@@ -110,7 +122,7 @@ npm run supabase:start   # for test:e2e:auth
 supabase stop            # when done
 ```
 
-[CI](.github/workflows/ci.yml) runs lint, format check, type check, coverage and build on pull requests and on pushes to `main` (except documentation-only pushes). The database and browser tests run on pull requests; browser tests skip drafts. A [weekly job](.github/workflows/links.yml) checks the Markdown links.
+[CI](.github/workflows/ci.yml) runs lint, format check, type check, coverage and build on pull requests and on pushes to `main` (except documentation-only pushes). The database and browser tests run on pull requests; browser tests skip drafts. A [weekly job](.github/workflows/links.yml) checks the Markdown links, and [`project-status.yml`](.github/workflows/project-status.yml) moves an issue to In progress on the project board when it's assigned or a PR that closes it opens.
 
 ### Database migrations
 
@@ -150,6 +162,8 @@ docs/                runbooks, audit reports (codebase-audit.md, seo-audit.md) a
 **Spanish has its own addresses, from the same pages.** `proxy.ts` serves `/es/chart` from the `/chart` route and passes the language on in a request header, so there's no `[lang]` folder and the readings pages keep one shared layout. Links go through `localizedHref` (`lib/localized-href.ts`), and each public page names its address in both languages (`hreflang`, sitemap) with English as the default. A visitor who saved Spanish, or whose browser asks for it first, is sent from an English address to the Spanish one; crawlers send neither, so they see English and find Spanish through the links. Opening a Spanish address, or an old `?lang=` link (which moves permanently to the `/es` address), saves that language, so pages with one address, sign-out and the 404 follow it. The trade-off: the router sees the two addresses as one route, so the language switcher replaces the history entry and refreshes the layouts, and Back or Forward to an address whose language isn't the one on screen reloads it.
 
 **Private pages redirect on the server, the rest stay put.** `proxy.ts` asks Supabase Auth about the session only for the pages in `lib/private-pages.ts` (the journal and My data) and the sign-in page: a signed-out visitor gets a 307 to `/sign-in?next=…`, a signed-in one on the sign-in page goes on to `next`, and `next` is only followed when it is a path on the site. When Auth can't answer (offline, 5xx, rate limited), the page loads and decides, so an outage doesn't send signed-in readers to sign in. Saving on a public page keeps the sign-in window, so the reader stays where they are. Same as Veyra's. An account whose email isn't confirmed counts as signed out (`sessionState()`), as a backstop: the guard is the **Confirm email** setting itself, since with it off Supabase marks new accounts confirmed at sign-up, and row-level security checks only `auth.uid()`.
+
+**The readings are written from rules, not generated.** Every text, from the Big Three to the synastry meanings, is hand-written copy put together from the chart (`lib/interpretations/`, `lib/big-three.ts`, `lib/glossary.ts`). The Gemini summaries were removed in #238 once the readings explained themselves, because they had become the costly part: timeouts and quota caps, a data disclosure, stubs in every browser test, and text that could drift from the voice. The trade-off: no free-form summary of a whole chart. The last AI version is commit `be4beb0`.
 
 **Birth data is kept only when asked.** Guests' details stay in memory: not in the URL or browser storage, so a reload clears them. A saved reading stores positions and a short fingerprint of the birth details, not the details. The trade-off: positions still reveal the birth date, so **Delete my data** removes readings too.
 
