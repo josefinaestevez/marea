@@ -116,7 +116,7 @@ export const solarReturnCopy = {
       /** "Saturn in the 4th house, 0.2° from the IC: structure, commitment and responsibility." */
       angularText: (planet: string, house: string, role: string, near?: { angle: string; orb: string }) =>
         `${planet} in the ${house} house${near ? `, ${near.orb}° from the ${near.angle}` : ""}: ${role}.`,
-      angularNote: `Planets in the 1st, 4th, 7th or 10th house, or within ${ANGULAR_ORB}° of an angle, are read as the year's loudest.`,
+      angularNote: `A planet counts as on an angle up to ${ANGULAR_ORB}° away, even from the house before it.`,
       noAngular: "No planet sits in the 1st, 4th, 7th or 10th house or close to an angle this year.",
       houses: "Where the year leans",
       sunHouse: (house: string, theme: string) => `Sun in the ${house} house: the year's focus, on ${theme}.`,
@@ -234,7 +234,7 @@ export const solarReturnCopy = {
       } satisfies Record<ReturnAngle, string>,
       angularText: (planet: string, house: string, role: string, near?: { angle: string; orb: string }) =>
         `${planet} en la casa ${house}${near ? `, a ${near.orb}° del ${near.angle}` : ""}: ${role}.`,
-      angularNote: `Los planetas en las casas 1.ª, 4.ª, 7.ª o 10.ª, o a menos de ${ANGULAR_ORB}° de un ángulo, se leen como los que más se hacen notar en el año.`,
+      angularNote: `Un planeta cuenta como sobre un ángulo hasta a ${ANGULAR_ORB}°, aunque esté en la casa anterior.`,
       noAngular: "Este año ningún planeta está en las casas 1.ª, 4.ª, 7.ª o 10.ª ni cerca de un ángulo.",
       houses: "Hacia dónde se inclina el año",
       sunHouse: (house: string, theme: string) => `Sol en la casa ${house}: el foco del año, en ${theme}.`,

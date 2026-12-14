@@ -18,6 +18,7 @@ for (const example of [
     moon: "Moon in the 12th house: the year's emotional focus, on rest, solitude and the hidden.",
     balance: "The year's elements and modalities",
     placement: /^This year's Sun in Gemini in the 4th house: /,
+    placementNoTime: /^This year's Sun in Gemini: /,
     needsBirthTime: "Without a birth time the return moment may be off by up to half a day",
   },
   {
@@ -34,6 +35,7 @@ for (const example of [
     moon: "Luna en la casa 12.ª: el foco emocional del año, en descanso, soledad y lo que permanece oculto.",
     balance: "Elementos y modalidades del año",
     placement: /^Sol del año en Géminis en la casa 4\.ª: /,
+    placementNoTime: /^Sol del año en Géminis: /,
     needsBirthTime: "Sin hora de nacimiento, el momento del retorno puede desviarse hasta medio día",
   },
 ] as const) {
@@ -71,6 +73,8 @@ for (const example of [
       await expect(panel.getByRole("heading", { name: example.balance })).toBeVisible();
       await expect(panel.getByRole("link", { name: new RegExp(`^${example.rulerLink}`) })).toHaveCount(0);
       await expect(panel.getByRole("link", { name: new RegExp(`^${example.angularLink}`) })).toHaveCount(0);
+      // Nor are the houses in the planets' lines below.
+      await expect(page.getByText(example.placementNoTime)).toBeVisible();
     });
 
     test("isn't shown against the birth chart", async ({ page }) => {

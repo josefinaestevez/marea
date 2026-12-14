@@ -448,7 +448,12 @@ export function Planets({
               <p className="mt-1 font-sans text-xs leading-relaxed text-arcana-muted">
                 {placements ? (
                   placementLine(
-                    { planet: planet.planet, sign: position.sign, house: planet.house },
+                    {
+                      planet: planet.planet,
+                      sign: position.sign,
+                      // A solar return without a birth time may be half a day off, so its houses aren't read.
+                      house: placements === "year" && !chart.birthTimeKnown ? undefined : planet.house,
+                    },
                     language,
                     forSelf,
                     placements === "year"

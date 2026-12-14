@@ -310,7 +310,8 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
       name: "Dignity",
       definition: "How a planet’s nature fits the sign it’s in: domicile, exaltation, detriment or fall.",
       why: "It’s a traditional way to read how a planet works in a sign, not a verdict: in its domicile or exaltation it acts in a familiar style; in detriment or fall it works in a less familiar one, often with more effort and more to learn. Phase uses the traditional table and notes the modern rulers of Scorpio (Pluto), Aquarius (Uranus) and Pisces (Neptune).",
-      where: "In your birth chart’s list of planets, as a small tag next to a planet in one of these signs.",
+      where:
+        "In the list of planets of your birth chart and of your solar return, as a small tag next to a planet in one of these signs.",
     },
     es: {
       name: "Dignidad",
@@ -318,7 +319,7 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
         "Cómo encaja la naturaleza de un planeta con el signo en el que está: domicilio, exaltación, exilio o caída.",
       why: "Es una forma tradicional de leer cómo actúa un planeta en un signo, no un veredicto: en su domicilio o en exaltación actúa con un estilo que le resulta propio; en exilio o en caída, con uno menos habitual, a menudo con más esfuerzo y más aprendizaje. Phase usa la tabla tradicional e indica los regentes modernos de Escorpio (Plutón), Acuario (Urano) y Piscis (Neptuno).",
       where:
-        "En la lista de planetas de tu carta natal, como una pequeña etiqueta junto al planeta que esté en uno de esos signos.",
+        "En la lista de planetas de tu carta natal y de tu revolución solar, como una pequeña etiqueta junto al planeta que esté en uno de esos signos.",
     },
   },
 
@@ -885,14 +886,14 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
       definition: "The planet that rules the sign on your Ascendant, read as a guide to the whole chart.",
       why: "Its sign and house show where much of your energy goes. Phase uses the traditional rulers and notes the modern co-ruler for Scorpio (Pluto), Aquarius (Uranus) and Pisces (Neptune).",
       where:
-        "In your birth chart’s “At a glance”, with its sign and house, and as the ruler of the year in your solar return; it needs a birth time.",
+        "In your birth chart’s “At a glance”, with its sign and house, and as the ruler of the year in your solar return; it needs a birth time, and in the solar return a place for the return.",
     },
     es: {
       name: "Regente de la carta",
       definition: "El planeta que rige el signo de tu Ascendente, que se lee como guía de toda la carta.",
       why: "Su signo y su casa muestran hacia dónde va buena parte de tu energía. Phase usa los regentes tradicionales e indica el corregente moderno de Escorpio (Plutón), Acuario (Urano) y Piscis (Neptuno).",
       where:
-        "En «De un vistazo», dentro de tu carta natal, con su signo y su casa, y como regente del año en tu revolución solar. Requiere una hora de nacimiento.",
+        "En «De un vistazo», dentro de tu carta natal, con su signo y su casa, y como regente del año en tu revolución solar. Requiere una hora de nacimiento y, en la revolución solar, un lugar para la revolución.",
     },
   },
   stellium: {
@@ -932,15 +933,13 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
     group: "points",
     en: {
       name: "Angular",
-      definition:
-        "Said of a planet in the 1st, 4th, 7th or 10th house, which start at the four angles, or right on an angle.",
+      definition: "Said of a planet in the 1st, 4th, 7th or 10th house, or within a few degrees of an angle.",
       why: "Angular planets are read as the most visible and active in a chart. In a solar return they are often the first thing looked at for the tone of the year.",
       where: "In your solar return’s “The year at a glance”; it needs a birth time and a place for the return.",
     },
     es: {
       name: "Angular",
-      definition:
-        "Se dice de un planeta en la casa 1.ª, 4.ª, 7.ª o 10.ª, que empiezan en los cuatro ángulos, o justo sobre un ángulo.",
+      definition: "Se dice de un planeta en la casa 1.ª, 4.ª, 7.ª o 10.ª, o a pocos grados de un ángulo.",
       why: "Los planetas angulares se leen como los más visibles y activos de una carta. En la revolución solar suelen ser lo primero que se mira para captar el tono del año.",
       where:
         "En «El año de un vistazo», dentro de tu revolución solar. Requiere una hora de nacimiento y un lugar para la revolución.",
