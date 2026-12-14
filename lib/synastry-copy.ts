@@ -22,7 +22,7 @@ export const synastryCopy = {
     intro:
       "Here it shows where things may flow, where they may rub and what the two might talk about: dynamics to explore, never a verdict on the relationship.",
     privacy:
-      "The birth details are used only to calculate this comparison. Nothing is saved unless you save it to your journal, and nothing is shared with the other person. Only if you ask for a plain-words summary are both charts (not names or places) sent to Google Gemini to write it.",
+      "The birth details are used only to calculate this comparison. Nothing is saved unless you save it to your journal, and nothing is shared with the other person.",
     person: (index: number) => (index === 0 ? "First person" : "Second person"),
     fallbackName: (index: number) => (index === 0 ? "Person 1" : "Person 2"),
     whose: "Whose chart?",
@@ -99,14 +99,6 @@ export const synastryCopy = {
     // Without a time the time is what's missing (the forms always send a place's coordinates); with one, the place.
     noHouses: (name: string, timeKnown: boolean) =>
       timeKnown ? `${name}’s houses need a birthplace.` : `${name}’s houses need a birth time.`,
-    summary: {
-      button: "Describe these two charts in plain words",
-      unavailable: "Couldn't put this connection into words right now. Try again in a minute.",
-      title: "This connection in plain words",
-      loading: "Putting this connection into words…",
-      disclaimer:
-        "Written by an AI, inspired by the two birth charts. A prompt for reflection, not a verdict on the relationship.",
-    },
   },
   es: {
     title: "Sinastría",
@@ -114,7 +106,7 @@ export const synastryCopy = {
     intro:
       "Aquí muestra dónde puede fluir, dónde puede haber roces y de qué podrían hablar las dos personas: dinámicas que explorar, nunca un veredicto sobre la relación.",
     privacy:
-      "Los datos de nacimiento solo se usan para calcular esta comparación. No se guarda nada salvo que la guardes en tu diario, y nada se comparte con la otra persona. Solo si pides un resumen en palabras sencillas se envían las dos cartas (sin nombres ni lugares) a Google Gemini para escribirlo.",
+      "Los datos de nacimiento solo se usan para calcular esta comparación. No se guarda nada salvo que la guardes en tu diario, y nada se comparte con la otra persona.",
     person: (index: number) => (index === 0 ? "Primera persona" : "Segunda persona"),
     fallbackName: (index: number) => (index === 0 ? "Persona 1" : "Persona 2"),
     whose: "¿De quién es la carta?",
@@ -189,13 +181,5 @@ export const synastryCopy = {
       timeKnown
         ? `Las casas de ${name} necesitan un lugar de nacimiento.`
         : `Las casas de ${name} necesitan una hora de nacimiento.`,
-    summary: {
-      button: "Describir estas dos cartas en palabras sencillas",
-      unavailable: "No hemos podido poner este vínculo en palabras. Inténtalo de nuevo en un minuto.",
-      title: "Este vínculo en palabras sencillas",
-      loading: "Poniendo este vínculo en palabras…",
-      disclaimer:
-        "Escrito por una IA, inspirado en las dos cartas natales. Una invitación a reflexionar, no un veredicto sobre la relación.",
-    },
   },
 } as const satisfies Record<Language, unknown>;

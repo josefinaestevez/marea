@@ -2,7 +2,7 @@
  * The composite chart (#201): the relationship read as one chart, from the midpoints of two people's
  * positions. Built from the two charts as shown (lib/natal/view.ts), so it follows the reader's
  * settings and saved comparisons get it too. Dependency-free (no astronomy-engine), so it runs in the
- * browser and on the server (the summary prompt).
+ * browser.
  *
  * - Each planet sits at the near midpoint of its two positions: halfway along the shorter arc between
  *   them, so 350° and 10° meet at 0°, not 180°.

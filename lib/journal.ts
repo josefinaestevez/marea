@@ -1,10 +1,7 @@
 import { z } from "@/lib/zod";
-import { explanationsSchema, readingExplanations, type Explanations } from "@/lib/explanations";
-import { DEFAULT_SETTINGS } from "@/lib/natal/view";
-import { summaryResponseSchema } from "@/lib/schemas";
 import { ZODIAC_SIGNS } from "@/lib/zodiac";
 import type { SolarReturn } from "@/lib/solar-return";
-import type { BirthData, ChartSettings, SynastryReading, TransitResult } from "@/types";
+import type { BirthData, SynastryReading, TransitResult } from "@/types";
 import { randomUuid, uuidFromText } from "./uuid";
 
 const planet = z.enum(["Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto"]);
@@ -31,19 +28,7 @@ const transit = z.object({
 
 export const readingDateSchema = z.iso.datetime({ offset: true });
 
-/** A plain-words summary kept with a saved reading, in the language it was asked in. */
-const savedSummarySchema = z.object({
-  language: z.enum(["en", "es"]),
-  data: summaryResponseSchema,
-});
-
 const houseSystem = z.enum(["placidus", "koch", "whole-sign", "equal", "porphyry", "regiomontanus"]);
-/** A summary of a chart, with the settings and wording it was written for. */
-const chartSettingsSummarySchema = savedSummarySchema.extend({
-  houseSystem,
-  nodeType: z.enum(["true", "mean"]),
-  forSelf: z.boolean(),
-});
 
 export const readingSnapshotSchema = z.object({
   version: z.literal(1),
@@ -55,12 +40,6 @@ export const readingSnapshotSchema = z.object({
     .string()
     .regex(/^[0-9a-f]{14}$/)
     .optional(),
-  summary: savedSummarySchema.optional(),
-  /**
-   * "Explain this" paragraphs the reader opened before (or after) saving, per section and language
-   * (#23). Absent in older readings; a malformed value is dropped rather than losing the reading.
-   */
-  explanations: explanationsSchema.optional().catch(undefined),
 });
 
 export type ReadingSnapshot = z.infer<typeof readingSnapshotSchema>;
@@ -119,12 +98,6 @@ export const solarReturnSnapshotSchema = z.object({
     .regex(/^[0-9a-f]{14}$/)
     .optional(),
   chart: returnChart,
-  /**
-   * The summary the reader asked for, shown as it was saved; reopening never calls Gemini. The chart
-   * settings and wording it was written for tell whether the return page can show it again; absent
-   * in older entries.
-   */
-  summary: chartSettingsSummarySchema.partial({ houseSystem: true, nodeType: true, forSelf: true }).optional(),
 });
 
 export type SolarReturnSnapshot = z.infer<typeof solarReturnSnapshotSchema>;
@@ -156,8 +129,6 @@ export const synastrySnapshotSchema = z.object({
       })
     )
     .max(100),
-  /** The summary the reader asked for, with the house system and wording it was written for. */
-  summary: savedSummarySchema.extend({ houseSystem, forSelf: z.boolean() }).optional(),
 });
 
 export type SynastrySnapshot = z.infer<typeof synastrySnapshotSchema>;
@@ -165,11 +136,10 @@ export type SynastrySnapshot = z.infer<typeof synastrySnapshotSchema>;
 /** What a journal row can hold. */
 export type SavedSnapshot = ReadingSnapshot | SolarReturnSnapshot | SynastrySnapshot;
 
-/** The snapshot of a synastry as shown: the names, the charts and any summary, no raw birth details. */
+/** The snapshot of a synastry as shown: the names and the charts, no raw birth details. */
 export function synastrySnapshot(
   reading: SynastryReading,
-  people: [{ name: string; birthData: BirthData }, { name: string; birthData: BirthData }],
-  summary?: SynastrySnapshot["summary"]
+  people: [{ name: string; birthData: BirthData }, { name: string; birthData: BirthData }]
 ): SynastrySnapshot {
   return {
     version: 1,
@@ -179,7 +149,6 @@ export function synastrySnapshot(
     a: reading.a,
     b: reading.b,
     aspects: reading.aspects,
-    ...(summary && { summary }),
   };
 }
 
@@ -204,34 +173,11 @@ export function solarReturnId(
   );
 }
 
-/**
- * The saved summary, if it was written for what is on screen: this language, these chart settings and
- * this wording. Solar returns saved before those were recorded count as the default settings, either
- * wording.
- */
-export function summaryFor(
-  summary: SolarReturnSnapshot["summary"],
-  shown: ChartSettings & { language: "en" | "es"; forSelf: boolean }
-) {
-  if (!summary || summary.language !== shown.language) return undefined;
-  if ((summary.houseSystem ?? DEFAULT_SETTINGS.houseSystem) !== shown.houseSystem) return undefined;
-  if ((summary.nodeType ?? DEFAULT_SETTINGS.nodeType) !== shown.nodeType) return undefined;
-  return (summary.forSelf ?? shown.forSelf) === shown.forSelf ? summary.data : undefined;
-}
-
-/** A saved person's birth chart summary (phase_profiles.chart_summary), tied to the details it describes. */
-export const savedChartSummarySchema = chartSettingsSummarySchema.extend({
-  detailsKey: z.string().regex(/^[0-9a-f]{14}$/),
-});
-
-export type SavedChartSummary = z.infer<typeof savedChartSummarySchema>;
-
 /** The snapshot of a solar return as shown: with no raw birth details, like a transit reading's. */
 export function solarReturnSnapshot(
   solarReturn: SolarReturn,
   birthData: BirthData,
-  placeName: string | null,
-  summary?: SolarReturnSnapshot["summary"]
+  placeName: string | null
 ): SolarReturnSnapshot {
   return {
     version: 1,
@@ -243,7 +189,6 @@ export function solarReturnSnapshot(
     placeName,
     detailsKey: birthDetailsKey(birthData),
     chart: solarReturn.chart,
-    ...(summary && { summary }),
   };
 }
 
@@ -286,21 +231,13 @@ export function birthDetailsKey(data: Pick<BirthData, "birthDate" | "birthTime" 
  * Only save what was displayed, with no raw birth details: whether a birth time
  * was known, and a fingerprint of the details (birthDetailsKey) to recognise them later.
  */
-export function readingSnapshot(
-  result: TransitResult,
-  birthData: BirthData,
-  summary?: ReadingSnapshot["summary"],
-  explanations: Explanations = {}
-): ReadingSnapshot {
-  const opened = readingExplanations(explanations, result.transits);
+export function readingSnapshot(result: TransitResult, birthData: BirthData): ReadingSnapshot {
   return {
     version: 1,
     transits: result.transits,
     natalPositions: result.natalPositions,
     birthTimeKnown: Boolean(birthData.birthTime),
     detailsKey: birthDetailsKey(birthData),
-    ...(summary && { summary }),
-    ...(opened && { explanations: opened }),
   };
 }
 

@@ -57,11 +57,10 @@ const openOnly = (page: ReadingsView): Record<ReadingsView, boolean> => ({
 });
 
 /**
- * `summaryEnabled` is decided on the server, so no summary is requested when Gemini is off.
  * The view comes from the path: /transits, /chart or /solar-return. These pages share this component through
  * their layout, so moving between them keeps the results on screen.
  */
-export default function TransitsView({ summaryEnabled }: { summaryEnabled: boolean }) {
+export default function TransitsView() {
   const user = useAuthUser();
   const id = user === undefined ? undefined : (user?.id ?? null);
   const [session, setSession] = useState<{ id: string | null | undefined; generation: number }>({ id, generation: 0 });
@@ -72,14 +71,14 @@ export default function TransitsView({ summaryEnabled }: { summaryEnabled: boole
     const wasSignedIn = typeof session.id === "string";
     setSession({ id, generation: wasSignedIn ? session.generation + 1 : session.generation });
   }
-  return <Readings key={session.generation} summaryEnabled={summaryEnabled} />;
+  return <Readings key={session.generation} />;
 }
 
 /**
  * Composes the readings pages: the birth form, then the results. Each concern has its own hook in
  * components/readings/; this component decides what happens on submit, reset and switching person.
  */
-function Readings({ summaryEnabled }: { summaryEnabled: boolean }) {
+function Readings() {
   // The same view at either language's address: /chart and /es/chart.
   const pathname = pathWithoutLanguage(usePathname());
   // Written out, not through pageOf: the React Compiler can't tell a call's result from shared state.
@@ -120,7 +119,6 @@ function Readings({ summaryEnabled }: { summaryEnabled: boolean }) {
 
   const transits = useTransits({
     owner,
-    language,
     submission,
     onLoaded: () => setPageState("results"),
     // Chart already shown: keep it, and let the transits view offer to change the details.
@@ -169,18 +167,15 @@ function Readings({ summaryEnabled }: { summaryEnabled: boolean }) {
   );
 
   const snapshot = useMemo(
-    () =>
-      user && result && submittedData && !savedToday
-        ? readingSnapshot(result, submittedData, transits.shownSummary, transits.explanations)
-        : null,
-    [user, result, submittedData, savedToday, transits.shownSummary, transits.explanations]
+    () => (user && result && submittedData && !savedToday ? readingSnapshot(result, submittedData) : null),
+    [user, result, submittedData, savedToday]
   );
   // The solar return on screen, for the Save button; its snapshot is what the journal keeps.
   const [shownReturn, setShownReturn] = useState<ShownReturn | null>(null);
   const returnSnapshot = useMemo(
     () =>
       shownReturn && submittedData
-        ? solarReturnSnapshot(shownReturn.solarReturn, submittedData, shownReturn.placeName, shownReturn.summary)
+        ? solarReturnSnapshot(shownReturn.solarReturn, submittedData, shownReturn.placeName)
         : null,
     [shownReturn, submittedData]
   );
@@ -237,15 +232,7 @@ function Readings({ summaryEnabled }: { summaryEnabled: boolean }) {
             submittedProfile,
             resultProfile,
             chartSettings,
-            transits:
-              unsavedKind === "transits" && result
-                ? {
-                    result,
-                    summaries: transits.summaries,
-                    explanations: transits.explanations,
-                    saveAttempt: transits.saveAttempt,
-                  }
-                : undefined,
+            transits: unsavedKind === "transits" && result ? { result, saveAttempt: transits.saveAttempt } : undefined,
           }
         : null,
     [
@@ -258,8 +245,6 @@ function Readings({ summaryEnabled }: { summaryEnabled: boolean }) {
       resultProfile,
       chartSettings,
       result,
-      transits.summaries,
-      transits.explanations,
       transits.saveAttempt,
     ]
   );
@@ -283,7 +268,7 @@ function Readings({ summaryEnabled }: { summaryEnabled: boolean }) {
     },
   });
 
-  // Each view's content (and its Gemini summary) loads the first time it's shown, then stays mounted.
+  // Each view's content loads the first time it's shown, then stays mounted.
   const [opened, setOpened] = useState<Record<ReadingsView, boolean>>(() => openOnly(view));
   if (!opened[view]) setOpened({ ...opened, [view]: true });
 
@@ -445,10 +430,6 @@ function Readings({ summaryEnabled }: { summaryEnabled: boolean }) {
   // "Your"/"my" for the reader's own details, neutral for someone else's.
   const resultsForSelf = ownResults(Boolean(user), linkedPerson, submittedForSelf);
   const resultsText = personLanguage(base, resultsForSelf);
-  // Paragraphs are asked for only on live results: today's saved reading shows the ones it was saved
-  // with, as it does its summary.
-  const explainLive = summaryEnabled && Boolean(result) && !savedToday;
-  const explainBody = useMemo(() => (explainLive ? submittedData : null), [explainLive, submittedData]);
 
   // Results calculated without a birth time explain what that changes and offer to add one (#19).
   const birthTimeMissing = Boolean(submittedData) && !submittedData?.birthTime;
@@ -505,7 +486,6 @@ function Readings({ summaryEnabled }: { summaryEnabled: boolean }) {
                   {result && opened.transits && user && snapshot && (
                     <SaveReading
                       noteTarget={view === "transits" ? noteTarget : null}
-                      summaryEnabled={summaryEnabled}
                       ref={saveReading}
                       onSavedChange={setReadingSaved}
                       onFullChange={setJournalFull}
@@ -537,7 +517,6 @@ function Readings({ summaryEnabled }: { summaryEnabled: boolean }) {
                       onFullChange={setJournalFull}
                       owner={user.id}
                       snapshot={returnSnapshot}
-                      summaryEnabled={summaryEnabled}
                       profileId={linkedProfile}
                       disabled={details.status === "saving"}
                       noteTarget={view === "solar-return" ? noteTarget : null}
@@ -680,12 +659,9 @@ function Readings({ summaryEnabled }: { summaryEnabled: boolean }) {
                     ))}
                   {result && (
                     <TransitsResults
-                      transits={transits}
                       result={result}
                       birthData={submittedData}
-                      summaryEnabled={summaryEnabled}
-                      opened={opened.transits}
-                      explainBody={explainBody}
+                      savedToday={Boolean(savedToday)}
                       timeNoticeShown={birthTimeMissing}
                       onOpenChart={() =>
                         leave.afterConfirm(() => {
@@ -702,11 +678,7 @@ function Readings({ summaryEnabled }: { summaryEnabled: boolean }) {
                 <div hidden={view !== "chart"}>
                   {opened.chart && (
                     <NatalChartView
-                      owner={owner}
-                      personId={linkedProfile}
-                      peopleKnown={peopleKnown}
                       birthData={submittedData}
-                      summaryEnabled={summaryEnabled}
                       settings={chartSettings}
                       onSettingsChange={setChartSettings}
                     />
@@ -718,7 +690,6 @@ function Readings({ summaryEnabled }: { summaryEnabled: boolean }) {
                     <SolarReturnView
                       owner={owner}
                       birthData={submittedData}
-                      summaryEnabled={summaryEnabled}
                       settings={chartSettings}
                       onSettingsChange={setChartSettings}
                       onResult={setShownReturn}

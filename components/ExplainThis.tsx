@@ -1,6 +1,6 @@
 "use client";
 
-import { useContext, type ReactNode } from "react";
+import { useContext } from "react";
 import { cn } from "@josefinaestevez/ui";
 import GlossaryLink from "@/components/GlossaryLink";
 import { ForSelfContext } from "@/components/ForSelf";
@@ -12,23 +12,15 @@ import { explain, type ExplainSection, type RichText } from "@/lib/explain";
  * "Explain this" for one section of a reading (#23): a disclosure with static text on what the section
  * is, how to read it and why it matters, linked to the glossary. Worded for whoever the nearest
  * ForSelfContext says the reading is for.
- *
- * `children` render below the static text, inside the same panel, and `onToggle` reports each open
- * and close; ExplainSection uses them to load the personalised paragraph the first time the reader
- * opens the section. The panel stays mounted while closed, so anything loaded into it is kept.
  */
 export default function ExplainThis({
   section,
   context,
-  onToggle,
-  children,
   className,
 }: {
   section: ExplainSection;
   /** Names the section for screen readers, e.g. the transit or planet, so each toggle is distinct. */
   context: string;
-  onToggle?: (open: boolean) => void;
-  children?: ReactNode;
   className?: string;
 }) {
   const { language } = useLanguage();
@@ -37,7 +29,7 @@ export default function ExplainThis({
   const explanation = explain(section, { language, forSelf });
 
   return (
-    <details className={cn("group", className)} onToggle={(event) => onToggle?.(event.currentTarget.open)}>
+    <details className={cn("group", className)}>
       <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-sm font-sans text-sm text-arcana-accent hover:text-arcana-parchment focus-ring [&::-webkit-details-marker]:hidden">
         <span
           aria-hidden
@@ -75,7 +67,6 @@ export default function ExplainThis({
             <Rich text={explanation.approximate} />
           </p>
         )}
-        {children}
       </div>
     </details>
   );

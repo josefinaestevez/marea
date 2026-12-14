@@ -1,19 +1,14 @@
 import { expect, PARIS, test } from "./fixtures";
 import { AccountMenu } from "../pages/account";
-import { STUB_SUMMARY, stubSummary } from "../fixtures/providers";
 
 test.beforeEach(async ({ page, account }) => {
   await page.goto("/");
   await new AccountMenu(page).signIn(account);
 });
 
-test("saves a comparison of two saved people with its summary, then opens and deletes it in the journal", async ({
-  page,
-  db,
-}) => {
+test("saves a comparison of two saved people, then opens and deletes it in the journal", async ({ page, db }) => {
   await db.addProfile({ name: "Ada", is_self: true, birth_date: "1990-06-15" });
   await db.addProfile({ name: "Leo", is_self: false, birth_date: "1985-01-02", birth_time: null });
-  await stubSummary(page, "/api/synastry/summary");
 
   await page.goto("/synastry");
   // Ada (the reader) comes first, and someone else second.
@@ -23,8 +18,6 @@ test("saves a comparison of two saved people with its summary, then opens and de
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   await expect(page.getByRole("heading", { level: 2, name: "Ada and Leo" })).toBeVisible();
 
-  await page.getByRole("button", { name: "This connection in plain words", exact: true }).click();
-  await expect(page.getByText(STUB_SUMMARY.headline)).toBeVisible();
   await page.getByRole("button", { name: "Save comparison", exact: true }).click();
   await expect(page.getByText("Comparison saved.")).toBeVisible();
 
@@ -34,8 +27,8 @@ test("saves a comparison of two saved people with its summary, then opens and de
   expect(snapshot).toMatchObject({
     kind: "synastry",
     names: ["Ada", "Leo"],
-    summary: { language: "en", data: STUB_SUMMARY, houseSystem: "placidus", forSelf: true },
   });
+  expect(snapshot).not.toHaveProperty("summary");
   for (const key of ["birthDate", "birthPlace", "birthTime", "lat", "lon"]) expect(snapshot).not.toHaveProperty(key);
   expect(JSON.stringify(snapshot)).not.toContain(PARIS.birth_place);
 
@@ -44,12 +37,11 @@ test("saves a comparison of two saved people with its summary, then opens and de
   await expect(page.getByRole("heading", { level: 2, name: "Leo and Ada" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Save comparison", exact: true })).toBeVisible();
   expect(await db.readings()).toHaveLength(1);
-  // Back to the saved order: it shows as saved, and its summary stays in the journal.
+  // Back to the saved order: it shows as saved.
   await page.getByRole("button", { name: "Swap inside and outside" }).click();
   await expect(page.getByRole("heading", { level: 2, name: "Ada and Leo" })).toBeVisible();
   await expect(page.getByText("Comparison saved.")).toBeVisible();
   expect(await db.readings()).toHaveLength(1);
-  expect(await db.readingSnapshot(saved.id)).toMatchObject({ summary: { data: STUB_SUMMARY } });
 
   await new AccountMenu(page).choose("My journal");
   const entry = page.getByRole("link", { name: /^Synastry: Ada and Leo · / });
@@ -58,7 +50,6 @@ test("saves a comparison of two saved people with its summary, then opens and de
 
   await expect(page).toHaveURL(`/journal/${saved.id}`);
   await expect(page.getByRole("heading", { level: 2, name: "Synastry: Ada and Leo" })).toBeVisible();
-  await expect(page.getByText(STUB_SUMMARY.headline)).toBeVisible();
   await expect(page.getByRole("img", { name: /Two-chart wheel: Ada’s chart inside, Leo’s/ })).toBeVisible();
   await expect(page.getByRole("heading", { level: 4, name: "Attraction", exact: true })).toBeVisible();
   // Key contacts are ranked from the saved aspects, so a saved comparison shows them too.

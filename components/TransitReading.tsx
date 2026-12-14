@@ -5,7 +5,7 @@ import HowToRead from "@/components/HowToRead";
 import TransitCard from "@/components/TransitCard";
 import { usePersonLanguage } from "@/components/ForSelf";
 import ApproximateMark from "@/components/ApproximateMark";
-import ExplainSection from "@/components/ExplainSection";
+import ExplainThis from "@/components/ExplainThis";
 import { natalPositionsSection } from "@/lib/explain-sections";
 import { dependsOnBirthTime } from "@/lib/readings/birth-time";
 import { formatTransitDegree } from "@/lib/transits/format";
@@ -82,10 +82,9 @@ export default function TransitReading({
               </div>
             ))}
           </div>
-          <ExplainSection
+          <ExplainThis
             className="mt-2"
             context={copy.natalPositions}
-            target={{ kind: "natalPositions" }}
             section={natalPositionsSection(transits, natalPositions, birthTimeKnown)}
           />
         </Card>

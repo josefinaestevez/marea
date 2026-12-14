@@ -10,21 +10,6 @@ export type { Language } from "./language";
 export interface Translations {
   /** Footer link to the tip jar. */
   supportLink: string;
-  summary: {
-    title: string;
-    loading: string;
-    /** The on-request button, and the failure that replaces it. */
-    button: string;
-    unavailable: string;
-    themes: string;
-    suggestion: string;
-    disclaimer: string;
-    privacy: string;
-    /** Next to the summary button, before anything is sent. */
-    requestNote: string;
-    /** For someone else's details. */
-    other: { title: string; loading: string; button: string; unavailable: string };
-  };
   howToRead: {
     title: string;
     intro: string;
@@ -83,39 +68,11 @@ export interface Translations {
     /** For someone else's details. */
     other: { title: string; loading: string; intro: string };
   };
-  chartSummary: {
-    button: string;
-    unavailable: string;
-    title: string;
-    loading: string;
-    disclaimer: string;
-    /** For someone else's details. */
-    other: { button: string; unavailable: string; title: string; loading: string; disclaimer: string };
-  };
 }
 
 export const translations: Record<Language, Translations> = {
   en: {
     supportLink: `Support ${APP_NAME}`,
-    summary: {
-      title: "Your day in plain words",
-      loading: "Putting your day into words…",
-      button: "Explain my day in plain words",
-      unavailable: "Couldn't put your day into words right now. Try again in a minute.",
-      other: {
-        title: "The day in plain words",
-        loading: "Putting the day into words…",
-        button: "Explain the day in plain words",
-        unavailable: "Couldn't put the day into words right now. Try again in a minute.",
-      },
-      requestNote:
-        "Summaries and “What this means” send the calculated positions to Google Gemini. On the free tier we use, Google may use them to improve its products, and human reviewers may read them.",
-      themes: "Themes",
-      suggestion: "A gentle suggestion",
-      disclaimer: "Written by an AI, inspired by today's transits. A prompt for reflection, not a prediction.",
-      privacy:
-        "The calculated transits and chart positions are sent to Google Gemini. On the free tier we use, Google may use prompts and responses to improve its products, and human reviewers may read them.",
-    },
     howToRead: {
       title: "How to read this",
       intro:
@@ -213,45 +170,9 @@ export const translations: Record<Language, Translations> = {
       intro:
         "Your birth (natal) chart is a map of the sky at the moment you were born. Each planet stands for an area of life, its sign for the style it is expressed in, and its house for where in life it tends to show up.",
     },
-    chartSummary: {
-      button: "Describe my chart in plain words",
-      other: {
-        button: "Describe this chart in plain words",
-        unavailable: "Couldn't put this chart into words right now. Try again in a minute.",
-        title: "This chart in plain words",
-        loading: "Putting this chart into words…",
-        disclaimer:
-          "Written by an AI, inspired by this birth chart. A prompt for reflection, not a verdict on who someone must be.",
-      },
-      unavailable: "Couldn't put your chart into words right now. Try again in a minute.",
-      title: "Your chart in plain words",
-      loading: "Putting your chart into words…",
-      disclaimer:
-        "Written by an AI, inspired by your birth chart. A prompt for reflection, not a verdict on who you must be.",
-    },
   },
   es: {
     supportLink: `Apoya ${APP_NAME}`,
-    summary: {
-      title: "Tu día en palabras sencillas",
-      loading: "Poniendo tu día en palabras…",
-      button: "Explicar mi día en palabras sencillas",
-      unavailable: "No hemos podido poner tu día en palabras. Inténtalo de nuevo en un minuto.",
-      other: {
-        title: "El día en palabras sencillas",
-        loading: "Poniendo el día en palabras…",
-        button: "Explicar el día en palabras sencillas",
-        unavailable: "No hemos podido poner el día en palabras. Inténtalo de nuevo en un minuto.",
-      },
-      requestNote:
-        "Los resúmenes y «Qué significa esto» envían las posiciones calculadas a Google Gemini. En el plan gratuito que usamos, Google puede utilizarlas para mejorar sus productos, y personas revisoras pueden leerlas.",
-      themes: "Temas",
-      suggestion: "Una sugerencia",
-      disclaimer:
-        "Escrito por una IA, inspirado en los tránsitos de hoy. Una invitación a reflexionar, no una predicción.",
-      privacy:
-        "Las posiciones calculadas de los tránsitos y de la carta se envían a Google Gemini. En el plan gratuito que usamos, Google puede utilizar las consultas y respuestas para mejorar sus productos, y personas revisoras pueden leerlas.",
-    },
     howToRead: {
       title: "Cómo leer esto",
       intro:
@@ -348,22 +269,6 @@ export const translations: Record<Language, Translations> = {
         true: { label: "Verdadero", description: "la posición exacta del nodo al nacer (opción predeterminada)" },
         mean: { label: "Medio", description: "la posición promedio del nodo" },
       },
-    },
-    chartSummary: {
-      button: "Describir mi carta en palabras sencillas",
-      other: {
-        button: "Describir esta carta en palabras sencillas",
-        unavailable: "No hemos podido poner esta carta en palabras. Inténtalo de nuevo en un minuto.",
-        title: "Esta carta en palabras sencillas",
-        loading: "Poniendo esta carta en palabras…",
-        disclaimer:
-          "Escrito por una IA, inspirado en esta carta natal. Una invitación a reflexionar, no un veredicto sobre quién tiene que ser nadie.",
-      },
-      unavailable: "No hemos podido poner tu carta en palabras. Inténtalo de nuevo en un minuto.",
-      title: "Tu carta en palabras sencillas",
-      loading: "Poniendo tu carta en palabras…",
-      disclaimer:
-        "Escrito por una IA, inspirado en tu carta natal. Una invitación a reflexionar, no un veredicto sobre quién tienes que ser.",
     },
   },
 };

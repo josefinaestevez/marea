@@ -18,9 +18,7 @@ import {
 } from "@/components/NatalChartView";
 import PlaceSearch from "@/components/PlaceSearch";
 import ReturnAtAGlance from "@/components/readings/ReturnAtAGlance";
-import SummaryOnRequest from "@/components/SummaryOnRequest";
-import { birthDetailsKey, summaryFor, type SolarReturnSnapshot } from "@/lib/journal";
-import type { Language } from "@/lib/language";
+import { birthDetailsKey } from "@/lib/journal";
 import { chartApproximate } from "@/lib/explain-sections";
 import { ANGLE_ROLES, PLANET_ROLES } from "@/lib/glossary";
 import { houseTheme, ordinal } from "@/lib/natal/interpretations";
@@ -31,7 +29,6 @@ import { READING_REQUEST_TIMEOUT_MS } from "@/lib/reading-request";
 import { findSavedReturn, type SavedReturn } from "@/lib/readings/requests";
 import { formatReturnMoment, returnYears, solarReturnRequest } from "@/lib/readings/solar-return";
 import { solarReturnCopy } from "@/lib/solar-return-copy";
-import type { SummaryResponse } from "@/lib/schemas";
 import type { SolarReturn, SolarReturnReading } from "@/lib/solar-return";
 import {
   isReturnAngleContact,
@@ -42,14 +39,12 @@ import {
 import type { AspectType, BirthData, ChartSettings, ChartView, SolarReturnComparison } from "@/types";
 
 /**
- * The solar return on screen, with the place it was cast for (null: the birthplace) and the summary
- * the reader asked for, if any (in the language shown), for saving it. `saved` is its journal entry,
- * if it already had one when it was shown.
+ * The solar return on screen, with the place it was cast for (null: the birthplace), for saving it.
+ * `saved` is its journal entry, if it already had one when it was shown.
  */
 export type ShownReturn = {
   solarReturn: SolarReturn;
   placeName: string | null;
-  summary?: SolarReturnSnapshot["summary"];
   saved: SavedReturn | null;
 };
 
@@ -66,12 +61,10 @@ const panel = cardVariants({ variant: "muted", className: "px-5 py-4 sm:px-5 sm:
  * natal longitude, in a year the reader picks (default: the current one) and a place they can change
  * (default: the place kept on the saved person, or else the birthplace). Fetched when the tab is first
  * opened, and again when year or place change.
- * A return already in the journal shows its saved summary rather than asking Gemini again.
  */
 export default function SolarReturnView({
   owner,
   birthData,
-  summaryEnabled,
   settings,
   onSettingsChange,
   onResult,
@@ -84,8 +77,6 @@ export default function SolarReturnView({
   /** The signed-in account, whose journal may already hold the return shown. */
   owner?: string;
   birthData: BirthData;
-  /** Decided on the server: without a Gemini key no summary is offered. */
-  summaryEnabled: boolean;
   settings: ChartSettings;
   onSettingsChange: (settings: ChartSettings) => void;
   /** Told what's on screen (null while it loads or after a failure), so the page can save it. */
@@ -101,10 +92,9 @@ export default function SolarReturnView({
   /** Saving the return shown, beside its year and place. */
   saveAction?: ReactNode;
 }) {
-  const { language, t: base } = usePersonLanguage();
+  const { language } = usePersonLanguage();
   const forSelf = useContext(ForSelfContext);
   const t = solarReturnCopy[language];
-  const summaryCopy = forSelf ? t.summary : t.summary.other;
   const yearId = useId();
   const [state, setState] = useState<SolarReturnReading | "loading" | "error">("loading");
   const [attempt, setAttempt] = useState(0);
@@ -127,14 +117,11 @@ export default function SolarReturnView({
     setState("loading");
   } else if (chosen === undefined && placeKnown && typeof state === "object") {
     // Once a return is on screen with the kept place settled, it stays: signing in or out, or the
-    // people loading again, never swaps it (and its summary) for another place. New details follow
+    // people loading again, never swaps it for another place. New details follow
     // the kept one again.
     setChosen(place);
   }
   const [changingPlace, setChangingPlace] = useState(false);
-  // Summaries the reader asked for, per return, settings, language and wording, so coming back to one
-  // shows it again instead of asking Gemini twice. New details start over.
-  const [summaries, setSummaries] = useState<Record<string, SummaryResponse>>({});
   // Other details (another person, or a birth time just added) start over.
   const [returnFor, setReturnFor] = useState(birthData);
   if (returnFor !== birthData) {
@@ -143,7 +130,6 @@ export default function SolarReturnView({
     setYear(undefined);
     setChosen(undefined);
     setChangingPlace(false);
-    setSummaries({});
   }
 
   useEffect(() => {
@@ -188,10 +174,10 @@ export default function SolarReturnView({
       active = false;
     };
   }, [owner, state, birthData, place]);
-  // The return last seen signed out: signing in leaves it on screen, with any summary being written.
+  // The return last seen signed out: signing in leaves it on screen.
   const [guestReturn, setGuestReturn] = useState<SolarReturnReading>();
   if (!owner && typeof state === "object" && guestReturn !== state) setGuestReturn(state);
-  // Otherwise shown only once the journal has answered, so neither Save nor the summary button offers what it has.
+  // Otherwise shown only once the journal has answered, so Save never offers what it has.
   const looked = lookup && lookup.owner === owner && lookup.solarReturn === state ? lookup : undefined;
   const pending = Boolean(owner) && !looked;
   const shown = pending && typeof state === "object" && guestReturn !== state ? "loading" : state;
@@ -222,33 +208,19 @@ export default function SolarReturnView({
       ? listed
       : [...listed, shownYear].sort((a, b) => b - a);
   }, [birthData.birthDate, shownYear]);
-  const returnKey = `${typeof state === "object" ? state.year : ""}|${place?.lat}|${place?.lon}|${settings.houseSystem}-${settings.nodeType}`;
-  // What the summary route needs to cast the same return again: the year and place shown, and the settings.
-  const summaryBody = useMemo(
-    () =>
-      typeof state === "object"
-        ? { ...solarReturnRequest(birthData, state.year, place), ...settings }
-        : { ...birthData, ...settings },
-    [birthData, state, place, settings]
-  );
-  const { houseSystem, nodeType } = settings;
-  const shownSummary =
-    summaries[`${language}-${returnKey}-${forSelf}`] ??
-    summaryFor(saved?.summary, { language, houseSystem, nodeType, forSelf });
   useEffect(() => {
     onResult?.(
       typeof state === "object" && !pending
         ? {
             solarReturn: state,
             placeName: place?.displayName ?? null,
-            ...(shownSummary && { summary: { language, data: shownSummary, houseSystem, nodeType, forSelf } }),
             saved,
           }
         : null
     );
     // Nothing is shown once this goes (another person's details, or back to the form), so nothing can be saved.
     return () => onResult?.(null);
-  }, [state, pending, place, shownSummary, saved, language, houseSystem, nodeType, forSelf, onResult]);
+  }, [state, pending, place, saved, onResult]);
 
   return (
     <ChartExplainContext.Provider value={false}>
@@ -337,19 +309,6 @@ export default function SolarReturnView({
           </div>
         )}
 
-        {typeof shown === "object" && summaryEnabled && (
-          <ReturnSummary
-            // Another year, place or chart setting starts over, so the summary always matches the chart shown.
-            key={returnKey}
-            body={summaryBody}
-            birthData={birthData}
-            shown={shownSummary}
-            onResolved={(data, summaryLanguage) =>
-              setSummaries((all) => ({ ...all, [`${summaryLanguage}-${returnKey}-${forSelf}`]: data }))
-            }
-          />
-        )}
-
         {typeof shown === "object" && (
           <SolarReturnChart
             solarReturn={shown}
@@ -358,44 +317,8 @@ export default function SolarReturnView({
             onSettingsChange={onSettingsChange}
           />
         )}
-
-        {typeof shown === "object" && summaryEnabled && shownSummary && (
-          <p className="font-sans text-xs text-arcana-muted">
-            * {summaryCopy.disclaimer} {base.summary.privacy}
-          </p>
-        )}
       </div>
     </ChartExplainContext.Provider>
-  );
-}
-
-/** "Describe this year in plain words": asked for by the reader, for the return and settings shown. */
-function ReturnSummary({
-  body,
-  birthData,
-  shown,
-  onResolved,
-}: {
-  body: object;
-  birthData: BirthData;
-  shown?: SummaryResponse;
-  onResolved: (data: SummaryResponse, language: Language) => void;
-}) {
-  const { language } = usePersonLanguage();
-  const forSelf = useContext(ForSelfContext);
-  const { summary } = solarReturnCopy[language];
-  return (
-    <Card>
-      <SummaryOnRequest
-        birthData={birthData}
-        body={body}
-        endpoint="/api/solar-return/summary"
-        copy={forSelf ? summary : summary.other}
-        shown={shown}
-        onResolved={onResolved}
-        embedded
-      />
-    </Card>
   );
 }
 

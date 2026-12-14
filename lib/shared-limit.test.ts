@@ -26,7 +26,7 @@ function fakeStore() {
 }
 
 const requestFrom = (ip?: string) =>
-  new Request("http://localhost/api/summary", { headers: ip ? { "x-real-ip": ip } : {} });
+  new Request("http://localhost/api/geocode", { headers: ip ? { "x-real-ip": ip } : {} });
 
 describe("shared limits", () => {
   beforeEach(async () => {
@@ -45,8 +45,8 @@ describe("shared limits", () => {
 
   it("holds one budget across instances", async () => {
     fakeStore();
-    const first = createSharedCap("gemini", [MINUTE]);
-    const second = createSharedCap("gemini", [MINUTE]);
+    const first = createSharedCap("cap", [MINUTE]);
+    const second = createSharedCap("cap", [MINUTE]);
     expect(await first()).toBe(0);
     expect(await second()).toBe(0);
     expect(await first()).toBe(30);
@@ -56,14 +56,14 @@ describe("shared limits", () => {
   it("sends the script with a key and limit for each window, per environment", async () => {
     vi.stubEnv("VERCEL_ENV", "production");
     const { commands, fetchMock } = fakeStore();
-    await createSharedCap("gemini", [MINUTE, { windowMs: 86_400_000, limit: 200 }])(1_000);
+    await createSharedCap("cap", [MINUTE, { windowMs: 86_400_000, limit: 200 }])(1_000);
 
     expect(commands[0]).toEqual([
       "EVAL",
       SLIDING_WINDOW_SCRIPT,
       2,
-      "phase:production:gemini:60000",
-      "phase:production:gemini:86400000",
+      "phase:production:cap:60000",
+      "phase:production:cap:86400000",
       1_000,
       expect.any(String),
       60_000,
@@ -76,7 +76,7 @@ describe("shared limits", () => {
 
   it("returns 429 per IP without sending the address to the store", async () => {
     const { commands } = fakeStore();
-    const limit = createIpLimit("summary", MINUTE);
+    const limit = createIpLimit("feedback", MINUTE);
     expect(await limit(requestFrom("203.0.113.7"))).toBeNull();
     expect(await limit(requestFrom("203.0.113.7"))).toBeNull();
 
@@ -90,15 +90,15 @@ describe("shared limits", () => {
 
   it("gives callers without an IP one tighter bucket", async () => {
     const { commands } = fakeStore();
-    const limit = createIpLimit("summary", MINUTE);
+    const limit = createIpLimit("feedback", MINUTE);
     expect(await limit(requestFrom())).toBeNull();
     expect((await limit(requestFrom()))?.status).toBe(429);
-    expect(commands[0][3]).toBe("phase:local:summary:unknown:60000");
+    expect(commands[0][3]).toBe("phase:local:feedback:unknown:60000");
   });
 
   it("stops asking the store about a refused caller until the retry time", async () => {
     const { fetchMock } = fakeStore();
-    const take = createSharedCap("gemini", [MINUTE]);
+    const take = createSharedCap("cap", [MINUTE]);
     await take(0);
     await take(0);
     expect(await take(0)).toBe(30);
@@ -113,7 +113,7 @@ describe("shared limits", () => {
     vi.stubEnv("KV_REST_API_URL", "https://kv.example");
     vi.stubEnv("KV_REST_API_TOKEN", "kv-token");
     const { fetchMock } = fakeStore();
-    await createSharedCap("gemini", [MINUTE])();
+    await createSharedCap("cap", [MINUTE])();
     expect(fetchMock.mock.calls[0][0]).toBe("https://kv.example");
     expect(fetchMock.mock.calls[0][1].headers).toEqual({ Authorization: "Bearer kv-token" });
   });
@@ -132,7 +132,7 @@ describe("shared limits", () => {
     vi.stubEnv("UPSTASH_REDIS_REST_URL", "");
     vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "");
     const { fetchMock } = fakeStore();
-    const limit = createIpLimit("summary", MINUTE);
+    const limit = createIpLimit("feedback", MINUTE);
     const status = async (ip?: string) => (await limit(requestFrom(ip)))?.status ?? 200;
     expect([await status("203.0.113.9"), await status("203.0.113.9"), await status("203.0.113.9")]).toEqual([
       200, 200, 429,
@@ -144,7 +144,7 @@ describe("shared limits", () => {
   it("holds a multi-window cap in memory without spending budget on refusals", async () => {
     vi.stubEnv("UPSTASH_REDIS_REST_URL", "");
     vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "");
-    const take = createSharedCap("gemini", [MINUTE, { windowMs: 86_400_000, limit: 3 }]);
+    const take = createSharedCap("cap", [MINUTE, { windowMs: 86_400_000, limit: 3 }]);
     expect([await take(0), await take(0), await take(0)]).toEqual([0, 0, 60]);
     expect([await take(60_000), await take(60_000)]).toEqual([0, 86_340]);
   });
@@ -155,7 +155,7 @@ describe("shared limits", () => {
     vi.stubEnv("KV_REST_API_URL", "https://kv.example");
     vi.stubEnv("KV_REST_API_TOKEN", "kv-token");
     const { fetchMock } = fakeStore();
-    await createSharedCap("gemini", [MINUTE])();
+    await createSharedCap("cap", [MINUTE])();
     expect(fetchMock.mock.calls[0][0]).toBe("https://kv.example");
   });
 
@@ -163,7 +163,7 @@ describe("shared limits", () => {
     vi.stubEnv("UPSTASH_REDIS_REST_URL", "");
     vi.spyOn(console, "warn").mockImplementation(() => {});
     const { fetchMock } = fakeStore();
-    const take = createSharedCap("gemini", [MINUTE]);
+    const take = createSharedCap("cap", [MINUTE]);
     expect([await take(0), await take(0), await take(0)]).toEqual([0, 0, 60]);
     expect(fetchMock).not.toHaveBeenCalled();
     expect(console.warn).toHaveBeenCalledWith("Rate limit store half configured, counting in memory");
@@ -177,7 +177,7 @@ describe("shared limits", () => {
   ])("falls back to memory when %s", async (_label, reply) => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
     vi.stubGlobal("fetch", vi.fn(reply));
-    const take = createSharedCap("gemini", [MINUTE]);
+    const take = createSharedCap("cap", [MINUTE]);
     expect([await take(0), await take(0), await take(0)]).toEqual([0, 0, 60]);
     expect(console.warn).toHaveBeenCalledTimes(3);
   });
@@ -186,7 +186,7 @@ describe("shared limits", () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
     const failing = vi.fn(() => Promise.reject(new Error("network down")));
     vi.stubGlobal("fetch", failing);
-    const take = createSharedCap("gemini", [MINUTE]);
+    const take = createSharedCap("cap", [MINUTE]);
     const other = createSharedCap("other", [MINUTE]);
     for (const now of [0, 0, 0]) await take(now);
     await other(29_999);
@@ -208,7 +208,7 @@ describe("shared limits", () => {
     const up = () => Promise.resolve(Response.json({ result: 0 }));
     const fetchMock = vi.fn<() => Promise<Response>>(down);
     vi.stubGlobal("fetch", fetchMock);
-    const take = createSharedCap("gemini", [MINUTE]);
+    const take = createSharedCap("cap", [MINUTE]);
     for (const reply of [down, down, up, down, down, up]) {
       fetchMock.mockImplementationOnce(reply);
       await take(0);

@@ -1,7 +1,7 @@
 import type { BirthData, BirthPlaceError, TransitInputField } from "@/types";
 import { birthDateRangeError, type BirthDateRangeError } from "@/lib/birth-date";
 import { readBirthData } from "@/lib/geo/timezone";
-import { summaryLanguage } from "@/lib/language";
+import { requestLanguage } from "@/lib/language";
 import { pageCopy } from "@/lib/page-copy";
 
 export type ValidationResult =
@@ -76,7 +76,7 @@ export function validateTransitRequest(body: unknown, now = new Date()): Validat
   if (birthDateError) {
     return {
       ok: false,
-      error: pageCopy[summaryLanguage(body) ?? "en"].birthDateRange[birthDateError],
+      error: pageCopy[requestLanguage(body) ?? "en"].birthDateRange[birthDateError],
       field: "birthDate",
       birthDateError,
     };
@@ -86,11 +86,11 @@ export function validateTransitRequest(body: unknown, now = new Date()): Validat
   if (data.birthTime && data.lat != null && !data.timezone) {
     // A broken lookup isn't the place's fault: with no field, the form offers to try again.
     if (lookupFailed) {
-      return { ok: false, error: pageCopy[summaryLanguage(body) ?? "en"].birthDetailsCheckFailed };
+      return { ok: false, error: pageCopy[requestLanguage(body) ?? "en"].birthDetailsCheckFailed };
     }
     return {
       ok: false,
-      error: pageCopy[summaryLanguage(body) ?? "en"].birthPlaceError.noTimezone,
+      error: pageCopy[requestLanguage(body) ?? "en"].birthPlaceError.noTimezone,
       field: "birthPlace",
       birthPlaceError: "noTimezone",
     };

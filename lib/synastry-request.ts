@@ -3,7 +3,7 @@
  * `language` for the error messages. Each person's details are validated as /api/chart validates them,
  * and a rejection names whose details (`person`) as well as the field.
  */
-import { summaryLanguage } from "@/lib/language";
+import { requestLanguage } from "@/lib/language";
 import { validateTransitRequest, validationErrorBody, type ValidationResult } from "@/lib/validation";
 import type { BirthData } from "@/types";
 
@@ -16,7 +16,7 @@ export type SynastryValidation =
 export function validateSynastryRequest(body: unknown, now = new Date()): SynastryValidation {
   if (typeof body !== "object" || body === null) return { ok: false, error: "Invalid request body." };
   // Error messages follow the request's language; an unknown one falls back to English here.
-  const language = summaryLanguage(body) ?? "en";
+  const language = requestLanguage(body) ?? "en";
   const valid: Partial<Record<SynastryPerson, BirthData>> = {};
   for (const person of SYNASTRY_PEOPLE) {
     const details: unknown = (body as Record<string, unknown>)[person];
