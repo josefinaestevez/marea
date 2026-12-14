@@ -17,6 +17,8 @@ export default function SiteHeader({ active }: { active: Section }) {
       brandLabel={copy.home}
       linkComponent={Link}
       navLabel={copy.mainNav}
+      // On a phone the four links sit behind a menu button rather than a sideways-scrolling row.
+      menuLabel={copy.menu}
       items={[
         { href: href("/transits"), label: copy.transits, active: active === "transits" },
         { href: href("/chart"), label: copy.birthChart, active: active === "chart" },
@@ -24,8 +26,6 @@ export default function SiteHeader({ active }: { active: Section }) {
         { href: href("/synastry"), label: copy.synastry, active: active === "synastry" },
       ]}
       actions={<AccountMenu />}
-      // Hooks the phone nav's scroll fade in app/globals.css.
-      className="site-header"
     />
   );
 }
