@@ -134,7 +134,9 @@ export default function SaveReading({
   return (
     <>
       {state.status === "saved" ? (
-        <p role="status" className="text-sm text-text-secondary">
+        // Announced to screen readers but not shown: a lasting note in the results bar only takes space
+        // once the reading is in the journal (a passing notification can come later).
+        <p role="status" className="sr-only">
           {words.saved}
         </p>
       ) : (
