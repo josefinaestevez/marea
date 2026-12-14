@@ -29,7 +29,10 @@ test("public pages name their canonical address in each language, and the other 
   for (const path of PUBLIC_PATHS) {
     for (const language of ["en", "es"] as const) {
       const address = localizedHref(path, language);
-      // As a crawler, without the language cookie the Spanish address saves.
+      // As a crawler, without the language cookie the Spanish address saves. Leave the last page first: in a
+      // production build its link prefetches to Spanish addresses can still be in flight, and would save the
+      // cookie again after it is cleared.
+      await page.goto("about:blank");
       await page.context().clearCookies();
       await page.goto(address);
       const href = async (selector: string) =>
