@@ -7,6 +7,7 @@ vi.mock("./request-language", () => ({
 }));
 
 const { pageMetadata } = await import("./page-metadata");
+const { pageCopy } = await import("./page-copy");
 
 beforeEach(() => {
   request.language = "en";
@@ -39,5 +40,26 @@ describe("pageMetadata", () => {
     const metadata = await pageMetadata(() => "Journal", true)();
     expect(metadata.alternates).toBeUndefined();
     expect(metadata.robots).toEqual({ index: false, follow: false });
+  });
+
+  it.each([
+    ["en", "/chart"],
+    ["es", "/es/chart"],
+  ] as const)("gives a public page in %s its own description and og:url", async (language, url) => {
+    request.language = language;
+    const metadata = await pageMetadata(() => "Chart", false, {
+      canonical: "/chart",
+      description: (language) => `About the chart (${language})`,
+    })();
+    const description = `About the chart (${language})`;
+    expect(metadata.description).toBe(description);
+    expect(metadata.openGraph).toMatchObject({ description, url });
+    expect(metadata.twitter).toMatchObject({ description });
+  });
+
+  it("falls back to the site's description, with no og:url, for private pages", async () => {
+    const metadata = await pageMetadata(() => "Journal", true)();
+    expect(metadata.description).toBe(pageCopy.en.siteDescription);
+    expect(metadata.openGraph).not.toHaveProperty("url");
   });
 });

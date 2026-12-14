@@ -18,7 +18,6 @@ type ThemeCopy = Record<SynastryTheme, { title: string; description: string }>;
 export const synastryCopy = {
   en: {
     title: "Synastry",
-    metaTitle: "Synastry: compare two birth charts",
     /** Follows the glossary's definition of synastry (lib/glossary.ts), which isn't restated here. */
     intro:
       "Here it shows where things may flow, where they may rub and what the two might talk about: dynamics to explore, never a verdict on the relationship.",
@@ -103,7 +102,6 @@ export const synastryCopy = {
   },
   es: {
     title: "Sinastría",
-    metaTitle: "Sinastría: compara dos cartas natales",
     intro:
       "Aquí muestra dónde puede fluir, dónde puede haber roces y de qué podrían hablar las dos personas: dinámicas que explorar, nunca un veredicto sobre la relación.",
     privacy:

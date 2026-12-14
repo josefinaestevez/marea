@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { GLOSSARY_TERMS } from "./glossary";
-import { glossaryData, websiteData } from "./structured-data";
+import { glossaryData, readingData, websiteData } from "./structured-data";
 
 describe("structured data", () => {
   it("describes the site", () => {
@@ -29,5 +29,20 @@ describe("structured data", () => {
       expect(term.url).toMatch(/^https:\/\/phase\.example\/(es\/)?glossary#\S+$/);
       expect(term.name && term.description).toBeTruthy();
     }
+  });
+
+  it.each([
+    ["en", "chart", "https://phase.example/chart"],
+    ["es", "solarReturn", "https://phase.example/es/solar-return"],
+    ["en", "transits", "https://phase.example/transits"],
+    ["es", "synastry", "https://phase.example/es/synastry"],
+  ] as const)("describes the %s %s page as a free web app", (language, page, url) => {
+    expect(readingData(page, language, "https://phase.example")).toMatchObject({
+      "@type": "WebApplication",
+      url,
+      inLanguage: language,
+      operatingSystem: "Any",
+      offers: { "@type": "Offer", price: "0" },
+    });
   });
 });

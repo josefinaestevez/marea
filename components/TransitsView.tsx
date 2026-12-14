@@ -15,6 +15,7 @@ import DetailsSaveMessage from "@/components/readings/DetailsSaveMessage";
 import ReturnSaveAction from "@/components/readings/ReturnSaveAction";
 import ErrorActions from "@/components/readings/ErrorActions";
 import LeaveDialog from "@/components/readings/LeaveDialog";
+import ReadingAbout from "@/components/readings/ReadingAbout";
 import ReadingForm from "@/components/readings/ReadingForm";
 import { Button } from "@josefinaestevez/ui";
 import ResultsBar from "@/components/readings/ResultsBar";
@@ -563,6 +564,9 @@ function Readings() {
               />
             </div>
           )}
+
+          {/* What the reading is, under the form only (#249). */}
+          {pageState === "form" && <ReadingAbout page={view === "solar-return" ? "solarReturn" : view} />}
 
           {/* LOADING */}
           {pageState === "loading" && !showResults && (
