@@ -77,7 +77,8 @@ for (const example of [
       await expect.poll(fade).not.toBe("0px");
       await nav.evaluate((el) => el.scrollTo({ left: el.scrollWidth, behavior: "instant" }));
       await expect.poll(fade).toBe("0px");
-      await expect(nav.getByRole("link", { name: example.last })).toBeInViewport({ ratio: 1 });
+      // scrollLeft is whole pixels, so the last link can stay a fraction of a pixel past the edge.
+      await expect(nav.getByRole("link", { name: example.last })).toBeInViewport({ ratio: 0.99 });
     });
   });
 }
