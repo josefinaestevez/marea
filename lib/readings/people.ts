@@ -73,3 +73,21 @@ export function linkedPersonId(
   const { resultProfile, submittedData, submittedName } = results;
   return resultProfile ?? (submittedData ? findSavedPerson(people, submittedData, submittedName)?.id : undefined);
 }
+
+/**
+ * The people of a saved comparison (synastry) to add to the reader's saved people: those typed in
+ * rather than picked, unless someone saved already has their details and name. One per name, as
+ * saved names are unique.
+ */
+export function typedInToKeep<P extends { name: string; birthData: BirthData; profileId?: string }>(
+  people: readonly P[],
+  saved: Profile[]
+): P[] {
+  const names = new Set<string>();
+  return people.filter((p) => {
+    const name = p.name.trim().toLowerCase();
+    if (p.profileId || !name || names.has(name) || findSavedPerson(saved, p.birthData, p.name.trim())) return false;
+    names.add(name);
+    return true;
+  });
+}

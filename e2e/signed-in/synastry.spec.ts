@@ -1,5 +1,6 @@
 import { expect, PARIS, test } from "./fixtures";
 import { AccountMenu } from "../pages/account";
+import { ReadingsPage } from "../pages/readings";
 
 test.beforeEach(async ({ page, account }) => {
   await page.goto("/");
@@ -66,4 +67,42 @@ test("saves a comparison of two saved people, then opens and deletes it in the j
     .click();
   await expect(page).toHaveURL("/journal");
   expect(await db.readings()).toEqual([]);
+});
+
+test("saving a comparison adds the person typed in to the saved people", async ({ page, db }) => {
+  await db.addProfile({ name: "Ada", is_self: true, birth_date: "1990-06-15" });
+
+  await page.goto("/synastry");
+  // Ada (the reader) first, then someone typed in.
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Second person" })).toBeFocused();
+  const readings = new ReadingsPage(page, "en");
+  await expect(page.getByLabel("Whose chart?")).toHaveValue("new");
+  await page.getByLabel("Name (optional)").fill("Sam");
+  await readings.fillBirthDetails("1985-01-02", "");
+  await page.getByRole("button", { name: "Use these details", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 2, name: "Ada and Sam" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Save comparison", exact: true }).click();
+  await expect(page.getByText("Comparison saved.")).toBeVisible();
+  await expect(page.getByText("Sam was added to your saved people, so you can pick them next time.")).toBeVisible();
+
+  // Sam is saved with the details typed in; Ada isn't saved twice.
+  await expect.poll(async () => (await db.profiles()).map((p) => p.name).sort()).toEqual(["Ada", "Sam"]);
+  const sam = (await db.profiles()).find((p) => p.name === "Sam");
+  expect(sam).toMatchObject({ is_self: false, birth_date: "1985-01-02", birth_time: null });
+  const [saved] = await db.readings();
+  // Ada, the first person, is the reader: the journal words it for her.
+  expect(await db.readingSnapshot(saved.id)).toMatchObject({ names: ["Ada", "Sam"], forSelf: true });
+
+  // Saving the same comparison again (back in the saved order after a swap) adds no one.
+  await page.getByRole("button", { name: "Swap inside and outside" }).click();
+  await page.getByRole("button", { name: "Swap inside and outside" }).click();
+  await expect(page.getByText("Comparison saved.")).toBeVisible();
+  expect(await db.profiles()).toHaveLength(2);
+
+  // Next time, Sam can be picked.
+  await page.goto("/synastry");
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await expect(page.getByLabel("Whose chart?").getByRole("option", { name: "Sam" })).toBeAttached();
 });

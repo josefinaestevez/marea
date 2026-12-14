@@ -13,11 +13,13 @@ import ReadingAbout from "@/components/readings/ReadingAbout";
 import { useReadingRequest } from "@/components/readings/useReadingRequest";
 import PersonStep, { detailsLine, type Rejection, type SynastryPerson } from "@/components/synastry/PersonStep";
 import SynastryCharts from "@/components/synastry/SynastryCharts";
+import { useKeepTypedPeople } from "@/components/synastry/useKeepTypedPeople";
 import { useAuthUser } from "@/components/useAuthUser";
 import { useProfiles } from "@/components/useProfiles";
 import { GLOSSARY } from "@/lib/glossary";
 import { createReadingSaveAttempt, synastryId, synastrySnapshot } from "@/lib/journal";
 import { DEFAULT_SETTINGS } from "@/lib/natal/view";
+import type { Profile } from "@/lib/profiles";
 import { isSynastryReading, isSynastryRejection } from "@/lib/readings/replies";
 import { synastryCopy } from "@/lib/synastry-copy";
 import type { ChartSettings } from "@/types";
@@ -26,7 +28,8 @@ type Pair = [SynastryPerson | null, SynastryPerson | null];
 
 /**
  * The Synastry page (#21): pick two people, saved or typed in, then see their charts on one wheel,
- * the aspects between them grouped by theme and each one's planets in the other's houses. Nothing is stored: the details stay on this page.
+ * the aspects between them grouped by theme and each one's planets in the other's houses. Nothing is stored
+ * until a signed-in reader saves the comparison, which also adds anyone typed in to their saved people.
  */
 export default function SynastryView() {
   const user = useAuthUser();
@@ -56,7 +59,7 @@ function Synastry({
 }) {
   const { language } = useLanguage();
   const t = synastryCopy[language];
-  const { profiles } = useProfiles(owner);
+  const { profiles, reload: reloadProfiles } = useProfiles(owner);
   const saved = useMemo(() => (Array.isArray(profiles) ? profiles : []), [profiles]);
   const [people, setPeople] = useState<Pair>([null, null]);
   // The step being filled in; null once both people are chosen and the comparison shows.
@@ -147,6 +150,8 @@ function Synastry({
               a={a}
               b={b}
               owner={owner}
+              saved={saved}
+              onPeopleAdded={reloadProfiles}
               headingRef={resultsHeading}
               saveSlot={saveSlot}
               noteSlot={noteSlot}
@@ -171,6 +176,8 @@ function SynastryResults({
   a,
   b,
   owner,
+  saved,
+  onPeopleAdded,
   headingRef,
   saveSlot,
   noteSlot,
@@ -183,6 +190,9 @@ function SynastryResults({
   b: SynastryPerson;
   /** The signed-in account, which can save the comparison to its journal. */
   owner?: string;
+  /** The reader's saved people, so saving doesn't add someone again. */
+  saved: Profile[];
+  onPeopleAdded: () => void;
   headingRef: RefObject<HTMLHeadingElement | null>;
   /** Where Save goes in the results bar, and its help or error below. */
   saveSlot: HTMLElement | null;
@@ -219,15 +229,27 @@ function SynastryResults({
   const names: [string, string] = [a.name, b.name];
   const savedId = owner && snapshot ? synastryId(owner, snapshot) : undefined;
   const saveAttempt = useMemo(() => createReadingSaveAttempt(savedId), [savedId]);
+  const people = useKeepTypedPeople({ owner, saved, onAdded: onPeopleAdded });
+  const { keep } = people;
+  // Comparisons whose typed-in people were added (or tried) from here, so coming back to one doesn't
+  // add them again.
+  const kept = useRef(new Set<string>());
   const markSaved = useCallback(
-    (saved: boolean) => {
+    (isSaved: boolean) => {
       if (!savedId) return;
       setSavedIds((ids) =>
-        saved ? (ids.includes(savedId) ? ids : [...ids, savedId]) : ids.filter((id) => id !== savedId)
+        isSaved ? (ids.includes(savedId) ? ids : [...ids, savedId]) : ids.filter((id) => id !== savedId)
       );
+      // Saving the comparison keeps the people typed in for it, so they can be picked next time.
+      if (isSaved && !kept.current.has(savedId)) {
+        kept.current.add(savedId);
+        void keep(savedId, [a, b]);
+      }
     },
-    [savedId]
+    [savedId, keep, a, b]
   );
+  const keepOutcome = people.outcome?.id === savedId ? people.outcome : undefined;
+  const notAdded = keepOutcome?.notAdded ?? [];
 
   return (
     <section aria-labelledby="synastry-results" className="mt-12 space-y-10">
@@ -261,6 +283,40 @@ function SynastryResults({
             <SaveReadingGuest kind="synastry" noteTarget={noteSlot} />
           ),
           saveSlot
+        )}
+      {keepOutcome &&
+        noteSlot &&
+        createPortal(
+          <>
+            {keepOutcome.added.length > 0 && (
+              <p role="status" className="text-xs text-text-secondary">
+                {t.peopleAdded(keepOutcome.added)}
+              </p>
+            )}
+            {notAdded.map(({ name, reason }) => (
+              <p key={name} role="alert" className="text-sm text-danger">
+                {t.personNotAdded(name, reason)}
+              </p>
+            ))}
+            {notAdded.some(({ reason }) => reason === "failed") && savedId && (
+              <Button
+                variant="ghost"
+                size="sm"
+                shape="rounded"
+                className="min-h-11"
+                onClick={() => {
+                  const failed = notAdded.filter(({ reason }) => reason === "failed").map(({ name }) => name);
+                  void keep(
+                    savedId,
+                    [a, b].filter((p) => failed.includes(p.name))
+                  );
+                }}
+              >
+                {t.retryAdd}
+              </Button>
+            )}
+          </>,
+          noteSlot
         )}
 
       {state === "loading" && <LoadingSpinner label={t.loading} />}

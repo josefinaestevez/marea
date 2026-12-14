@@ -28,7 +28,19 @@ export const synastryCopy = {
     whose: "Whose chart?",
     someoneElse: "Someone else",
     name: "Name",
-    nameHint: "Only shown on this page, to tell the two charts apart.",
+    nameHint: "Tells the two charts apart. If you save the comparison, this person is saved under this name.",
+    /** After a comparison is saved, for the people typed in rather than picked. */
+    peopleAdded: (names: string[]) =>
+      names.length === 1
+        ? `${names[0]} was added to your saved people, so you can pick them next time.`
+        : `${names.join(" and ")} were added to your saved people, so you can pick them next time.`,
+    personNotAdded: (name: string, reason: "duplicate" | "full" | "failed") =>
+      ({
+        duplicate: `${name} wasn’t added to your saved people: you already saved someone with that name.`,
+        full: `${name} wasn’t added to your saved people: you’ve saved the most people an account can hold.`,
+        failed: `Couldn’t add ${name} to your saved people.`,
+      })[reason],
+    retryAdd: "Try again",
     continue: "Use these details",
     useSaved: "Continue",
     change: (name: string) => `Change ${name}`,
@@ -111,7 +123,18 @@ export const synastryCopy = {
     whose: "¿De quién es la carta?",
     someoneElse: "Otra persona",
     name: "Nombre",
-    nameHint: "Solo se muestra en esta página, para distinguir las dos cartas.",
+    nameHint: "Distingue las dos cartas. Si guardas la comparación, esta persona se guarda con este nombre.",
+    peopleAdded: (names: string[]) =>
+      names.length === 1
+        ? `${names[0]} se añadió a tus personas guardadas, para que puedas elegirla la próxima vez.`
+        : `${names.join(" y ")} se añadieron a tus personas guardadas, para que puedas elegirlas la próxima vez.`,
+    personNotAdded: (name: string, reason: "duplicate" | "full" | "failed") =>
+      ({
+        duplicate: `${name} no se añadió a tus personas guardadas: ya guardaste a alguien con ese nombre.`,
+        full: `${name} no se añadió a tus personas guardadas: ya has guardado el máximo de personas por cuenta.`,
+        failed: `No hemos podido añadir a ${name} a tus personas guardadas.`,
+      })[reason],
+    retryAdd: "Intentar de nuevo",
     continue: "Usar estos datos",
     useSaved: "Continuar",
     change: (name: string) => `Cambiar ${name}`,
