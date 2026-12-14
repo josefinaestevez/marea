@@ -5,6 +5,7 @@ import Link from "next/link";
 import AccountMenu from "@/components/AccountMenu";
 import { useLanguage } from "@/components/LanguageProvider";
 
+import { APP_NAME } from "@/lib/brand";
 export type Section = "transits" | "chart" | "solar-return" | "synastry" | null;
 
 /** The inner pages' header: the four calculators, and the account menu on the right. */
@@ -12,7 +13,7 @@ export default function SiteHeader({ active }: { active: Section }) {
   const { copy, href } = useLanguage();
   return (
     <Header
-      brand="Phase"
+      brand={APP_NAME}
       brandHref={href("/")}
       brandLabel={copy.home}
       linkComponent={Link}

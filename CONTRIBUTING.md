@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for your interest in Phase. Issues and pull requests are welcome.
+Thanks for your interest in Marea Astrology. Issues and pull requests are welcome.
 
 ## Setup
 

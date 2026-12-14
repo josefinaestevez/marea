@@ -4,6 +4,7 @@ import { cardVariants } from "@josefinaestevez/ui";
 import Link from "next/link";
 import { useId } from "react";
 import AccountMenu from "@/components/AccountMenu";
+import { APP_NAME } from "@/lib/brand";
 import { useLanguage } from "@/components/LanguageProvider";
 import { supabaseConfig } from "@/lib/supabase/config";
 import { ASPECT_SYMBOLS, PLANET_SYMBOLS } from "@/lib/symbols";
@@ -37,7 +38,7 @@ export default function HomeView() {
 
       <div className="relative w-full max-w-3xl">
         {/* Wordmark */}
-        <div className="mb-4 font-serif text-arcana-accent tracking-[0.35em] uppercase text-sm">Phase</div>
+        <div className="mb-4 font-serif text-arcana-accent tracking-[0.35em] uppercase text-sm">{APP_NAME}</div>
 
         {/* Headline */}
         <h1 className="mb-5 font-serif font-light text-5xl sm:text-6xl leading-tight text-arcana-parchment">

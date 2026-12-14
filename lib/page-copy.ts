@@ -1,9 +1,10 @@
 import type { Language } from "./language";
 import type { AspectType, Planet, TransitIntensity, ZodiacSign } from "@/types";
 
+import { APP_NAME } from "@/lib/brand";
 const en = {
   language: "Language",
-  home: "Phase — home",
+  home: `${APP_NAME} — home`,
   transits: "Transits",
   mainNav: "Main",
   siteDescription:
@@ -126,7 +127,7 @@ export const pageCopy: Record<Language, typeof en> = {
   en,
   es: {
     language: "Idioma",
-    home: "Phase — inicio",
+    home: `${APP_NAME} — inicio`,
     transits: "Tránsitos",
     mainNav: "Principal",
     siteDescription:

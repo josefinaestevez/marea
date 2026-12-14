@@ -1,6 +1,7 @@
-// Generates the app icons from Phase's brand mark: a violet ring around a
-// four-point star on the near-black background, as in app/opengraph-image.tsx
-// (the Arcana palette: #0d0d0f and #a78bfa).
+// Generates the app icons from Marea's brand mark: a bone moon whose lower half
+// breaks into lines of water, on the night background (#0a0a0b and #eeeae2).
+// The App Store artwork and Icon Composer layer live outside the repo; this
+// script covers the web icons.
 //
 //   node scripts/generate-icons.mjs
 //
@@ -16,53 +17,59 @@ import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const BACKGROUND = "#0d0d0f";
-const MARK = "#a78bfa";
+const BACKGROUND = "#0a0a0b";
+const MARK = "#eeeae2";
 
-/** Four-point star centred in the 512 box, as in the Open Graph mark. */
-function starPath(radius) {
-  const c = 256;
-  const d = Math.round(radius * 0.22);
-  return [
-    `M${c} ${c - radius}`,
-    `L${c + d} ${c - d}`,
-    `L${c + radius} ${c}`,
-    `L${c + d} ${c + d}`,
-    `L${c} ${c + radius}`,
-    `L${c - d} ${c + d}`,
-    `L${c - radius} ${c}`,
-    `L${c - d} ${c - d}`,
-    "Z",
-  ].join(" ");
+/** The water lines of the full mark: [offset below the centre, thickness], as fractions of the radius. */
+const WAVES = [
+  [0.12, 0.075],
+  [0.395, 0.1013],
+  [0.6462, 0.1367],
+];
+/** Below 64 px the curves turn grey, so the small mark has two straight lines on the 16 px grid. */
+const STRAIGHT = [
+  [1 / 7, 1 / 7],
+  [3 / 7, 1 / 7],
+];
+
+/** A band across the 1024 box, gently curved like a wave when `wave` is true. */
+function band(y, thickness, wave) {
+  const points = [];
+  for (let x = 0; x <= 1024; x += 16) {
+    points.push([x, wave ? y + 10 * Math.sin((2 * Math.PI * x) / 640 + 0.6) : y]);
+  }
+  const top = points.map(([x, py]) => `${x} ${py.toFixed(1)}`);
+  const bottom = points.reverse().map(([x, py]) => `${x} ${(py + thickness).toFixed(1)}`);
+  return `<path d="M${top.join(" L")} L${bottom.join(" L")} Z" fill="black"/>`;
 }
 
 /**
  * @param {object} options
- * @param {number} options.ring ring radius in the 512 box
- * @param {number} options.star star radius in the 512 box
+ * @param {number} options.cy moon centre in the 1024 box
+ * @param {number} options.r moon radius in the 1024 box
+ * @param {boolean} options.small the simplified mark for small sizes
  * @param {number} options.corner background corner radius (0 for full bleed)
  */
-function svg({ ring, star, corner }) {
-  const stroke = Math.round(ring * 0.075);
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+function svg({ cy, r, small, corner }) {
+  const cuts = (small ? STRAIGHT : WAVES).map(([at, thickness]) => band(cy + at * r, thickness * r, !small)).join("");
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
   <defs>
-    <radialGradient id="glow">
-      <stop offset="0" stop-color="${MARK}" stop-opacity="0.22"/>
-      <stop offset="1" stop-color="${MARK}" stop-opacity="0"/>
-    </radialGradient>
+    <mask id="water" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
+      <rect width="1024" height="1024" fill="white"/>
+      ${cuts}
+    </mask>
   </defs>
-  <rect width="512" height="512" rx="${corner}" fill="${BACKGROUND}"/>
-  <circle cx="256" cy="256" r="${Math.round(ring * 1.2)}" fill="url(#glow)"/>
-  <circle cx="256" cy="256" r="${ring}" fill="none" stroke="${MARK}" stroke-width="${stroke}"/>
-  <path d="${starPath(star)}" fill="${MARK}"/>
+  <rect width="1024" height="1024" rx="${corner}" fill="${BACKGROUND}"/>
+  <circle cx="512" cy="${cy}" r="${r}" fill="${MARK}" mask="url(#water)"/>
 </svg>
 `;
 }
 
-const rounded = svg({ ring: 196, star: 122, corner: 112 });
-const fullBleed = svg({ ring: 176, star: 110, corner: 0 });
+const small = svg({ cy: 512, r: 448, small: true, corner: 224 });
+const rounded = svg({ cy: 500, r: 300, small: false, corner: 224 });
+const fullBleed = svg({ cy: 500, r: 300, small: false, corner: 0 });
 // Maskable icons keep the mark inside the central 80% safe zone.
-const maskable = svg({ ring: 150, star: 94, corner: 0 });
+const maskable = svg({ cy: 505, r: 270, small: false, corner: 0 });
 
 const png = (source, size) => sharp(Buffer.from(source)).resize(size, size).png().toBuffer();
 
@@ -95,10 +102,10 @@ async function write(path, data) {
   console.log(`wrote ${path}`);
 }
 
-await write("app/icon.svg", rounded);
+await write("app/icon.svg", small);
 await write(
   "app/favicon.ico",
-  ico(await Promise.all([16, 32, 48].map(async (size) => ({ size, data: await png(rounded, size) }))))
+  ico(await Promise.all([16, 32, 48].map(async (size) => ({ size, data: await png(small, size) }))))
 );
 await write("app/apple-icon.png", await png(fullBleed, 180));
 for (const size of [192, 512]) {

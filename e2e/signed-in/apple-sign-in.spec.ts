@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 
-// Sign in with Apple (#218) leaves Phase for Supabase's authorize endpoint, which sends the reader on to Apple. The
+// Sign in with Apple (#218) leaves the app for Supabase's authorize endpoint, which sends the reader on to Apple. The
 // local stack has no Apple provider, so the test stops the browser at that endpoint and checks where it was sent:
 // the Apple provider, and back to the page it started on through the auth callback.
 
@@ -24,7 +24,7 @@ async function catchAuthorize(page: Page): Promise<{ sent: Promise<URL> }> {
 
 function expectAppleRedirect(authorize: URL, next: string) {
   expect(authorize.searchParams.get("provider")).toBe("apple");
-  // PKCE: the code comes back to Phase's callback, which exchanges it for a session.
+  // PKCE: the code comes back to the app's callback, which exchanges it for a session.
   expect(authorize.searchParams.get("code_challenge")).toBeTruthy();
   const redirectTo = new URL(authorize.searchParams.get("redirect_to") ?? "");
   expect(redirectTo.pathname).toBe("/auth/callback");
