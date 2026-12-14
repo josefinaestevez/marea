@@ -163,6 +163,19 @@ describe("aspectPatterns", () => {
     ]);
   });
 
+  it("leaves out a leg wider than 8°, even with the Sun or Moon, whose own aspects allow 10°", () => {
+    // Sun 0°23′ Aries, Moon 29°48′ Cancer, Saturn 9°42′ Sagittarius: Sun–Saturn 9.3°, Moon–Saturn 9.9°.
+    const { aspects } = chart({ Sun: 0.38, Moon: 119.8, Saturn: 249.7 });
+    expect(aspects.filter((a) => a.aspect.type === "trine")).toHaveLength(3);
+    expect(aspectPatterns(chart({ Sun: 0.38, Moon: 119.8, Saturn: 249.7 }))).toEqual([]);
+  });
+
+  it("still lists a shape once when its two corner planets are conjunct wider than 8°", () => {
+    // Sun 0° and Moon 9° Aries (a 9° conjunction, within the 10° luminary orb) both trine Jupiter and Saturn.
+    const patterns = aspectPatterns(chart({ Sun: 0, Moon: 9, Jupiter: 124.5, Saturn: 244.5 }));
+    expect(patterns.filter((p) => p.type === "grand trine")).toHaveLength(1);
+  });
+
   it("lists every planet in a pattern, and marks it approximate when the Moon is in it without a time", () => {
     const [trine] = aspectPatterns(chart({ Moon: 100, Venus: 222, Jupiter: 343 }));
     expect(patternPlanets(trine)).toEqual(["Moon", "Venus", "Jupiter"]);
