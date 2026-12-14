@@ -14,7 +14,9 @@ for (const example of [
     swapped: "Leo and Ana",
     wheel: /Two-chart wheel: Ana’s chart inside, Leo’s in the outer ring/,
     themes: ["Attraction", "Communication", "Support", "Friction"],
+    themesTitle: "How the two charts meet",
     keyContacts: "Key contacts",
+    meaningToggle: "What this can mean",
     aspect: /^(Ana’s \w+) .+ (Leo’s \w+)/,
     anaInLeo: "Ana’s planets in Leo’s houses",
     leoHouses: "Leo’s houses need a birth time.",
@@ -46,7 +48,9 @@ for (const example of [
     swapped: "Leo y Ana",
     wheel: /Rueda doble: la carta de Ana dentro, la de Leo en el anillo exterior/,
     themes: ["Atracción", "Comunicación", "Apoyo", "Fricción"],
+    themesTitle: "Cómo se encuentran las dos cartas",
     keyContacts: "Contactos clave",
+    meaningToggle: "Qué puede significar",
     aspect: /^(\S+ de Ana) .+ (\S+ de Leo)/,
     anaInLeo: "Planetas de Ana en las casas de Leo",
     leoHouses: "Las casas de Leo necesitan una hora de nacimiento.",
@@ -98,6 +102,13 @@ for (const example of [
       await expect(contacts.first()).toContainText(example.aspect);
       await expect(contacts.first()).toContainText(new RegExp(example.themes.join("|")));
       expect(await contacts.count()).toBeLessThanOrEqual(5);
+      // Each aspect among them says what it can mean, without AI.
+      await expect(keyContacts.getByRole("listitem").getByRole("paragraph").first()).toHaveText(/\S{3,}.+\./);
+      // In the theme lists, the meaning is behind a toggle.
+      const themes = page.getByRole("region", { name: example.themesTitle });
+      const toggle = themes.getByText(example.meaningToggle).first();
+      await toggle.click();
+      await expect(themes.locator("details[open] p").first()).toBeVisible();
       for (const theme of example.themes) {
         await expect(page.getByRole("heading", { level: 4, name: theme, exact: true })).toBeVisible();
       }
