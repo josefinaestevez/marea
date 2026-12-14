@@ -85,9 +85,11 @@ export function generateTransitLabel(transitPlanet: Planet, aspectType: AspectTy
   return `${transitPlanet} ${aspectLabels[aspectType]} natal ${natalPlanet}`;
 }
 
-/** With transit orbs of 3° at most: within 1° is strong, within 2° moderate, beyond that mild. */
+/** The widest orb, in degrees, rated strong and moderate; wider is mild (transit orbs go up to 3°). */
+export const INTENSITY_ORBS = { strong: 1, moderate: 2 } as const;
+
 export function getIntensity(orb: number): TransitIntensity {
-  if (orb <= 1) return "strong";
-  if (orb <= 2) return "moderate";
+  if (orb <= INTENSITY_ORBS.strong) return "strong";
+  if (orb <= INTENSITY_ORBS.moderate) return "moderate";
   return "mild";
 }

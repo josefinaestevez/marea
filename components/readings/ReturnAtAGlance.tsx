@@ -159,7 +159,10 @@ export default function ReturnAtAGlance({ chart }: { chart: ChartView }) {
                 return (
                   <li key={n}>
                     {named.length > 0
-                      ? t.alsoEmphasised(others.map((planet) => names(planet)))
+                      ? t.alsoEmphasised(
+                          others.map((planet) => names(planet)),
+                          house(n)
+                        )
                       : t.emphasised(
                           planets.map((planet) => names(planet)),
                           house(n),

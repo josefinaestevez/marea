@@ -158,7 +158,8 @@ export function aspectPatterns(chart: Pick<ChartView, "planets" | "aspects">): A
 
   return withoutRepeats(
     patterns,
-    (a, b) => is(a, b, "conjunction"),
+    // Merging uses the chart's own conjunctions, uncapped: two planets 9° apart still share a corner.
+    (a, b) => found.get(pair(a, b))?.type === "conjunction",
     (group) => totalOrb(group, found, pair)
   );
 }

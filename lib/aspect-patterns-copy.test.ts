@@ -31,17 +31,17 @@ describe("aspectPatternsCopy", () => {
     );
     // Nothing shared: no "in … signs", and the shape is called out of sign.
     expect(aspectPatternsCopy.en.line(cross)).toMatch(
-      /^The Sun opposite Saturn and Mars opposite Pluto, each squares the other pair, out of sign \(not all in signs of one modality\)\.$/
+      /^The Sun opposite Saturn and Mars opposite Pluto, each squares the other pair, across signs of different modalities\.$/
     );
   });
 
-  it("calls a grand trine across elements out of sign", () => {
+  it("says when a grand trine spans signs of different elements", () => {
     const trine: AspectPattern = { type: "grand trine", planets: ["Sun", "Moon", "Saturn"] };
     expect(aspectPatternsCopy.en.line(trine)).toBe(
-      "The Sun, the Moon and Saturn trine one another, out of sign (not all in signs of one element)."
+      "The Sun, the Moon and Saturn trine one another, across signs of different elements."
     );
     expect(aspectPatternsCopy.es.line(trine)).toBe(
-      "El Sol, la Luna y Saturno forman trígonos entre sí, fuera de signo (no todos en signos de un mismo elemento)."
+      "El Sol, la Luna y Saturno forman trígonos entre sí, en signos de distintos elementos."
     );
   });
 

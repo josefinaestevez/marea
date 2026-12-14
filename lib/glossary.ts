@@ -5,6 +5,7 @@ import { houseTheme, ordinal } from "@/lib/natal/interpretations";
 import { pageCopy } from "@/lib/page-copy";
 
 import { APP_NAME } from "@/lib/brand";
+import { INTENSITY_ORBS } from "@/lib/transits/interpretations";
 /**
  * The astrology terms the app uses, in English and Spanish. The single source for the inline
  * definitions (transit cards, "How to read this", the chart's terms) and the /glossary page.
@@ -782,7 +783,7 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
     en: {
       name: "Orb",
       definition: "How far, in degrees, the angle is from exact; the smaller it is, the stronger the influence.",
-      why: `It tells you how loud a transit is: ${APP_NAME} calls it strong within 2°, moderate within 5° and mild beyond that.`,
+      why: `It tells you how loud a transit is: ${APP_NAME} counts a transit within 3°, and calls it strong within ${INTENSITY_ORBS.strong}°, moderate within ${INTENSITY_ORBS.moderate}° and mild beyond that.`,
       where:
         "Next to every aspect in transit cards and in your birth chart; the chart lists the orbs it allows below its aspects.",
     },
@@ -790,7 +791,7 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
       name: "Orbe",
       definition:
         "La distancia en grados respecto al ángulo exacto. Cuanto menor es, más fuerte se considera la influencia.",
-      why: `Indica con cuánta fuerza se siente un tránsito: ${APP_NAME} lo llama fuerte hasta 2°, moderado hasta 5° y leve a partir de ahí.`,
+      why: `Indica con cuánta fuerza se siente un tránsito: ${APP_NAME} cuenta un tránsito hasta 3° y lo llama fuerte hasta ${INTENSITY_ORBS.strong}°, moderado hasta ${INTENSITY_ORBS.moderate}° y leve a partir de ahí.`,
       where:
         "Junto a cada aspecto, en las tarjetas de tránsito y en tu carta natal. Debajo de los aspectos de la carta se indican los orbes que se admiten.",
     },

@@ -40,12 +40,12 @@ function where(shared: PatternShared | undefined, language: Language): string {
   return ` ${language === "en" ? "in" : "en"} ${place}`;
 }
 
-/** " in signs of different elements"; when the planets share nothing, the shape is out of sign. */
+/** ", across signs of different elements" (or modalities) when the planets share nothing; empty otherwise. */
 function outOfSign(pattern: AspectPattern, language: Language): string {
   if (pattern.shared) return "";
   const byElement = pattern.type === "grand trine";
-  if (language === "en") return `, out of sign (not all in signs of one ${byElement ? "element" : "modality"})`;
-  return `, fuera de signo (no todos en signos de ${byElement ? "un mismo elemento" : "una misma modalidad"})`;
+  if (language === "en") return `, across signs of different ${byElement ? "elements" : "modalities"}`;
+  return `, en signos de distint${byElement ? "os elementos" : "as modalidades"}`;
 }
 
 /** The pattern's line, naming its planets and what they share, or that they're out of sign. */
