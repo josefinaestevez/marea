@@ -58,7 +58,8 @@ for (const example of [
       await expect(panel.getByRole("listitem").filter({ hasText: example.moon })).toHaveCount(1);
       await expect(panel.getByRole("heading", { name: example.balance })).toBeVisible();
       await expect(panel.getByText(example.needsBirthTime)).toHaveCount(0);
-      // Each planet's line in the list below is framed as the year's.
+      // Each planet's line in the list below (behind "Go deeper") is framed as the year's.
+      await readings.openGoDeeper();
       await expect(page.getByText(example.placement)).toBeVisible();
     });
 
@@ -74,6 +75,7 @@ for (const example of [
       await expect(panel.getByRole("link", { name: new RegExp(`^${example.rulerLink}`) })).toHaveCount(0);
       await expect(panel.getByRole("link", { name: new RegExp(`^${example.angularLink}`) })).toHaveCount(0);
       // Nor are the houses in the planets' lines below.
+      await readings.openGoDeeper();
       await expect(page.getByText(example.placementNoTime)).toBeVisible();
     });
 

@@ -100,6 +100,8 @@ for (const example of [
 
         await readings.fillBirthDetails();
         await readings.submit(view);
+        // The birth chart's planets, houses and aspects are behind "Go deeper": checked open.
+        if (view === "chart") await readings.openGoDeeper();
         await expect(page.getByRole("heading", { name: result, exact: true })).toBeVisible();
         await expectNoSeriousViolations(page, testInfo, `/${view} results (${example.language})`);
 
@@ -107,7 +109,9 @@ for (const example of [
         const shown = view === "transits" && (await readings.showAllTransits()) ? 1 : 0;
         const toggles = page.locator("summary").filter({ hasText: example.explain });
         for (const toggle of await toggles.all()) await toggle.click();
-        await expect(page.locator("details[open]")).toHaveCount((await toggles.count()) + shown);
+        await expect(page.locator("details[open]")).toHaveCount(
+          (await toggles.count()) + shown + (view === "chart" ? 1 : 0)
+        );
         await expectNoSeriousViolations(
           page,
           testInfo,
@@ -122,6 +126,7 @@ for (const example of [
         const readings = new ReadingsPage(page, example.language);
         await readings.fillBirthDetails("1990-06-15", "");
         await readings.submit(view);
+        if (view === "chart") await readings.openGoDeeper();
         await expect(page.getByRole("heading", { name: result, exact: true })).toBeVisible();
         await page.getByRole("button", { name: example.addTime, exact: true }).click();
         await expectNoSeriousViolations(page, testInfo, `/${view} results without a birth time (${example.language})`);

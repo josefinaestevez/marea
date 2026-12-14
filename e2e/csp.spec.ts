@@ -47,14 +47,12 @@ for (const example of [
   {
     language: "en",
     locale: "en-US",
-    planets: "Planets and nodes",
     transits: "Transits",
     natalPositions: "Your natal positions",
   },
   {
     language: "es",
     locale: "es-AR",
-    planets: "Planetas y nodos",
     transits: "Tránsitos",
     natalPositions: "Tus posiciones natales",
   },
@@ -96,7 +94,7 @@ for (const example of [
       const readings = new ReadingsPage(page, example.language);
       await readings.fillBirthDetails();
       await readings.submit("chart");
-      await expect(page.getByRole("heading", { name: example.planets, exact: true })).toBeVisible();
+      await expect(readings.startHere).toBeVisible();
 
       await page.locator("details summary").first().click();
 

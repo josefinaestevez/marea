@@ -57,7 +57,7 @@ test("saves a solar return, then opens and deletes it in the journal", async ({ 
   await expect(page.getByRole("heading", { level: 2, name: `Your solar return ${year}` })).toBeVisible();
   await expect(page.getByText("Place: birthplace")).toBeVisible();
   await expect(page.getByText("Moment of the return", { exact: true })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Planets and nodes" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Start here", exact: true })).toBeVisible();
 
   await page.getByRole("button", { name: "Delete reading", exact: true }).click();
   await page

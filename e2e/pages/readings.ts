@@ -1,5 +1,6 @@
-import type { Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import type { Language } from "@/lib/language";
+import { startHereCopy } from "@/lib/start-here-copy";
 import { placeQuery } from "../fixtures/providers";
 
 const formLabels = {
@@ -77,5 +78,17 @@ export class ReadingsPage {
 
   async submit(view: "transits" | "chart" | "solarReturn") {
     await this.page.getByRole("button", { name: formLabels[this.language][view], exact: true }).click();
+  }
+
+  /** The heading of the plain-language opening of the birth chart and the solar return. */
+  get startHere() {
+    return this.page.getByRole("heading", { name: startHereCopy[this.language].title, exact: true });
+  }
+
+  /** Opens "Go deeper", where the planets, houses and aspects are, on the birth chart or the solar return. */
+  async openGoDeeper() {
+    const fold = this.page.getByTestId("go-deeper");
+    await fold.locator("summary").first().click();
+    await expect(fold).toHaveAttribute("open", "");
   }
 }
