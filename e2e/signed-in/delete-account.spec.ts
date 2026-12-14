@@ -104,7 +104,8 @@ doomed("a failed deletion says so and keeps the reader signed in", async ({ page
     .getByRole("dialog", { name: "Delete your account?" })
     .getByRole("button", { name: "Delete my account", exact: true })
     .click();
-  await expect(page.getByRole("alert")).toHaveText("Couldn’t delete your account. Try again.");
+  // Next's route announcer is an alert too.
+  await expect(page.getByRole("alert").filter({ hasText: "Couldn’t delete your account. Try again." })).toBeVisible();
   await expect(page).toHaveURL("/my-data");
   await expect(new AccountMenu(page).menuButton).toBeVisible();
   expect((await admin.auth.admin.getUserById(doomed.id)).data.user?.email).toBe(doomed.email);
