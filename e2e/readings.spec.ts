@@ -25,6 +25,11 @@ for (const example of [
     resultsTitle: /^Your transits for /,
     promptTitle: "A question for today",
     chartTitle: "Your birth chart",
+    keyAspects: "Key aspects",
+    patterns: "Aspect patterns",
+    allAspects: "All aspects",
+    grandTrine: /^Grand trine/,
+    grandTrineLine: "The Moon, Jupiter and Pluto trine one another in water signs.",
     place: "Birth place",
     placeName: "Paris, Île-de-France, France",
     earlyDateError: "The birth date must be January 1, 1800 or later.",
@@ -60,6 +65,11 @@ for (const example of [
     resultsTitle: /^Tus tránsitos del /,
     promptTitle: "Una pregunta para hoy",
     chartTitle: "Tu carta natal",
+    keyAspects: "Aspectos clave",
+    patterns: "Patrones de aspectos",
+    allAspects: "Todos los aspectos",
+    grandTrine: /^Gran trígono/,
+    grandTrineLine: "La Luna, Júpiter y Plutón forman trígonos entre sí en signos de agua.",
     place: "Lugar de nacimiento",
     placeName: "París, Isla de Francia, Francia",
     earlyDateError: "La fecha de nacimiento debe ser el 1 de enero de 1800 o posterior.",
@@ -241,6 +251,30 @@ for (const example of [
 
       await expect(page.getByRole("heading", { name: example.planets, exact: true })).toBeVisible();
       await expect(page.getByRole("heading", { level: 1, name: example.chartTitle, exact: true })).toBeFocused();
+    });
+
+    test("ranks the key aspects and names the aspect patterns on Birth chart", async ({ page }) => {
+      await page.goto("/chart");
+      const readings = new ReadingsPage(page, example.language);
+      await readings.fillBirthDetails();
+      await readings.submit("chart");
+
+      const listAfter = (heading: string) =>
+        page
+          .getByRole("heading", { level: 3, name: heading, exact: true })
+          .locator("xpath=following-sibling::ul[1]/li");
+      // The five strongest, each with what it can mean.
+      const key = listAfter(example.keyAspects);
+      await expect(key).toHaveCount(5);
+      for (const item of await key.all()) await expect(item.locator("p")).not.toBeEmpty();
+
+      const patterns = listAfter(example.patterns);
+      const grandTrine = patterns.filter({ has: page.getByRole("link", { name: example.grandTrine }) });
+      await expect(grandTrine).toContainText(example.grandTrineLine);
+      // Each pattern's name opens its glossary entry.
+      await expect(grandTrine.getByRole("link")).toHaveAttribute("href", /\/glossary#grand-trine$/);
+
+      await expect(listAfter(example.allAspects).first()).toBeVisible();
     });
 
     test("explains a missing birth time on Transits and adds one in place", async ({ page }) => {
