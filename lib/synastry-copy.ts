@@ -52,6 +52,7 @@ export const synastryCopy = {
     wheelLegendNoHouses: (a: string, b: string) =>
       `0° Aries is on the left. Inside: ${a}’s chart. Outer ring, in purple: ${b}’s chart. Lines in the middle: aspects between the two charts.`,
     keyContactsTitle: "Key contacts",
+    meaningToggle: "What this can mean",
     keyContactsNote:
       "The strongest contacts between the two charts, a place to start a reading. The Sun and Moon count most, then Venus and Mars, then the other planets; a conjunction counts more than a sextile, and a tight aspect more than a wide one. A contact with a Moon calculated without a birth time counts half, since that Moon is approximate. A planet on the other person’s Ascendant or Midheaven counts as much as one on their Sun. Contacts between Uranus, Neptune and Pluto are left out: people born a few years apart share them.",
     themesTitle: "How the two charts meet",
@@ -143,6 +144,7 @@ export const synastryCopy = {
     wheelLegendNoHouses: (a: string, b: string) =>
       `A la izquierda está 0° de Aries. Dentro: la carta de ${a}. En el anillo exterior, en violeta: la carta de ${b}. Las líneas del centro son los aspectos entre las dos cartas.`,
     keyContactsTitle: "Contactos clave",
+    meaningToggle: "Qué puede significar",
     keyContactsNote:
       "Los contactos más fuertes entre las dos cartas, un punto de partida para la lectura. El Sol y la Luna cuentan más, luego Venus y Marte, y después los demás planetas; una conjunción cuenta más que un sextil, y un aspecto exacto más que uno amplio. Un contacto con una Luna calculada sin hora de nacimiento cuenta la mitad, porque esa Luna es aproximada. Un planeta sobre el Ascendente o el Medio Cielo de la otra persona cuenta tanto como uno sobre su Sol. Quedan fuera los contactos entre Urano, Neptuno y Plutón: los comparten las personas nacidas con pocos años de diferencia.",
     themesTitle: "Cómo se encuentran las dos cartas",

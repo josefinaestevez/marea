@@ -27,6 +27,7 @@ import SaveReadingGuest from "@/components/SaveReadingGuest";
 import SummaryOnRequest from "@/components/SummaryOnRequest";
 import BalanceTable from "@/components/synastry/BalanceTable";
 import CompositeChart from "@/components/synastry/CompositeChart";
+import Meaning from "@/components/synastry/Meaning";
 import { useAuthUser } from "@/components/useAuthUser";
 import { useProfiles } from "@/components/useProfiles";
 import { balanceCopy } from "@/lib/balance-copy";
@@ -43,6 +44,7 @@ import { READING_REQUEST_TIMEOUT_MS } from "@/lib/reading-request";
 import { formatDate, formatTime, parseIsoDate } from "@/lib/readings/format";
 import { checkBirthDetails } from "@/lib/readings/requests";
 import { ASPECT_COLORS, ASPECT_SYMBOLS } from "@/lib/symbols";
+import { synastryPairText } from "@/lib/interpretations/synastry-pairs";
 import { synastryCopy } from "@/lib/synastry-copy";
 import {
   emphasizedHouses,
@@ -766,7 +768,15 @@ export function SynastryCharts({
               {t.keyContactsTitle}
             </h3>
             <div className={panel}>
-              <AspectList aspects={overlay.keyContacts} a={a} b={b} chartA={overlay.a} chartB={overlay.b} showTheme />
+              <AspectList
+                aspects={overlay.keyContacts}
+                a={a}
+                b={b}
+                chartA={overlay.a}
+                chartB={overlay.b}
+                showTheme
+                meanings="shown"
+              />
               <p className="mt-2 font-sans text-xs leading-relaxed text-arcana-muted">{t.keyContactsNote}</p>
             </div>
           </section>
@@ -838,7 +848,14 @@ export function SynastryCharts({
                     {aspects.length === 0 ? (
                       <p className="font-sans text-sm text-arcana-mist">{t.noneInTheme}</p>
                     ) : (
-                      <AspectList aspects={aspects} a={a} b={b} chartA={overlay.a} chartB={overlay.b} />
+                      <AspectList
+                        aspects={aspects}
+                        a={a}
+                        b={b}
+                        chartA={overlay.a}
+                        chartB={overlay.b}
+                        meanings="toggle"
+                      />
                     )}
                   </section>
                 );
@@ -882,6 +899,7 @@ function AspectList({
   chartA,
   chartB,
   showTheme = false,
+  meanings,
 }: {
   aspects: KeyContact[];
   a: { name: string };
@@ -890,9 +908,17 @@ function AspectList({
   chartB: ChartView;
   /** Names each contact's theme (or that it is on an angle), where the list isn't grouped by it. */
   showTheme?: boolean;
+  /** What each aspect can mean (lib/interpretations): shown, or behind a toggle; none for angle contacts. */
+  meanings?: "shown" | "toggle";
 }) {
-  const { language, locale, t: base } = usePersonLanguage();
+  const { language, locale, names, t: base } = usePersonLanguage();
   const t = synastryCopy[language];
+  const aboutOf = (contact: KeyContact) =>
+    isAngleContact(contact)
+      ? ""
+      : `${t.planetOf(a.name, names(contact.planetA))} ${names(contact.aspect.type)} ${t.planetOf(b.name, names(contact.planetB))}`;
+  const meaningOf = (contact: KeyContact) =>
+    meanings && !isAngleContact(contact) ? synastryPairText(contact, a.name, b.name, language) : undefined;
   return (
     <ul className="divide-y divide-arcana-accent/10">
       {aspects.map((contact) => (
@@ -908,6 +934,12 @@ function AspectList({
             {showTheme && `${isAngleContact(contact) ? t.angleTag : t.themes[contact.theme].title} · `}
             {contact.aspect.orb.toLocaleString(locale)}° {base.terms.orb}
           </span>
+          <Meaning
+            text={meaningOf(contact)}
+            toggle={meanings === "toggle"}
+            label={t.meaningToggle}
+            context={aboutOf(contact)}
+          />
         </li>
       ))}
     </ul>

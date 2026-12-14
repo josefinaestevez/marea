@@ -6,14 +6,13 @@
  */
 import type { AspectType, BirthData, Planet, SynastryAspect, SynastryReading, SynastryTheme } from "@/types";
 import { computeNatalChart, findNatalAspect } from "@/lib/natal/chart";
+import { HEAVY } from "@/lib/natal/aspect-weight";
 import { comparisonOrb } from "@/lib/natal/orbs";
 
 export { SYNASTRY_THEMES } from "@/lib/synastry-overlay";
 
 const HARD: AspectType[] = ["square", "opposition"];
 const EASY: AspectType[] = ["trine", "sextile"];
-/** Planets whose conjunctions are usually read as weight or intensity rather than ease. */
-const HEAVY: Planet[] = ["Mars", "Saturn", "Uranus", "Pluto"];
 
 /** The planet `planet` is paired with in an aspect between `a` and `b`, if it is in it. */
 const partner = (a: Planet, b: Planet, planet: Planet) => (a === planet ? b : b === planet ? a : null);
