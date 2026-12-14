@@ -33,6 +33,11 @@ export type GlossaryTerm =
   | "house"
   | "house systems"
   | "aspect"
+  | "aspect pattern"
+  | "T-square"
+  | "grand trine"
+  | "grand cross"
+  | "stellium"
   | "orb"
   | "ascendant"
   | "midheaven"
@@ -73,6 +78,11 @@ const SIGN_WHERE = {
 const ASPECT_WHERE = {
   en: "In transit cards, in “How to read this” and in your birth chart’s list of aspects.",
   es: "En las tarjetas de tránsito, en «Cómo leer esto» y en la lista de aspectos de tu carta natal.",
+};
+
+const PATTERN_WHERE = {
+  en: "In the Aspects section of your birth chart and of your solar return, under Aspect patterns, when the chart has one.",
+  es: "En la sección de aspectos de tu carta natal y de tu revolución solar, en «Patrones de aspectos», cuando la carta tiene alguno.",
 };
 
 const HOUSE_WHERE = {
@@ -677,6 +687,86 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
       definition: "Los planetas están en lados opuestos del cielo y te invitan a equilibrar dos impulsos.",
       why: "Suele aparecer a través de otras personas, como un tira y afloja que puedes aprender a equilibrar.",
       where: ASPECT_WHERE.es,
+    },
+  },
+  "aspect pattern": {
+    group: "aspects",
+    en: {
+      name: "Aspect pattern",
+      definition: "A shape that three or more planets make together through their aspects, read as one unit.",
+      why: "A pattern ties several themes into one story, so it often says more about a chart than any single aspect in it.",
+      where: PATTERN_WHERE.en,
+    },
+    es: {
+      name: "Patrón de aspectos",
+      definition: "Una figura que forman tres o más planetas con sus aspectos, y que se lee como una unidad.",
+      why: "Un patrón une varios temas en una sola historia, así que suele decir más de una carta que cualquiera de sus aspectos por separado.",
+      where: PATTERN_WHERE.es,
+    },
+  },
+  "T-square": {
+    group: "aspects",
+    en: {
+      name: "T-square",
+      definition: "Two planets in opposition, both square a third one, which becomes the focal point of the tension.",
+      why: "It’s one of the most driven patterns: the pull between the opposition tends to look for an outlet through the focal planet.",
+      where: PATTERN_WHERE.en,
+    },
+    es: {
+      name: "Cuadratura en T",
+      definition:
+        "Dos planetas en oposición y en cuadratura con un tercero, que se vuelve el punto focal de la tensión.",
+      why: "Es uno de los patrones con más impulso: el tira y afloja de la oposición suele buscar una salida a través del planeta focal.",
+      where: PATTERN_WHERE.es,
+    },
+  },
+  "grand trine": {
+    group: "aspects",
+    en: {
+      name: "Grand trine",
+      definition: "Three planets, each trine the other two, forming a triangle usually in signs of one element.",
+      why: "It reads as a natural talent or ease in that element’s themes, which can flow so easily that it goes unused.",
+      where: PATTERN_WHERE.en,
+    },
+    es: {
+      name: "Gran trígono",
+      definition:
+        "Tres planetas en trígono entre sí, que forman un triángulo, normalmente en signos de un mismo elemento.",
+      why: "Se lee como un talento natural o una facilidad en los temas de ese elemento, que puede fluir tanto que quede sin usar.",
+      where: PATTERN_WHERE.es,
+    },
+  },
+  "grand cross": {
+    group: "aspects",
+    en: {
+      name: "Grand cross",
+      definition:
+        "Two oppositions whose four planets each square the other pair, forming a cross, usually in signs of one modality.",
+      why: "Four pulls hold one another in check: demanding, and also a source of steadiness and stamina once balanced.",
+      where: PATTERN_WHERE.en,
+    },
+    es: {
+      name: "Gran cruz",
+      definition:
+        "Dos oposiciones cuyos cuatro planetas están en cuadratura con los dos de la otra, formando una cruz, normalmente en signos de una misma modalidad.",
+      why: "Cuatro fuerzas se contienen entre sí: es exigente, y también una fuente de firmeza y resistencia cuando se equilibra.",
+      where: PATTERN_WHERE.es,
+    },
+  },
+  stellium: {
+    group: "aspects",
+    en: {
+      name: "Stellium",
+      definition: "Three or more planets joined by conjunctions, often in one sign, so their themes act as one group.",
+      why: "It concentrates a lot of a chart’s energy in one place, which tends to make that sign or area of life stand out.",
+      where: PATTERN_WHERE.en,
+    },
+    es: {
+      name: "Stellium",
+      definition:
+        "Tres o más planetas unidos por conjunciones, a menudo en un mismo signo, cuyos temas actúan como un grupo.",
+      why: "Concentra buena parte de la energía de una carta en un solo lugar, y eso suele hacer que ese signo o área de la vida destaque.",
+      where: PATTERN_WHERE.es,
     },
   },
   orb: {
