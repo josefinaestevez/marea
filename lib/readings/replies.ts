@@ -3,15 +3,18 @@
  * rendering as a reading. The shapes are the journal's (lib/journal.ts), which saved readings already pass.
  */
 import * as z from "@/lib/zod";
-import { chartSchema, positionSchema, transitSchema } from "@/lib/journal";
+import {
+  aspectTypeSchema,
+  chartSchema,
+  planetSchema,
+  positionSchema,
+  synastryAspectSchema,
+  transitSchema,
+} from "@/lib/journal";
 import type { SolarReturnReading } from "@/lib/solar-return";
 import type { NatalChart, SynastryReading, TransitInputField, TransitResult } from "@/types";
 
-const planet = z.enum(["Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto"]);
-const aspect = z.object({
-  type: z.enum(["conjunction", "sextile", "square", "trine", "opposition"]),
-  orb: z.number(),
-});
+const aspect = z.object({ type: aspectTypeSchema, orb: z.number() });
 
 const transitResult = z.object({
   transits: z.array(transitSchema),
@@ -28,23 +31,11 @@ const solarReturnReading = z.object({
   approximate: z.boolean(),
   comparison: z.object({
     natal: chartSchema,
-    aspects: z.array(z.object({ id: z.string(), returnPlanet: planet, natalPlanet: planet, aspect })),
+    aspects: z.array(z.object({ id: z.string(), returnPlanet: planetSchema, natalPlanet: planetSchema, aspect })),
   }),
 });
 
-const synastryReading = z.object({
-  a: chartSchema,
-  b: chartSchema,
-  aspects: z.array(
-    z.object({
-      id: z.string(),
-      planetA: planet,
-      planetB: planet,
-      aspect,
-      theme: z.enum(["attraction", "communication", "support", "friction"]),
-    })
-  ),
-});
+const synastryReading = z.object({ a: chartSchema, b: chartSchema, aspects: z.array(synastryAspectSchema) });
 
 /** A type guard from a schema; the value is kept as sent (parsing would drop keys the schema doesn't list). */
 function guard<T>(schema: z.ZodMiniType<T>) {

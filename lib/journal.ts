@@ -4,17 +4,28 @@ import type { SolarReturn } from "@/lib/solar-return";
 import type { BirthData, SynastryReading, TransitResult } from "@/types";
 import { randomUuid, uuidFromText } from "./uuid";
 
-const planet = z.enum(["Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto"]);
+export const planetSchema = z.enum([
+  "Sun",
+  "Moon",
+  "Mercury",
+  "Venus",
+  "Mars",
+  "Jupiter",
+  "Saturn",
+  "Uranus",
+  "Neptune",
+  "Pluto",
+]);
 export const positionSchema = z.object({
-  planet,
+  planet: planetSchema,
   longitude: z.number(),
   sign: z.enum(ZODIAC_SIGNS),
   degreeInSign: z.number(),
 });
 export const transitSchema = z.object({
   id: z.string(),
-  transitPlanet: planet,
-  natalPlanet: planet,
+  transitPlanet: planetSchema,
+  natalPlanet: planetSchema,
   aspect: z.object({
     type: z.enum(["conjunction", "sextile", "square", "trine", "opposition"]),
     orb: z.number(),
@@ -41,7 +52,12 @@ export const readingSnapshotSchema = z.object({
 
 export type ReadingSnapshot = z.infer<typeof readingSnapshotSchema>;
 
-const nodeContact = z.object({ id: z.string(), planet, node: z.enum(["North Node", "South Node"]), orb: z.number() });
+const nodeContact = z.object({
+  id: z.string(),
+  planet: planetSchema,
+  node: z.enum(["North Node", "South Node"]),
+  orb: z.number(),
+});
 const nodeLongitudes = z.object({
   north: z.number(),
   south: z.number(),
@@ -66,8 +82,8 @@ export const chartSchema = z.object({
     .array(
       z.object({
         id: z.string(),
-        planetA: planet,
-        planetB: planet,
+        planetA: planetSchema,
+        planetB: planetSchema,
         aspect: z.object({
           type: z.enum(["conjunction", "sextile", "square", "trine", "opposition"]),
           orb: z.number(),
@@ -100,7 +116,16 @@ export const solarReturnSnapshotSchema = z.object({
 export type SolarReturnSnapshot = z.infer<typeof solarReturnSnapshotSchema>;
 
 const detailsKey = z.string().check(z.regex(/^[0-9a-f]{14}$/));
-const aspectType = z.enum(["conjunction", "sextile", "square", "trine", "opposition"]);
+export const aspectTypeSchema = z.enum(["conjunction", "sextile", "square", "trine", "opposition"]);
+
+/** An aspect between two people's charts, as /api/synastry sends it. */
+export const synastryAspectSchema = z.object({
+  id: z.string(),
+  planetA: planetSchema,
+  planetB: planetSchema,
+  aspect: z.object({ type: aspectTypeSchema, orb: z.number() }),
+  theme: z.enum(["attraction", "communication", "support", "friction"]),
+});
 
 /**
  * A saved synastry (#21): the two names as shown and both birth charts as /api/synastry casts them,
@@ -118,17 +143,7 @@ export const synastrySnapshotSchema = z.object({
   detailsKeys: z.tuple([detailsKey, detailsKey]),
   a: chartSchema,
   b: chartSchema,
-  aspects: z
-    .array(
-      z.object({
-        id: z.string(),
-        planetA: planet,
-        planetB: planet,
-        aspect: z.object({ type: aspectType, orb: z.number() }),
-        theme: z.enum(["attraction", "communication", "support", "friction"]),
-      })
-    )
-    .check(z.maxLength(100)),
+  aspects: z.array(synastryAspectSchema).check(z.maxLength(100)),
 });
 
 export type SynastrySnapshot = z.infer<typeof synastrySnapshotSchema>;

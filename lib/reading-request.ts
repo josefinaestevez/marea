@@ -30,7 +30,11 @@ export async function postReading<T>(
       body: JSON.stringify(body),
       signal: controller.signal,
     });
-    const json: unknown = await response.json().catch(() => null);
+    const json: unknown = await response.json().catch((error) => {
+      // A timeout while the body arrives is a timeout, not an unreadable body.
+      if (controller.signal.aborted) throw error;
+      return null;
+    });
     const data = json && typeof json === "object" && "data" in json ? json.data : undefined;
     if (response.ok && isData(data)) return { ok: true, data };
     return { ok: false, status: response.status, body: json };
