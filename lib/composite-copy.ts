@@ -15,8 +15,9 @@ export const compositeCopy = {
     wheelLabel:
       "Composite chart wheel: the composite’s planets and the aspects between them. The same details are listed below.",
     wheelLegend:
-      "The composite’s houses, Ascendant (AC) and Midheaven (MC). Lines in the middle: the composite’s aspects.",
-    wheelLegendNoHouses: "0° Aries is on the left. Lines in the middle: the composite’s aspects.",
+      "The composite’s houses, Ascendant (AC) and Midheaven (MC). Lines in the middle: the composite’s aspects. The small number by each glyph is its degree in its sign.",
+    wheelLegendNoHouses:
+      "0° Aries is on the left. Lines in the middle: the composite’s aspects. The small number by each glyph is its degree in its sign.",
     positionsTitle: "Positions",
     aspectsTitle: "Aspects within the composite",
     noAspects: "No close aspects within the composite.",
@@ -40,9 +41,9 @@ export const compositeCopy = {
     wheelLabel:
       "Rueda de la carta compuesta: sus planetas y los aspectos entre ellos. Debajo se detallan los mismos datos.",
     wheelLegend:
-      "Las casas, el Ascendente (AC) y el Medio Cielo (MC) de la carta compuesta. Las líneas del centro son los aspectos de la carta compuesta.",
+      "Las casas, el Ascendente (AC) y el Medio Cielo (MC) de la carta compuesta. Las líneas del centro son los aspectos de la carta compuesta. El número pequeño junto a cada símbolo es su grado en el signo.",
     wheelLegendNoHouses:
-      "A la izquierda está 0° de Aries. Las líneas del centro son los aspectos de la carta compuesta.",
+      "A la izquierda está 0° de Aries. Las líneas del centro son los aspectos de la carta compuesta. El número pequeño junto a cada símbolo es su grado en el signo.",
     positionsTitle: "Posiciones",
     aspectsTitle: "Aspectos dentro de la carta compuesta",
     noAspects: "No hay aspectos cercanos dentro de la carta compuesta.",
