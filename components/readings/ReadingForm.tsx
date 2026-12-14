@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type RefObject } from "react";
-import { Card } from "@josefinaestevez/ui";
+import { Button, Card } from "@josefinaestevez/ui";
 import BirthForm from "@/components/BirthForm";
 import { personLanguage } from "@/components/ForSelf";
 import { useLanguage } from "@/components/LanguageProvider";
@@ -30,6 +30,7 @@ export default function ReadingForm({
   onRetryPeople,
   loading,
   onSubmit,
+  onCancel,
 }: {
   form: ReturnType<typeof useBirthFormState>;
   view: ReadingsView | "solar-return";
@@ -43,6 +44,8 @@ export default function ReadingForm({
   onRetryPeople: () => void;
   loading: boolean;
   onSubmit: (data: BirthData) => void;
+  /** Opened from results: the back arrow and Cancel return to them, unchanged. */
+  onCancel?: () => void;
 }) {
   const base = useLanguage();
   const [retried, setRetried] = useState(false);
@@ -53,6 +56,26 @@ export default function ReadingForm({
 
   return (
     <>
+      {onCancel && (
+        <button
+          type="button"
+          onClick={onCancel}
+          aria-label={profilesCopy[language].backToResults}
+          title={profilesCopy[language].backToResults}
+          className="-ml-3 mb-2 inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full text-text-muted hover:text-accent focus-ring"
+        >
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            className="h-5 w-5"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+          >
+            <path d="M19 12H5m0 0 6-6m-6 6 6 6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
+      )}
       <div className="mb-8 text-center">
         <h1
           ref={headingRef}
@@ -125,6 +148,18 @@ export default function ReadingForm({
             {/* The charts' settings, in one line; transits don't depend on them. */}
             {view !== "transits" && <ChartSettingsLine />}
           </BirthForm>
+        )}
+        {ready && onCancel && (
+          <Button
+            type="button"
+            variant="ghost"
+            shape="pill"
+            className="mt-3 min-h-11 w-full"
+            disabled={form.checking || loading}
+            onClick={onCancel}
+          >
+            {profilesCopy[language].cancel}
+          </Button>
         )}
       </Card>
     </>

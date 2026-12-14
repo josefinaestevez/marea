@@ -24,6 +24,8 @@ for (const example of [
     chartError: "We couldn't calculate your birth chart right now.",
     retry: "Try again",
     changeDetails: "Change details",
+    cancel: "Cancel",
+    backToResults: "Back to the results",
     formTitle: "Your transits for today",
     resultsTitle: /^Your transits for /,
     promptTitle: "A question for today",
@@ -69,6 +71,8 @@ for (const example of [
     chartError: "No hemos podido calcular tu carta natal en este momento.",
     retry: "Volver a intentar",
     changeDetails: "Cambiar datos",
+    cancel: "Cancelar",
+    backToResults: "Volver a los resultados",
     formTitle: "Tus tránsitos de hoy",
     resultsTitle: /^Tus tránsitos del /,
     promptTitle: "Una pregunta para hoy",
@@ -133,6 +137,63 @@ for (const example of [
       for (const card of await page.getByRole("article").all()) {
         await expect(card.getByText(example.timing)).toBeVisible();
       }
+    });
+
+    test("Back, Forward, Cancel and the back arrow step between the form and each person's results", async ({
+      page,
+    }) => {
+      // Arrive from another page by a link, as a reader would, so Back can leave the readings too.
+      await page.goto(localizedHref("/glossary", example.language));
+      await page.getByRole("navigation").getByRole("link", { name: example.chart, exact: true }).click();
+      const readings = new ReadingsPage(page, example.language);
+      const shownDate = page.getByRole("main").locator("time").first();
+      const changeDetails = page.getByRole("button", { name: example.changeDetails, exact: true });
+      const cancel = page.getByRole("button", { name: example.cancel, exact: true });
+      const backArrow = page.getByRole("button", { name: example.backToResults, exact: true });
+
+      await readings.fillBirthDetails("1990-06-15", "");
+      // The first form came from nowhere: nothing to cancel back to.
+      await expect(cancel).toBeHidden();
+      await expect(backArrow).toBeHidden();
+      await readings.submit("chart");
+      await expect(shownDate).toHaveAttribute("datetime", "1990-06-15");
+
+      // Change details, then Cancel or the back arrow: the same results, unchanged.
+      await changeDetails.click();
+      await expect(readings.birthDate).toHaveValue("1990-06-15");
+      await cancel.click();
+      await expect(shownDate).toHaveAttribute("datetime", "1990-06-15");
+      await changeDetails.click();
+      await backArrow.click();
+      await expect(shownDate).toHaveAttribute("datetime", "1990-06-15");
+
+      // Someone new.
+      await changeDetails.click();
+      await readings.birthDate.fill("1985-01-02");
+      await readings.submit("chart");
+      await expect(shownDate).toHaveAttribute("datetime", "1985-01-02");
+
+      // Back steps through the form with their details, the first person's results, and the first form.
+      await page.goBack();
+      await expect(readings.birthDate).toHaveValue("1985-01-02");
+      await expect(cancel).toBeVisible();
+      await page.goBack();
+      await expect(shownDate).toHaveAttribute("datetime", "1990-06-15");
+      await page.goBack();
+      await expect(readings.birthDate).toHaveValue("1990-06-15");
+      await expect(cancel).toBeHidden();
+      await page.goBack();
+      await expect(page).toHaveURL(new RegExp(`${localizedHref("/glossary", example.language)}$`));
+
+      // Forward brings each one back, after leaving the readings pages too.
+      await page.goForward();
+      await expect(readings.birthDate).toHaveValue("1990-06-15");
+      await page.goForward();
+      await expect(shownDate).toHaveAttribute("datetime", "1990-06-15");
+      await page.goForward();
+      await expect(readings.birthDate).toHaveValue("1985-01-02");
+      await page.goForward();
+      await expect(shownDate).toHaveAttribute("datetime", "1985-01-02");
     });
 
     test("calculates the chart first, keeps it after a transits failure, and retries", async ({ page }) => {

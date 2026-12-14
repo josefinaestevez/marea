@@ -2,9 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   clearRememberedReadings,
   forgetReadingEntry,
+  GUEST,
   markReadingEntry,
   readRememberedReading,
+  readRememberedScreen,
   rememberReading,
+  rememberScreen,
 } from "./reading-history";
 
 /** A browser-like history with one entry per key, so tests can move between entries. */
@@ -133,5 +136,32 @@ describe("remembered readings", () => {
     expect(readRememberedReading("guest")).toBeDefined();
     clearRememberedReadings();
     expect(readRememberedReading("guest")).toBeUndefined();
+  });
+});
+
+describe("remembered screens", () => {
+  const form = { kind: "form", initial: draft("guest").birthData, fromResults: true } as const;
+
+  it("keeps what each entry showed, for whoever saw it", () => {
+    visit("a");
+    rememberScreen(GUEST, form);
+    visit("b");
+    expect(readRememberedScreen(GUEST)).toBeUndefined();
+    visit("a");
+    expect(readRememberedScreen(GUEST)).toBe(form);
+    expect(readRememberedScreen("user-a")).toBeUndefined();
+  });
+
+  it("marks an entry that has no key yet", () => {
+    rememberScreen("user-a", form);
+    expect(history.replaceState).toHaveBeenCalledTimes(1);
+    expect(readRememberedScreen("user-a")).toBe(form);
+  });
+
+  it("forgets every screen when cleared (signing out)", () => {
+    visit("a");
+    rememberScreen(GUEST, form);
+    clearRememberedReadings();
+    expect(readRememberedScreen(GUEST)).toBeUndefined();
   });
 });

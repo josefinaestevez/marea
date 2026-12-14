@@ -27,10 +27,12 @@ import { useDetailsSave } from "@/components/readings/useDetailsSave";
 import { useLeaveGuard } from "@/components/readings/useLeaveGuard";
 import { useReadingDraft } from "@/components/readings/useReadingDraft";
 import { useScreenFocus } from "@/components/readings/useScreenFocus";
+import { useScreenHistory, type ReadingScreen } from "@/components/readings/useScreenHistory";
 import { useTransits } from "@/components/readings/useTransits";
 import { useAuthUser } from "@/components/useAuthUser";
 import { useProfiles } from "@/components/useProfiles";
 import { readingSnapshot, solarReturnSnapshot } from "@/lib/journal";
+import { GUEST, type ReadingDraft } from "@/lib/reading-history";
 import { journalCopy } from "@/lib/journal-copy";
 import { NEW_PROFILE, profileBirthData, sameBirthDetails, type Profile, type ReturnPlace } from "@/lib/profiles";
 import { profilesCopy } from "@/lib/profiles-copy";
@@ -103,6 +105,8 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
   // Whether the submitted details were the reader's own, for wording ("your" or neutral).
   const [submittedForSelf, setSubmittedForSelf] = useState(true);
   const [chartSettings] = useChartSettings();
+  // The form was opened from results (Change details, Someone else), so it offers to go back to them.
+  const [formFromResults, setFormFromResults] = useState(false);
 
   const { profiles, reload: reloadProfiles } = useProfiles(owner);
   const savedPeople = Array.isArray(profiles) ? profiles : [];
@@ -258,18 +262,28 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
     owner,
     known: peopleKnown,
     savedPeople,
-    onRestore: (draft) => {
-      setPageState("results");
-      setSubmittedData(draft.birthData);
-      setSubmittedName(draft.name);
-      setSubmittedForSelf(draft.forSelf);
-      setSubmittedProfile(draft.submittedProfile);
-      setResultProfile(draft.resultProfile);
-      form.setInitial(draft.birthData);
-      if (draft.submittedProfile) form.restoreChosen(draft.owner, draft.submittedProfile.id);
-      if (draft.transits) transits.restore(draft.transits);
+    onRestore: restoreKept,
+    // Back or Forward from another page: what this entry showed when the reader left it.
+    onRestoreScreen: (kept) => {
+      if (kept.kind === "results") return restoreKept({ owner: owner ?? GUEST, ...kept.reading });
+      form.setInitial(kept.initial);
+      if (owner && kept.chosen) form.restoreChosen(owner, kept.chosen);
+      setFormFromResults(kept.fromResults);
     },
   });
+
+  /** Shows results kept for a history entry. Sets state only, so it can run during render. */
+  function restoreKept(draft: ReadingDraft) {
+    setPageState("results");
+    setSubmittedData(draft.birthData);
+    setSubmittedName(draft.name);
+    setSubmittedForSelf(draft.forSelf);
+    setSubmittedProfile(draft.submittedProfile);
+    setResultProfile(draft.resultProfile);
+    form.setInitial(draft.birthData);
+    if (draft.submittedProfile) form.restoreChosen(draft.owner, draft.submittedProfile.id);
+    if (draft.transits) transits.restore(draft.transits);
+  }
 
   // Each view's content loads the first time it's shown, then stays mounted.
   const [opened, setOpened] = useState<Record<ReadingsView, boolean>>(() => openOnly(view));
@@ -289,14 +303,16 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
    * `fromForm`: submitted from the form (keep choices apply). `refocus`: the control used goes away
    * with this submit (the form's button, the results' person switcher), so focus follows.
    * `same`: a recalculation of the results on screen (Add birth time), which keeps their name and
-   * wording and saves only `same.keep`, instead of the form's choices.
+   * wording and saves only `same.keep`, instead of the form's choices. `newEntry`: the results get
+   * their own history entry, so Back returns to what was there before (the form, or someone else).
    */
   async function handleFormSubmit(
     data: BirthData,
     active: Profile | null = form.activeProfile,
     fromForm = false,
     refocus = fromForm,
-    same?: { keep: DetailsChoice | null }
+    same?: { keep: DetailsChoice | null },
+    newEntry = fromForm
   ) {
     draftCopy.resume();
     // A new submission replaces any focus move still waiting from an earlier one.
@@ -326,6 +342,8 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
     // validation is in flight. Start only the calculation they're looking at.
     const submittedView = pageOf(pathWithoutLanguage(window.location.pathname));
     if (!submittedView) return;
+    if (newEntry) screenHistory.push();
+    setFormFromResults(false);
 
     const name = same ? submittedName : typedName(active, form.keepChoice.name);
     // Saved alongside the calculation: the reader's own new details always ("Mine"); someone
@@ -378,9 +396,17 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
     transits.retry(submittedData);
   }
 
-  /** Back to the form with the submitted details, from a control that disappears with the results. */
+  /**
+   * Back to the form with the submitted details, from a control that disappears with the results.
+   * The form gets its own history entry, so Back (or its Cancel) returns to the results.
+   */
   function changeDetails() {
+    const fromResults = Boolean(submittedData);
     handleReset();
+    if (fromResults) {
+      screenHistory.push();
+      setFormFromResults(true);
+    }
     focus.move("form");
   }
 
@@ -422,6 +448,88 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
   // results open; one opening them never sees the form at all.
   const awaitingArrival =
     pageState === "form" && ((sessionCookie && arrival === "pending") || typeof arrival === "object" || autoOpening);
+
+  // What this history entry shows, so Back and Forward bring it back (see useScreenHistory).
+  const chosenId = form.activeProfile?.id;
+  const screen = useMemo<ReadingScreen | null>(() => {
+    if (awaitingArrival) return null;
+    if (pageState === "form") {
+      return { kind: "form", initial: form.initial, chosen: chosenId, fromResults: formFromResults };
+    }
+    if (!submittedData) return null;
+    return {
+      kind: "results",
+      reading: {
+        birthData: submittedData,
+        name: submittedName,
+        forSelf: submittedForSelf,
+        submittedProfile,
+        resultProfile,
+        transits: result ? { result, saveAttempt: transits.saveAttempt } : undefined,
+      },
+    };
+  }, [
+    awaitingArrival,
+    pageState,
+    form.initial,
+    chosenId,
+    formFromResults,
+    submittedData,
+    submittedName,
+    submittedForSelf,
+    submittedProfile,
+    resultProfile,
+    result,
+    transits.saveAttempt,
+  ]);
+
+  /** Back or Forward reached another entry: show what it showed, as it was. */
+  function restoreScreen(target: ReadingScreen) {
+    if (target.kind === "form") {
+      handleReset();
+      form.setInitial(target.initial);
+      form.choose(target.chosen ?? NEW_PROFILE);
+      setFormFromResults(target.fromResults);
+      focus.move("form");
+      return;
+    }
+    const reading = target.reading;
+    // Already showing these results (e.g. a tab switch): keep what has loaded since.
+    if (
+      pageState === "results" &&
+      submittedData &&
+      JSON.stringify(submittedData) === JSON.stringify(reading.birthData) &&
+      submittedName === reading.name &&
+      submittedProfile?.id === reading.submittedProfile?.id
+    ) {
+      return;
+    }
+    submission.current += 1;
+    transitsRequested.current = -1;
+    focus.move("results");
+    form.clearErrors();
+    form.setChecking(false);
+    setAutoOpening(false);
+    setFormFromResults(false);
+    details.setStatus(undefined);
+    setPageState("results");
+    setSubmittedData(reading.birthData);
+    setSubmittedName(reading.name);
+    setSubmittedForSelf(reading.forSelf);
+    setSubmittedProfile(reading.submittedProfile);
+    setResultProfile(reading.resultProfile);
+    setOpened(openOnly(view));
+    const picked = reading.submittedProfile;
+    form.choose(picked?.id ?? NEW_PROFILE);
+    form.setInitial(
+      picked && sameBirthDetails(reading.birthData, profileBirthData(picked)) ? undefined : reading.birthData
+    );
+    if (reading.transits) {
+      transits.clear();
+      transits.restore(reading.transits);
+    } else transits.startOver();
+  }
+  const screenHistory = useScreenHistory({ owner, current: screen, path: pathname, onRestore: restoreScreen });
 
   // Transits for details submitted on the chart page: calculated the first time Transits is opened.
   const startTransits = useEffectEvent(() => {
@@ -465,7 +573,7 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
   function switchPerson(id: string) {
     const person = savedPeople.find((p) => p.id === id);
     // The switcher goes away with the results it belongs to, so focus follows to what replaces them.
-    if (person) return void handleFormSubmit(profileBirthData(person), person, false, true);
+    if (person) return void handleFormSubmit(profileBirthData(person), person, false, true, undefined, true);
     changeDetails();
     form.pick(NEW_PROFILE);
   }
@@ -583,6 +691,7 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
                 onRetryPeople={reloadProfiles}
                 loading={pageState === "loading"}
                 onSubmit={(data) => void handleFormSubmit(data, form.activeProfile, true)}
+                onCancel={formFromResults ? screenHistory.back : undefined}
               />
             </div>
           )}
