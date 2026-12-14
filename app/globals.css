@@ -52,3 +52,32 @@
     text-align: left;
   }
 }
+
+/*
+ * On a phone the header's four links scroll sideways. While some are hidden past the right edge,
+ * fade that edge so it's clear there's more; the fade shrinks to nothing as the list reaches its end
+ * (#254). Browsers without scroll-driven animations, and navs that fit, show no fade.
+ */
+@property --nav-fade {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes nav-fade-out {
+  from {
+    --nav-fade: 2.5rem;
+  }
+  to {
+    --nav-fade: 0px;
+  }
+}
+
+@media (width < 40rem) {
+  /* Only the header's own nav: the account menu's nav sits inside the header too. */
+  .site-header > nav {
+    mask-image: linear-gradient(to right, #000 calc(100% - var(--nav-fade)), transparent);
+    animation: nav-fade-out linear both;
+    animation-timeline: scroll(self inline);
+  }
+}

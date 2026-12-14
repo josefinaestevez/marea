@@ -155,7 +155,8 @@ function Synastry({
   const [a, b] = people;
   const comparing = editing === null && a !== null && b !== null;
   return (
-    <main>
+    // Names are free text: one long word wraps instead of widening the page on a phone (#253).
+    <main className="wrap-anywhere">
       {/* With the comparison shown, the two people move to a results bar, as on the other readings. */}
       {comparing && (
         <SynastryBar people={[a, b]} onChange={change} saveSlotRef={setSaveSlot} noteSlotRef={setNoteSlot} />
@@ -690,7 +691,8 @@ export function SynastryCharts({
 
   return (
     <ChartExplainContext.Provider value={false}>
-      <div className="space-y-10">
+      {/* Wraps long names here too, for the journal, which shows these charts outside the form (#253). */}
+      <div className="space-y-10 wrap-anywhere">
         {overlay.keyContacts.length > 0 && (
           <section aria-labelledby="synastry-key-contacts">
             <h3 id="synastry-key-contacts" className={sectionTitle}>

@@ -35,7 +35,12 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const { language, hasPreference } = await getRequestLanguage();
   return (
-    <html lang={language} className={`${newsreader.variable} ${inter.variable} h-full antialiased`}>
+    // The ui theme sets smooth scrolling; this tells Next to turn it off for route changes (#254).
+    <html
+      lang={language}
+      data-scroll-behavior="smooth"
+      className={`${newsreader.variable} ${inter.variable} h-full antialiased`}
+    >
       <body className="flex min-h-full flex-col font-text">
         <LanguageProvider language={language} hasPreference={hasPreference}>
           {children}
