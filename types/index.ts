@@ -1,6 +1,6 @@
 import type { BirthDateRangeError } from "@/lib/birth-date";
 
-// All core domain types for Marea
+// All core domain types for the app
 
 export type Planet =
   "Sun" | "Moon" | "Mercury" | "Venus" | "Mars" | "Jupiter" | "Saturn" | "Uranus" | "Neptune" | "Pluto";

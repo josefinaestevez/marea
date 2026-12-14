@@ -4,9 +4,9 @@ import type { Element, Modality } from "@/lib/natal/balance";
 import { houseTheme, ordinal } from "@/lib/natal/interpretations";
 import { pageCopy } from "@/lib/page-copy";
 
-import { APP_NAME } from "./brand";
+import { APP_NAME } from "@/lib/brand";
 /**
- * The astrology terms Marea uses, in English and Spanish. The single source for the inline
+ * The astrology terms the app uses, in English and Spanish. The single source for the inline
  * definitions (transit cards, "How to read this", the chart's terms) and the /glossary page.
  */
 
@@ -65,7 +65,7 @@ export interface GlossaryText {
   definition: string;
   /** Why it matters for the reader. */
   why: string;
-  /** Where it shows up in Marea. */
+  /** Where it shows up in the app. */
   where: string;
 }
 

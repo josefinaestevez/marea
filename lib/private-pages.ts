@@ -3,7 +3,7 @@
  * back after signing in. Making a page private is one line here.
  *
  * Actions on public pages (saving a reading or birth details) are not listed: they keep the sign-in window, so
- * the visitor stays where they are. Same as Veyra's src/lib/private-pages.ts, except that Marea's private pages
+ * the visitor stays where they are. Same as Veyra's src/lib/private-pages.ts, except that this app's private pages
  * and its sign-in page have one address for both languages (lib/localized-href.ts): the language comes from the
  * saved preference, so a redirect between them keeps it.
  */

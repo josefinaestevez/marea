@@ -24,6 +24,7 @@ vi.mock("resend", () => ({
 }));
 
 import { POST } from "./route";
+import { APP_NAME } from "@/lib/brand";
 
 const VALID_BODY = { type: "bug", message: "The chart does not load", email: "me@example.com" };
 
@@ -123,7 +124,7 @@ describe("POST /api/feedback", () => {
     expect(resend.sent).toHaveLength(1);
     expect(resend.sent[0]).toMatchObject({
       to: "inbox@example.com",
-      subject: "[Marea] Bug Report",
+      subject: `[${APP_NAME}] Bug Report`,
       replyTo: "me@example.com",
     });
     expect(resend.sent[0].text).toContain("The chart does not load");

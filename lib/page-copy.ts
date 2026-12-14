@@ -1,7 +1,7 @@
 import type { Language } from "./language";
 import type { AspectType, Planet, TransitIntensity, ZodiacSign } from "@/types";
 
-import { APP_NAME } from "./brand";
+import { APP_NAME } from "@/lib/brand";
 const en = {
   language: "Language",
   home: `${APP_NAME} — home`,

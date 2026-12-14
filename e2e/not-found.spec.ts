@@ -1,5 +1,6 @@
 import { localizedHref } from "@/lib/localized-href";
 import { expect, test } from "./fixtures/providers";
+import { APP_FULL_NAME } from "@/lib/brand";
 
 for (const example of [
   { language: "en", locale: "en-US", title: "Page not found", home: "Back to home", transits: "Transits" },
@@ -11,7 +12,7 @@ for (const example of [
     test("shows a translated 404 with a way back home", async ({ page }) => {
       const response = await page.goto("/no-such-page");
       expect(response?.status()).toBe(404);
-      await expect(page).toHaveTitle(`${example.title} · Marea Astrology`);
+      await expect(page).toHaveTitle(`${example.title} · ${APP_FULL_NAME}`);
       await expect(page.getByRole("heading", { level: 1, name: example.title, exact: true })).toBeVisible();
       await expect(page.getByRole("main").getByRole("link", { name: example.transits, exact: true })).toBeVisible();
 

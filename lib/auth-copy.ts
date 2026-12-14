@@ -1,6 +1,6 @@
 import type { Language } from "./language";
 
-import { APP_NAME } from "./brand";
+import { APP_NAME } from "@/lib/brand";
 const en = {
   account: "Account",
   google: "Continue with Google",

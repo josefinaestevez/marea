@@ -1,6 +1,6 @@
 import type { Language } from "@/lib/language";
 
-import { APP_NAME } from "./brand";
+import { APP_NAME } from "@/lib/brand";
 const en = {
   title: "Feedback",
   intro: `Report a bug, suggest an idea, or tell us how ${APP_NAME} feels to use.`,

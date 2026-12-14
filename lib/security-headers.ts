@@ -38,7 +38,7 @@ const VERCEL_TOOLBAR: Record<string, string[]> = {
 
 /**
  * The policy for pages. Scripts need this request's nonce or must be same-origin files (the Next.js chunks), so an
- * injected inline script never runs. There is no `'strict-dynamic'`, as in Veyra: Marea loads no third-party scripts,
+ * injected inline script never runs. There is no `'strict-dynamic'`, as in Veyra: this app loads no third-party scripts,
  * and `'strict-dynamic'` would drop the host list the Vercel Toolbar needs on previews (Vercel: the toolbar does not
  * support it). Inline `<style>` needs the nonce too, except on previews, where the toolbar injects its own;
  * `style` attributes are allowed, since React renders some and styles can't run code.

@@ -2,7 +2,7 @@ import type { Language } from "@/lib/language";
 import { ordinal } from "@/lib/natal/interpretations";
 import type { AspectType, Planet } from "@/types";
 
-import { APP_NAME } from "./brand";
+import { APP_NAME } from "@/lib/brand";
 /**
  * Static "What this means" framing for each section of a reading (#23), in English and Spanish. What a
  * term means comes from lib/glossary.ts (the single source), passed in by lib/explain.ts as points or

@@ -1,5 +1,6 @@
 import { localizedHref } from "@/lib/localized-href";
 import { expect, test } from "./fixtures/providers";
+import { APP_FULL_NAME, APP_NAME } from "@/lib/brand";
 
 const API = "/api/feedback";
 
@@ -15,7 +16,7 @@ for (const example of [
     email: "Your email (optional)",
     submit: "Send feedback",
     thanks: "Thank you",
-    back: "Back to Marea",
+    back: `Back to ${APP_NAME}`,
     error: /feedback wasn’t sent/,
   },
   {
@@ -29,7 +30,7 @@ for (const example of [
     email: "Tu correo (opcional)",
     submit: "Enviar comentarios",
     thanks: "Gracias",
-    back: "Volver a Marea",
+    back: `Volver a ${APP_NAME}`,
     error: /no se han enviado tus comentarios/,
   },
 ] as const) {
@@ -50,7 +51,7 @@ for (const example of [
       await page.goto("/");
       await page.getByRole("contentinfo").getByRole("link", { name: example.footer, exact: true }).click();
       await expect(page).toHaveURL(/\/feedback$/);
-      await expect(page).toHaveTitle(`${example.title} · Marea Astrology`);
+      await expect(page).toHaveTitle(`${example.title} · ${APP_FULL_NAME}`);
       await expect(page.getByRole("heading", { level: 1, name: example.title, exact: true })).toBeVisible();
 
       const submit = page.getByRole("button", { name: example.submit, exact: true });

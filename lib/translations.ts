@@ -3,7 +3,7 @@ import type { HouseSystem, NodeType, Planet, Transit, TransitIntensity } from "@
 import type { Language } from "./language";
 import { names } from "./page-copy";
 import { spanishTransitDescription } from "./transits/spanish";
-import { APP_NAME } from "./brand";
+import { APP_NAME } from "@/lib/brand";
 export type { Language } from "./language";
 
 export interface Translations {

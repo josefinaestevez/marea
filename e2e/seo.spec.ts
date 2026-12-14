@@ -1,5 +1,6 @@
 import { localizedHref, PUBLIC_PATHS } from "@/lib/localized-href";
 import { expect, test } from "./fixtures/providers";
+import { APP_FULL_NAME } from "@/lib/brand";
 
 test("robots.txt points to a sitemap whose pages all respond", async ({ request, playwright, baseURL }) => {
   const robots = await (await request.get("/robots.txt")).text();
@@ -39,8 +40,8 @@ test("public pages name their canonical address in each language, and the other 
 });
 
 for (const { language, locale, alt } of [
-  { language: "en", locale: "en-US", alt: "Glossary · Marea Astrology" },
-  { language: "es", locale: "es-AR", alt: "Glosario · Marea Astrology" },
+  { language: "en", locale: "en-US", alt: `Glossary · ${APP_FULL_NAME}` },
+  { language: "es", locale: "es-AR", alt: `Glosario · ${APP_FULL_NAME}` },
 ] as const) {
   test.describe(`Search and share metadata (${language})`, () => {
     test.use({ locale });

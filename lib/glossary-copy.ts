@@ -1,7 +1,7 @@
 import type { Language } from "@/lib/language";
 import type { GlossaryGroup } from "@/lib/glossary";
 
-import { APP_NAME } from "./brand";
+import { APP_NAME } from "@/lib/brand";
 const en = {
   title: "Glossary",
   intro: `The astrology words ${APP_NAME} uses, in plain language: what each one means, why it matters and where you’ll see it.`,

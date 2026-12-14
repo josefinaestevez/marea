@@ -1,7 +1,7 @@
 import type { Resend } from "resend";
 import type { FeedbackRequest } from "@/lib/schemas";
 
-import { APP_NAME } from "./brand";
+import { APP_NAME } from "@/lib/brand";
 const TYPE_LABELS: Record<FeedbackRequest["type"], string> = {
   bug: "Bug Report",
   idea: "New Idea",

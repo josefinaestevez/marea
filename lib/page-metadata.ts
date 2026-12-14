@@ -4,7 +4,7 @@ import { languageAlternates, localizedHref } from "@/lib/localized-href";
 import { getRequestLanguage } from "@/lib/request-language";
 import { pageCopy } from "@/lib/page-copy";
 
-import { APP_FULL_NAME } from "./brand";
+import { APP_FULL_NAME, APP_NAME } from "@/lib/brand";
 export function socialMetadata(language: Language, title: string, imageUrl?: string): Metadata {
   const description = pageCopy[language].siteDescription;
   // The site-wide image only shows the name; a page's own image also shows its title.
@@ -12,7 +12,7 @@ export function socialMetadata(language: Language, title: string, imageUrl?: str
     url: imageUrl ?? "/opengraph-image",
     width: 1200,
     height: 630,
-    alt: imageUrl ? title : APP_FULL_NAME,
+    alt: imageUrl ? title : APP_NAME,
   };
 
   return {

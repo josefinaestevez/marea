@@ -1,6 +1,6 @@
 import type { Language } from "@/lib/language";
 
-import { APP_NAME } from "./brand";
+import { APP_NAME } from "@/lib/brand";
 export const profilesCopy = {
   en: {
     title: "My data",
