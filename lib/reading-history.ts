@@ -3,7 +3,7 @@ import type { ReadingSaveAttempt } from "./journal";
 import type { Profile } from "./profiles";
 import { randomUuid } from "./uuid";
 
-type ReadingDraft = {
+export type ReadingDraft = {
   owner: string;
   birthData: BirthData;
   name?: string;
@@ -20,14 +20,15 @@ const HISTORY_KEY = "phaseReadingEntry";
 const MAX_DRAFTS = 10;
 const drafts = new Map<string, ReadingDraft>();
 
-function entryKey(): string | undefined {
+/** The current history entry's key, if it has one. */
+export function readingEntryKey(): string | undefined {
   const key: unknown = window.history.state?.[HISTORY_KEY];
   return typeof key === "string" ? key : undefined;
 }
 
 /** Mark the current entry without changing its URL or Next.js router state. */
 export function markReadingEntry(): string {
-  const existing = entryKey();
+  const existing = readingEntryKey();
   if (existing) return existing;
   const key = randomUuid();
   window.history.replaceState({ ...window.history.state, [HISTORY_KEY]: key }, "");
@@ -45,7 +46,7 @@ export function rememberReading(key: string, draft: ReadingDraft) {
 }
 
 export function readRememberedReading(owner: string) {
-  const key = entryKey();
+  const key = readingEntryKey();
   const draft = key ? drafts.get(key) : undefined;
   return draft?.owner === owner ? draft : undefined;
 }
@@ -56,4 +57,46 @@ export function forgetReadingEntry(key: string) {
 
 export function clearRememberedReadings() {
   drafts.clear();
+  screens.clear();
+}
+
+/** What one history entry of the readings pages showed: the form, or someone's results. */
+export type ReadingScreen =
+  | {
+      kind: "form";
+      /** Details as last entered there, if they differ from the picked person's. */
+      initial?: BirthData;
+      /** The saved person picked in the form, if any. */
+      chosen?: string;
+      /** The path it was opened from results on, where Cancel and the back arrow return to them. */
+      fromResults: string | null;
+    }
+  | { kind: "results"; reading: Omit<ReadingDraft, "owner"> };
+
+/** Who a screen belongs to: the account's ID, or this for a guest. */
+export const GUEST = "";
+const MAX_SCREENS = 50;
+const screens = new Map<string, { owner: string; screen: ReadingScreen }>();
+
+/** Remembers what the current entry shows, in this document's memory only (like drafts). */
+export function rememberScreen(owner: string, screen: ReadingScreen) {
+  const key = markReadingEntry();
+  screens.delete(key);
+  if (screens.size >= MAX_SCREENS) {
+    const oldest = screens.keys().next();
+    if (!oldest.done) screens.delete(oldest.value);
+  }
+  screens.set(key, { owner, screen });
+}
+
+/** The reader chose not to keep what this entry showed: Back or Forward to it shows the form instead. */
+export function forgetScreen(key: string) {
+  screens.delete(key);
+}
+
+/** What the current entry showed, if this account (or guest) was the one who saw it. */
+export function readRememberedScreen(owner: string): ReadingScreen | undefined {
+  const key = readingEntryKey();
+  const kept = key ? screens.get(key) : undefined;
+  return kept?.owner === owner ? kept.screen : undefined;
 }

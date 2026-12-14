@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import type { Profile } from "@/lib/profiles";
-import { readRememberedReading } from "@/lib/reading-history";
+import { GUEST, readRememberedReading, readRememberedScreen, type ReadingScreen } from "@/lib/reading-history";
 import { ownDetails } from "@/lib/readings/people";
 
 /** How long the page waits for sign-in and saved people before showing the form without them. */
@@ -10,8 +10,8 @@ const PROFILES_WAIT_MS = 5000;
 const subscribeNever = () => () => {};
 
 /**
- * Decided once, on arrival: restore a history entry, open the reader's own results, or show the
- * form. Signed-in readers with saved details skip the form. It waits for sign-in and saved people
+ * Decided once, on arrival: restore what a history entry showed (Back or Forward from another
+ * page), open the reader's own results, or show the form. Signed-in readers with saved details skip the form. It waits for sign-in and saved people
  * to decide, at most PROFILES_WAIT_MS; after that the form shows and nothing replaces it
  * automatically.
  */
@@ -20,6 +20,7 @@ export function useArrival({
   known,
   savedPeople,
   onRestore,
+  onRestoreScreen,
 }: {
   owner?: string;
   /** Sign-in and saved people are known. */
@@ -27,6 +28,8 @@ export function useArrival({
   savedPeople: Profile[];
   /** Called during render with the kept results: set state only. */
   onRestore: (draft: NonNullable<ReturnType<typeof readRememberedReading>>) => void;
+  /** Called during render with what this entry showed when last here: set state only. */
+  onRestoreScreen: (screen: ReadingScreen) => void;
 }) {
   const [waitedTooLong, setWaitedTooLong] = useState(false);
   useEffect(() => {
@@ -41,8 +44,16 @@ export function useArrival({
     () => (arrival === "pending" && owner ? readRememberedReading(owner) : undefined),
     () => undefined
   );
+  const screen = useSyncExternalStore(
+    subscribeNever,
+    () => (arrival === "pending" && known ? readRememberedScreen(owner ?? GUEST) : undefined),
+    () => undefined
+  );
   if (arrival === "pending" && (known || waitedTooLong)) {
-    if (draft) {
+    if (screen) {
+      setArrival("form");
+      onRestoreScreen(screen);
+    } else if (draft) {
       setArrival("form");
       onRestore(draft);
     } else {

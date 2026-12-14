@@ -49,6 +49,48 @@ test("switches person with Show, and Change details opens the person shown", asy
   await expectUnchanged(() => db.readings(), []);
 });
 
+test("Back after someone new returns to the form, then to the reader's own chart", async ({ page, db }) => {
+  await db.addProfile({ name: "Ada", is_self: true, birth_date: "1990-06-15" });
+  const readings = new SignedInReadings(page);
+
+  await page.goto("/chart");
+  await expect(readings.resultsDetails).toHaveText(longDate("1990-06-15"));
+  await readings.switchTo(labels.someoneElse);
+  await expect(readings.birthDate).toHaveValue("");
+
+  // Cancel goes back to Ada's chart, unchanged.
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(readings.resultsDetails).toHaveText(longDate("1990-06-15"));
+  await expect.poll(() => readings.shownPerson()).toBe("Ada (you)");
+
+  await readings.switchTo(labels.someoneElse);
+  await readings.fillBirthDetails("1985-03-02");
+  await readings.submit("chart");
+  await expect(readings.resultsDetails).toHaveText(longDate("1985-03-02"));
+
+  // Back: the form with the new person's details, then Ada's chart, not a mix of the two.
+  await page.goBack();
+  await expect(readings.birthDate).toHaveValue("1985-03-02");
+  await expect(readings.formPerson).toHaveValue("new");
+  await page.goBack();
+  await expect(readings.resultsDetails).toHaveText(longDate("1990-06-15"));
+  await expect.poll(() => readings.shownPerson()).toBe("Ada (you)");
+  await expect(page.getByRole("heading", { level: 1, name: "Your birth chart" })).toBeVisible();
+
+  // Forward: the new person again.
+  await page.goForward();
+  await page.goForward();
+  await expect(readings.resultsDetails).toHaveText(longDate("1985-03-02"));
+  await expect(page.getByRole("heading", { level: 1, name: "Birth chart" })).toBeVisible();
+
+  // Leaving without saving them: Back doesn't bring them back, and opens the reader's own chart.
+  await page.getByRole("contentinfo").getByRole("link", { name: "Glossary", exact: true }).click();
+  await readings.leaveDialog("chart").getByRole("button", { name: labels.dontSave }).click();
+  await expect(page).toHaveURL("/glossary");
+  await page.goBack();
+  await expect(readings.resultsDetails).toHaveText(longDate("1990-06-15"));
+});
+
 test("Someone else… in the person bar goes back to an empty form", async ({ page, db }) => {
   await db.addProfile({ name: "Ada", is_self: true, birth_date: "1990-06-15" });
   const readings = new SignedInReadings(page);
