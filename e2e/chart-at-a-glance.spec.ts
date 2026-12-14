@@ -12,10 +12,11 @@ for (const example of [
     ruler: "Venus, ruler of Libra rising, in Taurus in the 8th house.",
     weight:
       "Most of the weight is in air signs, for curiosity and connection, and in cardinal signs, for a push to start things.",
-    weightNoTime: /^Most of the weight is in earth and water signs/,
+    weightNoTime:
+      "Most of the weight is in cardinal and mutable signs, for a push to start things and a readiness to adapt.",
     stelliumSign: "Stellium in Capricorn: Saturn, Uranus and Neptune.",
     stelliumHouse: "Stellium in the 4th house: Saturn, Uranus and Neptune.",
-    hemisphere: "8 of 10 planets on the western side (houses 4 to 9).",
+    hemisphere: "8 of 10 planets on the western side.",
     needsBirthTime: "The Ascendant, the chart ruler and the hemispheres need a birth time.",
     chartRuler: "Chart ruler",
   },
@@ -27,10 +28,11 @@ for (const example of [
     ruler: "Venus, regente del Ascendente en Libra, en Tauro, en la casa 8.ª.",
     weight:
       "La mayor parte del peso está en signos de aire, que aportan curiosidad y trato con los demás, y en signos cardinales, que aportan el impulso de empezar cosas.",
-    weightNoTime: /^La mayor parte del peso está en signos de tierra y agua/,
+    weightNoTime:
+      "La mayor parte del peso está en signos cardinales y mutables, que aportan el impulso de empezar cosas y facilidad para adaptarse.",
     stelliumSign: "Stellium en Capricornio: Saturno, Urano y Neptuno.",
     stelliumHouse: "Stellium en la casa 4.ª: Saturno, Urano y Neptuno.",
-    hemisphere: "8 de 10 planetas en el lado occidental (casas 4 a 9).",
+    hemisphere: "8 de 10 planetas en el lado occidental.",
     needsBirthTime: "El Ascendente, el regente de la carta y los hemisferios requieren una hora de nacimiento.",
     chartRuler: "Regente de la carta",
   },

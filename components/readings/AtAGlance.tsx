@@ -86,7 +86,9 @@ export default function AtAGlance({ chart }: { chart: ChartView }) {
               ) : null
             )}
           </dl>
-          {!big.ascendant && <p className="mt-2 text-xs text-arcana-mist">{t.needsBirthTime}</p>}
+          {!big.ascendant && (
+            <p className="mt-2 text-xs text-arcana-mist">{chart.birthTimeKnown ? t.needsPlace : t.needsBirthTime}</p>
+          )}
         </div>
 
         {ruler && (

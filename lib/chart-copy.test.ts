@@ -37,6 +37,21 @@ describe("balanceLines", () => {
     );
   });
 
+  it("says the weight is spread when nothing leans, or every key ties", () => {
+    const even = balance({ fire: 3, earth: 3, air: 3, water: 3 }, { cardinal: 4, fixed: 4, mutable: 4 });
+    expect(balanceLines(even, "en", "en")).toEqual([
+      "The weight is spread fairly evenly across the elements and modalities.",
+    ]);
+    // Earth leads with 4 of 12, under a third: only the modality leans.
+    const mild = balance({ fire: 2, earth: 4, air: 3, water: 3 }, { cardinal: 6, fixed: 3, mutable: 3 });
+    expect(balanceLines(mild, "en", "en")[0]).toBe(
+      "Most of the weight is in cardinal signs, for a push to start things."
+    );
+    expect(balanceLines(mild, "es", "es")[0]).toBe(
+      "La mayor parte del peso está en signos cardinales, que aportan el impulso de empezar cosas."
+    );
+  });
+
   it("words missing and low modalities in Spanish", () => {
     const lopsided = balance({ fire: 4, earth: 4, air: 3, water: 3 }, { cardinal: 13, fixed: 1, mutable: 0 });
     expect(balanceLines(lopsided, "es", "es").slice(1)).toEqual([

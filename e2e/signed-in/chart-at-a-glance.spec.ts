@@ -16,5 +16,5 @@ test("shows At a glance for a saved person's birth chart, from their saved detai
   const panel = page.getByRole("region", { name: "At a glance", exact: true });
   await expect(panel).toContainText("Venus, ruler of Libra rising, in Taurus in the 8th house.");
   await expect(panel).toContainText("Stellium in the 4th house: Saturn, Uranus and Neptune.");
-  await expect(panel).toContainText("8 of 10 planets on the western side (houses 4 to 9).");
+  await expect(panel).toContainText("8 of 10 planets on the western side.");
 });
