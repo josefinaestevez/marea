@@ -172,7 +172,7 @@ export default function SignInForm({
         provider: "google",
         options: { redirectTo: callbackUrl(returnTo) },
       });
-      if (!error) return; // The browser is leaving Phase for Google.
+      if (!error) return; // The browser is leaving Marea for Google.
     } catch {
       // Show a localized message instead of a provider error.
     }

@@ -39,7 +39,7 @@ describe("sendFeedbackEmail", () => {
     await sendFeedbackEmail(emails, "team@example.com", { type: "bug", message: "Broken", email: "me@example.com" });
 
     const [payload] = emails.send.mock.calls[0];
-    expect(payload).toMatchObject({ to: "team@example.com", subject: "[Phase] Bug Report", replyTo: "me@example.com" });
+    expect(payload).toMatchObject({ to: "team@example.com", subject: "[Marea] Bug Report", replyTo: "me@example.com" });
     expect(payload.text).toContain("Broken");
   });
 
@@ -50,8 +50,8 @@ describe("sendFeedbackEmail", () => {
     await sendFeedbackEmail(emails, "team@example.com", { type: "general", message: "Hello" });
 
     expect(emails.send.mock.calls.map(([payload]) => payload.subject)).toEqual([
-      "[Phase] New Idea",
-      "[Phase] General Feedback",
+      "[Marea] New Idea",
+      "[Marea] General Feedback",
     ]);
     expect(emails.send.mock.calls[0][0].text).toContain("From: anonymous");
     expect(emails.send.mock.calls[0][0].replyTo).toBeUndefined();

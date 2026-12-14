@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { APP_NAME } from "./brand";
 
 export const SHARE_IMAGE_SIZE = { width: 1200, height: 630 };
 
@@ -27,7 +28,7 @@ export function shareImage(subtitle?: string) {
         />
         <path d="M104 56l10 38 38 10-38 10-10 38-10-38-38-10 38-10z" fill="#a78bfa" />
       </svg>
-      <div style={{ fontSize: 106, letterSpacing: 14, marginTop: 16 }}>Phase</div>
+      <div style={{ fontSize: 106, letterSpacing: 14, marginTop: 16 }}>{APP_NAME}</div>
       {subtitle && <div style={{ fontSize: 48, color: "#a78bfa" }}>{subtitle}</div>}
     </div>,
     SHARE_IMAGE_SIZE

@@ -5,11 +5,12 @@ import type { Language } from "@/lib/language";
 import { localizedHref } from "@/lib/localized-href";
 import { pageCopy } from "@/lib/page-copy";
 
+import { APP_FULL_NAME } from "./brand";
 export function websiteData(language: Language, siteUrl: string) {
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    name: "Phase",
+    name: APP_FULL_NAME,
     url: new URL(localizedHref("/", language), siteUrl).href,
     description: pageCopy[language].siteDescription,
     inLanguage: language,

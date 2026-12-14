@@ -4,17 +4,23 @@ import { languageAlternates, localizedHref } from "@/lib/localized-href";
 import { getRequestLanguage } from "@/lib/request-language";
 import { pageCopy } from "@/lib/page-copy";
 
+import { APP_FULL_NAME } from "./brand";
 export function socialMetadata(language: Language, title: string, imageUrl?: string): Metadata {
   const description = pageCopy[language].siteDescription;
   // The site-wide image only shows the name; a page's own image also shows its title.
-  const image = { url: imageUrl ?? "/opengraph-image", width: 1200, height: 630, alt: imageUrl ? title : "Phase" };
+  const image = {
+    url: imageUrl ?? "/opengraph-image",
+    width: 1200,
+    height: 630,
+    alt: imageUrl ? title : APP_FULL_NAME,
+  };
 
   return {
     description,
     openGraph: {
       type: "website",
       locale: language === "es" ? "es_ES" : "en_US",
-      siteName: "Phase",
+      siteName: APP_FULL_NAME,
       title,
       description,
       images: [image],
@@ -34,7 +40,7 @@ export function pageMetadata(
 ) {
   return async (): Promise<Metadata> => {
     const { language } = await getRequestLanguage();
-    const title = `${titleFor(language)} · Phase`;
+    const title = `${titleFor(language)} · ${APP_FULL_NAME}`;
     return {
       title,
       ...socialMetadata(language, title, image && localizedHref(image, language)),

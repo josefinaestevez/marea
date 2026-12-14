@@ -39,8 +39,8 @@ test("public pages name their canonical address in each language, and the other 
 });
 
 for (const { language, locale, alt } of [
-  { language: "en", locale: "en-US", alt: "Glossary · Phase" },
-  { language: "es", locale: "es-AR", alt: "Glosario · Phase" },
+  { language: "en", locale: "en-US", alt: "Glossary · Marea Astrology" },
+  { language: "es", locale: "es-AR", alt: "Glosario · Marea Astrology" },
 ] as const) {
   test.describe(`Search and share metadata (${language})`, () => {
     test.use({ locale });

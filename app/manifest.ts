@@ -1,10 +1,11 @@
 import type { MetadataRoute } from "next";
 
+import { APP_FULL_NAME, APP_NAME } from "@/lib/brand";
 /** Web app manifest, served at /manifest.webmanifest. Icons come from scripts/generate-icons.mjs. */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Phase",
-    short_name: "Phase",
+    name: APP_FULL_NAME,
+    short_name: APP_NAME,
     description: "Today's planetary transits against your natal chart, in plain language.",
     start_url: "/",
     display: "standalone",

@@ -4,8 +4,9 @@ import type { Element, Modality } from "@/lib/natal/balance";
 import { houseTheme, ordinal } from "@/lib/natal/interpretations";
 import { pageCopy } from "@/lib/page-copy";
 
+import { APP_NAME } from "./brand";
 /**
- * The astrology terms Phase uses, in English and Spanish. The single source for the inline
+ * The astrology terms Marea uses, in English and Spanish. The single source for the inline
  * definitions (transit cards, "How to read this", the chart's terms) and the /glossary page.
  */
 
@@ -59,7 +60,7 @@ export interface GlossaryText {
   definition: string;
   /** Why it matters for the reader. */
   why: string;
-  /** Where it shows up in Phase. */
+  /** Where it shows up in Marea. */
   where: string;
 }
 
@@ -530,17 +531,15 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
       name: "House systems",
       definition:
         "Different methods for dividing the sky into the twelve houses, so a planet may land in a different house.",
-      why: "Placidus, Phase’s default, is the most common today and Whole Sign the oldest; Koch, Equal, Porphyry and Regiomontanus are the other options. They mostly matter for planets near the edge of a house.",
-      where:
-        "Under Chart settings in your birth chart; near the poles, where some systems can’t be calculated, Phase uses Whole Sign houses.",
+      why: `Placidus, ${APP_NAME}’s default, is the most common today and Whole Sign the oldest; Koch, Equal, Porphyry and Regiomontanus are the other options. They mostly matter for planets near the edge of a house.`,
+      where: `Under Chart settings in your birth chart; near the poles, where some systems can’t be calculated, ${APP_NAME} uses Whole Sign houses.`,
     },
     es: {
       name: "Sistemas de casas",
       definition:
         "Distintos métodos para dividir el cielo en las doce casas; según cuál uses, un planeta puede caer en otra casa.",
-      why: "Placidus, el predeterminado de Phase, es el más usado hoy y signos enteros, el más antiguo; Koch, casas iguales, Porfirio y Regiomontano son las otras opciones. Importan sobre todo para los planetas que están cerca del límite de una casa.",
-      where:
-        "En «Configuración de la carta», dentro de tu carta natal. Cerca de los polos, donde algunos sistemas no se pueden calcular, Phase usa signos enteros.",
+      why: `Placidus, el predeterminado de ${APP_NAME}, es el más usado hoy y signos enteros, el más antiguo; Koch, casas iguales, Porfirio y Regiomontano son las otras opciones. Importan sobre todo para los planetas que están cerca del límite de una casa.`,
+      where: `En «Configuración de la carta», dentro de tu carta natal. Cerca de los polos, donde algunos sistemas no se pueden calcular, ${APP_NAME} usa signos enteros.`,
     },
   },
   "house-1": house(1, {
@@ -598,13 +597,13 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
     en: {
       name: "Aspect",
       definition: "A meaningful angle between two planets, which describes how their themes interact.",
-      why: "Phase uses the five major aspects: conjunction, sextile, square, trine and opposition.",
+      why: `${APP_NAME} uses the five major aspects: conjunction, sextile, square, trine and opposition.`,
       where: ASPECT_WHERE.en,
     },
     es: {
       name: "Aspecto",
       definition: "Un ángulo significativo entre dos planetas, que describe cómo se relacionan sus temas.",
-      why: "Phase usa los cinco aspectos mayores: conjunción, sextil, cuadratura, trígono y oposición.",
+      why: `${APP_NAME} usa los cinco aspectos mayores: conjunción, sextil, cuadratura, trígono y oposición.`,
       where: ASPECT_WHERE.es,
     },
   },
@@ -689,7 +688,7 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
     en: {
       name: "Orb",
       definition: "How far, in degrees, the angle is from exact; the smaller it is, the stronger the influence.",
-      why: "It tells you how loud a transit is: Phase calls it strong within 2°, moderate within 5° and mild beyond that.",
+      why: `It tells you how loud a transit is: ${APP_NAME} calls it strong within 2°, moderate within 5° and mild beyond that.`,
       where:
         "Next to every aspect in transit cards and in your birth chart; the chart lists the orbs it allows below its aspects.",
     },
@@ -697,7 +696,7 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
       name: "Orbe",
       definition:
         "La distancia en grados respecto al ángulo exacto. Cuanto menor es, más fuerte se considera la influencia.",
-      why: "Indica con cuánta fuerza se siente un tránsito: Phase lo llama fuerte hasta 2°, moderado hasta 5° y leve a partir de ahí.",
+      why: `Indica con cuánta fuerza se siente un tránsito: ${APP_NAME} lo llama fuerte hasta 2°, moderado hasta 5° y leve a partir de ahí.`,
       where:
         "Junto a cada aspecto, en las tarjetas de tránsito y en tu carta natal. Debajo de los aspectos de la carta se indican los orbes que se admiten.",
     },
@@ -758,13 +757,13 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
     group: "points",
     en: {
       name: "True node",
-      definition: "The node's exact position at your birth, which wobbles a little; Phase uses it by default.",
+      definition: `The node's exact position at your birth, which wobbles a little; ${APP_NAME} uses it by default.`,
       why: "It differs from the mean node by less than 2°, which only matters for close aspects.",
       where: "Under Chart settings in your birth chart, where it’s the default.",
     },
     es: {
       name: "Nodo verdadero",
-      definition: "La posición exacta del nodo al nacer, que oscila un poco. Phase la usa de forma predeterminada.",
+      definition: `La posición exacta del nodo al nacer, que oscila un poco. ${APP_NAME} la usa de forma predeterminada.`,
       why: "Difiere del nodo medio en menos de 2°, algo que solo importa en aspectos muy cerrados.",
       where: "En «Configuración de la carta», dentro de tu carta natal, como opción predeterminada.",
     },
@@ -790,13 +789,13 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
     en: {
       name: "Chart ruler",
       definition: "The planet that rules the sign on your Ascendant, read as a guide to the whole chart.",
-      why: "Its sign and house show where much of your energy goes. Phase uses the traditional rulers and notes the modern co-ruler for Scorpio (Pluto), Aquarius (Uranus) and Pisces (Neptune).",
+      why: `Its sign and house show where much of your energy goes. ${APP_NAME} uses the traditional rulers and notes the modern co-ruler for Scorpio (Pluto), Aquarius (Uranus) and Pisces (Neptune).`,
       where: "In your birth chart’s “At a glance”, with its sign and house; it needs a birth time.",
     },
     es: {
       name: "Regente de la carta",
       definition: "El planeta que rige el signo de tu Ascendente, que se lee como guía de toda la carta.",
-      why: "Su signo y su casa muestran hacia dónde va buena parte de tu energía. Phase usa los regentes tradicionales e indica el corregente moderno de Escorpio (Plutón), Acuario (Urano) y Piscis (Neptuno).",
+      why: `Su signo y su casa muestran hacia dónde va buena parte de tu energía. ${APP_NAME} usa los regentes tradicionales e indica el corregente moderno de Escorpio (Plutón), Acuario (Urano) y Piscis (Neptuno).`,
       where: "En «De un vistazo», dentro de tu carta natal, con su signo y su casa. Requiere una hora de nacimiento.",
     },
   },
@@ -887,16 +886,14 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
       definition:
         "How exact your birth time is, which decides how reliable your houses, Ascendant, Midheaven and Moon are.",
       why: "The Ascendant moves about a degree every four minutes, so even 15 minutes can shift a house or your rising sign; a birth certificate is a good source.",
-      where:
-        "Birth time is optional in the form; without it, Phase uses local noon, hides houses and angles, and notes the Moon may be off.",
+      where: `Birth time is optional in the form; without it, ${APP_NAME} uses local noon, hides houses and angles, and notes the Moon may be off.`,
     },
     es: {
       name: "Precisión de la hora de nacimiento",
       definition:
         "Qué tan exacta es tu hora de nacimiento, de lo que depende la fiabilidad de tus casas, Ascendente, Medio Cielo y Luna.",
       why: "El Ascendente avanza alrededor de un grado cada cuatro minutos, así que incluso 15 minutos pueden cambiar una casa o tu signo ascendente. El acta de nacimiento suele ser una buena fuente.",
-      where:
-        "La hora de nacimiento es opcional en el formulario. Sin ella, Phase usa el mediodía local, oculta las casas y los ángulos, y avisa que la Luna puede desviarse.",
+      where: `La hora de nacimiento es opcional en el formulario. Sin ella, ${APP_NAME} usa el mediodía local, oculta las casas y los ángulos, y avisa que la Luna puede desviarse.`,
     },
   },
   "solar return": {
@@ -1104,7 +1101,7 @@ const NEUTRAL: Partial<Record<GlossaryTerm, Record<Language, NeutralText>>> = {
     },
   },
   "true node": {
-    en: { definition: "The node's exact position at birth, which wobbles a little; Phase uses it by default." },
+    en: { definition: `The node's exact position at birth, which wobbles a little; ${APP_NAME} uses it by default.` },
     es: {},
   },
   transit: {

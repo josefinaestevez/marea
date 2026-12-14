@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
 
 for (const { locale, name } of [
-  { locale: "en-US", name: "Support Phase" },
-  { locale: "es-AR", name: "Apoya Phase" },
+  { locale: "en-US", name: "Support Marea" },
+  { locale: "es-AR", name: "Apoya Marea" },
 ]) {
   test.describe(`Tip jar (${locale})`, () => {
     test.use({ locale });

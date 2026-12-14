@@ -123,7 +123,7 @@ describe("POST /api/feedback", () => {
     expect(resend.sent).toHaveLength(1);
     expect(resend.sent[0]).toMatchObject({
       to: "inbox@example.com",
-      subject: "[Phase] Bug Report",
+      subject: "[Marea] Bug Report",
       replyTo: "me@example.com",
     });
     expect(resend.sent[0].text).toContain("The chart does not load");

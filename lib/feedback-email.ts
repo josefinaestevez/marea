@@ -1,6 +1,7 @@
 import type { Resend } from "resend";
 import type { FeedbackRequest } from "@/lib/schemas";
 
+import { APP_NAME } from "./brand";
 const TYPE_LABELS: Record<FeedbackRequest["type"], string> = {
   bug: "Bug Report",
   idea: "New Idea",
@@ -21,9 +22,9 @@ export async function sendFeedbackEmail(
   { type, message, email }: FeedbackRequest
 ): Promise<void> {
   const payload = {
-    from: "Phase Feedback <onboarding@resend.dev>",
+    from: `${APP_NAME} Feedback <onboarding@resend.dev>`,
     to,
-    subject: `[Phase] ${TYPE_LABELS[type]}`,
+    subject: `[${APP_NAME}] ${TYPE_LABELS[type]}`,
     text: [`Type: ${TYPE_LABELS[type]}`, `From: ${email ?? "anonymous"}`, "", message].join("\n"),
   };
   const replyTo = email && isSafeReplyTo(email) ? email : undefined;

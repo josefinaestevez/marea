@@ -55,7 +55,7 @@ for (const example of [
     test("lists the terms by group and filters them with an announced count", async ({ page }) => {
       const response = await page.goto("/glossary");
       expect(response?.ok()).toBe(true);
-      await expect(page).toHaveTitle(`${example.title} · Phase`);
+      await expect(page).toHaveTitle(`${example.title} · Marea Astrology`);
       await expect(page.getByRole("heading", { level: 1, name: example.title, exact: true })).toBeVisible();
       for (const group of example.groups) {
         await expect(page.getByRole("heading", { level: 2, name: group, exact: true })).toBeVisible();

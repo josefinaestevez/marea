@@ -3,6 +3,7 @@ import type { HouseSystem, NodeType, Planet, Transit, TransitIntensity } from "@
 import type { Language } from "./language";
 import { names } from "./page-copy";
 import { spanishTransitDescription } from "./transits/spanish";
+import { APP_NAME } from "./brand";
 export type { Language } from "./language";
 
 export interface Translations {
@@ -94,7 +95,7 @@ export interface Translations {
 
 export const translations: Record<Language, Translations> = {
   en: {
-    supportLink: "Support Phase",
+    supportLink: `Support ${APP_NAME}`,
     summary: {
       title: "Your day in plain words",
       loading: "Putting your day into words…",
@@ -227,7 +228,7 @@ export const translations: Record<Language, Translations> = {
     },
   },
   es: {
-    supportLink: "Apoya Phase",
+    supportLink: `Apoya ${APP_NAME}`,
     summary: {
       title: "Tu día en palabras sencillas",
       loading: "Poniendo tu día en palabras…",

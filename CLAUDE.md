@@ -1,6 +1,6 @@
 @AGENTS.md
 
-# Phase
+# Marea Astrology (formerly Phase)
 
 Astrology reflection app: today's planetary transits against the user's natal chart, plus a full birth chart, in plain language. See `README.md` for details.
 
@@ -47,6 +47,7 @@ CI (`.github/workflows/ci.yml`) runs lint, type check, Vitest with coverage (sum
 
 ## Conventions
 
+- The app's name lives only in `lib/brand.ts` (`APP_NAME` in sentences and the header, `APP_FULL_NAME` in titles, metadata and the manifest); never type it in copy or code
 - Imports use the `@/` alias
 - Prettier: double quotes, semicolons, trailing commas (es5), 2 spaces, 120 columns (`npm run format`; CI runs `format:check`)
 - `vitest` and `@vitest/coverage-v8` are pinned to the same exact version; upgrade them together

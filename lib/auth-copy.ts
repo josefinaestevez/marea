@@ -1,5 +1,6 @@
 import type { Language } from "./language";
 
+import { APP_NAME } from "./brand";
 const en = {
   account: "Account",
   google: "Continue with Google",
@@ -11,8 +12,8 @@ const en = {
   close: "Close",
   signUpTab: "Sign up",
   welcomeBack: "Welcome back",
-  signInIntro: "Sign in to your Phase account.",
-  signUpIntro: "Create a free Phase account.",
+  signInIntro: `Sign in to your ${APP_NAME} account.`,
+  signUpIntro: `Create a free ${APP_NAME} account.`,
   orEmail: "or use email",
   allRequired: "All fields are required.",
   loading: "Checking your session…",
@@ -38,7 +39,7 @@ const en = {
     "Couldn’t finish signing in. The link may have expired or been opened in another browser. Please try again.",
   forgotPassword: "Forgot password?",
   resetPassword: "Reset your password",
-  resetIntro: "Enter the email address you use to sign in to Phase.",
+  resetIntro: `Enter the email address you use to sign in to ${APP_NAME}.`,
   sendResetLink: "Send reset link",
   backToSignIn: "Back to sign in",
   resetEmail: "If an account exists for that email, you’ll receive a reset link. Open it in this same browser.",
@@ -68,8 +69,8 @@ export const authCopy: Record<Language, typeof en> = {
     close: "Cerrar",
     signUpTab: "Regístrate",
     welcomeBack: "Qué bueno verte de nuevo",
-    signInIntro: "Inicia sesión en tu cuenta de Phase.",
-    signUpIntro: "Crea una cuenta gratuita en Phase.",
+    signInIntro: `Inicia sesión en tu cuenta de ${APP_NAME}.`,
+    signUpIntro: `Crea una cuenta gratuita en ${APP_NAME}.`,
     orEmail: "o usa tu correo electrónico",
     allRequired: "Todos los campos son obligatorios.",
     loading: "Comprobando tu sesión…",
@@ -92,7 +93,7 @@ export const authCopy: Record<Language, typeof en> = {
       "No hemos podido completar el inicio de sesión. El enlace puede haber caducado o haberse abierto en otro navegador. Inténtalo de nuevo.",
     forgotPassword: "¿Has olvidado tu contraseña?",
     resetPassword: "Restablece tu contraseña",
-    resetIntro: "Escribe el correo electrónico que usas para iniciar sesión en Phase.",
+    resetIntro: `Escribe el correo electrónico que usas para iniciar sesión en ${APP_NAME}.`,
     sendResetLink: "Enviar enlace",
     backToSignIn: "Volver al inicio de sesión",
     resetEmail:

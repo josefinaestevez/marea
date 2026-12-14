@@ -15,7 +15,7 @@ for (const example of [
     email: "Your email (optional)",
     submit: "Send feedback",
     thanks: "Thank you",
-    back: "Back to Phase",
+    back: "Back to Marea",
     error: /feedback wasn’t sent/,
   },
   {
@@ -29,7 +29,7 @@ for (const example of [
     email: "Tu correo (opcional)",
     submit: "Enviar comentarios",
     thanks: "Gracias",
-    back: "Volver a Phase",
+    back: "Volver a Marea",
     error: /no se han enviado tus comentarios/,
   },
 ] as const) {
@@ -50,7 +50,7 @@ for (const example of [
       await page.goto("/");
       await page.getByRole("contentinfo").getByRole("link", { name: example.footer, exact: true }).click();
       await expect(page).toHaveURL(/\/feedback$/);
-      await expect(page).toHaveTitle(`${example.title} · Phase`);
+      await expect(page).toHaveTitle(`${example.title} · Marea Astrology`);
       await expect(page.getByRole("heading", { level: 1, name: example.title, exact: true })).toBeVisible();
 
       const submit = page.getByRole("button", { name: example.submit, exact: true });

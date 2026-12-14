@@ -1,8 +1,8 @@
-# Phase
+# Marea Astrology
 
 [![CI](https://github.com/josefinaestevez/phase/actions/workflows/ci.yml/badge.svg)](https://github.com/josefinaestevez/phase/actions/workflows/ci.yml)
 
-An astrology-based reflection app: today's planetary transits against your birth chart, and the full chart, in plain language. For people who are curious about astrology and don't speak its jargon.
+An astrology-based reflection app (formerly Phase): today's planetary transits against your birth chart, and the full chart, in plain language. For people who are curious about astrology and don't speak its jargon.
 
 ## Demo
 
