@@ -2,7 +2,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { ACCOUNT_API, deleteAccount } from "./account";
 
 const signOut = vi.hoisted(() => vi.fn());
-vi.mock("./browser", () => ({ createAuthBrowserClient: () => ({ auth: { signOut } }) }));
+vi.mock("./browser", () => ({ loadAuthBrowserClient: async () => ({ auth: { signOut } }) }));
 
 const fetchMock = vi.fn();
 beforeEach(() => {

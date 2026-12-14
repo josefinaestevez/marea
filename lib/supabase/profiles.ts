@@ -2,7 +2,7 @@
  * Saved people's queries. RLS limits every one to the signed-in account; each returns an outcome
  * rather than throwing.
  */
-import { createAuthBrowserClient } from "./browser";
+import { loadAuthBrowserClient } from "./browser";
 import { ROW_LIMIT_ERROR, UNIQUE_VIOLATION } from "./errors";
 import {
   PROFILE_COLUMNS,
@@ -17,7 +17,7 @@ import {
 type ProfileFields = NonNullable<ReturnType<typeof profileFields>>;
 
 export async function listProfiles(owner: string, signal: AbortSignal): Promise<Profile[] | "error"> {
-  const client = createAuthBrowserClient();
+  const client = await loadAuthBrowserClient();
   if (!client) return "error";
   try {
     const { data, error } = await client
@@ -40,7 +40,7 @@ export async function insertProfile(
   fields: ProfileFields,
   isSelf: boolean
 ): Promise<{ id: string } | "duplicate" | "selfExists" | "full" | "failed"> {
-  const client = createAuthBrowserClient();
+  const client = await loadAuthBrowserClient();
   if (!client) return "failed";
   try {
     const { data, error } = await client
@@ -58,7 +58,7 @@ export async function insertProfile(
 
 /** Writes every field of a saved person; see profileUpdateOutcome for the answers. */
 export async function updateProfile(owner: string, id: string, fields: ProfileFields) {
-  const client = createAuthBrowserClient();
+  const client = await loadAuthBrowserClient();
   if (!client) return "failed" as const;
   try {
     const { data, error } = await client
@@ -79,7 +79,7 @@ export async function updateProfile(owner: string, id: string, fields: ProfileFi
  * place kept before.
  */
 export async function saveSolarReturnPlace(owner: string, id: string, place: ReturnPlace | null): Promise<boolean> {
-  const client = createAuthBrowserClient();
+  const client = await loadAuthBrowserClient();
   if (!client) return false;
   try {
     const kept = place && { displayName: place.displayName, lat: place.lat, lon: place.lon };
@@ -96,7 +96,7 @@ export async function saveSolarReturnPlace(owner: string, id: string, place: Ret
 }
 
 export async function deleteProfile(owner: string, id: string): Promise<boolean> {
-  const client = createAuthBrowserClient();
+  const client = await loadAuthBrowserClient();
   if (!client) return false;
   try {
     const { error } = await client.from(PROFILES_TABLE).delete().eq("id", id).eq("user_id", owner);
@@ -108,7 +108,7 @@ export async function deleteProfile(owner: string, id: string): Promise<boolean>
 
 /** Every saved person and reading of the signed-in account, in one transaction. */
 export async function deleteMyData(): Promise<boolean> {
-  const client = createAuthBrowserClient();
+  const client = await loadAuthBrowserClient();
   if (!client) return false;
   try {
     const { error } = await client.rpc("phase_delete_my_data");

@@ -8,7 +8,7 @@ import SiteHeader from "@/components/SiteHeader";
 import { useAuthUser } from "@/components/useAuthUser";
 import { authCopy } from "@/lib/auth-copy";
 import { signInHref } from "@/lib/private-pages";
-import { createAuthBrowserClient } from "@/lib/supabase/browser";
+import { loadAuthBrowserClient } from "@/lib/supabase/browser";
 import { sessionState } from "@/lib/supabase/session-state";
 
 /**
@@ -28,12 +28,11 @@ export default function SignInView({ returnTo, callbackFailed }: { returnTo: str
   // unchecked: a revoked one would bounce the reader between the private page and this one.
   useEffect(() => {
     if (!user) return;
-    const client = createAuthBrowserClient();
-    if (!client) return;
     let cancelled = false;
-    client.auth
-      .getUser()
-      .then(({ data, error }) => {
+    loadAuthBrowserClient()
+      .then(async (client) => {
+        if (!client) throw new Error("The Supabase client didn't load");
+        const { data, error } = await client.auth.getUser();
         if (cancelled) return;
         // Refused: forget the session here, so the form shows. Accepted, or Auth can't tell (an outage), on to
         // the page, which copes with an outage itself.

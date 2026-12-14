@@ -1,7 +1,8 @@
 import { confirmLeave, leaveFailed } from "@/lib/leave-guard";
 import { signInHref } from "@/lib/private-pages";
 import { deleteAccount } from "@/lib/supabase/account";
-import { createAuthBrowserClient } from "@/lib/supabase/browser";
+import { loadAuthBrowserClient } from "@/lib/supabase/browser";
+import { supabaseConfig } from "@/lib/supabase/config";
 
 /**
  * Signs out and reloads the home page. Asks first if there's unsaved work on screen; `onStart` runs
@@ -15,11 +16,12 @@ export function isSigningOut() {
 }
 
 export async function signOutAndReload({ onStart, onFailed }: { onStart: () => void; onFailed: () => void }) {
-  const client = createAuthBrowserClient();
-  if (!client || !(await confirmLeave())) return;
+  if (!supabaseConfig || !(await confirmLeave())) return;
   onStart();
   signingOut = true;
   try {
+    const client = await loadAuthBrowserClient();
+    if (!client) throw new Error("The Supabase client didn't load");
     const { error } = await client.auth.signOut({ scope: "local" });
     if (error) throw error;
     // A full page load on purpose, so nothing calculated while signed in stays in memory.

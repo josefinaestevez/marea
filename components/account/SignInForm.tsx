@@ -6,7 +6,7 @@ import { useLanguage } from "@/components/LanguageProvider";
 import { appleSignInEnabled } from "@/lib/apple-sign-in";
 import { authCopy } from "@/lib/auth-copy";
 import { authCallbackUrl, returnPath } from "@/lib/safe-redirect";
-import { createAuthBrowserClient } from "@/lib/supabase/browser";
+import { loadAuthBrowserClient } from "@/lib/supabase/browser";
 import { isConfirmed, isEmailNotConfirmed } from "@/lib/supabase/session-state";
 
 // Inlined at build time; on once the Apple provider is set up in Supabase (docs/sign-in-with-apple.md).
@@ -64,6 +64,11 @@ export default function SignInForm({
   const focusEmail = useRef(mode === "recover");
   const isRecovery = mode === "recover";
 
+  // The Supabase client downloads once a sign-in form opens (#250), so it's there when the reader submits.
+  useEffect(() => {
+    void loadAuthBrowserClient();
+  }, []);
+
   // Back from Google or Apple, the browser may restore this page as it was left, waiting on the redirect: let the
   // reader try again.
   useEffect(() => {
@@ -101,8 +106,6 @@ export default function SignInForm({
       return;
     }
 
-    const client = createAuthBrowserClient();
-    if (!client) return;
     const email = String(data.get("email") ?? "").trim();
     const password = String(data.get("password") ?? "");
     setPending(true);
@@ -110,6 +113,8 @@ export default function SignInForm({
     setUnconfirmed(null);
 
     try {
+      const client = await loadAuthBrowserClient();
+      if (!client) throw new Error("The Supabase client didn't load");
       const { data: result, error } =
         mode === "signUp"
           ? await client.auth.signUp({
@@ -156,12 +161,13 @@ export default function SignInForm({
   // Sends the confirmation email again, with a link back to the same page. Supabase answers the same whether or not
   // the address has an unconfirmed account (it sends nothing otherwise), and so does the message.
   async function resendConfirmation() {
-    const client = createAuthBrowserClient();
-    if (!client || !unconfirmed || pending) return;
+    if (!unconfirmed || pending) return;
 
     setPending(true);
     setMessage(null);
     try {
+      const client = await loadAuthBrowserClient();
+      if (!client) throw new Error("The Supabase client didn't load");
       const { error } = await client.auth.resend({
         type: "signup",
         email: unconfirmed,
@@ -177,13 +183,14 @@ export default function SignInForm({
 
   // Google and Apple both leave the app for the provider and come back through the auth callback (#218).
   async function signInWith(provider: "google" | "apple") {
-    const client = createAuthBrowserClient();
-    if (!client || pending) return;
+    if (pending) return;
 
     setPending(true);
     setMessage(null);
     setUnconfirmed(null);
     try {
+      const client = await loadAuthBrowserClient();
+      if (!client) throw new Error("The Supabase client didn't load");
       const { error } = await client.auth.signInWithOAuth({
         provider,
         options: { redirectTo: callbackUrl(returnTo) },
