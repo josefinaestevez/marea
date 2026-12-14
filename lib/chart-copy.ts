@@ -29,7 +29,8 @@ export const chartCopy = {
     balance: "Elements and modalities",
     emphasis: "Emphasis",
     needsBirthTime: "The Ascendant, the chart ruler and the hemispheres need a birth time.",
-    needsPlace: "The Ascendant, the chart ruler and the hemispheres need the birthplace as well as the time.",
+    needsPlace:
+      "The Ascendant, the chart ruler and the hemispheres need the birthplace’s coordinates as well as the time.",
     /** "Mars, ruler of Aries rising, in Leo in the 10th house." */
     ruler: (planet: string, rising: string, sign: string, house?: string) =>
       `${planet}, ruler of ${rising} rising, in ${sign}${house ? ` in the ${house} house` : ""}.`,
@@ -74,7 +75,7 @@ export const chartCopy = {
     emphasis: "Énfasis",
     needsBirthTime: "El Ascendente, el regente de la carta y los hemisferios requieren una hora de nacimiento.",
     needsPlace:
-      "El Ascendente, el regente de la carta y los hemisferios requieren, además de la hora, el lugar de nacimiento.",
+      "El Ascendente, el regente de la carta y los hemisferios requieren, además de la hora, las coordenadas del lugar de nacimiento.",
     ruler: (planet: string, rising: string, sign: string, house?: string) =>
       `${planet}, regente del Ascendente en ${rising}, en ${sign}${house ? `, en la casa ${house}` : ""}.`,
     coRuler: (planet: string, sign: string, house?: string) =>

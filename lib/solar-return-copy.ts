@@ -154,7 +154,7 @@ export const solarReturnCopy = {
       balance: "The year's elements and modalities",
       needsPlace: "The year's Ascendant, its ruler, the angular planets and the houses need a place for the return.",
       needsBirthTime:
-        "Without a birth time the return could be off by half a day, which turns the whole chart. So the year's Ascendant, its ruler, the angular planets and the houses are left out.",
+        "Without a birth time the return could be off by up to half a day, which turns the whole chart. So the year's Ascendant, its ruler, the angular planets and the houses are left out.",
     },
   },
   es: {
@@ -187,7 +187,7 @@ export const solarReturnCopy = {
     compare: {
       title: "El año frente a la carta natal",
       intro: (forSelf: boolean) =>
-        `El año leído junto a ${forSelf ? "tu" : "la"} carta natal: en qué casas cae y qué tocan los planetas del año.`,
+        `El año leído junto a ${forSelf ? "tu" : "la"} carta natal: en qué casas natales cae y qué tocan los planetas del año.`,
       wheelLabel:
         "Rueda doble: la carta natal dentro, la revolución solar en el anillo exterior y los aspectos entre ambas. Debajo se detallan los mismos datos.",
       wheelLegend:

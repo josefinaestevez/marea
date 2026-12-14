@@ -31,7 +31,7 @@ describe("aspectPatternsCopy", () => {
     );
     // Nothing shared: no "in … signs".
     expect(aspectPatternsCopy.en.line(cross)).toMatch(
-      /^The Sun opposite Saturn and Mars opposite Pluto, each square the other pair\.$/
+      /^The Sun opposite Saturn and Mars opposite Pluto, each squares the other pair\.$/
     );
   });
 

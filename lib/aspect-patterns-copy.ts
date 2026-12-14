@@ -62,7 +62,7 @@ function line(pattern: AspectPattern, language: Language): string {
     case "grand cross": {
       const [[a, b], [c, d]] = pattern.oppositions.map((pair) => pair.map(p));
       return en
-        ? `${capitalize(a)} opposite ${b} and ${c} opposite ${d}, each square the other pair${shared && `, all${shared}`}.`
+        ? `${capitalize(a)} opposite ${b} and ${c} opposite ${d}, each squares the other pair${shared && `, all${shared}`}.`
         : `${capitalize(a)} en oposición a ${b} y ${c} a ${d}, cada uno en cuadratura con la otra pareja${shared && `, todos${shared}`}.`;
     }
   }

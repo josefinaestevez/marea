@@ -19,7 +19,7 @@ for (const example of [
     balance: "The year's elements and modalities",
     placement: /^This year's Sun in Gemini in the 4th house: /,
     placementNoTime: /^This year's Sun in Gemini: /,
-    needsBirthTime: "Without a birth time the return could be off by half a day",
+    needsBirthTime: "Without a birth time the return could be off by up to half a day",
   },
   {
     language: "es",
