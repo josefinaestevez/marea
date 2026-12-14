@@ -54,6 +54,15 @@ for (const example of [
       }
     });
 
+    test("fits a 13-inch laptop's browser window without scrolling", async ({ page }) => {
+      // A 13-inch MacBook (1440 × 900) leaves about 780px for the page under the browser's toolbars.
+      await page.setViewportSize({ width: 1440, height: 780 });
+      await page.goto("/");
+
+      await expect(page.getByRole("contentinfo")).toBeInViewport({ ratio: 1 });
+      expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(780);
+    });
+
     test("names the language buttons by their visible code and switches language", async ({ page }) => {
       await page.goto("/");
       const current = page.getByRole("button", { name: example.languageButton, exact: true });

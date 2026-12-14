@@ -22,25 +22,26 @@ const READINGS: { key: ReadingKey; path: string; glyph: string }[] = [
 export default function HomeView() {
   const { copy, href } = useLanguage();
   return (
-    <main className="relative flex flex-1 flex-col items-center px-4 pb-12 pt-16 text-center sm:pt-20">
+    <main className="relative flex flex-1 flex-col items-center px-4 pb-8 pt-16 text-center sm:pt-12">
       <div className="absolute right-4 top-2 z-10">
         <AccountMenu />
       </div>
       <div className="relative w-full max-w-3xl">
         {/* Wordmark: the moon mark and the name, set lowercase */}
-        <div className="mb-6 flex justify-center">
+        <div className="mb-6 flex justify-center sm:mb-4">
           <Wordmark size="lg" />
         </div>
 
-        {/* Headline */}
+        {/* Headline: two lines on phones and tablets, one on wider screens so the page fits a laptop screen */}
         <h1 className="mb-5 font-display font-light text-5xl sm:text-6xl leading-tight text-text">
-          {copy.heroStart}
-          <br />
+          {copy.heroStart} <br className="lg:hidden" />
           <span className="italic text-accent">{copy.heroEnd}</span>
         </h1>
 
         {/* Subtitle */}
-        <p className="mx-auto mb-10 max-w-lg font-text text-lg text-text-secondary leading-relaxed">{copy.heroIntro}</p>
+        <p className="mx-auto mb-10 max-w-lg font-text text-lg lg:mb-8 text-text-secondary leading-relaxed">
+          {copy.heroIntro}
+        </p>
 
         {/* The readings: each card is one link, named by its title. role="list" keeps the list in Safari, which drops
             it from lists styled without bullets. */}
@@ -60,7 +61,7 @@ export default function HomeView() {
             decides on each visit: the client router would keep a guest's redirect to the sign-in page for /journal,
             and send the reader back there after signing in. */}
         {supabaseConfig && (
-          <p className="mx-auto mt-8 max-w-md font-text text-sm text-text-secondary">
+          <p className="mx-auto mt-6 max-w-md font-text text-sm lg:max-w-2xl text-text-secondary">
             {copy.journalNote} {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- see above */}
             <a href="/journal" className="focus-ring rounded-sm text-accent underline-offset-4 hover:underline">
               {copy.journalLink}
@@ -68,7 +69,7 @@ export default function HomeView() {
           </p>
         )}
 
-        <p className="mx-auto mt-6 max-w-lg font-text text-xs text-text-secondary">{copy.privacy}</p>
+        <p className="mx-auto mt-4 max-w-lg font-text text-xs lg:max-w-2xl text-text-secondary">{copy.privacy}</p>
       </div>
     </main>
   );
@@ -102,13 +103,13 @@ function ReadingCard({
           "group relative flex flex-col transition-colors hover:border-accent/45 hover:bg-accent/10 has-focus-visible:ring-2 has-focus-visible:ring-accent has-focus-visible:ring-offset-2 has-focus-visible:ring-offset-surface",
       })}
     >
-      <p className="mb-3 flex items-center justify-between">
+      <p className="mb-2 flex items-center justify-between">
         <span className="arcana-eyebrow">{eyebrow}</span>
         <span aria-hidden className="font-display text-xl text-accent/70">
           {glyph}
         </span>
       </p>
-      <h2 className="mb-2 font-display text-2xl text-text">
+      <h2 className="mb-2 flex items-baseline justify-between gap-3 font-display text-2xl text-text">
         <Link
           href={href}
           aria-describedby={descriptionId}
@@ -116,13 +117,13 @@ function ReadingCard({
         >
           {title}
         </Link>
+        <span aria-hidden className="font-text text-sm text-accent transition-transform group-hover:translate-x-1">
+          →
+        </span>
       </h2>
       <p id={descriptionId} className="font-text text-sm leading-relaxed text-text-secondary">
         {description}
       </p>
-      <span aria-hidden className="mt-4 font-text text-sm text-accent transition-transform group-hover:translate-x-1">
-        →
-      </span>
     </li>
   );
 }
