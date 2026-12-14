@@ -3,7 +3,12 @@ import { chartView, DEFAULT_SETTINGS } from "@/lib/natal/view";
 import { computeSolarReturn } from "./solar-return";
 import { compareWithBirthChart } from "./solar-return-comparison";
 import { returnOverlay } from "./solar-return-overlay";
-import { buildSolarReturnSummaryPrompt, solarReturnSummaryCacheKey } from "./solar-return-summary";
+import {
+  buildSolarReturnSummaryPrompt,
+  comparisonFacts,
+  returnGlanceFacts,
+  solarReturnSummaryCacheKey,
+} from "./solar-return-summary";
 import type { BirthData, ChartSettings } from "@/types";
 
 const birth: BirthData = {
@@ -88,6 +93,46 @@ describe("buildSolarReturnSummaryPrompt", () => {
     const overlay = returnOverlay(shown, compareWithBirthChart(tromso, solarReturn.chart), DEFAULT_SETTINGS);
     expect(overlay.natal.houses?.fallback).toBe(true);
     expect(buildSolarReturnSummaryPrompt(shown, 2025, true, overlay)).toContain("Birth chart houses: whole sign");
+  });
+
+  it("adds The year at a glance, with angles and houses only when the page has them", () => {
+    const facts = returnGlanceFacts(view());
+    expect(facts).toContain("- Chart ruler: Moon in Capricorn, house 6.");
+    expect(facts).toContain(
+      "- Angular planets, the year's loudest: Moon on the Descendant (2.5°), Jupiter on the Ascendant (3.6°), Sun in house 1, Pluto in house 7."
+    );
+    expect(facts).toContain("- The Moon, the year's emotional focus, in house 6.");
+    expect(facts).toContain("- Element and modality balance: leans water and cardinal.");
+    expect(buildSolarReturnSummaryPrompt(view(), 2025)).toContain("The year at a glance:");
+    const placeless = returnGlanceFacts(view(null));
+    expect(placeless).not.toContain("Chart ruler");
+    expect(placeless).not.toContain("Angular");
+    expect(placeless).toContain("Element and modality balance");
+  });
+
+  it("lists the key contacts first, marked, then the tightest, with repeated themes", () => {
+    const solarReturn = computeSolarReturn(birth, 2025, home);
+    const shown = view();
+    const overlay = returnOverlay(shown, compareWithBirthChart(birth, solarReturn.chart), DEFAULT_SETTINGS);
+    const facts = comparisonFacts(overlay);
+    expect(overlay.keyContacts.length).toBeGreaterThan(0);
+    const contacts = facts.split("then the tightest:\n")[1].split("\n\n")[0].split("\n");
+    expect(contacts).toHaveLength(8);
+    contacts.forEach((line, i) => expect(line.endsWith("(key contact)")).toBe(i < overlay.keyContacts.length));
+    expect(contacts[0]).toBe("- solar return Venus conjunction birth Venus (orb 1.6°) (key contact)");
+    expect(facts).toContain("- Birth houses holding 3 or more of the year's planets and angles: house 5.");
+
+    const themed = comparisonFacts({
+      ...overlay,
+      repeatedThemes: [{ house: 5, sources: ["ascendant", "emphasis"] }],
+      angleContacts: [{ id: "a", planet: "Mars", angle: "midheaven", aspect: { type: "opposition", orb: 1.2 } }],
+    });
+    expect(themed).toContain(
+      "- Repeated theme, house 5: pointed at by the solar return Ascendant, 3 or more of the year's planets."
+    );
+    expect(themed).toContain(
+      "Other solar return planets on the birth Ascendant or Midheaven (conjunct, or opposite):\n- solar return Mars opposition birth Midheaven (orb 1.2°)"
+    );
   });
 
   it("never includes place names", () => {

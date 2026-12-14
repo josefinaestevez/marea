@@ -11,7 +11,7 @@ import { chartSection, natalPositionsSection, transitSection } from "@/lib/expla
 import { sectionKey, type ExplainTarget } from "@/lib/explanations";
 import { summaryLanguageInstruction, wordingInstruction, type Language } from "@/lib/language";
 import { toZodiacDegree } from "@/lib/natal/format";
-import { NATAL_SUMMARY_CACHE_TTL_MS, natalChartFacts } from "@/lib/natal/summary";
+import { ASPECTS_HEADING, NATAL_SUMMARY_CACHE_TTL_MS, natalChartFacts } from "@/lib/natal/summary";
 import { explanationResponseSchema, type ExplanationResponse } from "@/lib/schemas";
 import { summaryCacheTtlMs } from "@/lib/summary";
 import type { ChartView, Transit, TransitRequest, TransitResult } from "@/types";
@@ -146,7 +146,7 @@ function chartFacts(chart: ChartView, target: ExplainTarget): string {
     }
     default: {
       const { placements, aspects } = natalChartFacts(chart);
-      return `Placements:\n${placements}\n\nTightest aspects between planets:\n${aspects}`;
+      return `Placements:\n${placements}\n\n${ASPECTS_HEADING}:\n${aspects}`;
     }
   }
 }
