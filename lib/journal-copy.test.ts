@@ -1,14 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { journalCopy, saveHelp } from "@/lib/journal-copy";
-
-describe("Save reading help", () => {
-  it("mentions the summary only when summaries can be asked for", () => {
-    expect(saveHelp("en", true)).toContain("any summary and explanations shown");
-    expect(saveHelp("es", true)).toContain("el resumen y las explicaciones que aparezcan");
-    expect(saveHelp("en", false)).not.toMatch(/summary/i);
-    expect(saveHelp("es", false)).not.toMatch(/resumen/i);
-  });
-});
+import { journalCopy } from "@/lib/journal-copy";
 
 describe("deleting a reading", () => {
   it("names saved transits by their kind, like solar returns and synastries", () => {

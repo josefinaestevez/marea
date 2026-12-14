@@ -4,9 +4,9 @@ import { useEffect, useId, useImperativeHandle, useMemo, useRef, useState, type 
 import { createPortal } from "react-dom";
 import { Button } from "@josefinaestevez/ui";
 import { useLanguage } from "@/components/LanguageProvider";
-import { journalCopy, saveHelp } from "@/lib/journal-copy";
-import type { ReadingSaveAttempt, ReadingSnapshot, SavedSnapshot } from "@/lib/journal";
-import { findSavedReturn, findSavedSynastrySummary, type SavedReturn } from "@/lib/readings/requests";
+import { journalCopy } from "@/lib/journal-copy";
+import type { ReadingSaveAttempt, SavedSnapshot } from "@/lib/journal";
+import type { SavedReturn } from "@/lib/readings/requests";
 import { updateReading, upsertReading } from "@/lib/supabase/readings";
 
 export type SaveReadingHandle = {
@@ -28,18 +28,12 @@ export default function SaveReading({
   onFullChange,
   alreadySaved = false,
   stored,
-  summaryEnabled = false,
   noteTarget,
 }: {
   /** Starts as saved: this exact reading is already in the journal (the saved ID is `saveAttempt`'s). */
   alreadySaved?: boolean;
-  /**
-   * With `alreadySaved`, what the journal row holds: its summary is kept when the screen shows none,
-   * and the row is updated if the screen has another summary or person.
-   */
+  /** With `alreadySaved`, what the journal row holds: the row is updated if the screen has another person. */
   stored?: SavedReturn;
-  /** Whether the reader can ask for a day summary (Gemini configured), for the help text. */
-  summaryEnabled?: boolean;
   /** Where the help and error lines go: a full-width row of the results bar. */
   noteTarget?: HTMLElement | null;
   ref?: Ref<SaveReadingHandle>;
@@ -61,32 +55,21 @@ export default function SaveReading({
   // A solar return and a synastry are worded for themselves.
   const kindCopy = !("kind" in reading) ? undefined : reading.kind === "synastry" ? copy.synastry : copy.solarReturn;
   const words = kindCopy
-    ? {
-        save: kindCopy.save,
-        saved: kindCopy.saved,
-        help: summaryEnabled ? kindCopy.saveHelpWithSummary : kindCopy.saveHelp,
-      }
-    : { save: copy.save, saved: copy.saved, help: saveHelp(language, summaryEnabled) };
-  const readingSummary = "summary" in reading ? reading.summary : undefined;
-  // What's on screen: a summary that arrives later, or the person being saved, changes it.
+    ? { save: kindCopy.save, saved: kindCopy.saved, help: kindCopy.saveHelp }
+    : { save: copy.save, saved: copy.saved, help: copy.saveHelp };
+  // What's on screen: the person being saved changes it.
   const version = useMemo(() => JSON.stringify({ reading, profileId: profileId ?? null }), [reading, profileId]);
   const [state, setState] = useState<
     | { status: "idle" | "saving" | "failed" | "full" }
-    | { status: "saved"; id: string; version: string; failedVersion?: string; summary?: ReadingSnapshot["summary"] }
+    | { status: "saved"; id: string; version: string; failedVersion?: string }
   >(() => {
     if (!alreadySaved) return { status: "idle" };
-    const behind =
-      stored &&
-      ((profileId && profileId !== stored.profileId) ||
-        (readingSummary &&
-          (readingSummary.language !== stored.summary?.language ||
-            readingSummary.data.summary !== stored.summary.data.summary)));
+    const behind = stored && profileId && profileId !== stored.profileId;
     return {
       status: "saved",
       id: saveAttempt.getId(),
       // No version matches "", so the update below runs.
       version: behind ? "" : version,
-      summary: readingSummary ?? stored?.summary,
     };
   });
 
@@ -98,23 +81,15 @@ export default function SaveReading({
     setState({ status: "saving" });
     // Reuse the ID so a retry after a lost response replaces that row instead of adding another.
     const id = saveAttempt.getId();
-    // A solar return's row may already exist with a summary (the lookup failed): don't drop it.
-    // So may a synastry's (saved earlier from this page, or another tab).
-    const kept =
-      "kind" in reading && !reading.summary
-        ? reading.kind === "solar-return"
-          ? (await findSavedReturn(owner, reading))?.summary
-          : await findSavedSynastrySummary(owner, id)
-        : undefined;
     const outcome = await upsertReading({
       id,
-      reading: kept ? ({ ...reading, summary: kept } as SavedSnapshot) : reading,
+      reading,
       user_id: owner,
       calculated_for: calculatedFor,
       profile_id: profileId ?? null,
     });
     if (outcome === "saved") {
-      setState({ status: "saved", id, version, summary: readingSummary ?? kept });
+      setState({ status: "saved", id, version });
       return true;
     }
     failure.current = outcome;
@@ -128,24 +103,19 @@ export default function SaveReading({
   const saved = state.status === "saved";
   useEffect(() => onSavedChange?.(saved), [saved, onSavedChange]);
 
-  // Once saved, keep the journal copy in step with the page, so a summary that loads afterwards, or
-  // linking the person just saved, isn't lost. Updates only (a reading deleted elsewhere stays
+  // Once saved, keep the journal copy in step with the page, so linking the person just saved isn't
+  // lost. Updates only (a reading deleted elsewhere stays
   // deleted), one at a time, and every outcome re-renders so a newer version is never stranded.
   const syncing = useRef(false);
   useEffect(() => {
     if (state.status !== "saved" || disabled || syncing.current) return;
     if (state.version === version || state.failedVersion === version) return;
     const { id } = state;
-    const summary = readingSummary ?? state.summary;
     syncing.current = true;
-    // A summary hidden by a language switch stays in the saved reading; a new one replaces it.
-    // (The kept summary came from this same reading, so it has this kind's shape.)
-    const merged =
-      readingSummary || !state.summary ? reading : ({ ...reading, summary: state.summary } as SavedSnapshot);
     // With no person on screen the row's link is left alone: the database unlinks when it has to.
-    updateReading(owner, id, { reading: merged, ...(profileId && { profile_id: profileId }) })
+    updateReading(owner, id, { reading, ...(profileId && { profile_id: profileId }) })
       .then((outcome) => {
-        if (outcome === "saved") return setState({ status: "saved", id, version, summary });
+        if (outcome === "saved") return setState({ status: "saved", id, version });
         if (outcome === "failed") {
           return setState((current) => (current.status === "saved" ? { ...current, failedVersion: version } : current));
         }

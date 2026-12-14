@@ -3,7 +3,7 @@ import { buildBirthDate } from "@/lib/transits/ephemeris-provider";
 import { computeSolarReturn, currentSolarReturnYear, type SolarReturnReading } from "@/lib/solar-return";
 import { compareWithBirthChart } from "@/lib/solar-return-comparison";
 import { readSolarReturnExtras } from "@/lib/solar-return-request";
-import { summaryLanguage } from "@/lib/language";
+import { requestLanguage } from "@/lib/language";
 import { validateTransitRequest, validationErrorBody } from "@/lib/validation";
 import type { TransitInputField } from "@/types";
 
@@ -26,7 +26,7 @@ export async function POST(request: Request) {
   }
 
   const now = new Date();
-  const extras = readSolarReturnExtras(body, validation.data, now, summaryLanguage(body) ?? "en");
+  const extras = readSolarReturnExtras(body, validation.data, now, requestLanguage(body) ?? "en");
   if ("error" in extras) {
     return NextResponse.json<SolarReturnResponse>({ error: extras.error, field: extras.field }, { status: 400 });
   }

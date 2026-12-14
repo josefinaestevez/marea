@@ -1,128 +1,54 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { Button, Card, Disclosure, cardVariants } from "@josefinaestevez/ui";
+import { Button, Disclosure, cardVariants } from "@josefinaestevez/ui";
 import ApproximateMark from "@/components/ApproximateMark";
 import AtAGlance from "@/components/readings/AtAGlance";
 import ChartWheel from "@/components/ChartWheel";
-import ExplainSection from "@/components/ExplainSection";
-import ExplanationsProvider from "@/components/ExplanationsProvider";
+import ExplainThis from "@/components/ExplainThis";
 import KeyAspects, { AspectRow } from "@/components/readings/KeyAspects";
-import { chartApproximate as approximate, chartSection } from "@/lib/explain-sections";
-import { withExplanation, type ExplainTarget, type Explanations } from "@/lib/explanations";
+import { chartApproximate as approximate, chartSection, type ChartSectionTarget } from "@/lib/explain-sections";
 import { explainCopy } from "@/lib/explain-copy";
 import LoadingSpinner from "@/components/LoadingSpinner";
-import SummaryOnRequest from "@/components/SummaryOnRequest";
 import { define, type GlossaryTerm } from "@/lib/glossary";
 import GlossaryLink from "@/components/GlossaryLink";
 import { formatDegree, toZodiacDegree } from "@/lib/natal/format";
 import { houseTheme, ordinal } from "@/lib/natal/interpretations";
 import { dignities } from "@/lib/natal/dignity";
 import { dignityLabel, placementCopy, placementLine } from "@/lib/placement-copy";
-import { birthDetailsKey, summaryFor, type SavedChartSummary } from "@/lib/journal";
-import { findSavedChartSummary } from "@/lib/readings/requests";
-import { saveChartSummary } from "@/lib/supabase/profiles";
 import { READING_REQUEST_TIMEOUT_MS } from "@/lib/reading-request";
 import { ASPECT_COLORS, ASPECT_SYMBOLS, NODE_SYMBOLS, PLANET_SYMBOLS, SIGN_SYMBOLS } from "@/lib/symbols";
 import { chartView, DEFAULT_SETTINGS, HOUSE_SYSTEM_IDS, NODE_TYPES } from "@/lib/natal/view";
 import type { Translations } from "@/lib/translations";
 import { ForSelfContext, usePersonLanguage } from "@/components/ForSelf";
-import type { Language } from "@/lib/language";
-import type { SummaryResponse } from "@/lib/schemas";
 import type { BirthData, ChartResponse, ChartSettings, ChartView, NatalChart } from "@/types";
 
 const sectionTitle = "mb-3 font-sans text-xs font-medium uppercase tracking-widest text-arcana-muted";
 const panel = cardVariants({ variant: "muted", className: "px-5 py-4 sm:px-5 sm:py-4" });
 
-/**
- * The birth chart for the submitted birth data. Fetched once, when the tab is
- * first opened. The Gemini summary is only requested when the reader asks.
- */
+/** The birth chart for the submitted birth data. Fetched once, when the tab is first opened. */
 export default function NatalChartView({
-  owner,
-  personId,
-  peopleKnown,
   birthData,
-  summaryEnabled,
   settings,
   onSettingsChange,
 }: {
-  /** The signed-in account and the saved person these details belong to, if any: their summary is kept. */
-  owner?: string;
-  personId?: string;
-  /** Whether it's settled who is signed in and who they've saved, so a missing personId means nobody. */
-  peopleKnown: boolean;
   birthData: BirthData;
-  summaryEnabled: boolean;
   settings: ChartSettings;
   onSettingsChange: (settings: ChartSettings) => void;
 }) {
   const {
     language,
-    t: { chart: t, chartSummary, summary: summaryT },
+    t: { chart: t },
   } = usePersonLanguage();
-  const forSelf = useContext(ForSelfContext);
   const [state, setState] = useState<NatalChart | "loading" | "error">("loading");
   const [attempt, setAttempt] = useState(0);
   // New details (another person, or a birth time just added): show the spinner, not the old chart.
   const [chartFor, setChartFor] = useState(birthData);
-  // Summaries the reader asked for, per language and settings, so switching back shows them again
-  // instead of asking Gemini twice. New details start over.
-  const [summaries, setSummaries] = useState<Record<string, SummaryResponse>>({});
-  // "Explain this" paragraphs, likewise kept per section, language, settings and wording (#23).
-  const [explanations, setExplanations] = useState<Explanations>({});
-  // What the saved person already has, and for whom and which details that was asked.
-  const [lookup, setLookup] = useState<{ key: string; summary: SavedChartSummary | null }>();
-  // The summary button was offered with nobody saved: it stays, with any summary being written.
-  const [offered, setOffered] = useState(false);
-  if (peopleKnown && !personId && !offered && typeof state === "object") setOffered(true);
   if (chartFor !== birthData) {
     setChartFor(birthData);
     setState("loading");
-    setSummaries({});
-    setExplanations({});
-    setOffered(false);
   }
-  const lookupKey = owner && personId ? `${owner}|${personId}|${birthDetailsKey(birthData)}` : undefined;
-  const looked = lookupKey && lookup?.key === lookupKey ? lookup : undefined;
-  useEffect(() => {
-    if (!owner || !personId || !lookupKey || !summaryEnabled) return;
-    let active = true;
-    findSavedChartSummary(owner, personId, birthData).then((summary) => {
-      if (active) setLookup({ key: lookupKey, summary });
-    });
-    return () => {
-      active = false;
-    };
-  }, [owner, personId, birthData, lookupKey, summaryEnabled]);
-  const settingsKey = `${settings.houseSystem}-${settings.nodeType}`;
   const view = useMemo(() => (typeof state === "object" ? chartView(state, settings) : null), [state, settings]);
-  const explainBody = useMemo(
-    () => (summaryEnabled ? { ...birthData, ...settings } : null),
-    [summaryEnabled, birthData, settings]
-  );
-  const keepExplanation = useCallback(
-    (key: string, explanationLanguage: Language, text: string) =>
-      setExplanations((all) => withExplanation(all, key, explanationLanguage, text)),
-    []
-  );
-
-  const { houseSystem, nodeType } = settings;
-  const asked = summaries[`${language}-${settingsKey}-${forSelf}`];
-  const shownSummary = asked ?? summaryFor(looked?.summary ?? undefined, { language, houseSystem, nodeType, forSelf });
-  // Kept on the person without asking, also when they're saved after the summary was written.
-  useEffect(() => {
-    if (!owner || !personId || !asked) return;
-    const detailsKey = birthDetailsKey(birthData);
-    void saveChartSummary(owner, personId, birthData, {
-      language,
-      data: asked,
-      houseSystem,
-      nodeType,
-      forSelf,
-      detailsKey,
-    });
-  }, [owner, personId, asked, birthData, language, houseSystem, nodeType, forSelf]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -172,90 +98,32 @@ export default function NatalChartView({
   if (!view) return null;
   const chart = view;
   return (
-    <ExplanationsProvider
-      body={explainBody}
-      texts={explanations}
-      onResolved={keepExplanation}
-      // Houses and wording change the paragraphs, so each settings and wording has its own.
-      scope={`${settingsKey}|${forSelf ? "self" : "other"}`}
-    >
-      <div className="space-y-10">
-        <p className="font-sans text-sm leading-relaxed text-arcana-mist">{t.intro}</p>
+    <div className="space-y-10">
+      <p className="font-sans text-sm leading-relaxed text-arcana-mist">{t.intro}</p>
 
-        {/* Held until the saved person's summary is known, so the button never offers what they have. */}
-        {summaryEnabled && (offered || (peopleKnown && (!lookupKey || looked))) && (
-          // A new house system or node type starts over, so the summary always matches the chart shown.
-          <ChartSummary
-            key={settingsKey}
-            birthData={birthData}
-            settings={settings}
-            shown={shownSummary}
-            onResolved={(data, summaryLanguage) =>
-              setSummaries((all) => ({ ...all, [`${summaryLanguage}-${settingsKey}-${forSelf}`]: data }))
-            }
-          />
-        )}
+      <AtAGlance chart={chart} />
 
-        <AtAGlance chart={chart} />
-
-        <div>
-          <figure>
-            <ChartWheel chart={chart} label={chart.houses ? t.wheelLabel : t.wheelLabelNoHouses} />
-            <figcaption className="mt-3 text-center font-sans text-xs text-arcana-muted">
-              {chart.angles ? t.wheelLegend : t.wheelLegendNoHouses}
-            </figcaption>
-          </figure>
-          <ChartExplain
-            chart={chart}
-            className="mt-2"
-            context={explainCopy[language].wheelName}
-            target={{ kind: "wheel" }}
-          />
-        </div>
-
-        <ChartSettingsPanel settings={settings} onChange={onSettingsChange} hasHouses={Boolean(chart.houses)} />
-        <Planets chart={chart} placements />
-        {chart.angles && chart.houses && <AnglesAndHouses chart={chart} />}
-        <Aspects chart={chart} />
-        <Terms />
-        {summaryEnabled && shownSummary && (
-          <p className="font-sans text-xs text-arcana-muted">
-            * {chartSummary.disclaimer} {summaryT.privacy}
-          </p>
-        )}
+      <div>
+        <figure>
+          <ChartWheel chart={chart} label={chart.houses ? t.wheelLabel : t.wheelLabelNoHouses} />
+          <figcaption className="mt-3 text-center font-sans text-xs text-arcana-muted">
+            {chart.angles ? t.wheelLegend : t.wheelLegendNoHouses}
+          </figcaption>
+        </figure>
+        <ChartExplain
+          chart={chart}
+          className="mt-2"
+          context={explainCopy[language].wheelName}
+          target={{ kind: "wheel" }}
+        />
       </div>
-    </ExplanationsProvider>
-  );
-}
 
-/** "Describe my chart in plain words": asked for by the reader, for the settings shown. */
-function ChartSummary({
-  birthData,
-  settings,
-  shown,
-  onResolved,
-}: {
-  birthData: BirthData;
-  settings: ChartSettings;
-  shown?: SummaryResponse;
-  onResolved: (data: SummaryResponse, language: Language) => void;
-}) {
-  const {
-    t: { chartSummary: copy },
-  } = usePersonLanguage();
-  const body = useMemo(() => ({ ...birthData, ...settings }), [birthData, settings]);
-  return (
-    <Card>
-      <SummaryOnRequest
-        birthData={birthData}
-        body={body}
-        endpoint="/api/chart/summary"
-        copy={copy}
-        shown={shown}
-        onResolved={onResolved}
-        embedded
-      />
-    </Card>
+      <ChartSettingsPanel settings={settings} onChange={onSettingsChange} hasHouses={Boolean(chart.houses)} />
+      <Planets chart={chart} placements />
+      {chart.angles && chart.houses && <AnglesAndHouses chart={chart} />}
+      <Aspects chart={chart} />
+      <Terms />
+    </div>
   );
 }
 
@@ -363,13 +231,13 @@ function ChartExplain({
   className,
 }: {
   chart: ChartView;
-  target: ExplainTarget;
+  target: ChartSectionTarget;
   context: string;
   className?: string;
 }) {
   const enabled = useContext(ChartExplainContext);
   const section = enabled ? chartSection(chart, target) : null;
-  return section ? <ExplainSection className={className} context={context} target={target} section={section} /> : null;
+  return section ? <ExplainThis className={className} context={context} section={section} /> : null;
 }
 
 export function Planets({

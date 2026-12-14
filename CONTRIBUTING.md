@@ -10,7 +10,7 @@ cp .env.example .env   # all variables are optional
 npm run dev            # http://localhost:3000
 ```
 
-Without `GEMINI_API_KEY` the on-request summaries are hidden; without the Supabase variables the account features are hidden.
+Without the Supabase variables the account features are hidden.
 
 ## Before opening a pull request
 

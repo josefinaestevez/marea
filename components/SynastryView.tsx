@@ -1,16 +1,6 @@
 "use client";
 
-import {
-  useCallback,
-  useContext,
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-  type RefObject,
-} from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { Button, Card, TextField, cardVariants, inputVariants } from "@josefinaestevez/ui";
 import type { SynastryResponse } from "@/app/api/synastry/route";
@@ -24,7 +14,6 @@ import { ChartExplainContext, ChartSettingsPanel, Terms } from "@/components/Nat
 import SiteHeader from "@/components/SiteHeader";
 import SaveReading from "@/components/SaveReading";
 import SaveReadingGuest from "@/components/SaveReadingGuest";
-import SummaryOnRequest from "@/components/SummaryOnRequest";
 import BalanceTable from "@/components/synastry/BalanceTable";
 import CompositeChart from "@/components/synastry/CompositeChart";
 import Meaning from "@/components/synastry/Meaning";
@@ -35,7 +24,6 @@ import type { BirthDateRangeError } from "@/lib/birth-date";
 import { chartApproximate } from "@/lib/explain-sections";
 import { GLOSSARY, PLANET_ROLES } from "@/lib/glossary";
 import { createReadingSaveAttempt, synastryId, synastrySnapshot } from "@/lib/journal";
-import type { SummaryResponse } from "@/lib/schemas";
 import { houseTheme, ordinal } from "@/lib/natal/interpretations";
 import { DEFAULT_SETTINGS } from "@/lib/natal/view";
 import { profileBirthData, type Profile } from "@/lib/profiles";
@@ -91,10 +79,9 @@ const panel = cardVariants({ variant: "muted", className: "px-5 py-4 sm:px-5 sm:
 
 /**
  * The Synastry page (#21): pick two people, saved or typed in, then see their charts on one wheel,
- * the aspects between them grouped by theme, each one's planets in the other's houses, and an
- * optional plain-words summary. Nothing is stored: the details stay on this page.
+ * the aspects between them grouped by theme and each one's planets in the other's houses. Nothing is stored: the details stay on this page.
  */
-export default function SynastryView({ summaryEnabled }: { summaryEnabled: boolean }) {
+export default function SynastryView() {
   const user = useAuthUser();
   const id = user === undefined ? undefined : (user?.id ?? null);
   const [session, setSession] = useState<{ id: string | null | undefined; generation: number }>({ id, generation: 0 });
@@ -107,12 +94,7 @@ export default function SynastryView({ summaryEnabled }: { summaryEnabled: boole
   return (
     <div className="flex-1">
       <SiteHeader active="synastry" />
-      <Synastry
-        key={session.generation}
-        owner={user?.id}
-        authKnown={user !== undefined}
-        summaryEnabled={summaryEnabled}
-      />
+      <Synastry key={session.generation} owner={user?.id} authKnown={user !== undefined} />
     </div>
   );
 }
@@ -120,12 +102,10 @@ export default function SynastryView({ summaryEnabled }: { summaryEnabled: boole
 function Synastry({
   owner,
   authKnown,
-  summaryEnabled,
 }: {
   owner?: string;
   /** Whether it's known who is signed in: until then the saved people can't be offered. */
   authKnown: boolean;
-  summaryEnabled: boolean;
 }) {
   const { language } = useLanguage();
   const t = synastryCopy[language];
@@ -212,7 +192,7 @@ function Synastry({
         <p className="mt-4 text-center font-sans text-xs text-arcana-muted">{t.privacy}</p>
 
         {comparing && (
-          // Worded for the reader when the first person is them ("you" in the summary).
+          // Worded for the reader when the first person is them.
           <ForSelfContext.Provider value={a.isSelf}>
             <SynastryResults
               a={a}
@@ -223,7 +203,6 @@ function Synastry({
               noteSlot={noteSlot}
               settings={settings}
               onSettingsChange={setSettings}
-              summaryEnabled={summaryEnabled}
               onSwap={swap}
               onRejected={(person, rejection) => {
                 const index = person === "a" ? 0 : 1;
@@ -490,7 +469,6 @@ function SynastryResults({
   noteSlot,
   settings,
   onSettingsChange,
-  summaryEnabled,
   onSwap,
   onRejected,
 }: {
@@ -504,12 +482,10 @@ function SynastryResults({
   noteSlot: HTMLElement | null;
   settings: ChartSettings;
   onSettingsChange: (settings: ChartSettings) => void;
-  summaryEnabled: boolean;
   onSwap: () => void;
   onRejected: (person: "a" | "b", rejection: Rejection) => void;
 }) {
-  const { language, t: base } = usePersonLanguage();
-  const forSelf = useContext(ForSelfContext);
+  const { language } = usePersonLanguage();
   const t = synastryCopy[language];
   type State = SynastryReading | "loading" | "error" | { rejected: "a" | "b"; rejection: Rejection };
   const [state, setState] = useState<State>("loading");
@@ -517,12 +493,8 @@ function SynastryResults({
   const [castAt, setCastAt] = useState("");
   // Comparisons saved from this page, by journal row, so coming back to one shows it as saved.
   const [savedIds, setSavedIds] = useState<string[]>([]);
-  // Summaries the reader asked for, per house system, language and wording, for these two people.
-  const [summaries, setSummaries] = useState<Record<string, SummaryResponse>>({});
   const [castFor, setCastFor] = useState({ a, b, attempt });
   if (castFor.a !== a || castFor.b !== b || castFor.attempt !== attempt) {
-    // Swapping the two keeps the summaries only if they are the same people in the same order.
-    if (castFor.a !== a || castFor.b !== b) setSummaries({});
     setCastFor({ a, b, attempt });
     setState("loading");
   }
@@ -563,17 +535,7 @@ function SynastryResults({
   }, [a, b, attempt]);
 
   const reading = typeof state === "object" && !("rejected" in state) ? state : null;
-  // Nodes aren't shown or described here, so only the house system goes with the summary.
-  const { houseSystem } = settings;
-  const summaryBody = useMemo(() => ({ a: a.birthData, b: b.birthData, houseSystem }), [a, b, houseSystem]);
-  const summaryKey = `${language}-${houseSystem}-${forSelf}`;
-  const shownSummary = summaries[summaryKey];
-  const snapshot = useMemo(
-    () =>
-      reading &&
-      synastrySnapshot(reading, [a, b], shownSummary && { language, data: shownSummary, houseSystem, forSelf }),
-    [reading, a, b, shownSummary, language, houseSystem, forSelf]
-  );
+  const snapshot = useMemo(() => reading && synastrySnapshot(reading, [a, b]), [reading, a, b]);
   const names: [string, string] = [a.name, b.name];
   const savedId = owner && snapshot ? synastryId(owner, snapshot) : undefined;
   const saveAttempt = useMemo(() => createReadingSaveAttempt(savedId), [savedId]);
@@ -613,7 +575,6 @@ function SynastryResults({
               calculatedFor={castAt}
               reading={snapshot}
               saveAttempt={saveAttempt}
-              summaryEnabled={summaryEnabled}
               noteTarget={noteSlot}
             />
           ) : (
@@ -651,33 +612,7 @@ function SynastryResults({
           settings={settings}
           onSettingsChange={onSettingsChange}
           onSwap={onSwap}
-          summary={
-            // Like the other readings: the title row asks for it inside a card, and a footnote below
-            // the charts carries the disclaimer.
-            summaryEnabled && (
-              <Card>
-                <SummaryOnRequest
-                  // Another house system starts over, so the summary always matches the charts shown.
-                  key={houseSystem}
-                  birthData={a.birthData}
-                  body={summaryBody}
-                  endpoint="/api/synastry/summary"
-                  copy={t.summary}
-                  shown={shownSummary}
-                  onResolved={(data, summaryLanguage) =>
-                    setSummaries((all) => ({ ...all, [`${summaryLanguage}-${houseSystem}-${forSelf}`]: data }))
-                  }
-                  embedded
-                />
-              </Card>
-            )
-          }
         />
-      )}
-      {reading && summaryEnabled && shownSummary && (
-        <p className="mt-10 font-sans text-xs text-arcana-muted">
-          * {t.summary.disclaimer} {base.summary.privacy}
-        </p>
       )}
     </section>
   );
@@ -739,7 +674,6 @@ export function SynastryCharts({
   settings,
   onSettingsChange,
   onSwap,
-  summary,
 }: {
   names: [string, string];
   reading: SynastryReading;
@@ -747,8 +681,6 @@ export function SynastryCharts({
   onSettingsChange: (settings: ChartSettings) => void;
   /** Swaps inside and outside; not offered on a saved comparison. */
   onSwap?: () => void;
-  /** The summary, asked for or saved, above the wheel. */
-  summary?: ReactNode;
 }) {
   const { language } = usePersonLanguage();
   const t = synastryCopy[language];
@@ -760,8 +692,6 @@ export function SynastryCharts({
   return (
     <ChartExplainContext.Provider value={false}>
       <div className="space-y-10">
-        {summary}
-
         {overlay.keyContacts.length > 0 && (
           <section aria-labelledby="synastry-key-contacts">
             <h3 id="synastry-key-contacts" className={sectionTitle}>

@@ -13,21 +13,14 @@ import { deleteAccountAndReload } from "@/components/account/signOut";
 import { useProfiles } from "@/components/useProfiles";
 import { journalCopy } from "@/lib/journal-copy";
 import type { Profile } from "@/lib/profiles";
-import { geminiNote, profilesCopy } from "@/lib/profiles-copy";
+import { profilesCopy } from "@/lib/profiles-copy";
 import { supabaseConfig } from "@/lib/supabase/config";
 import { deleteMyData, deleteProfile } from "@/lib/supabase/profiles";
 
 /**
- * `summaryEnabled` is decided on the server (GEMINI_API_KEY), as on the readings pages, and `accountDeletionEnabled`
- * too (SUPABASE_SECRET_KEY): without the key, the server can't delete accounts, so it isn't offered.
+ * `accountDeletionEnabled` is decided on the server (SUPABASE_SECRET_KEY): without the key, the server can't delete accounts, so it isn't offered.
  */
-export default function MyDataView({
-  summaryEnabled,
-  accountDeletionEnabled,
-}: {
-  summaryEnabled: boolean;
-  accountDeletionEnabled: boolean;
-}) {
+export default function MyDataView({ accountDeletionEnabled }: { accountDeletionEnabled: boolean }) {
   const { language } = useLanguage();
   const data = profilesCopy[language];
   const journal = journalCopy[language];
@@ -45,31 +38,15 @@ export default function MyDataView({
             {data.loading}
           </p>
         )}
-        {user && (
-          <AccountData
-            key={user.id}
-            owner={user.id}
-            summaryEnabled={summaryEnabled}
-            accountDeletionEnabled={accountDeletionEnabled}
-          />
-        )}
+        {user && <AccountData key={user.id} owner={user.id} accountDeletionEnabled={accountDeletionEnabled} />}
       </main>
     </div>
   );
 }
 
-function AccountData({
-  owner,
-  summaryEnabled,
-  accountDeletionEnabled,
-}: {
-  owner: string;
-  summaryEnabled: boolean;
-  accountDeletionEnabled: boolean;
-}) {
+function AccountData({ owner, accountDeletionEnabled }: { owner: string; accountDeletionEnabled: boolean }) {
   const { language, locale } = useLanguage();
   const copy = profilesCopy[language];
-  const gemini = geminiNote(language, summaryEnabled);
   const { profiles, reload } = useProfiles(owner);
   const [busy, setBusy] = useState<string>();
   // "failed:<key>" says which action failed, and "saved:<id>" who was edited, so the message shows next to it.
@@ -129,7 +106,6 @@ function AccountData({
             <li key={line}>{line}</li>
           ))}
         </ul>
-        {gemini && <p className="text-sm">{gemini}</p>}
       </section>
 
       <section className="space-y-3">

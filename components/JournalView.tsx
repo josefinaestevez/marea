@@ -9,9 +9,7 @@ import { ForSelfContext, personLanguage } from "@/components/ForSelf";
 import SiteHeader from "@/components/SiteHeader";
 import { SolarReturnChart } from "@/components/SolarReturnView";
 import { SynastryCharts } from "@/components/SynastryView";
-import { Summary } from "@/components/SummaryCard";
 import TransitReading from "@/components/TransitReading";
-import ExplanationsProvider from "@/components/ExplanationsProvider";
 import { useAuthUser, useSignInWhenSignedOut } from "@/components/useAuthUser";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import LoadFailed from "@/components/LoadFailed";
@@ -31,7 +29,6 @@ import { journalCopy } from "@/lib/journal-copy";
 import { DEFAULT_SETTINGS } from "@/lib/natal/view";
 import { formatReturnDate } from "@/lib/readings/solar-return";
 import { solarReturnCopy } from "@/lib/solar-return-copy";
-import { synastryCopy } from "@/lib/synastry-copy";
 import type { Language } from "@/lib/language";
 import { profileLabel } from "@/components/ProfileFields";
 import { supabaseConfig } from "@/lib/supabase/config";
@@ -425,15 +422,9 @@ function SavedReading({ owner, id, heading }: { owner: string; id: string; headi
         />
       )}
       {snapshot && snapshot !== "error" && (
-        // Worded "your" only for the reader's own readings; unlinked ones aren't known to be theirs. A
-        // synastry keeps whether its first person was the reader with its summary.
-        <ForSelfContext.Provider
-          value={
-            snapshot.kind === "synastry"
-              ? (snapshot.reading.summary?.forSelf ?? false)
-              : (snapshot.person?.is_self ?? false)
-          }
-        >
+        // Worded "your" only for the reader's own readings; unlinked ones aren't known to be theirs, and
+        // a synastry doesn't keep whether its first person was the reader.
+        <ForSelfContext.Provider value={snapshot.kind === "synastry" ? false : (snapshot.person?.is_self ?? false)}>
           <div>
             <h2 className="mb-6 font-serif text-2xl text-arcana-parchment">
               {snapshot.kind === "synastry"
@@ -450,22 +441,9 @@ function SavedReading({ owner, id, heading }: { owner: string; id: string; headi
             {snapshot.kind === "synastry" ? (
               <SavedSynastry snapshot={snapshot.reading} calculatedFor={snapshot.calculatedFor} />
             ) : snapshot.kind === "solar-return" ? (
-              <SavedSolarReturn snapshot={snapshot.reading} forSelf={snapshot.person?.is_self ?? false} />
+              <SavedSolarReturn snapshot={snapshot.reading} />
             ) : (
-              <>
-                {/* The summary the reader asked for before saving, shown as it was saved; reopening never calls Gemini. */}
-                {snapshot.reading.summary && (
-                  <Summary
-                    summary={snapshot.reading.summary.data}
-                    copy={personLanguage(base, snapshot.person?.is_self ?? false).t.summary}
-                    language={snapshot.reading.summary.language}
-                  />
-                )}
-                {/* "Explain this" shows the paragraphs saved with the reading; it never asks Gemini here. */}
-                <ExplanationsProvider body={null} texts={snapshot.reading.explanations ?? {}}>
-                  <TransitReading {...snapshot.reading} />
-                </ExplanationsProvider>
-              </>
+              <TransitReading {...snapshot.reading} />
             )}
             <div className="mt-8 space-y-2">
               <Button
@@ -537,20 +515,12 @@ function SavedReading({ owner, id, heading }: { owner: string; id: string; headi
 }
 
 /** A saved solar return, as it was when saved: the wheel and positions, with no calculation. */
-function SavedSolarReturn({ snapshot, forSelf }: { snapshot: SolarReturnSnapshot; forSelf: boolean }) {
+function SavedSolarReturn({ snapshot }: { snapshot: SolarReturnSnapshot }) {
   const { language } = useLanguage();
   const t = solarReturnCopy[language];
   const [settings, setSettings] = useState(DEFAULT_SETTINGS);
   return (
     <>
-      {/* The summary the reader asked for before saving, shown as it was saved; reopening never calls Gemini. */}
-      {snapshot.summary && (
-        <Summary
-          summary={snapshot.summary.data}
-          copy={forSelf ? t.summary : t.summary.other}
-          language={snapshot.summary.language}
-        />
-      )}
       <p className="-mt-2 mb-6 font-sans text-sm text-arcana-mist">
         {t.place}: {snapshot.placeName ?? t.birthplace}
       </p>
@@ -559,15 +529,10 @@ function SavedSolarReturn({ snapshot, forSelf }: { snapshot: SolarReturnSnapshot
   );
 }
 
-/** A saved synastry, as it was when saved: both charts and any summary, with no calculation. */
+/** A saved synastry, as it was when saved: both charts, with no calculation. */
 function SavedSynastry({ snapshot, calculatedFor }: { snapshot: SynastrySnapshot; calculatedFor: string }) {
-  const { language, locale } = useLanguage();
-  const t = synastryCopy[language];
-  // Opens with the house system its summary was written for, if it has one.
-  const [settings, setSettings] = useState({
-    ...DEFAULT_SETTINGS,
-    ...(snapshot.summary && { houseSystem: snapshot.summary.houseSystem }),
-  });
+  const { locale } = useLanguage();
+  const [settings, setSettings] = useState(DEFAULT_SETTINGS);
   return (
     <>
       <p className="-mt-2 mb-6 font-sans text-sm text-arcana-mist">
@@ -575,19 +540,7 @@ function SavedSynastry({ snapshot, calculatedFor }: { snapshot: SynastrySnapshot
           {new Date(calculatedFor).toLocaleDateString(locale, { dateStyle: "long" })}
         </time>
       </p>
-      <SynastryCharts
-        names={snapshot.names}
-        reading={snapshot}
-        settings={settings}
-        onSettingsChange={setSettings}
-        summary={
-          // The summary the reader asked for before saving, shown as it was saved (reopening never calls
-          // Gemini), only with the house system it was written for.
-          snapshot.summary?.houseSystem === settings.houseSystem && (
-            <Summary summary={snapshot.summary.data} copy={t.summary} language={snapshot.summary.language} />
-          )
-        }
-      />
+      <SynastryCharts names={snapshot.names} reading={snapshot} settings={settings} onSettingsChange={setSettings} />
     </>
   );
 }

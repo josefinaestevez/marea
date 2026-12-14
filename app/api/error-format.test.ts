@@ -2,7 +2,7 @@
  * Every route under app/api answers errors in the same JSON shape: a non-2xx status and `{ error }`,
  * plus `field` when the birth details are rejected (with `birthDateError` for out-of-range dates and
  * `birthPlaceError` for a place with no timezone); see validationErrorBody in lib/validation.ts. The
- * synastry routes take two people's details and also name whose were rejected (`person`).
+ * synastry route takes two people's details and also names whose were rejected (`person`).
  * A new route fails the inventory test until its errors are covered here.
  */
 import { readdirSync } from "node:fs";
@@ -11,12 +11,6 @@ import { fileURLToPath } from "node:url";
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { TransitInputField } from "@/types";
-
-const gemini = vi.hoisted(() => ({ isGeminiConfigured: vi.fn(), generateJson: vi.fn() }));
-vi.mock("@/lib/gemini", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/lib/gemini")>()),
-  ...gemini,
-}));
 
 const failures = vi.hoisted(() => ({ transits: false, chart: false }));
 vi.mock("@/lib/transits", async (importOriginal) => {
@@ -43,15 +37,10 @@ const API_ROUTES = [
   "account",
   "birth-details",
   "chart",
-  "chart/summary",
-  "explain",
   "feedback",
   "geocode",
   "solar-return",
-  "solar-return/summary",
-  "summary",
   "synastry",
-  "synastry/summary",
   "transits",
 ] as const;
 type ApiRoute = (typeof API_ROUTES)[number];
@@ -104,13 +93,8 @@ const routeModules: Record<PostRoute, () => Promise<{ POST: (req: NextRequest) =
   "birth-details": () => import("./birth-details/route"),
   chart: () => import("./chart/route"),
   "solar-return": () => import("./solar-return/route"),
-  "solar-return/summary": () => import("./solar-return/summary/route"),
-  "chart/summary": () => import("./chart/summary/route"),
-  explain: () => import("./explain/route"),
   feedback: () => import("./feedback/route"),
-  summary: () => import("./summary/route"),
   synastry: () => import("./synastry/route"),
-  "synastry/summary": () => import("./synastry/summary/route"),
   transits: () => import("./transits/route"),
 };
 
@@ -129,16 +113,6 @@ async function post(route: PostRoute, body: unknown, headers: Record<string, str
 beforeEach(() => {
   failures.transits = false;
   failures.chart = false;
-  // Drop any queued mockRejectedValueOnce a failed test left behind.
-  gemini.isGeminiConfigured.mockReset();
-  gemini.generateJson.mockReset();
-  gemini.isGeminiConfigured.mockReturnValue(true);
-  gemini.generateJson.mockResolvedValue({
-    headline: "A steady day",
-    summary: "One. Two. Three.",
-    themes: ["focus"],
-    gentle_suggestion: "Rest.",
-  });
 });
 
 afterEach(() => {
@@ -157,34 +131,28 @@ it("covers every route under app/api", () => {
   expect(routes).toEqual([...API_ROUTES].sort());
 });
 
-describe.each([
-  "birth-details",
-  "chart",
-  "solar-return",
-  "transits",
-  "summary",
-  "chart/summary",
-  "solar-return/summary",
-  "explain",
-] as const)("POST /api/%s validation errors", (route) => {
-  it.each(INVALID_BIRTH_DETAILS)("rejects %s with 400", async (_case, body, field) => {
-    const res = await post(route, body);
-    const json = await expectApiError(res, 400, field);
-    if (!field) expect(json.field).toBeUndefined();
-  });
+describe.each(["birth-details", "chart", "solar-return", "transits"] as const)(
+  "POST /api/%s validation errors",
+  (route) => {
+    it.each(INVALID_BIRTH_DETAILS)("rejects %s with 400", async (_case, body, field) => {
+      const res = await post(route, body);
+      const json = await expectApiError(res, 400, field);
+      if (!field) expect(json.field).toBeUndefined();
+    });
 
-  it("localizes the date-range message and names the range error", async () => {
-    const json = await expectApiError(
-      await post(route, { ...valid, birthDate: "2999-01-01", language: "es" }),
-      400,
-      "birthDate"
-    );
-    expect(json.birthDateError).toBe("future");
-    expect(json.error).toMatch(/fecha de nacimiento/);
-  });
-});
+    it("localizes the date-range message and names the range error", async () => {
+      const json = await expectApiError(
+        await post(route, { ...valid, birthDate: "2999-01-01", language: "es" }),
+        400,
+        "birthDate"
+      );
+      expect(json.birthDateError).toBe("future");
+      expect(json.error).toMatch(/fecha de nacimiento/);
+    });
+  }
+);
 
-describe.each(["synastry", "synastry/summary"] as const)("POST /api/%s validation errors", (route) => {
+describe.each(["synastry"] as const)("POST /api/%s validation errors", (route) => {
   it.each(INVALID_BIRTH_DETAILS)("rejects %s for either person with 400", async (_case, details, field) => {
     if (typeof details !== "object") {
       const json = await expectApiError(await post(route, details), 400);
@@ -214,41 +182,6 @@ describe("POST /api/synastry", () => {
   });
 });
 
-describe("POST /api/synastry/summary", () => {
-  const body = (lat: number) => ({ a: { ...valid, lat }, b: valid });
-
-  it("answers 503 without a Gemini key", async () => {
-    gemini.isGeminiConfigured.mockReturnValue(false);
-    await expectApiError(await post("synastry/summary", body(-34.6)), 503);
-  });
-
-  it("rejects an unsupported language or settings with 400 and no field", async () => {
-    for (const extra of [{ language: "fr" }, { houseSystem: "campanus" }]) {
-      const json = await expectApiError(await post("synastry/summary", { ...body(-34.6), ...extra }), 400);
-      expect(json.field).toBeUndefined();
-    }
-  });
-
-  it("answers a generation failure with 500, a quota error with 503 and a timeout with 504", async () => {
-    vi.spyOn(console, "error").mockImplementation(() => {});
-    vi.spyOn(console, "warn").mockImplementation(() => {});
-    gemini.generateJson.mockRejectedValueOnce(new Error("upstream detail"));
-    await expectApiError(await post("synastry/summary", body(-34.61)), 500);
-    gemini.generateJson.mockRejectedValueOnce(Object.assign(new Error("Too Many Requests"), { status: 429 }));
-    await expectApiError(await post("synastry/summary", body(-34.62)), 503);
-    gemini.generateJson.mockRejectedValueOnce(new DOMException("aborted", "AbortError"));
-    await expectApiError(await post("synastry/summary", body(-34.63)), 504);
-  });
-
-  it("answers 429 with Retry-After once a client is over its limit", async () => {
-    const headers = { "x-real-ip": "192.0.2.54" };
-    let res: Response | undefined;
-    for (let i = 0; i < 11; i++) res = await post("synastry/summary", body(10 + i / 100), headers);
-    await expectApiError(res!, 429);
-    expect(res!.headers.get("Retry-After")).toBeTruthy();
-  });
-});
-
 describe("POST /api/transits", () => {
   it("answers a calculation failure with 500", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
@@ -262,75 +195,6 @@ describe("POST /api/chart", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     failures.chart = true;
     await expectApiError(await post("chart", valid), 500);
-  });
-});
-
-describe.each([
-  ["chart/summary", valid],
-  ["explain", { ...valid, section: { kind: "wheel" } }],
-  ["explain", { ...valid, section: { kind: "natalPositions" } }],
-] as const)("POST /api/%s calculation", (route, body) => {
-  it("answers a calculation failure with 500", async () => {
-    vi.spyOn(console, "error").mockImplementation(() => {});
-    failures.chart = true;
-    failures.transits = true;
-    await expectApiError(await post(route, body), 500);
-  });
-});
-
-describe.each(["summary", "chart/summary", "solar-return/summary", "explain"] as const)("POST /api/%s", (route) => {
-  // The explain route also needs the section to explain.
-  const base = route === "explain" ? { ...valid, section: { kind: "wheel" } } : valid;
-
-  it("answers 503 without a Gemini key", async () => {
-    gemini.isGeminiConfigured.mockReturnValue(false);
-    await expectApiError(await post(route, base), 503);
-  });
-
-  it("rejects an unsupported language with 400 and no field", async () => {
-    const json = await expectApiError(await post(route, { ...base, language: "fr" }), 400);
-    expect(json.field).toBeUndefined();
-  });
-
-  it("answers a generation failure with 500, a quota error with 503 and a timeout with 504", async () => {
-    vi.spyOn(console, "error").mockImplementation(() => {});
-    vi.spyOn(console, "warn").mockImplementation(() => {});
-    gemini.generateJson.mockRejectedValueOnce(new Error("upstream detail"));
-    await expectApiError(await post(route, { ...base, lat: -34.61 }), 500);
-    gemini.generateJson.mockRejectedValueOnce(Object.assign(new Error("Too Many Requests"), { status: 429 }));
-    await expectApiError(await post(route, { ...base, lat: -34.62 }), 503);
-    gemini.generateJson.mockRejectedValueOnce(new DOMException("aborted", "AbortError"));
-    await expectApiError(await post(route, { ...base, lat: -34.63 }), 504);
-  });
-
-  it("answers 429 with Retry-After once a client is over its limit", async () => {
-    const headers = {
-      "x-real-ip": `192.0.2.${{ summary: 50, "chart/summary": 51, explain: 52, "solar-return/summary": 53 }[route]}`,
-    };
-    let res: Response | undefined;
-    for (let i = 0; i < 11; i++) res = await post(route, { ...base, lat: 10 + i / 100 }, headers);
-    await expectApiError(res!, 429);
-    expect(res!.headers.get("Retry-After")).toBeTruthy();
-  });
-});
-
-describe("POST /api/explain sections", () => {
-  it("rejects a missing or unknown section with 400 and no field", async () => {
-    for (const section of [undefined, { kind: "moon-phase" }, { kind: "planet", planet: "Vulcan" }]) {
-      const json = await expectApiError(await post("explain", { ...valid, section }), 400);
-      expect(json.field).toBeUndefined();
-    }
-  });
-
-  it("answers a section the reading doesn't have with 404", async () => {
-    await expectApiError(await post("explain", { ...valid, section: { kind: "transit", id: "Earth-trine-Sun" } }), 404);
-  });
-});
-
-describe("POST /api/chart/summary settings", () => {
-  it("rejects chart settings that are not allowed with 400 and no field", async () => {
-    const json = await expectApiError(await post("chart/summary", { ...valid, houseSystem: "campanus" }), 400);
-    expect(json.field).toBeUndefined();
   });
 });
 

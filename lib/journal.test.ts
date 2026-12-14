@@ -7,7 +7,6 @@ import {
   readingDateSchema,
   readingSnapshot,
   readingSnapshotSchema,
-  summaryFor,
   solarReturnId,
   solarReturnSnapshot,
   solarReturnSnapshotSchema,
@@ -23,20 +22,15 @@ describe("saved transit readings", () => {
   const birth = { birthDate: "1990-06-15", birthPlace: "Buenos Aires", birthTime: "14:30" };
   const day = new Date("2026-12-04T21:15:00Z");
 
-  it("round trips a dated calculation with its displayed summary and without raw birth data", async () => {
+  it("round trips a dated calculation without raw birth data", async () => {
     const result = await getTransits(birth, day);
-    const summary = {
-      language: "en" as const,
-      data: { headline: "", summary: "Make time to reflect.", themes: [], gentle_suggestion: "" },
-    };
-    const saved = JSON.parse(JSON.stringify(readingSnapshot(result, birth, summary)));
+    const saved = JSON.parse(JSON.stringify(readingSnapshot(result, birth)));
     expect(readingSnapshotSchema.parse(saved)).toEqual({
       version: 1,
       transits: result.transits,
       natalPositions: result.natalPositions,
       birthTimeKnown: true,
       detailsKey: birthDetailsKey(birth),
-      summary,
     });
     expect(saved).not.toHaveProperty("birthDate");
     expect(saved).not.toHaveProperty("birthPlace");
@@ -46,23 +40,16 @@ describe("saved transit readings", () => {
     expect(readingDateSchema.parse("2026-12-04T21:15:00+00:00")).toBeTruthy();
   });
 
-  it("saves the explanations opened for its sections, per language, and drops a malformed set", async () => {
+  it("still opens a reading saved with an AI summary and explanations, without them", async () => {
     const result = await getTransits(birth, day);
-    const [transit] = result.transits;
-    const explanations = {
-      [`transit:${transit.id}`]: { en: "For you, today.", es: "Para ti, hoy." },
-      natalPositions: { es: "Tus posiciones." },
-      "placidus-true|self|wheel": { en: "A chart section, not saved here." },
+    const saved = {
+      ...JSON.parse(JSON.stringify(readingSnapshot(result, birth))),
+      summary: { language: "en", data: { summary: "Old text." } },
+      explanations: { natalPositions: { en: "Old text." } },
     };
-    const saved = JSON.parse(JSON.stringify(readingSnapshot(result, birth, undefined, explanations)));
-    expect(readingSnapshotSchema.parse(saved).explanations).toEqual({
-      [`transit:${transit.id}`]: { en: "For you, today.", es: "Para ti, hoy." },
-      natalPositions: { es: "Tus posiciones." },
-    });
-    expect(readingSnapshot(result, birth, undefined, {})).not.toHaveProperty("explanations");
-    // A reading stays readable even if its explanations aren't.
-    const parsed = readingSnapshotSchema.parse({ ...saved, explanations: { natalPositions: "text" } });
-    expect(parsed.explanations).toBeUndefined();
+    const parsed = readingSnapshotSchema.parse(saved);
+    expect(parsed).not.toHaveProperty("summary");
+    expect(parsed).not.toHaveProperty("explanations");
     expect(parsed.transits).toEqual(result.transits);
   });
 
@@ -196,41 +183,13 @@ describe("saved solar returns", () => {
     expect(parsed.chart.houses).toBeUndefined();
   });
 
-  it("keeps the summary the reader asked for, and drops nothing else", () => {
-    const summary = {
-      language: "es" as const,
-      data: { headline: "Un año firme", summary: "Una. Dos.", themes: ["calma"], gentle_suggestion: "Respira." },
-    };
+  it("keeps the chart as computed, and still opens a return saved with an AI summary, without it", () => {
     const solarReturn = computeSolarReturn(birth, 2026, place);
-    const withSummary = solarReturnSnapshot(solarReturn, birth, null, summary);
-    const saved = JSON.parse(JSON.stringify(withSummary));
-    expect(solarReturnSnapshotSchema.parse(saved).summary).toEqual(summary);
+    const saved = JSON.parse(JSON.stringify(solarReturnSnapshot(solarReturn, birth, null)));
     expect(solarReturnSnapshotSchema.parse(saved).chart).toEqual(solarReturn.chart);
-    // Without one, the snapshot has no summary key at all (and older saved returns still parse).
-    expect(solarReturnSnapshot(solarReturn, birth, null)).not.toHaveProperty("summary");
-    expect(solarReturnSnapshotSchema.safeParse({ ...saved, summary: { language: "fr", data: {} } }).success).toBe(
-      false
-    );
+    const older = solarReturnSnapshotSchema.parse({ ...saved, summary: { language: "en", data: { summary: "Old." } } });
+    expect(older).not.toHaveProperty("summary");
     expect(JSON.stringify(saved).length).toBeLessThan(131072 / 2);
-  });
-
-  it("offers the saved summary only for the language, settings and wording it was written for", () => {
-    const data = { headline: "A steady year", summary: "One. Two.", themes: ["calm"], gentle_suggestion: "Breathe." };
-    const solarReturn = computeSolarReturn(birth, 2026, place);
-    const shown = { language: "en", houseSystem: "koch", nodeType: "mean", forSelf: true } as const;
-    const saved = solarReturnSnapshot(solarReturn, birth, null, { ...shown, data });
-    expect(solarReturnSnapshotSchema.parse(saved).summary).toEqual({ ...shown, data });
-    expect(summaryFor(saved.summary, shown)).toEqual(data);
-    expect(summaryFor(saved.summary, { ...shown, language: "es" })).toBeUndefined();
-    expect(summaryFor(saved.summary, { ...shown, houseSystem: "placidus" })).toBeUndefined();
-    expect(summaryFor(saved.summary, { ...shown, nodeType: "true" })).toBeUndefined();
-    expect(summaryFor(saved.summary, { ...shown, forSelf: false })).toBeUndefined();
-    expect(summaryFor(undefined, shown)).toBeUndefined();
-    // Saved before the settings were recorded: the default ones, either wording.
-    const older = solarReturnSnapshot(solarReturn, birth, null, { language: "en", data });
-    const defaults = { language: "en", houseSystem: "placidus", nodeType: "true", forSelf: false } as const;
-    expect(summaryFor(older.summary, defaults)).toEqual(data);
-    expect(summaryFor(older.summary, { ...defaults, houseSystem: "koch" })).toBeUndefined();
   });
 
   it("is told apart from a transit reading by its kind", async () => {
@@ -281,13 +240,7 @@ describe("saved synastries", () => {
   const reading = computeSynastry(ana, leo);
 
   it("round trips through JSON with the names and charts, without the places, within the row's size limit", () => {
-    const summary = {
-      language: "es" as const,
-      data: { headline: "Ritmos distintos", summary: "Una. Dos.", themes: ["calma"], gentle_suggestion: "Hablad." },
-      houseSystem: "koch" as const,
-      forSelf: false,
-    };
-    const saved = JSON.parse(JSON.stringify(synastrySnapshot(reading, people, summary)));
+    const saved = JSON.parse(JSON.stringify(synastrySnapshot(reading, people)));
     expect(synastrySnapshotSchema.parse(saved)).toEqual({
       version: 1,
       kind: "synastry",
@@ -296,7 +249,6 @@ describe("saved synastries", () => {
       a: reading.a,
       b: reading.b,
       aspects: reading.aspects,
-      summary,
     });
     const text = JSON.stringify(saved);
     // The charts carry each birth moment (the save help says so), but no places or coordinates.
@@ -316,7 +268,6 @@ describe("saved synastries", () => {
   it("keeps one journal row per account, people, order and names", () => {
     const snapshot = synastrySnapshot(reading, people);
     const id = synastryId("owner-1", snapshot);
-    expect(synastryId("owner-1", synastrySnapshot(reading, people, undefined))).toBe(id);
     expect(synastryId("owner-2", snapshot)).not.toBe(id);
     expect(synastryId("owner-1", synastrySnapshot(computeSynastry(leo, ana), [people[1], people[0]]))).not.toBe(id);
     expect(synastryId("owner-1", { ...snapshot, names: ["Ana", "L."] })).not.toBe(id);

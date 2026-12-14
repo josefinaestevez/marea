@@ -1,5 +1,3 @@
-import type { Language } from "@/lib/language";
-
 export const journalCopy = {
   en: {
     title: "My journal",
@@ -13,11 +11,8 @@ export const journalCopy = {
     loading: "Loading your journal…",
     save: "Save reading",
     saved: "Reading saved.",
-    // saveHelp without Gemini (no summaries can be asked for), saveHelpWithSummary with it; see saveHelp().
     saveHelp:
       "Saves these transits to your journal, with today’s date. It includes the planet positions at birth, which can reveal the birth date, so delete the reading too if you no longer want it kept.",
-    saveHelpWithSummary:
-      "Saves these transits, and any summary and explanations shown, to your journal, with today’s date. It includes the planet positions at birth, which can reveal the birth date, so delete the reading too if you no longer want it kept.",
     saveSignIn: "Sign in or create an account to save this reading to your journal.",
     transits: {
       label: "Transits",
@@ -31,8 +26,6 @@ export const journalCopy = {
       saveSignIn: "Sign in or create an account to save this comparison to your journal.",
       saveHelp:
         "Saves this comparison to your journal, with today’s date: both names as shown here and both birth charts, which include when each person was born. Delete it if you no longer want it kept.",
-      saveHelpWithSummary:
-        "Saves this comparison, and any summary shown, to your journal, with today’s date: both names as shown here and both birth charts, which include when each person was born. Delete it if you no longer want it kept.",
       label: (a: string, b: string) => `Synastry: ${a} and ${b}`,
       // `label` is the comparison as the journal names it (people and date).
       deleteRow: (label: string) => `Delete ${label}`,
@@ -47,8 +40,6 @@ export const journalCopy = {
       saveSignIn: "Sign in or create an account to save this solar return to your journal.",
       saveHelp:
         "Saves this solar return to your journal, dated by its return moment. The Sun in it sits where it was at birth, which can reveal the birthday, so delete it too if you no longer want it kept.",
-      saveHelpWithSummary:
-        "Saves this solar return, and any summary shown, to your journal, dated by its return moment. The Sun in it sits where it was at birth, which can reveal the birthday, so delete it too if you no longer want it kept.",
       label: (year: number) => `Solar return ${year}`,
       // `label` is the return as the journal names it (year, date and person).
       deleteRow: (label: string) => `Delete ${label}`,
@@ -93,8 +84,6 @@ export const journalCopy = {
     saved: "Lectura guardada.",
     saveHelp:
       "Guarda estos tránsitos en tu diario, con la fecha de hoy. Incluye las posiciones de los planetas al nacer, que pueden revelar la fecha de nacimiento: elimina también la lectura si ya no quieres guardarla.",
-    saveHelpWithSummary:
-      "Guarda estos tránsitos, y el resumen y las explicaciones que aparezcan, en tu diario, con la fecha de hoy. Incluye las posiciones de los planetas al nacer, que pueden revelar la fecha de nacimiento: elimina también la lectura si ya no quieres guardarla.",
     saveSignIn: "Inicia sesión o crea una cuenta para guardar esta lectura en tu diario.",
     transits: {
       label: "Tránsitos",
@@ -108,8 +97,6 @@ export const journalCopy = {
       saveSignIn: "Inicia sesión o crea una cuenta para guardar esta comparación en tu diario.",
       saveHelp:
         "Guarda esta comparación en tu diario, con la fecha de hoy: los dos nombres tal como aparecen aquí y las dos cartas natales, que incluyen cuándo nació cada persona. Bórrala si ya no quieres conservarla.",
-      saveHelpWithSummary:
-        "Guarda esta comparación, y el resumen que aparezca, en tu diario, con la fecha de hoy: los dos nombres tal como aparecen aquí y las dos cartas natales, que incluyen cuándo nació cada persona. Bórrala si ya no quieres conservarla.",
       label: (a: string, b: string) => `Sinastría: ${a} y ${b}`,
       deleteRow: (label: string) => `Borrar ${label}`,
       confirmDeleteBody: (label: string) => `${label} se borrará de forma permanente. No se puede deshacer.`,
@@ -123,8 +110,6 @@ export const journalCopy = {
       saveSignIn: "Inicia sesión o crea una cuenta para guardar esta revolución solar en tu diario.",
       saveHelp:
         "Guarda esta revolución solar en tu diario, con la fecha de su momento de retorno. El Sol está donde estaba al nacer, lo que puede revelar el cumpleaños, así que bórrala también si ya no quieres conservarla.",
-      saveHelpWithSummary:
-        "Guarda esta revolución solar, y el resumen que aparezca, en tu diario, con la fecha de su momento de retorno. El Sol está donde estaba al nacer, lo que puede revelar el cumpleaños, así que bórrala también si ya no quieres conservarla.",
       label: (year: number) => `Revolución solar ${year}`,
       deleteRow: (label: string) => `Borrar ${label}`,
       confirmDeleteBody: (label: string) => `${label} se borrará de forma permanente. No se puede deshacer.`,
@@ -155,9 +140,3 @@ export const journalCopy = {
     leaveCancel: "Cancelar",
   },
 } as const;
-
-/** Help under "Save reading": it mentions the summary only when summaries can be asked for (Gemini configured). */
-export function saveHelp(language: Language, summaryEnabled: boolean): string {
-  const copy = journalCopy[language];
-  return summaryEnabled ? copy.saveHelpWithSummary : copy.saveHelp;
-}

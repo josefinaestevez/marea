@@ -14,27 +14,10 @@ export function isLanguage(value: unknown): value is Language {
   return value === "en" || value === "es";
 }
 
-export function summaryLanguage(body: unknown): Language | null {
+export function requestLanguage(body: unknown): Language | null {
   const value = body && typeof body === "object" && "language" in body ? body.language : undefined;
   return value === undefined ? "en" : isLanguage(value) ? value : null;
 }
-
-export const summaryLanguageInstruction: Record<Language, string> = {
-  en: "Write every JSON value in English. Keep the JSON field names unchanged.",
-  es: "Write every JSON value in Spanish from Spain (español de España), never using vos or usted. Keep the JSON field names unchanged.",
-};
-
-/** Whose details a summary is for: the reader's own unless the request says otherwise; null if invalid. */
-export function summaryForSelf(body: unknown): boolean | null {
-  const value = body && typeof body === "object" && "forSelf" in body ? body.forSelf : undefined;
-  return value === undefined ? true : typeof value === "boolean" ? value : null;
-}
-
-/** Whose details these are, so generated text is worded like the rest of the page (lib/readings/wording.ts). */
-export const wordingInstruction = (forSelf: boolean) =>
-  forSelf
-    ? 'These are the reader\'s own details: address them as "you" (in Spanish, "tú").'
-    : 'These are someone else\'s details, not the reader\'s: refer to "this person" (in Spanish, "esta persona") and never address the reader as "you".';
 
 /** The supported language the `Accept-Language` header prefers most, if it names one. */
 export function acceptedLanguage(header: string | null | undefined): Language | null {

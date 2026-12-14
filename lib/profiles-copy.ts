@@ -1,6 +1,5 @@
-import type { Language } from "@/lib/language";
-
 import { APP_NAME } from "@/lib/brand";
+
 export const profilesCopy = {
   en: {
     title: "My data",
@@ -52,13 +51,9 @@ export const profilesCopy = {
     intro: `Everything ${APP_NAME} keeps for your account. Only you can see it.`,
     stored: [
       "Your email address, to sign you in.",
-      "The birth details you chose to save, for you and the people you added, with the summary of their birth chart if you asked for one (written by the Google Gemini API).",
-      `The readings you saved to your journal, with the date they were calculated, the planet positions at birth, a short code made from the birth details used (so ${APP_NAME} can tell whether a reading matches them; the details themselves aren’t stored) and any summary saved with them (written by the Google Gemini API). Deleting a person doesn’t delete their readings; delete those in My journal, or use Delete my data.`,
+      "The birth details you chose to save, for you and the people you added.",
+      `The readings you saved to your journal, with the date they were calculated, the planet positions at birth, a short code made from the birth details used (so ${APP_NAME} can tell whether a reading matches them; the details themselves aren’t stored). Deleting a person doesn’t delete their readings; delete those in My journal, or use Delete my data.`,
     ],
-    // Shown only when Gemini is configured; see geminiNote. The `stored` readings line above always
-    // mentions saved summaries: readings saved earlier keep them even if Gemini is turned off.
-    gemini:
-      "The calculated transits and chart positions, never your name or email, are sent to Google Gemini to write summaries and explanations. On the free tier we use, Google may use prompts and responses to improve its products, and human reviewers may read them.",
     people: "Saved people",
     noPeople: "You haven’t saved anyone yet. After a calculation, choose “Save details”.",
     born: "Born",
@@ -135,11 +130,9 @@ export const profilesCopy = {
     intro: `Todo lo que ${APP_NAME} guarda en tu cuenta. Solo tú puedes verlo.`,
     stored: [
       "Tu correo electrónico, para iniciar sesión.",
-      "Los datos de nacimiento que has elegido guardar, tuyos y de las personas que has añadido, con el resumen de su carta natal si lo has pedido (escrito con la API de Google Gemini).",
-      "Las lecturas que has guardado en tu diario, con la fecha en que se calcularon, las posiciones de los planetas al nacer, un código corto generado a partir de los datos de nacimiento usados (para saber si una lectura corresponde a esos datos; los datos en sí no se guardan) y el resumen guardado con ellas, si lo hay (escrito con la API de Google Gemini). Eliminar a una persona no elimina sus lecturas: elimínalas en Mi diario o usa Eliminar mis datos.",
+      "Los datos de nacimiento que has elegido guardar, tuyos y de las personas que has añadido.",
+      "Las lecturas que has guardado en tu diario, con la fecha en que se calcularon, las posiciones de los planetas al nacer, un código corto generado a partir de los datos de nacimiento usados (para saber si una lectura corresponde a esos datos; los datos en sí no se guardan). Eliminar a una persona no elimina sus lecturas: elimínalas en Mi diario o usa Eliminar mis datos.",
     ],
-    gemini:
-      "Las posiciones calculadas de los tránsitos y de la carta, nunca tu nombre ni tu correo, se envían a Google Gemini para redactar los resúmenes y las explicaciones. En el plan gratuito que usamos, Google puede utilizar las consultas y respuestas para mejorar sus productos, y personas revisoras pueden leerlas.",
     people: "Personas guardadas",
     noPeople: "Todavía no has guardado a nadie. Después de un cálculo, elige “Guardar datos”.",
     born: "Nacimiento",
@@ -164,8 +157,3 @@ export const profilesCopy = {
     deleteAccountFailed: "No hemos podido eliminar tu cuenta. Inténtalo de nuevo.",
   },
 } as const;
-
-/** The Gemini note for My data; null when Gemini isn't configured, since the app can't request summaries then. */
-export function geminiNote(language: Language, geminiConfigured: boolean): string | null {
-  return geminiConfigured ? profilesCopy[language].gemini : null;
-}
