@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { PAIR_PLANETS } from "./planet-pairs";
 import { PAIR_CORE } from "./planet-pairs-core";
-import { chartPairText, MEANING_TOGGLE, PAIR_FRAMING, returnContactText } from "./chart-pairs";
+import { MEANING_TOGGLE, PAIR_FRAMING } from "@/lib/aspect-meaning-copy";
+import { chartPairText, returnContactText } from "./chart-pairs";
 
 const LANGUAGES = ["en", "es"] as const;
 const WORDINGS = [true, false];
@@ -31,17 +32,13 @@ describe("chart pair texts", () => {
 
   it("names the year's planet first in a contact to the birth chart", () => {
     expect(returnContactText("Saturn", "Venus", "square", "en", true)).toMatch(
-      /^With this year's Saturn on your Venus, [a-z]/
+      /^Between this year's Saturn and your Venus, [a-z]/
     );
     expect(returnContactText("Saturn", "Venus", "square", "en", false)).toMatch(
-      /^With this year's Saturn on the birth Venus, /
+      /^Between this year's Saturn and the birth Venus, /
     );
-    expect(returnContactText("Moon", "Sun", "trine", "es", true)).toMatch(
-      /^Con la Luna del año sobre tu Sol, [a-zá-ú]/
-    );
-    expect(returnContactText("Saturn", "Sun", "trine", "es", false)).toMatch(
-      /^Con Saturno del año sobre el Sol natal, /
-    );
+    expect(returnContactText("Moon", "Sun", "trine", "es", true)).toMatch(/^Entre la Luna del año y tu Sol, [a-zá-ú]/);
+    expect(returnContactText("Saturn", "Sun", "trine", "es", false)).toMatch(/^Entre Saturno del año y el Sol natal, /);
     // The same planet twice, and two outer planets, still get a text.
     expect(returnContactText("Venus", "Venus", "conjunction", "en", true)).toBeTruthy();
     expect(returnContactText("Pluto", "Neptune", "sextile", "es", true)).toBeTruthy();
@@ -49,6 +46,11 @@ describe("chart pair texts", () => {
 
   it("leaves out the year's Sun on the birth Sun, where every return begins", () => {
     expect(returnContactText("Sun", "Sun", "conjunction", "en", true)).toBeUndefined();
+  });
+
+  it("gives two outer planets the generational line in the birth chart, but not in the year's", () => {
+    expect(chartPairText("Uranus", "Neptune", "sextile", "birth", "en", true)).toMatch(/^In your chart, both planets/);
+    expect(chartPairText("Uranus", "Neptune", "sextile", "year", "en", true)).toBeUndefined();
   });
 
   it("has a text for every pair of planets in every context", () => {

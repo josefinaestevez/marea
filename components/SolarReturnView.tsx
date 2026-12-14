@@ -24,7 +24,8 @@ import { birthDetailsKey, summaryFor, type SolarReturnSnapshot } from "@/lib/jou
 import type { Language } from "@/lib/language";
 import { chartApproximate } from "@/lib/explain-sections";
 import { ANGLE_ROLES, PLANET_ROLES } from "@/lib/glossary";
-import { MEANING_TOGGLE, returnContactText } from "@/lib/interpretations/chart-pairs";
+import { MEANING_TOGGLE } from "@/lib/aspect-meaning-copy";
+import { returnContactText } from "@/lib/interpretations/chart-pairs";
 import { houseTheme, ordinal } from "@/lib/natal/interpretations";
 import { chartView } from "@/lib/natal/view";
 import type { ReturnPlace } from "@/lib/profiles";

@@ -8,7 +8,7 @@ import ChartWheel from "@/components/ChartWheel";
 import ExplainSection from "@/components/ExplainSection";
 import ExplanationsProvider from "@/components/ExplanationsProvider";
 import KeyAspects, { AspectRow } from "@/components/readings/KeyAspects";
-import type { ChartContext } from "@/lib/interpretations/chart-pairs";
+import type { ChartContext } from "@/lib/aspect-meaning-copy";
 import { chartApproximate as approximate, chartSection } from "@/lib/explain-sections";
 import { withExplanation, type ExplainTarget, type Explanations } from "@/lib/explanations";
 import { explainCopy } from "@/lib/explain-copy";
