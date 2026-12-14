@@ -34,13 +34,12 @@ for (const example of [
     themes: "Themes that repeat",
     themeLines: [
       /^4th house \(.+\): the year's focus \(the Sun's house in the year's chart\) and where the year's chart ruler, Jupiter, falls in the year's chart\.$/,
-      /^6th house \(.+\): where the year's Ascendant falls in the birth chart and a birth house with 3 or more/,
     ],
     keyContacts: "Key contacts",
     firstContact: /^Year's Saturn .*opposition birth Ascendant \(on the birth Descendant\)Angle · 1\.2° orb$/,
     onAngles: "On the birth chart's angles",
     emphasisedHouse:
-      /^6th house · .*Emphasised.*Year's Ascendant: the year's starting point.*Year's Saturn: structure, commitment and responsibility/,
+      /^6th house · .*Emphasised.*Year's Ascendant: meeting the world.*Year's Saturn: structure, commitment and responsibility/,
   },
   {
     language: "es",
@@ -73,13 +72,12 @@ for (const example of [
     themes: "Temas que se repiten",
     themeLines: [
       /^Casa 4\.ª \(.+\): el foco del año \(la casa del Sol en la carta del año\) y donde cae el regente de la carta del año, Júpiter, en la carta del año\.$/,
-      /^Casa 6\.ª \(.+\): donde cae el Ascendente del año en la carta natal y una casa natal con 3 o más/,
     ],
     keyContacts: "Contactos clave",
     firstContact: /^Saturno del año .*oposición Ascendente natal \(en el Descendente natal\)Ángulo · 1,2° orbe$/,
     onAngles: "En los ángulos de la carta natal",
     emphasisedHouse:
-      /^Casa 6\.ª · .*Destacada.*Ascendente del año: el punto de partida del año.*Saturno del año: estructura, compromiso y responsabilidad/,
+      /^Casa 6\.ª · .*Destacada.*Ascendente del año: la forma de presentarse al mundo.*Saturno del año: estructura, compromiso y responsabilidad/,
   },
 ] as const) {
   test.describe(`Solar return (${example.language})`, () => {

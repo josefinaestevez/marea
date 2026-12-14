@@ -155,7 +155,15 @@ describe("returnOverlay on a fixed return (Buenos Aires 1985, Madrid 2024)", () 
     expect(shown.emphasizedHouses).toEqual([6, 8]);
     expect(shown.ruler).toEqual(returnRuler(view));
     expect(shown.ruler).toEqual({ planet: "Moon", house: 3 });
-    expect(shown.repeatedThemes).toEqual([{ house: 8, sources: ["ascendant", "emphasis"] }]);
+    // The 8th holds the year's Ascendant and two planets: emphasised, but the Ascendant alone doesn't make it repeat.
+    expect(shown.anglesInNatal?.ascendant).toBe(8);
+    expect(shown.repeatedThemes).toEqual([]);
+  });
+
+  it("doesn't count a Sun ruling the year's chart again as the year's focus (2004, Leo rising)", () => {
+    const leoRising = overlay(birth, madrid, DEFAULT_SETTINGS, 2004).overlay;
+    expect(leoRising.ruler).toEqual({ planet: "Sun", house: leoRising.focusHouse });
+    expect(leoRising.repeatedThemes).toEqual([]);
   });
 
   it("repeats the year's focus when the return Ascendant falls in the same birth house (2025)", () => {

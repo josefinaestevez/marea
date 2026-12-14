@@ -1,6 +1,6 @@
 import type { Language } from "@/lib/language";
 import { COMPARISON_ORBS } from "@/lib/natal/orbs";
-import { EMPHASIS, type ThemeSource } from "@/lib/solar-return-overlay";
+import { EMPHASIS, type ThemeSource } from "@/lib/solar-return-themes";
 
 // The orbs the aspects note states, from the calculation itself so the two can't drift apart.
 const { luminary, other } = COMPARISON_ORBS.conjunction;
@@ -83,7 +83,7 @@ export const solarReturnCopy = {
       themeSources: {
         focus: "the year's focus (the Sun's house in the year's chart)",
         ascendant: "where the year's Ascendant falls in the birth chart",
-        emphasis: `a birth house with ${EMPHASIS} or more of the year's planets and angles`,
+        emphasis: `a birth house with ${EMPHASIS} or more of the year's planets`,
         ruler: (planet: string) => `where the year's chart ruler, ${planet}, falls in the year's chart`,
       } satisfies ThemeSourceCopy,
       inNatalHouses: "Where the year falls in the birth chart",
@@ -91,11 +91,6 @@ export const solarReturnCopy = {
       emphasisTag: "Emphasised",
       ascendant: "Ascendant",
       midheaven: "Midheaven",
-      /** What the year's angles bring, as PLANET_ROLES (lib/glossary.ts) does for its planets. */
-      angleRoles: {
-        ascendant: "the year's starting point and how it is met",
-        midheaven: "the year's aims and direction",
-      },
       // Without a time the time is what's missing (the forms always send a place's coordinates); with one, the place.
       noNatalHouses: (timeKnown: boolean) =>
         `The birth chart's houses need a ${timeKnown ? "birthplace" : "birth time"}. With it, this shows which areas of life the year's chart falls in.`,
@@ -191,7 +186,7 @@ export const solarReturnCopy = {
       themeSources: {
         focus: "el foco del año (la casa del Sol en la carta del año)",
         ascendant: "donde cae el Ascendente del año en la carta natal",
-        emphasis: `una casa natal con ${EMPHASIS} o más planetas y ángulos del año`,
+        emphasis: `una casa natal con ${EMPHASIS} o más planetas del año`,
         ruler: (planet: string) => `donde cae el regente de la carta del año, ${planet}, en la carta del año`,
       } satisfies ThemeSourceCopy,
       inNatalHouses: "Dónde cae el año en la carta natal",
@@ -199,10 +194,6 @@ export const solarReturnCopy = {
       emphasisTag: "Destacada",
       ascendant: "Ascendente",
       midheaven: "Medio Cielo",
-      angleRoles: {
-        ascendant: "el punto de partida del año y cómo se afronta",
-        midheaven: "las metas y la dirección del año",
-      },
       noNatalHouses: (timeKnown: boolean) =>
         `Las casas de la carta natal requieren ${timeKnown ? "un lugar de nacimiento. Con él" : "una hora de nacimiento. Con ella"}, aquí se ve en qué áreas de la vida cae la carta del año.`,
       allAspects: (count: number) => `Los ${count} aspectos con la carta natal`,

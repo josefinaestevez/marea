@@ -155,7 +155,7 @@ test("a saved return, opened again, reads against the birth chart with its key c
   await expect(compare.getByRole("region", { name: "Key contacts" }).getByRole("listitem").first()).toContainText(
     "Year's Saturn"
   );
-  await expect(compare.getByRole("region", { name: "Themes that repeat" }).getByRole("listitem")).toHaveCount(2);
+  await expect(compare.getByRole("region", { name: "Themes that repeat" }).getByRole("listitem")).toHaveCount(1);
   await expect(compare.getByRole("region", { name: "On the birth chart's angles" }).getByRole("listitem")).toHaveCount(
     3
   );

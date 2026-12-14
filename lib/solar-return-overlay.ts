@@ -15,12 +15,12 @@ import { comparisonOrb } from "@/lib/natal/orbs";
 import { TRADITIONAL_RULERS } from "@/lib/natal/overview";
 import { dependsOnBirthTime } from "@/lib/natal/time-sensitive";
 import { chartView } from "@/lib/natal/view";
+import { EMPHASIS, type ThemeSource } from "@/lib/solar-return-themes";
+
+export { EMPHASIS, type ThemeSource };
 
 /** How many contacts the key contacts show, at most; every aspect stays listed below them. */
 export const KEY_CONTACTS = 5;
-
-/** How many of the year's planets and angles make a birth house emphasised. */
-export const EMPHASIS = 3;
 
 /** A year's planet on a birth chart angle: conjunct or opposite its Ascendant or Midheaven. */
 export interface ReturnAngleContact extends AngleContact {
@@ -31,9 +31,6 @@ export interface ReturnAngleContact extends AngleContact {
 export type ReturnKeyContact = CrossAspect | ReturnAngleContact;
 
 export const isReturnAngleContact = (contact: ReturnKeyContact): contact is ReturnAngleContact => "angle" in contact;
-
-/** Why an area of life comes up: each is one way a solar return points at a house. */
-export type ThemeSource = "focus" | "ascendant" | "emphasis" | "ruler";
 
 /** A house the year points at in more than one way, with the ways, in ThemeSource order. */
 export interface RepeatedTheme {
@@ -124,7 +121,8 @@ export function emphasizedHouses(houses: number[]): number[] {
 
 /**
  * The houses that come up in more than one way: the return Sun's house (the year's focus), the birth
- * house of the return Ascendant, an emphasised birth house and the return ruler's house. Repetition is
+ * house of the return Ascendant, a birth house with EMPHASIS or more of the year's planets and the
+ * return ruler's house. Repetition is
  * how solar returns are classically read. The house numbers stand for the same areas of life in both
  * charts.
  */
@@ -172,6 +170,9 @@ export function returnOverlay(
   // ruler or repeated themes then, only the focus house with its own note.
   const timed = returnChart.birthTimeKnown;
   const ruler = timed ? returnRuler(returnChart) : undefined;
+  // A theme needs two separate pointers. So the house the year's planets crowd counts their planets
+  // only (the return Ascendant is a pointer of its own), and a Sun ruling the chart is the focus already.
+  const crowded = planetsInNatal && emphasizedHouses(planetsInNatal.map(({ house }) => house));
   return {
     natal,
     ...(focusHouse && { focusHouse }),
@@ -185,8 +186,8 @@ export function returnOverlay(
       ? repeatedThemes({
           focus: focusHouse,
           ascendant: anglesInNatal?.ascendant,
-          emphasis: emphasized,
-          ruler: ruler?.house,
+          emphasis: crowded,
+          ruler: ruler?.planet === "Sun" ? undefined : ruler?.house,
         })
       : [],
     aspects: comparison.aspects,

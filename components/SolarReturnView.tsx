@@ -21,7 +21,7 @@ import SummaryOnRequest from "@/components/SummaryOnRequest";
 import { birthDetailsKey, summaryFor, type SolarReturnSnapshot } from "@/lib/journal";
 import type { Language } from "@/lib/language";
 import { chartApproximate } from "@/lib/explain-sections";
-import { PLANET_ROLES } from "@/lib/glossary";
+import { ANGLE_ROLES, PLANET_ROLES } from "@/lib/glossary";
 import { houseTheme, ordinal } from "@/lib/natal/interpretations";
 import { chartView } from "@/lib/natal/view";
 import type { ReturnPlace } from "@/lib/profiles";
@@ -533,7 +533,7 @@ function AgainstBirthChart({
         add(overlay.anglesInNatal[angle], {
           key: angle,
           label: t.returnPlanet(t[angle]),
-          role: t.angleRoles[angle],
+          role: ANGLE_ROLES[angle][language],
           approximate: false,
         });
       }

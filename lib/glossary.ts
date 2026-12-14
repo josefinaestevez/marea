@@ -1088,6 +1088,16 @@ export const PLANET_ROLES: Record<Planet, Record<Language, string>> = {
 };
 
 /**
+ * What the Ascendant and Midheaven bring, as PLANET_ROLES does for the planets: the same meanings as
+ * their definitions, as short noun phrases with no "you", for composed lines such as the year's angles
+ * in the birth chart's houses (#208).
+ */
+export const ANGLE_ROLES: Record<"ascendant" | "midheaven", Record<Language, string>> = {
+  ascendant: { en: "meeting the world", es: "la forma de presentarse al mundo" },
+  midheaven: { en: "public life and direction", es: "la vida pública y el rumbo" },
+};
+
+/**
  * How each sign colours what a planet brings, for the placement line in the birth chart's list of
  * planets (#204): in English an adverbial phrase after "expressed", in Spanish the adjectives after
  * "con un estilo". No "you", so it reads the same for someone else's chart.
