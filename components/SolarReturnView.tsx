@@ -53,10 +53,10 @@ export type ShownReturn = {
 
 /** A text action beside a value, as Change details is in the results bar. */
 const textAction =
-  "inline-flex min-h-11 cursor-pointer items-center rounded-sm font-sans text-sm text-arcana-accent underline-offset-4 hover:underline focus-ring";
-const label = "font-sans text-xs font-medium uppercase tracking-widest text-arcana-muted";
-const sectionTitle = "mb-3 font-sans text-xs font-medium uppercase tracking-widest text-arcana-muted";
-const groupTitle = "font-serif text-xl text-arcana-parchment";
+  "inline-flex min-h-11 cursor-pointer items-center rounded-sm font-text text-sm text-accent underline-offset-4 hover:underline focus-ring";
+const label = "font-text text-xs font-medium uppercase tracking-widest text-text-muted";
+const sectionTitle = "mb-3 font-text text-xs font-medium uppercase tracking-widest text-text-muted";
+const groupTitle = "font-display text-xl text-text";
 const panel = cardVariants({ variant: "muted", className: "px-5 py-4 sm:px-5 sm:py-4" });
 
 /**
@@ -228,7 +228,7 @@ export default function SolarReturnView({
   return (
     <ChartExplainContext.Provider value={false}>
       <div className="space-y-10">
-        <p className="font-sans text-sm leading-relaxed text-arcana-mist">{t.intro(forSelf)}</p>
+        <p className="font-text text-sm leading-relaxed text-text-secondary">{t.intro(forSelf)}</p>
 
         <Card className="space-y-5 p-5 sm:p-6">
           <div className="flex flex-col gap-2">
@@ -255,7 +255,7 @@ export default function SolarReturnView({
                 aria-hidden="true"
                 viewBox="0 0 16 16"
                 fill="none"
-                className="pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2 stroke-current text-arcana-mist"
+                className="pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2 stroke-current text-text-secondary"
               >
                 <path d="m4 6 4 4 4-4" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" />
               </svg>
@@ -265,9 +265,9 @@ export default function SolarReturnView({
           <div className="flex flex-col gap-2">
             <span className={label}>{t.place}</span>
             <div className="flex flex-wrap items-center gap-x-4">
-              <p className="font-sans text-sm text-arcana-parchment/90">
+              <p className="font-text text-sm text-text/90">
                 {place?.displayName ?? birthData.birthPlace}
-                {!place && <span className="text-arcana-muted"> ({t.birthplace})</span>}
+                {!place && <span className="text-text-muted"> ({t.birthplace})</span>}
               </p>
               <button
                 type="button"
@@ -292,7 +292,7 @@ export default function SolarReturnView({
                   onSelect={choosePlace}
                   onClear={() => {}}
                 />
-                <p id="solar-return-place-help" className="font-sans text-xs text-arcana-muted">
+                <p id="solar-return-place-help" className="font-text text-xs text-text-muted">
                   {t.placeHelp}
                 </p>
               </>
@@ -305,7 +305,7 @@ export default function SolarReturnView({
 
         {shown === "error" && (
           <div className="text-center" role="alert">
-            <p className="mb-6 font-sans text-sm text-arcana-mist">{t.error}</p>
+            <p className="mb-6 font-text text-sm text-text-secondary">{t.error}</p>
             <Button variant="ghost" shape="pill" onClick={retry}>
               {t.retry}
             </Button>
@@ -352,16 +352,16 @@ export function SolarReturnChart({
     <ChartExplainContext.Provider value={false}>
       <div className="space-y-10">
         <div>
-          <h2 className="mb-1 font-sans text-xs font-medium uppercase tracking-widest text-arcana-muted">
+          <h2 className="mb-1 font-text text-xs font-medium uppercase tracking-widest text-text-muted">
             {t.momentLabel}
           </h2>
-          <p className="font-serif text-lg text-arcana-parchment">
+          <p className="font-display text-lg text-text">
             {formatReturnMoment(solarReturn.moment, solarReturn.timezone, locale)}
           </p>
           {solarReturn.approximate && (
             <p
               role="note"
-              className="mt-3 rounded-lg border border-arcana-accent/20 bg-arcana-accent/5 px-4 py-3 font-sans text-xs leading-relaxed text-arcana-parchment/80"
+              className="mt-3 rounded-lg border border-accent/20 bg-accent/5 px-4 py-3 font-text text-xs leading-relaxed text-text/80"
             >
               {t.approximate}
             </p>
@@ -372,7 +372,7 @@ export function SolarReturnChart({
           <div
             role="group"
             aria-label={t.compare.view}
-            className="mx-auto grid max-w-md grid-cols-2 rounded-xl border border-arcana-accent/20"
+            className="mx-auto grid max-w-md grid-cols-2 rounded-xl border border-accent/20"
           >
             {(["year", "compare"] as const).map((option) => (
               <button
@@ -380,7 +380,7 @@ export function SolarReturnChart({
                 type="button"
                 aria-pressed={mode === option}
                 onClick={() => setMode(option)}
-                className="min-h-11 cursor-pointer px-2 py-2 font-sans text-xs font-medium uppercase tracking-wide text-arcana-mist first:rounded-l-[11px] last:rounded-r-[11px] hover:text-arcana-parchment focus-ring focus-visible:z-10 aria-pressed:bg-arcana-accent/15 aria-pressed:text-arcana-accent"
+                className="min-h-11 cursor-pointer px-2 py-2 font-text text-xs font-medium uppercase tracking-wide text-text-secondary first:rounded-l-[11px] last:rounded-r-[11px] hover:text-text focus-ring focus-visible:z-10 aria-pressed:bg-accent/15 aria-pressed:text-accent"
               >
                 {option === "year" ? t.compare.thisYear : t.compare.against(forSelf)}
               </button>
@@ -395,7 +395,7 @@ export function SolarReturnChart({
             <ReturnAtAGlance chart={chart} />
             <figure>
               <ChartWheel chart={chart} label={chart.houses ? t.wheelLabel : t.wheelLabelNoHouses} />
-              <figcaption className="mt-3 text-center font-sans text-xs text-arcana-muted">
+              <figcaption className="mt-3 text-center font-text text-xs text-text-muted">
                 {chart.angles ? base.chart.wheelLegend : base.chart.wheelLegendNoHouses}
               </figcaption>
             </figure>
@@ -413,7 +413,7 @@ export function SolarReturnChart({
             {!chart.houses && (
               <p
                 role="note"
-                className="rounded-lg border border-arcana-accent/20 bg-arcana-accent/5 px-4 py-3 font-sans text-xs leading-relaxed text-arcana-parchment/80"
+                className="rounded-lg border border-accent/20 bg-accent/5 px-4 py-3 font-text text-xs leading-relaxed text-text/80"
               >
                 {t.noHouses}
               </p>
@@ -486,7 +486,7 @@ function AgainstBirthChart({
         <h2 id="solar-return-compare" className={groupTitle}>
           {t.title}
         </h2>
-        <p className="mt-2 font-sans text-sm leading-relaxed text-arcana-mist">{t.intro(forSelf)}</p>
+        <p className="mt-2 font-text text-sm leading-relaxed text-text-secondary">{t.intro(forSelf)}</p>
       </div>
 
       <figure>
@@ -501,7 +501,7 @@ function AgainstBirthChart({
           }))}
           label={t.wheelLabel}
         />
-        <figcaption className="mt-3 text-center font-sans text-xs text-arcana-muted">
+        <figcaption className="mt-3 text-center font-text text-xs text-text-muted">
           {natal.angles ? t.wheelLegend : chart.angles ? t.wheelLegendReturnAngles : t.wheelLegendNoHouses}
         </figcaption>
       </figure>
@@ -510,10 +510,10 @@ function AgainstBirthChart({
         <h3 id="solar-return-highlights" className={sectionTitle}>
           {t.highlights}
         </h3>
-        <div className={`${panel} space-y-4 font-sans text-sm leading-relaxed text-arcana-parchment/90`}>
+        <div className={`${panel} space-y-4 font-text text-sm leading-relaxed text-text/90`}>
           {overlay.focusHouse && (
             <p>
-              <span className="mr-1.5 text-arcana-accent" aria-hidden>
+              <span className="mr-1.5 text-accent" aria-hidden>
                 {PLANET_SYMBOLS.Sun}
               </span>
               {t.focusText(ordinal(overlay.focusHouse, language), theme(overlay.focusHouse))}
@@ -521,14 +521,14 @@ function AgainstBirthChart({
                 <>
                   {" "}
                   <ApproximateMark />
-                  <span className="mt-1 block text-xs text-arcana-muted">{t.focusApproximate}</span>
+                  <span className="mt-1 block text-xs text-text-muted">{t.focusApproximate}</span>
                 </>
               )}
             </p>
           )}
           {overlay.anglesInNatal && (
             <p>
-              <span className="mr-1.5 font-medium text-arcana-accent" aria-hidden>
+              <span className="mr-1.5 font-medium text-accent" aria-hidden>
                 AC
               </span>
               {t.ascendantIn(
@@ -539,7 +539,7 @@ function AgainstBirthChart({
           )}
           {overlay.ruler && (
             <section aria-labelledby="solar-return-themes">
-              <h4 id="solar-return-themes" className="mb-1 text-xs text-arcana-muted">
+              <h4 id="solar-return-themes" className="mb-1 text-xs text-text-muted">
                 {t.themes}
               </h4>
               {overlay.repeatedThemes.length > 0 ? (
@@ -559,21 +559,21 @@ function AgainstBirthChart({
                   ))}
                 </ul>
               ) : (
-                <p className="text-arcana-mist">{t.noThemes}</p>
+                <p className="text-text-secondary">{t.noThemes}</p>
               )}
-              <p className="mt-1 text-xs text-arcana-muted">{t.themesNote}</p>
+              <p className="mt-1 text-xs text-text-muted">{t.themesNote}</p>
             </section>
           )}
           <section aria-labelledby="solar-return-key-contacts">
-            <h4 id="solar-return-key-contacts" className="mb-1 text-xs text-arcana-muted">
+            <h4 id="solar-return-key-contacts" className="mb-1 text-xs text-text-muted">
               {t.keyContacts}
             </h4>
             {overlay.keyContacts.length === 0 ? (
-              <p className="text-arcana-mist">{t.noAspects}</p>
+              <p className="text-text-secondary">{t.noAspects}</p>
             ) : (
               <>
                 <ContactList contacts={overlay.keyContacts} chart={chart} natal={natal} showAngleTag meanings="shown" />
-                <p className="mt-1 text-xs text-arcana-muted">{t.keyContactsNote}</p>
+                <p className="mt-1 text-xs text-text-muted">{t.keyContactsNote}</p>
               </>
             )}
           </section>
@@ -586,11 +586,11 @@ function AgainstBirthChart({
             {t.onAngles}
           </h3>
           <div className={panel}>
-            <p className="mb-2 font-sans text-xs leading-relaxed text-arcana-muted">{t.onAnglesNote}</p>
+            <p className="mb-2 font-text text-xs leading-relaxed text-text-muted">{t.onAnglesNote}</p>
             {overlay.angleContacts.length > 0 ? (
               <ContactList contacts={overlay.angleContacts} chart={chart} natal={natal} />
             ) : (
-              <p className="font-sans text-sm text-arcana-mist">{t.noAngleContacts}</p>
+              <p className="font-text text-sm text-text-secondary">{t.noAngleContacts}</p>
             )}
           </div>
         </section>
@@ -603,16 +603,16 @@ function AgainstBirthChart({
         <div className={panel}>
           {byHouse ? (
             <>
-              <p className="mb-2 font-sans text-xs leading-relaxed text-arcana-muted">
+              <p className="mb-2 font-text text-xs leading-relaxed text-text-muted">
                 {t.inNatalHousesNote}
                 {natal.houses?.fallback &&
                   ` ${base.chart.fallbackNote.replace("{system}", base.chart.houseSystems[natal.houses.requested].label)}`}
               </p>
-              <ul className="divide-y divide-arcana-accent/10 font-sans text-sm">
+              <ul className="divide-y divide-accent/10 font-text text-sm">
                 {byHouse.map(([house, bodies]) => (
                   <li key={house} className="py-2">
-                    <span className="text-arcana-mist">{copy.houseLabel(ordinal(house, language))}</span>
-                    <span className="text-xs text-arcana-muted"> · {theme(house)}</span>
+                    <span className="text-text-secondary">{copy.houseLabel(ordinal(house, language))}</span>
+                    <span className="text-xs text-text-muted"> · {theme(house)}</span>
                     {emphasized.has(house) && (
                       <span className="ml-2 inline-flex align-middle">
                         <Tag>{t.emphasisTag}</Tag>
@@ -620,7 +620,7 @@ function AgainstBirthChart({
                     )}
                     <ul className="mt-1 space-y-0.5">
                       {bodies.map(({ key, label: body, role, approximate }) => (
-                        <li key={key} className="text-arcana-parchment/90">
+                        <li key={key} className="text-text/90">
                           {body}
                           {approximate && (
                             <>
@@ -628,7 +628,7 @@ function AgainstBirthChart({
                               <ApproximateMark />
                             </>
                           )}
-                          <span className="text-xs text-arcana-muted">: {role}</span>
+                          <span className="text-xs text-text-muted">: {role}</span>
                         </li>
                       ))}
                     </ul>
@@ -637,7 +637,7 @@ function AgainstBirthChart({
               </ul>
             </>
           ) : (
-            <p role="note" className="font-sans text-sm leading-relaxed text-arcana-mist">
+            <p role="note" className="font-text text-sm leading-relaxed text-text-secondary">
               {t.noNatalHouses(natal.birthTimeKnown)}
             </p>
           )}
@@ -647,7 +647,7 @@ function AgainstBirthChart({
       {overlay.aspects.length > 0 && (
         <Disclosure variant="card" summary={t.allAspects(overlay.aspects.length)}>
           <ContactList contacts={overlay.aspects} chart={chart} natal={natal} meanings="toggle" />
-          <p className="mt-3 font-sans text-xs text-arcana-muted">{t.aspectsNote}</p>
+          <p className="mt-3 font-text text-xs text-text-muted">{t.aspectsNote}</p>
         </Disclosure>
       )}
     </section>
@@ -656,7 +656,7 @@ function AgainstBirthChart({
 
 function Tag({ children }: { children: ReactNode }) {
   return (
-    <span className="rounded-full border border-arcana-accent/30 px-2 py-0.5 font-sans text-[0.65rem] uppercase tracking-wider text-arcana-accent">
+    <span className="rounded-full border border-accent/30 px-2 py-0.5 font-text text-[0.65rem] uppercase tracking-wider text-accent">
       {children}
     </span>
   );
@@ -680,7 +680,7 @@ function AngleContactText({ contact: { planet, angle, aspect } }: { contact: Ret
     <>
       {t.returnPlanet(names(planet))} <AspectSign type={aspect.type} /> {t.birthAngles[angle]}
       {aspect.type === "opposition" && (
-        <span className="text-arcana-mist"> ({t.onOpposite(t.oppositeAngles[angle])})</span>
+        <span className="text-text-secondary"> ({t.onOpposite(t.oppositeAngles[angle])})</span>
       )}
     </>
   );
@@ -709,10 +709,10 @@ function ContactList({
   const forSelf = useContext(ForSelfContext);
   const t = solarReturnCopy[language].compare;
   return (
-    <ul className="divide-y divide-arcana-accent/10">
+    <ul className="divide-y divide-accent/10">
       {contacts.map((contact) => (
-        <li key={contact.id} className="flex flex-wrap items-baseline justify-between gap-x-3 py-2 font-sans text-sm">
-          <span className="text-arcana-parchment/90">
+        <li key={contact.id} className="flex flex-wrap items-baseline justify-between gap-x-3 py-2 font-text text-sm">
+          <span className="text-text/90">
             {isReturnAngleContact(contact) ? (
               <AngleContactText contact={contact} />
             ) : (
@@ -730,7 +730,7 @@ function ContactList({
               </>
             )}
           </span>
-          <span className="text-xs text-arcana-muted">
+          <span className="text-xs text-text-muted">
             {showAngleTag && isReturnAngleContact(contact) && `${t.angleTag} · `}
             {contact.aspect.orb.toLocaleString(locale)}° {base.terms.orb}
           </span>

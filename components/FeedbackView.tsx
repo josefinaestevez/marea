@@ -45,39 +45,35 @@ export default function FeedbackView() {
       <main className="mx-auto max-w-lg px-4 py-12">
         {status === "success" ? (
           <div className="space-y-4 text-center">
-            <h1
-              ref={successHeading}
-              tabIndex={-1}
-              className="font-serif text-2xl text-arcana-accent focus:outline-none"
-            >
+            <h1 ref={successHeading} tabIndex={-1} className="font-display text-2xl text-accent focus:outline-none">
               {copy.successTitle}
             </h1>
-            <p role="status" className="text-sm text-arcana-mist">
+            <p role="status" className="text-sm text-text-secondary">
               {copy.successMessage}
             </p>
             <Link
               href={href("/")}
-              className="inline-flex min-h-11 items-center text-sm text-arcana-mist underline hover:text-arcana-parchment"
+              className="inline-flex min-h-11 items-center text-sm text-text-secondary underline hover:text-text"
             >
               {copy.back}
             </Link>
           </div>
         ) : (
           <>
-            <h1 className="font-serif text-3xl text-arcana-parchment">{copy.title}</h1>
-            <p className="mt-3 text-arcana-mist">{copy.intro}</p>
+            <h1 className="font-display text-3xl text-text">{copy.title}</h1>
+            <p className="mt-3 text-text-secondary">{copy.intro}</p>
 
             <form onSubmit={submit} className="mt-8 space-y-6">
               <fieldset>
-                <legend className="mb-2 text-sm text-arcana-mist">{copy.type}</legend>
+                <legend className="mb-2 text-sm text-text-secondary">{copy.type}</legend>
                 <div className="flex flex-wrap gap-2">
                   {FEEDBACK_TYPES.map((value) => (
                     <label
                       key={value}
-                      className={`inline-flex min-h-11 cursor-pointer items-center rounded-full border px-5 text-sm transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-arcana-accent ${
+                      className={`inline-flex min-h-11 cursor-pointer items-center rounded-full border px-5 text-sm transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent ${
                         type === value
-                          ? "border-arcana-accent/50 bg-arcana-accent/10 text-arcana-accent"
-                          : "border-arcana-accent/20 text-arcana-mist hover:text-arcana-parchment"
+                          ? "border-accent/50 bg-accent/10 text-accent"
+                          : "border-accent/20 text-text-secondary hover:text-text"
                       }`}
                     >
                       <input
@@ -95,7 +91,7 @@ export default function FeedbackView() {
               </fieldset>
 
               <div>
-                <label htmlFor="feedback-message" className="mb-2 block text-sm text-arcana-mist">
+                <label htmlFor="feedback-message" className="mb-2 block text-sm text-text-secondary">
                   {copy.message}
                 </label>
                 <textarea
@@ -108,7 +104,7 @@ export default function FeedbackView() {
                   required
                   className={inputVariants({ className: "min-h-11 resize-y rounded-xl p-4 leading-relaxed" })}
                 />
-                <p id="feedback-message-hint" className="mt-2 text-sm text-arcana-muted">
+                <p id="feedback-message-hint" className="mt-2 text-sm text-text-muted">
                   {copy.messageHint}
                 </p>
               </div>
@@ -124,7 +120,7 @@ export default function FeedbackView() {
               />
 
               {status === "error" && (
-                <p role="alert" className="text-sm text-arcana-danger">
+                <p role="alert" className="text-sm text-danger">
                   {copy.error}
                 </p>
               )}

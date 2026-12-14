@@ -37,7 +37,7 @@ export default function TransitsResults({
           <ReflectionPrompt transits={result.transits} />
         </Card>
       )}
-      {savedToday && <p className="mb-6 text-center text-sm text-arcana-mist">{journalCopy[language].savedToday}</p>}
+      {savedToday && <p className="mb-6 text-center text-sm text-text-secondary">{journalCopy[language].savedToday}</p>}
       {children}
       <TransitReading
         transits={result.transits}

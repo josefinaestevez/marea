@@ -28,7 +28,7 @@ Browser tests (`npm run test:e2e`) and database tests (`npm run test:db`) run in
 
 - Imports use the `@/` alias.
 - User-facing strings go through `lib/translations.ts` or the copy modules, in English and Spanish.
-- Styling uses Tailwind utility classes with `arcana-*` tokens.
+- Styling uses Tailwind utility classes with the theme's role tokens (`surface`, `text`, `text-secondary`, `text-muted`, `accent`, `danger`, `font-display`, `font-text`), not the deprecated `arcana-*` names.
 - Add or update tests next to the code you change (`*.test.ts`, `e2e/*.spec.ts`, `supabase/tests/*.test.sql`).
 - Database changes are migrations in `supabase/migrations/`, never edits in the SQL Editor.
 - Pull requests are squash-merged. Write the PR title as a conventional commit in the imperative (`feat: add glossary page`, `fix: ...`, `chore: ...`, `ci: ...`, `docs: ...`); it becomes the commit message.

@@ -16,8 +16,8 @@ import { bigThree, chartRuler, hemispheres, stelliums } from "@/lib/natal/overvi
 import { PLANET_SYMBOLS, SIGN_SYMBOLS } from "@/lib/symbols";
 import type { ChartView, ZodiacSign } from "@/types";
 
-const sectionTitle = "mb-3 font-sans text-xs font-medium uppercase tracking-widest text-arcana-muted";
-const heading = "mb-2 font-sans text-xs font-medium text-arcana-mist";
+const sectionTitle = "mb-3 font-text text-xs font-medium uppercase tracking-widest text-text-muted";
+const heading = "mb-2 font-text text-xs font-medium text-text-secondary";
 
 /**
  * What stands out in the birth chart before the details (#203): the Big Three, the chart ruler, the
@@ -54,10 +54,10 @@ export default function AtAGlance({ chart }: { chart: ChartView }) {
       <div
         className={cardVariants({
           variant: "muted",
-          className: "space-y-5 px-5 py-4 font-sans text-sm sm:px-5 sm:py-4",
+          className: "space-y-5 px-5 py-4 font-text text-sm sm:px-5 sm:py-4",
         })}
       >
-        <p className="text-xs leading-relaxed text-arcana-muted">{t.intro}</p>
+        <p className="text-xs leading-relaxed text-text-muted">{t.intro}</p>
 
         <div>
           <h3 className={heading}>{t.bigThree}</h3>
@@ -71,16 +71,16 @@ export default function AtAGlance({ chart }: { chart: ChartView }) {
             ).map(([label, value]) =>
               value ? (
                 <div key={label}>
-                  <dt className="text-xs text-arcana-muted">
+                  <dt className="text-xs text-text-muted">
                     {label !== "ascendant" && (
-                      <span className="mr-1 text-arcana-accent" aria-hidden>
+                      <span className="mr-1 text-accent" aria-hidden>
                         {PLANET_SYMBOLS[label]}
                       </span>
                     )}
                     <span className="capitalize">{names(label)}</span>
                   </dt>
-                  <dd className="text-arcana-parchment/90">
-                    <span className="mr-1 text-arcana-muted" aria-hidden>
+                  <dd className="text-text/90">
+                    <span className="mr-1 text-text-muted" aria-hidden>
                       {SIGN_SYMBOLS[value]}
                     </span>
                     {sign(value)}
@@ -96,7 +96,7 @@ export default function AtAGlance({ chart }: { chart: ChartView }) {
             )}
           </dl>
           {!big.ascendant && (
-            <p className="mt-2 text-xs text-arcana-mist">{chart.birthTimeKnown ? t.needsPlace : t.needsBirthTime}</p>
+            <p className="mt-2 text-xs text-text-secondary">{chart.birthTimeKnown ? t.needsPlace : t.needsBirthTime}</p>
           )}
           <BigThreeTexts chart={chart} big={big} />
         </div>
@@ -108,8 +108,8 @@ export default function AtAGlance({ chart }: { chart: ChartView }) {
                 {t.chartRuler}
               </GlossaryLink>
             </h3>
-            <p className="text-arcana-parchment/90">
-              <span className="mr-1 text-arcana-accent" aria-hidden>
+            <p className="text-text/90">
+              <span className="mr-1 text-accent" aria-hidden>
                 {PLANET_SYMBOLS[ruler.ruler.planet]}
               </span>
               {t.ruler(
@@ -120,7 +120,7 @@ export default function AtAGlance({ chart }: { chart: ChartView }) {
               )}
             </p>
             {ruler.coRuler && (
-              <p className="mt-1 text-xs text-arcana-mist">
+              <p className="mt-1 text-xs text-text-secondary">
                 {t.coRuler(names(ruler.coRuler.planet), names(ruler.coRuler.sign), house(ruler.coRuler.house))}
               </p>
             )}
@@ -130,17 +130,17 @@ export default function AtAGlance({ chart }: { chart: ChartView }) {
         <div>
           <h3 className={heading}>{t.balance}</h3>
           <BalanceBars balance={balance} />
-          <ul className="mt-3 space-y-1 text-arcana-parchment/90">
+          <ul className="mt-3 space-y-1 text-text/90">
             {balanceLines(balance, language, locale).map((text) => (
               <li key={text}>{text}</li>
             ))}
           </ul>
-          <p className="mt-2 text-xs leading-relaxed text-arcana-muted">{t.balanceNote}</p>
+          <p className="mt-2 text-xs leading-relaxed text-text-muted">{t.balanceNote}</p>
         </div>
 
         <div>
           <h3 className={heading}>{t.emphasis}</h3>
-          <ul className="space-y-1 text-arcana-parchment/90">
+          <ul className="space-y-1 text-text/90">
             {glance.stelliums.length ? (
               glance.stelliums.map((stellium) => {
                 const planets = stellium.planets.map((planet) => names(planet));
@@ -153,7 +153,7 @@ export default function AtAGlance({ chart }: { chart: ChartView }) {
                 );
               })
             ) : (
-              <li className="text-arcana-mist">{t.noStellium(Boolean(chart.houses))}</li>
+              <li className="text-text-secondary">{t.noStellium(Boolean(chart.houses))}</li>
             )}
             {halves &&
               (halves.emphasis.length ? (
@@ -161,10 +161,10 @@ export default function AtAGlance({ chart }: { chart: ChartView }) {
                   <li key={half}>{t.hemisphere(half, number(halves.counts[half]), number(halves.total))}</li>
                 ))
               ) : (
-                <li className="text-arcana-mist">{t.noHemisphere}</li>
+                <li className="text-text-secondary">{t.noHemisphere}</li>
               ))}
           </ul>
-          <p className="mt-2 flex flex-wrap gap-x-4 text-xs text-arcana-muted">
+          <p className="mt-2 flex flex-wrap gap-x-4 text-xs text-text-muted">
             <GlossaryLink term="stellium" inline>
               {GLOSSARY.stellium[language].name}
             </GlossaryLink>
@@ -190,7 +190,7 @@ export function BalanceBars({ balance }: { balance: Balance }) {
     rows: { key: string; label: string; count: number }[]
   ) => (
     <div>
-      <p className="mb-1 text-xs text-arcana-muted">
+      <p className="mb-1 text-xs text-text-muted">
         <GlossaryLink term={term} inline>
           {title}
         </GlossaryLink>
@@ -198,14 +198,12 @@ export function BalanceBars({ balance }: { balance: Balance }) {
       <dl className="space-y-1">
         {rows.map(({ key, label, count }) => (
           <div key={key} className="flex items-center gap-2">
-            <dt className="w-20 text-arcana-mist">{label}</dt>
+            <dt className="w-20 text-text-secondary">{label}</dt>
             <dd className="flex flex-1 items-center gap-2">
-              <span className="w-5 text-right tabular-nums text-arcana-parchment/90">
-                {count.toLocaleString(locale)}
-              </span>
-              <span aria-hidden className="h-1.5 flex-1 rounded-full bg-arcana-accent/10 sm:max-w-40">
+              <span className="w-5 text-right tabular-nums text-text/90">{count.toLocaleString(locale)}</span>
+              <span aria-hidden className="h-1.5 flex-1 rounded-full bg-accent/10 sm:max-w-40">
                 <span
-                  className="block h-full rounded-full bg-arcana-accent/60"
+                  className="block h-full rounded-full bg-accent/60"
                   style={{ width: `${balance.total ? (count / balance.total) * 100 : 0}%` }}
                 />
               </span>

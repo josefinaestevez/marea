@@ -147,7 +147,7 @@ export default function EditPersonDialog({
                   {profile.is_self && (
                     <>
                       {" "}
-                      <span className="text-arcana-muted">{page.optional}</span>
+                      <span className="text-text-muted">{page.optional}</span>
                     </>
                   )}
                 </>
@@ -172,15 +172,15 @@ export default function EditPersonDialog({
             />
           }
         >
-          <div className="space-y-2 font-sans text-xs">
+          <div className="space-y-2 font-text text-xs">
             {/* Announced when it appears, i.e. as soon as the date, time or place changes. */}
-            <p aria-live="polite" className="text-arcana-parchment empty:hidden">
+            <p aria-live="polite" className="text-text empty:hidden">
               {detailsChanged && copy.readingsUnlinked}
             </p>
-            <p className="text-arcana-muted">{copy.storedNote}</p>
+            <p className="text-text-muted">{copy.storedNote}</p>
           </div>
           {state === "failed" && (
-            <p role="alert" className="text-sm text-arcana-danger">
+            <p role="alert" className="text-sm text-danger">
               {copy.editFailed}
             </p>
           )}

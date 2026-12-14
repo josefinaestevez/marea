@@ -57,10 +57,10 @@ export default function ResetPassword({
 
   return (
     <main className="mx-auto flex w-full max-w-sm flex-1 items-center px-4 py-12">
-      <section className="w-full space-y-5 rounded-2xl border border-arcana-accent/20 bg-arcana-ink p-6 sm:p-8">
-        <h1 className="font-serif text-3xl text-arcana-parchment">{copy.resetPassword}</h1>
+      <section className="w-full space-y-5 rounded-2xl border border-accent/20 bg-surface p-6 sm:p-8">
+        <h1 className="font-display text-3xl text-text">{copy.resetPassword}</h1>
         {invalid && (
-          <p role="alert" className="text-sm text-arcana-mist">
+          <p role="alert" className="text-sm text-text-secondary">
             {copy.invalidResetLink}
           </p>
         )}
@@ -89,10 +89,7 @@ export default function ResetPassword({
           </form>
         )}
         {!invalid && message && (
-          <p
-            role={saved ? "status" : "alert"}
-            className={saved ? "text-sm text-arcana-accent" : "text-sm text-arcana-danger"}
-          >
+          <p role={saved ? "status" : "alert"} className={saved ? "text-sm text-accent" : "text-sm text-danger"}>
             {copy[message]}
           </p>
         )}

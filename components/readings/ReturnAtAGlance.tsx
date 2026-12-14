@@ -14,8 +14,8 @@ import { returnGlance } from "@/lib/solar-return-glance";
 import { PLANET_SYMBOLS, SIGN_SYMBOLS } from "@/lib/symbols";
 import type { ChartView } from "@/types";
 
-const sectionTitle = "mb-3 font-sans text-xs font-medium uppercase tracking-widest text-arcana-muted";
-const heading = "mb-2 font-sans text-xs font-medium text-arcana-mist";
+const sectionTitle = "mb-3 font-text text-xs font-medium uppercase tracking-widest text-text-muted";
+const heading = "mb-2 font-text text-xs font-medium text-text-secondary";
 
 /**
  * The solar return's year at a glance (#207): the return Ascendant with its text read for the year, the
@@ -40,13 +40,13 @@ export default function ReturnAtAGlance({ chart }: { chart: ChartView }) {
       <div
         className={cardVariants({
           variant: "muted",
-          className: "space-y-5 px-5 py-4 font-sans text-sm sm:px-5 sm:py-4",
+          className: "space-y-5 px-5 py-4 font-text text-sm sm:px-5 sm:py-4",
         })}
       >
-        <p className="text-xs leading-relaxed text-arcana-muted">{t.intro}</p>
+        <p className="text-xs leading-relaxed text-text-muted">{t.intro}</p>
 
         {glance.missing && (
-          <p role="note" className="text-xs leading-relaxed text-arcana-mist">
+          <p role="note" className="text-xs leading-relaxed text-text-secondary">
             {glance.missing === "place" ? t.needsPlace : t.needsBirthTime}
           </p>
         )}
@@ -54,14 +54,14 @@ export default function ReturnAtAGlance({ chart }: { chart: ChartView }) {
         {ascendant && (
           <div>
             <h3 className={heading}>{t.ascendant}</h3>
-            <h4 className="font-serif text-lg text-arcana-parchment">
-              <span className="mr-1.5 text-arcana-muted" aria-hidden>
+            <h4 className="font-display text-lg text-text">
+              <span className="mr-1.5 text-text-muted" aria-hidden>
                 {SIGN_SYMBOLS[ascendant]}
               </span>
               {t.ascendantHeading(names(ascendant))}
             </h4>
-            <p className="mt-1 text-xs leading-relaxed text-arcana-mist">{t.ascendantLead(forSelf)}</p>
-            <p className="mt-2 leading-relaxed text-arcana-parchment/90">
+            <p className="mt-1 text-xs leading-relaxed text-text-secondary">{t.ascendantLead(forSelf)}</p>
+            <p className="mt-2 leading-relaxed text-text/90">
               {bigThreeText("ascendant", ascendant, language, forSelf)}
             </p>
           </div>
@@ -74,8 +74,8 @@ export default function ReturnAtAGlance({ chart }: { chart: ChartView }) {
                 {t.ruler}
               </GlossaryLink>
             </h3>
-            <p className="text-arcana-parchment/90">
-              <span className="mr-1 text-arcana-accent" aria-hidden>
+            <p className="text-text/90">
+              <span className="mr-1 text-accent" aria-hidden>
                 {PLANET_SYMBOLS[ruler.ruler.planet]}
               </span>
               {t.rulerText(
@@ -87,7 +87,7 @@ export default function ReturnAtAGlance({ chart }: { chart: ChartView }) {
               )}
             </p>
             {ruler.coRuler && (
-              <p className="mt-1 text-xs text-arcana-mist">
+              <p className="mt-1 text-xs text-text-secondary">
                 {chartCopy[language].coRuler(
                   names(ruler.coRuler.planet),
                   names(ruler.coRuler.sign),
@@ -106,10 +106,10 @@ export default function ReturnAtAGlance({ chart }: { chart: ChartView }) {
               </GlossaryLink>
             </h3>
             {angular.length ? (
-              <ul className="space-y-1 text-arcana-parchment/90">
+              <ul className="space-y-1 text-text/90">
                 {angular.map(({ planet, house: n, near }) => (
                   <li key={planet}>
-                    <span className="mr-1.5 text-arcana-accent" aria-hidden>
+                    <span className="mr-1.5 text-accent" aria-hidden>
                       {PLANET_SYMBOLS[planet]}
                     </span>
                     {t.angularText(
@@ -122,28 +122,28 @@ export default function ReturnAtAGlance({ chart }: { chart: ChartView }) {
                 ))}
               </ul>
             ) : (
-              <p className="text-arcana-mist">{t.noAngular}</p>
+              <p className="text-text-secondary">{t.noAngular}</p>
             )}
-            <p className="mt-2 text-xs leading-relaxed text-arcana-muted">{t.angularNote}</p>
+            <p className="mt-2 text-xs leading-relaxed text-text-muted">{t.angularNote}</p>
           </div>
         )}
 
         {sunHouse !== null && moonHouse !== null && (
           <div>
             <h3 className={heading}>{t.houses}</h3>
-            <ul className="space-y-1 text-arcana-parchment/90">
+            <ul className="space-y-1 text-text/90">
               {sunHouse === moonHouse ? (
                 <li>{t.sunMoonHouse(house(sunHouse), theme(sunHouse))}</li>
               ) : (
                 <>
                   <li>
-                    <span className="mr-1.5 text-arcana-accent" aria-hidden>
+                    <span className="mr-1.5 text-accent" aria-hidden>
                       {PLANET_SYMBOLS.Sun}
                     </span>
                     {t.sunHouse(house(sunHouse), theme(sunHouse))}
                   </li>
                   <li>
-                    <span className="mr-1.5 text-arcana-accent" aria-hidden>
+                    <span className="mr-1.5 text-accent" aria-hidden>
                       {PLANET_SYMBOLS.Moon}
                     </span>
                     {t.moonHouse(house(moonHouse), theme(moonHouse))}
@@ -166,12 +166,12 @@ export default function ReturnAtAGlance({ chart }: { chart: ChartView }) {
         <div>
           <h3 className={heading}>{t.balance}</h3>
           <BalanceBars balance={balance} />
-          <ul className="mt-3 space-y-1 text-arcana-parchment/90">
+          <ul className="mt-3 space-y-1 text-text/90">
             {balanceLines(balance, language, locale).map((text) => (
               <li key={text}>{text}</li>
             ))}
           </ul>
-          <p className="mt-2 text-xs leading-relaxed text-arcana-muted">{chartCopy[language].balanceNote}</p>
+          <p className="mt-2 text-xs leading-relaxed text-text-muted">{chartCopy[language].balanceNote}</p>
         </div>
       </div>
     </section>

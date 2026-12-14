@@ -41,7 +41,7 @@ export default function BalanceTable({
   ) => (
     <tbody>
       <tr>
-        <th scope="rowgroup" colSpan={4} className="pt-3 text-left text-xs font-medium text-arcana-muted">
+        <th scope="rowgroup" colSpan={4} className="pt-3 text-left text-xs font-medium text-text-muted">
           <GlossaryLink term={term} inline>
             {heading}
           </GlossaryLink>
@@ -49,7 +49,7 @@ export default function BalanceTable({
       </tr>
       {keys.map((key) => (
         <tr key={key}>
-          <th scope="row" className="py-1 pr-3 text-left font-normal text-arcana-mist">
+          <th scope="row" className="py-1 pr-3 text-left font-normal text-text-secondary">
             {label(key)}
           </th>
           {columns.map(({ id, balance }) => {
@@ -57,12 +57,10 @@ export default function BalanceTable({
             return (
               <td key={id} className="py-1 pr-3 align-middle">
                 <span className="flex items-center gap-2">
-                  <span className="w-5 text-right tabular-nums text-arcana-parchment/90">
-                    {value.toLocaleString(locale)}
-                  </span>
-                  <span aria-hidden className="h-1.5 w-16 rounded-full bg-arcana-accent/10">
+                  <span className="w-5 text-right tabular-nums text-text/90">{value.toLocaleString(locale)}</span>
+                  <span aria-hidden className="h-1.5 w-16 rounded-full bg-accent/10">
                     <span
-                      className="block h-full rounded-full bg-arcana-accent/60"
+                      className="block h-full rounded-full bg-accent/60"
                       style={{ width: `${balance.total ? (value / balance.total) * 100 : 0}%` }}
                     />
                   </span>
@@ -98,13 +96,13 @@ export default function BalanceTable({
   return (
     <div className="space-y-3">
       <div className="overflow-x-auto">
-        <table className="font-sans text-sm">
+        <table className="font-text text-sm">
           <caption className="sr-only">{t.title}</caption>
           <thead>
             <tr>
               <td />
               {columns.map(({ id, label }) => (
-                <th key={id} scope="col" className="pb-1 pr-3 text-left text-xs font-medium text-arcana-parchment">
+                <th key={id} scope="col" className="pb-1 pr-3 text-left text-xs font-medium text-text">
                   {label}
                 </th>
               ))}
@@ -126,12 +124,12 @@ export default function BalanceTable({
           )}
         </table>
       </div>
-      <ul className="space-y-1 font-sans text-sm text-arcana-parchment/90">
+      <ul className="space-y-1 font-text text-sm text-text/90">
         {lines.map((line, i) => (
           <li key={i}>{line}</li>
         ))}
       </ul>
-      <p className="font-sans text-xs leading-relaxed text-arcana-muted">{t.note}</p>
+      <p className="font-text text-xs leading-relaxed text-text-muted">{t.note}</p>
     </div>
   );
 }

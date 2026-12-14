@@ -54,12 +54,12 @@ export default function JournalView({ readingId }: { readingId?: string }) {
     <div className="flex-1">
       <SiteHeader active={null} />
       <main className="mx-auto max-w-2xl space-y-6 px-4 py-12">
-        <h1 ref={heading} tabIndex={-1} className="font-serif text-3xl text-arcana-parchment focus:outline-none">
+        <h1 ref={heading} tabIndex={-1} className="font-display text-3xl text-text focus:outline-none">
           {journal.title}
         </h1>
-        {!supabaseConfig && <p className="text-arcana-mist">{journal.unavailable}</p>}
+        {!supabaseConfig && <p className="text-text-secondary">{journal.unavailable}</p>}
         {supabaseConfig && !user && (
-          <p role="status" className="text-arcana-mist">
+          <p role="status" className="text-text-secondary">
             {journal.loading}
           </p>
         )}
@@ -106,7 +106,7 @@ function ReadingList({ owner, heading }: { owner: string; heading: Heading }) {
 
   return (
     <>
-      <p className="text-arcana-mist">{copy.intro}</p>
+      <p className="text-text-secondary">{copy.intro}</p>
       <p role="status" className="sr-only">
         {announced ? copy.deleted : ""}
       </p>
@@ -214,7 +214,7 @@ function ReadingPage({
 
   if (!list)
     return (
-      <p role="status" className="text-arcana-mist">
+      <p role="status" className="text-text-secondary">
         {copy.loading}
       </p>
     );
@@ -263,7 +263,7 @@ function ReadingPage({
 
   return (
     <>
-      {rows.length === 0 && <p className="text-arcana-mist">{page === 0 ? copy.empty : copy.noMore}</p>}
+      {rows.length === 0 && <p className="text-text-secondary">{page === 0 ? copy.empty : copy.noMore}</p>}
       <ul className="space-y-3">
         {rows.slice(0, PAGE_SIZE).map((row) => {
           const label = readingLabel(row, language, locale);
@@ -273,11 +273,13 @@ function ReadingPage({
                 <div className="flex items-center">
                   <Link
                     href={`/journal/${row.id}`}
-                    className="block min-w-0 flex-1 break-words rounded-xl p-4 text-arcana-parchment hover:text-arcana-accent focus-ring"
+                    className="block min-w-0 flex-1 break-words rounded-xl p-4 text-text hover:text-accent focus-ring"
                   >
                     <span>{entryKindLabel(row, language)} · </span>
                     <time dateTime={row.calculated_for}>{entryDate(row, locale)}</time>
-                    {row.profile && <span className="text-arcana-mist"> · {personLabel(row.profile, language)}</span>}
+                    {row.profile && (
+                      <span className="text-text-secondary"> · {personLabel(row.profile, language)}</span>
+                    )}
                   </Link>
                   <button
                     type="button"
@@ -291,7 +293,7 @@ function ReadingPage({
                       setFailedId(undefined);
                       setConfirming(row);
                     }}
-                    className="mr-2 flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-md text-arcana-mist transition-colors hover:text-arcana-danger focus-ring"
+                    className="mr-2 flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-md text-text-secondary transition-colors hover:text-danger focus-ring"
                   >
                     <svg
                       aria-hidden
@@ -309,7 +311,7 @@ function ReadingPage({
                   </button>
                 </div>
                 {failedId === row.id && (
-                  <p role="alert" className="px-4 pb-4 text-sm text-arcana-danger">
+                  <p role="alert" className="px-4 pb-4 text-sm text-danger">
                     {copy.deleteFailed}
                   </p>
                 )}
@@ -402,12 +404,12 @@ function SavedReading({ owner, id, heading }: { owner: string; id: string; headi
     <>
       <Link
         href="/journal"
-        className="inline-flex min-h-11 items-center rounded-sm text-arcana-accent underline-offset-4 hover:underline focus-ring"
+        className="inline-flex min-h-11 items-center rounded-sm text-accent underline-offset-4 hover:underline focus-ring"
       >
         ← {journal.back}
       </Link>
       {!snapshot && (
-        <p role="status" className="text-arcana-mist">
+        <p role="status" className="text-text-secondary">
           {journal.loading}
         </p>
       )}
@@ -426,7 +428,7 @@ function SavedReading({ owner, id, heading }: { owner: string; id: string; headi
         // a synastry doesn't keep whether its first person was the reader.
         <ForSelfContext.Provider value={snapshot.kind === "synastry" ? false : (snapshot.person?.is_self ?? false)}>
           <div>
-            <h2 className="mb-6 font-serif text-2xl text-arcana-parchment">
+            <h2 className="mb-6 font-display text-2xl text-text">
               {snapshot.kind === "synastry"
                 ? journal.synastry.label(...snapshot.reading.names)
                 : snapshot.kind === "solar-return"
@@ -436,7 +438,7 @@ function SavedReading({ owner, id, heading }: { owner: string; id: string; headi
                     )}
             </h2>
             {snapshot.person && (
-              <p className="-mt-4 mb-6 break-words text-arcana-mist">{personLabel(snapshot.person, language)}</p>
+              <p className="-mt-4 mb-6 break-words text-text-secondary">{personLabel(snapshot.person, language)}</p>
             )}
             {snapshot.kind === "synastry" ? (
               <SavedSynastry snapshot={snapshot.reading} calculatedFor={snapshot.calculatedFor} />
@@ -457,7 +459,7 @@ function SavedReading({ owner, id, heading }: { owner: string; id: string; headi
                 {journal.delete}
               </Button>
               {deletion === "failed" && (
-                <p role="alert" className="text-arcana-danger">
+                <p role="alert" className="text-danger">
                   {journal.deleteFailed}
                 </p>
               )}
@@ -521,7 +523,7 @@ function SavedSolarReturn({ snapshot }: { snapshot: SolarReturnSnapshot }) {
   const [settings, setSettings] = useState(DEFAULT_SETTINGS);
   return (
     <>
-      <p className="-mt-2 mb-6 font-sans text-sm text-arcana-mist">
+      <p className="-mt-2 mb-6 font-text text-sm text-text-secondary">
         {t.place}: {snapshot.placeName ?? t.birthplace}
       </p>
       <SolarReturnChart solarReturn={snapshot} settings={settings} onSettingsChange={setSettings} />
@@ -535,7 +537,7 @@ function SavedSynastry({ snapshot, calculatedFor }: { snapshot: SynastrySnapshot
   const [settings, setSettings] = useState(DEFAULT_SETTINGS);
   return (
     <>
-      <p className="-mt-2 mb-6 font-sans text-sm text-arcana-mist">
+      <p className="-mt-2 mb-6 font-text text-sm text-text-secondary">
         <time dateTime={calculatedFor}>
           {new Date(calculatedFor).toLocaleDateString(locale, { dateStyle: "long" })}
         </time>

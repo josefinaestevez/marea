@@ -64,7 +64,7 @@ export default function SignInDialog({
     >
       <div className="space-y-6">
         {user === undefined && (
-          <p role="status" className="text-center text-sm text-arcana-mist">
+          <p role="status" className="text-center text-sm text-text-secondary">
             {copy.loading}
           </p>
         )}
@@ -74,7 +74,7 @@ export default function SignInDialog({
         {user && !showForm && (
           <div className="space-y-3 text-center text-sm">
             <p>{copy.signedIn}</p>
-            {user.email && <p className="break-all text-sm text-arcana-mist">{user.email}</p>}
+            {user.email && <p className="break-all text-sm text-text-secondary">{user.email}</p>}
             <Button variant="ghost" className="min-h-11 w-full cursor-pointer" isLoading={pending} onClick={signOut}>
               {copy.signOut}
             </Button>
@@ -82,12 +82,12 @@ export default function SignInDialog({
         )}
         {/* The form shows a failed callback itself; signed in, it shows here. */}
         {callbackFailed && user && !showForm && (
-          <p role="alert" className="text-sm text-arcana-danger">
+          <p role="alert" className="text-sm text-danger">
             {copy.callbackFailed}
           </p>
         )}
         {signOutFailed && (
-          <p role="alert" className="text-sm text-arcana-danger">
+          <p role="alert" className="text-sm text-danger">
             {copy.signOutFailed}
           </p>
         )}

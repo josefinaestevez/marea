@@ -12,11 +12,11 @@ export default function Meaning({
   context: string;
 }) {
   if (!text) return null;
-  const body = <p className="mt-1 text-xs leading-relaxed text-arcana-mist">{text}</p>;
+  const body = <p className="mt-1 text-xs leading-relaxed text-text-secondary">{text}</p>;
   if (!toggle) return <div className="basis-full">{body}</div>;
   return (
     <details className="group basis-full">
-      <summary className="inline-flex min-h-11 cursor-pointer list-none items-center rounded-sm text-xs text-arcana-accent focus-ring [&::-webkit-details-marker]:hidden">
+      <summary className="inline-flex min-h-11 cursor-pointer list-none items-center rounded-sm text-xs text-accent focus-ring [&::-webkit-details-marker]:hidden">
         <span
           aria-hidden
           className="mr-1 inline-block transition-transform group-open:rotate-90 motion-reduce:transition-none"

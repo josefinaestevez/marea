@@ -24,7 +24,7 @@ import type { Translations } from "@/lib/translations";
 import { ForSelfContext, usePersonLanguage } from "@/components/ForSelf";
 import type { BirthData, ChartResponse, ChartSettings, ChartView, NatalChart } from "@/types";
 
-const sectionTitle = "mb-3 font-sans text-xs font-medium uppercase tracking-widest text-arcana-muted";
+const sectionTitle = "mb-3 font-text text-xs font-medium uppercase tracking-widest text-text-muted";
 const panel = cardVariants({ variant: "muted", className: "px-5 py-4 sm:px-5 sm:py-4" });
 
 /** The birth chart for the submitted birth data. Fetched once, when the tab is first opened. */
@@ -88,7 +88,7 @@ export default function NatalChartView({
   if (state === "error") {
     return (
       <div className="text-center" role="alert">
-        <p className="mb-6 font-sans text-sm text-arcana-mist">{t.error}</p>
+        <p className="mb-6 font-text text-sm text-text-secondary">{t.error}</p>
         <Button variant="ghost" shape="pill" onClick={retry}>
           {t.retry}
         </Button>
@@ -100,14 +100,14 @@ export default function NatalChartView({
   const chart = view;
   return (
     <div className="space-y-10">
-      <p className="font-sans text-sm leading-relaxed text-arcana-mist">{t.intro}</p>
+      <p className="font-text text-sm leading-relaxed text-text-secondary">{t.intro}</p>
 
       <AtAGlance chart={chart} />
 
       <div>
         <figure>
           <ChartWheel chart={chart} label={chart.houses ? t.wheelLabel : t.wheelLabelNoHouses} />
-          <figcaption className="mt-3 text-center font-sans text-xs text-arcana-muted">
+          <figcaption className="mt-3 text-center font-text text-xs text-text-muted">
             {chart.angles ? t.wheelLegend : t.wheelLegendNoHouses}
           </figcaption>
         </figure>
@@ -159,17 +159,17 @@ export function ChartSettingsPanel({
     t: { chart: t },
   } = usePersonLanguage();
   const option =
-    "flex min-h-11 cursor-pointer items-start gap-2 rounded-lg px-2 py-2.5 hover:bg-arcana-accent/5 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-arcana-accent";
+    "flex min-h-11 cursor-pointer items-start gap-2 rounded-lg px-2 py-2.5 hover:bg-accent/5 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent";
   return (
     <Disclosure variant="card" summary={t.settings.title}>
-      <p className="text-xs leading-relaxed text-arcana-muted">{t.settings.hint}</p>
+      <p className="text-xs leading-relaxed text-text-muted">{t.settings.hint}</p>
       <div className="mt-4 grid gap-5 sm:grid-cols-2">
         <fieldset disabled={!hasHouses} aria-describedby={hasHouses ? undefined : `${idPrefix}-house-system-hint`}>
-          <legend className="mb-2 text-xs font-medium uppercase tracking-widest text-arcana-muted">
+          <legend className="mb-2 text-xs font-medium uppercase tracking-widest text-text-muted">
             {t.settings.houseSystem}
           </legend>
           {!hasHouses && (
-            <p id={`${idPrefix}-house-system-hint`} className="mb-2 text-xs text-arcana-mist">
+            <p id={`${idPrefix}-house-system-hint`} className="mb-2 text-xs text-text-secondary">
               {t.settings.needsBirthTime}
             </p>
           )}
@@ -182,12 +182,12 @@ export function ChartSettingsPanel({
                 value={id}
                 checked={settings.houseSystem === id}
                 onChange={() => onChange({ ...settings, houseSystem: id })}
-                className="mt-1 accent-arcana-accent"
+                className="mt-1 accent-accent"
               />
-              <span className="text-arcana-parchment/90">
+              <span className="text-text/90">
                 {t.houseSystems[id].label}
                 {id === DEFAULT_SETTINGS.houseSystem && (
-                  <span className="text-xs text-arcana-muted"> {t.settings.defaultOption}</span>
+                  <span className="text-xs text-text-muted"> {t.settings.defaultOption}</span>
                 )}
               </span>
             </label>
@@ -195,7 +195,7 @@ export function ChartSettingsPanel({
         </fieldset>
         {nodes && (
           <fieldset>
-            <legend className="mb-2 text-xs font-medium uppercase tracking-widest text-arcana-muted">
+            <legend className="mb-2 text-xs font-medium uppercase tracking-widest text-text-muted">
               {t.settings.node}
             </legend>
             {NODE_TYPES.map((id) => (
@@ -206,11 +206,11 @@ export function ChartSettingsPanel({
                   value={id}
                   checked={settings.nodeType === id}
                   onChange={() => onChange({ ...settings, nodeType: id })}
-                  className="mt-1 accent-arcana-accent"
+                  className="mt-1 accent-accent"
                 />
-                <span className="text-arcana-parchment/90">
+                <span className="text-text/90">
                   {t.nodeTypes[id].label}
-                  <span className="block text-xs text-arcana-muted">{t.nodeTypes[id].description}</span>
+                  <span className="block text-xs text-text-muted">{t.nodeTypes[id].description}</span>
                 </span>
               </label>
             ))}
@@ -269,31 +269,31 @@ export function Planets({
       <ul
         className={cardVariants({
           variant: "muted",
-          className: "divide-y divide-arcana-accent/10 px-5 py-1 sm:px-5 sm:py-1",
+          className: "divide-y divide-accent/10 px-5 py-1 sm:px-5 sm:py-1",
         })}
       >
         {chart.planets.map((planet) => {
           const position = toZodiacDegree(planet.longitude);
           return (
             <li key={planet.planet} className="py-3">
-              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 font-sans text-sm">
-                <span className="w-24 shrink-0 font-medium text-arcana-parchment">
-                  <span className="mr-1.5 text-arcana-accent" aria-hidden>
+              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 font-text text-sm">
+                <span className="w-24 shrink-0 font-medium text-text">
+                  <span className="mr-1.5 text-accent" aria-hidden>
                     {PLANET_SYMBOLS[planet.planet]}
                   </span>
                   {names(planet.planet)}
                 </span>
-                <span className="text-arcana-parchment/80">
-                  <span className="mr-1 text-arcana-muted" aria-hidden>
+                <span className="text-text/80">
+                  <span className="mr-1 text-text-muted" aria-hidden>
                     {SIGN_SYMBOLS[position.sign]}
                   </span>
                   {names(position.sign)} {formatDegree(position)}
                 </span>
                 {planet.house && (
-                  <span className="text-arcana-mist">· {copy.houseLabel(ordinal(planet.house, language))}</span>
+                  <span className="text-text-secondary">· {copy.houseLabel(ordinal(planet.house, language))}</span>
                 )}
                 {planet.retrograde && (
-                  <span className="rounded-full border border-arcana-mist/20 px-2 text-xs text-arcana-mist">
+                  <span className="rounded-full border border-text-secondary/20 px-2 text-xs text-text-secondary">
                     <span aria-hidden>℞ </span>
                     {t.retrograde}
                   </span>
@@ -306,7 +306,7 @@ export function Planets({
                       key={dignity.kind}
                       term="dignity"
                       inline
-                      className="rounded-full border border-arcana-accent/30 px-2 text-xs text-arcana-accent"
+                      className="rounded-full border border-accent/30 px-2 text-xs text-accent"
                     >
                       <span className="sr-only">{placementCopy[language].dignityLabel}: </span>
                       {dignityLabel(dignity, language)}
@@ -314,7 +314,7 @@ export function Planets({
                   ))}
                 {approximate(chart, planet.planet) && <ApproximateMark badge />}
               </div>
-              <p className="mt-1 font-sans text-xs leading-relaxed text-arcana-muted">
+              <p className="mt-1 font-text text-xs leading-relaxed text-text-muted">
                 {placements ? (
                   placementLine(
                     {
@@ -347,24 +347,24 @@ export function Planets({
           const position = toZodiacDegree(longitude);
           return (
             <li key={node} className="py-3">
-              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 font-sans text-sm">
-                <span className="w-24 shrink-0 font-medium text-arcana-parchment">
-                  <span className="mr-1.5 text-arcana-accent" aria-hidden>
+              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 font-text text-sm">
+                <span className="w-24 shrink-0 font-medium text-text">
+                  <span className="mr-1.5 text-accent" aria-hidden>
                     {NODE_SYMBOLS[node]}
                   </span>
                   {names(node)}
                 </span>
-                <span className="text-arcana-parchment/80">
-                  <span className="mr-1 text-arcana-muted" aria-hidden>
+                <span className="text-text/80">
+                  <span className="mr-1 text-text-muted" aria-hidden>
                     {SIGN_SYMBOLS[position.sign]}
                   </span>
                   {names(position.sign)} {formatDegree(position)}
                 </span>
-                {house && <span className="text-arcana-mist">· {copy.houseLabel(ordinal(house, language))}</span>}
-                <span className="text-xs text-arcana-muted">({t.nodeTypes[chart.nodeType].label.toLowerCase()})</span>
+                {house && <span className="text-text-secondary">· {copy.houseLabel(ordinal(house, language))}</span>}
+                <span className="text-xs text-text-muted">({t.nodeTypes[chart.nodeType].label.toLowerCase()})</span>
               </div>
               {node === "North Node" && (
-                <p className="mt-1 font-sans text-xs leading-relaxed text-arcana-muted">
+                <p className="mt-1 font-text text-xs leading-relaxed text-text-muted">
                   {define("lunar nodes", language)}
                 </p>
               )}
@@ -399,19 +399,19 @@ export function AnglesAndHouses({ chart, idPrefix = "chart" }: { chart: ChartVie
           {t.angles}
         </h2>
         <div className={panel}>
-          <dl className="space-y-3 font-sans text-sm">
+          <dl className="space-y-3 font-text text-sm">
             {[
               { label: t.ascendant, value: asc, term: "ascendant" as const },
               { label: t.midheaven, value: mc, term: "midheaven" as const },
             ].map(({ label, value, term }) => (
               <div key={term}>
-                <dt className="text-arcana-mist">{label}</dt>
-                <dd className="text-arcana-parchment/90">
-                  <span className="mr-1 text-arcana-muted" aria-hidden>
+                <dt className="text-text-secondary">{label}</dt>
+                <dd className="text-text/90">
+                  <span className="mr-1 text-text-muted" aria-hidden>
                     {SIGN_SYMBOLS[value.sign]}
                   </span>
                   {names(value.sign)} {formatDegree(value)}
-                  <span className="mt-0.5 block text-xs text-arcana-muted">{define(term, language)}</span>
+                  <span className="mt-0.5 block text-xs text-text-muted">{define(term, language)}</span>
                 </dd>
               </div>
             ))}
@@ -425,8 +425,8 @@ export function AnglesAndHouses({ chart, idPrefix = "chart" }: { chart: ChartVie
           {t.houses}
         </h2>
         <div className={panel}>
-          <table className="w-full font-sans text-sm">
-            <caption className="mb-3 text-left text-xs leading-relaxed text-arcana-muted">
+          <table className="w-full font-text text-sm">
+            <caption className="mb-3 text-left text-xs leading-relaxed text-text-muted">
               {houseSystemNote(chart, t)}
             </caption>
             <thead className="sr-only">
@@ -440,18 +440,18 @@ export function AnglesAndHouses({ chart, idPrefix = "chart" }: { chart: ChartVie
                 <th scope="col">{copy.areaOfLife}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-arcana-accent/10">
+            <tbody className="divide-y divide-accent/10">
               {houses.cusps.map((cusp, i) => {
                 const start = toZodiacDegree(cusp);
                 return (
                   <tr key={i}>
-                    <th scope="row" className="w-12 py-2 pr-3 text-left font-medium text-arcana-parchment/80">
+                    <th scope="row" className="w-12 py-2 pr-3 text-left font-medium text-text/80">
                       {ordinal(i + 1, language)}
                     </th>
-                    <td className="whitespace-nowrap py-2 pr-3 text-arcana-parchment/80">
+                    <td className="whitespace-nowrap py-2 pr-3 text-text/80">
                       {names(start.sign)} {formatDegree(start)}
                     </td>
-                    <td className="py-2 text-xs text-arcana-muted">{houseTheme(i + 1, language)}</td>
+                    <td className="py-2 text-xs text-text-muted">{houseTheme(i + 1, language)}</td>
                   </tr>
                 );
               })}
@@ -486,17 +486,17 @@ export function Aspects({
       </h2>
       <div className={panel}>
         {chart.aspects.length === 0 && chart.nodes.contacts.length === 0 ? (
-          <p className="font-sans text-sm text-arcana-mist">{t.noAspects}</p>
+          <p className="font-text text-sm text-text-secondary">{t.noAspects}</p>
         ) : (
           <>
             <KeyAspects chart={chart} idPrefix={idPrefix} context={context} />
-            <ul className="divide-y divide-arcana-accent/10">
+            <ul className="divide-y divide-accent/10">
               {chart.aspects.map((aspect) => (
                 <AspectRow key={aspect.id} chart={chart} aspect={aspect} context={context} toggle />
               ))}
               {chart.nodes.contacts.map(({ id, planet, node, orb }) => (
-                <li key={id} className="flex flex-wrap items-baseline justify-between gap-x-3 py-2 font-sans text-sm">
-                  <span className="text-arcana-parchment/90">
+                <li key={id} className="flex flex-wrap items-baseline justify-between gap-x-3 py-2 font-text text-sm">
+                  <span className="text-text/90">
                     {names(planet)}{" "}
                     <span className={ASPECT_COLORS.conjunction}>
                       <span aria-hidden>{ASPECT_SYMBOLS.conjunction} </span>
@@ -510,7 +510,7 @@ export function Aspects({
                       </>
                     )}
                   </span>
-                  <span className="text-xs text-arcana-muted">
+                  <span className="text-xs text-text-muted">
                     {orb.toLocaleString(locale)}° {terms.orb}
                   </span>
                 </li>
@@ -518,7 +518,7 @@ export function Aspects({
             </ul>
           </>
         )}
-        <p className="mt-3 font-sans text-xs text-arcana-muted">
+        <p className="mt-3 font-text text-xs text-text-muted">
           {t.orbsNote} {t.nodesNote.replace("{node}", t.nodeTypes[chart.nodeType].label.toLowerCase())}
         </p>
         <ChartExplain chart={chart} className="mt-2" context={t.aspects} target={{ kind: "aspects" }} />
@@ -548,15 +548,15 @@ export function Terms() {
   const { language, names, t } = usePersonLanguage();
   return (
     <Disclosure variant="card" summary={t.terms.toggle}>
-      <dl className="space-y-2 border-l border-arcana-accent/15 pl-3 text-xs">
+      <dl className="space-y-2 border-l border-accent/15 pl-3 text-xs">
         {TERMS.map((term) => (
           <div key={term}>
-            <dt className="font-medium capitalize text-arcana-parchment/80">
+            <dt className="font-medium capitalize text-text/80">
               <GlossaryLink term={term} inline>
                 {term === "natal" || term === "orb" ? t.terms[term] : names(term)}
               </GlossaryLink>
             </dt>
-            <dd className="leading-relaxed text-arcana-mist">{define(term, language)}</dd>
+            <dd className="leading-relaxed text-text-secondary">{define(term, language)}</dd>
           </div>
         ))}
       </dl>

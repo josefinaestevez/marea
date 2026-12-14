@@ -31,10 +31,10 @@ export default function MyDataView({ accountDeletionEnabled }: { accountDeletion
     <div className="flex-1">
       <SiteHeader active={null} />
       <main className="mx-auto max-w-2xl space-y-8 px-4 py-12">
-        <h1 className="font-serif text-3xl text-arcana-parchment">{data.title}</h1>
-        {!supabaseConfig && <p className="text-arcana-mist">{journal.unavailable}</p>}
+        <h1 className="font-display text-3xl text-text">{data.title}</h1>
+        {!supabaseConfig && <p className="text-text-secondary">{journal.unavailable}</p>}
         {supabaseConfig && !user && (
-          <p role="status" className="text-arcana-mist">
+          <p role="status" className="text-text-secondary">
             {data.loading}
           </p>
         )}
@@ -99,7 +99,7 @@ function AccountData({ owner, accountDeletionEnabled }: { owner: string; account
 
   return (
     <>
-      <section className="space-y-3 text-arcana-mist">
+      <section className="space-y-3 text-text-secondary">
         <p>{copy.intro}</p>
         <ul className="list-disc space-y-1 pl-5 text-sm">
           {copy.stored.map((line) => (
@@ -112,17 +112,17 @@ function AccountData({ owner, accountDeletionEnabled }: { owner: string; account
         <h2
           ref={peopleHeading}
           tabIndex={-1}
-          className="font-sans text-xs font-medium uppercase tracking-widest text-arcana-muted focus:outline-none"
+          className="font-text text-xs font-medium uppercase tracking-widest text-text-muted focus:outline-none"
         >
           {copy.people}
         </h2>
         {profiles === "loading" && (
-          <p role="status" className="text-arcana-mist">
+          <p role="status" className="text-text-secondary">
             {copy.loading}
           </p>
         )}
         {message === "editGone" && (
-          <p role="alert" className="text-sm text-arcana-danger">
+          <p role="alert" className="text-sm text-danger">
             {copy.editGone}
           </p>
         )}
@@ -135,7 +135,7 @@ function AccountData({ owner, accountDeletionEnabled }: { owner: string; account
             }}
           />
         )}
-        {Array.isArray(profiles) && profiles.length === 0 && <p className="text-arcana-mist">{copy.noPeople}</p>}
+        {Array.isArray(profiles) && profiles.length === 0 && <p className="text-text-secondary">{copy.noPeople}</p>}
         {Array.isArray(profiles) && profiles.length > 0 && (
           <ul className="space-y-3">
             {profiles.map((profile) => {
@@ -145,18 +145,18 @@ function AccountData({ owner, accountDeletionEnabled }: { owner: string; account
                 <li key={profile.id}>
                   <Card className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:p-4">
                     <div className="min-w-0 flex-1 wrap-anywhere">
-                      <p className="text-arcana-parchment">{name}</p>
+                      <p className="text-text">{name}</p>
                       {message === `failed:${profile.id}` && (
-                        <p role="alert" className="text-xs text-arcana-danger">
+                        <p role="alert" className="text-xs text-danger">
                           {copy.deleteFailed}
                         </p>
                       )}
-                      <p className="text-xs text-arcana-mist">
+                      <p className="text-xs text-text-secondary">
                         {copy.born}: {born}
                         {profile.birth_time && ` · ${profile.birth_time.slice(0, 5)}`} · {profile.birth_place}
                       </p>
                       {message === `saved:${profile.id}` && (
-                        <p role="status" className="text-xs text-arcana-accent">
+                        <p role="status" className="text-xs text-accent">
                           {profile.is_self ? copy.mineSavedNow : copy.editSaved(savedName)}
                         </p>
                       )}
@@ -216,30 +216,30 @@ function AccountData({ owner, accountDeletionEnabled }: { owner: string; account
         )}
       </section>
 
-      <section className="space-y-2 border-t border-arcana-accent/15 pt-6">
+      <section className="space-y-2 border-t border-accent/15 pt-6">
         <Button variant="ghost" isLoading={busy === "all"} onClick={() => ask("all")}>
           {copy.deleteAll}
         </Button>
-        <p className="text-xs text-arcana-mist">{copy.deleteAllHelp}</p>
+        <p className="text-xs text-text-secondary">{copy.deleteAllHelp}</p>
         {message === "deletedAll" && (
-          <p role="status" className="text-sm text-arcana-mist">
+          <p role="status" className="text-sm text-text-secondary">
             {copy.deletedAll}
           </p>
         )}
         {message === "failed:all" && (
-          <p role="alert" className="text-sm text-arcana-danger">
+          <p role="alert" className="text-sm text-danger">
             {copy.deleteFailed}
           </p>
         )}
       </section>
       {accountDeletionEnabled && (
-        <section className="space-y-2 border-t border-arcana-accent/15 pt-6">
+        <section className="space-y-2 border-t border-accent/15 pt-6">
           <Button variant="ghost" isLoading={busy === "account"} onClick={() => ask("account")}>
             {copy.deleteAccount}
           </Button>
-          <p className="text-xs text-arcana-mist">{copy.deleteAccountHelp}</p>
+          <p className="text-xs text-text-secondary">{copy.deleteAccountHelp}</p>
           {message === "failed:account" && (
-            <p role="alert" className="text-sm text-arcana-danger">
+            <p role="alert" className="text-sm text-danger">
               {copy.deleteAccountFailed}
             </p>
           )}

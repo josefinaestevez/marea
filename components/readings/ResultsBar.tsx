@@ -37,12 +37,12 @@ export default function ResultsBar({
   const { language, locale } = useLanguage();
   const [noteTarget, setNoteTarget] = useState<HTMLElement | null>(null);
   return (
-    <div className="border-b border-arcana-accent/10 bg-arcana-ink/60">
-      <div className="mx-auto flex max-w-2xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 font-sans text-sm text-arcana-muted">
+    <div className="border-b border-accent/10 bg-surface/60">
+      <div className="mx-auto flex max-w-2xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 font-text text-sm text-text-muted">
         {people.length > 0 ? (
           <PersonSwitcher people={people} value={personId} unsavedLabel={name} onChange={onSwitch} />
         ) : (
-          name && <p className="max-w-1/2 wrap-anywhere text-arcana-parchment">{name}</p>
+          name && <p className="max-w-1/2 wrap-anywhere text-text">{name}</p>
         )}
         <p className="order-last min-w-0 basis-full wrap-anywhere">
           <time dateTime={birthData.birthDate} className="whitespace-nowrap">
@@ -56,7 +56,7 @@ export default function ResultsBar({
           <button
             type="button"
             onClick={onChangeDetails}
-            className="inline-flex min-h-11 cursor-pointer items-center rounded-sm text-arcana-accent underline-offset-4 hover:underline focus-ring"
+            className="inline-flex min-h-11 cursor-pointer items-center rounded-sm text-accent underline-offset-4 hover:underline focus-ring"
           >
             {profilesCopy[language].changeDetails}
           </button>

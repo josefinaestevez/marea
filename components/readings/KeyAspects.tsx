@@ -13,7 +13,7 @@ import { aspectPatterns, keyAspects, patternApproximate, patternPlanets } from "
 import { ASPECT_COLORS, ASPECT_SYMBOLS } from "@/lib/symbols";
 import type { ChartView, NatalAspect } from "@/types";
 
-const subTitle = "mb-1 font-sans text-sm font-medium text-arcana-parchment";
+const subTitle = "mb-1 font-text text-sm font-medium text-text";
 
 /**
  * One aspect within a chart: the two planets, the aspect and its orb, and what it can mean (#209), shown
@@ -38,8 +38,8 @@ export function AspectRow({
   } = usePersonLanguage();
   const forSelf = useContext(ForSelfContext);
   return (
-    <li className="flex flex-wrap items-baseline justify-between gap-x-3 py-2 font-sans text-sm">
-      <span className="text-arcana-parchment/90">
+    <li className="flex flex-wrap items-baseline justify-between gap-x-3 py-2 font-text text-sm">
+      <span className="text-text/90">
         {names(planetA)}{" "}
         <span className={ASPECT_COLORS[aspect.type]}>
           <span aria-hidden>{ASPECT_SYMBOLS[aspect.type]} </span>
@@ -53,7 +53,7 @@ export function AspectRow({
           </>
         )}
       </span>
-      <span className="text-xs text-arcana-muted">
+      <span className="text-xs text-text-muted">
         {aspect.orb.toLocaleString(locale)}° {terms.orb}
       </span>
       <Meaning
@@ -91,12 +91,12 @@ export default function KeyAspects({
           <h3 id={`${idPrefix}-key-aspects`} className={subTitle}>
             {copy.keyTitle}
           </h3>
-          <ul className="divide-y divide-arcana-accent/10">
+          <ul className="divide-y divide-accent/10">
             {key.map((aspect) => (
               <AspectRow key={aspect.id} chart={chart} aspect={aspect} context={context} />
             ))}
           </ul>
-          <p className="mt-2 font-sans text-xs leading-relaxed text-arcana-muted">{copy.keyNote}</p>
+          <p className="mt-2 font-text text-xs leading-relaxed text-text-muted">{copy.keyNote}</p>
         </div>
       )}
       {patterns.length > 0 && (
@@ -104,10 +104,10 @@ export default function KeyAspects({
           <h3 id={`${idPrefix}-aspect-patterns`} className={subTitle}>
             {copy.patternsTitle}
           </h3>
-          <ul className="divide-y divide-arcana-accent/10">
+          <ul className="divide-y divide-accent/10">
             {patterns.map((pattern) => (
-              <li key={`${pattern.type}-${patternPlanets(pattern).join("-")}`} className="py-2 font-sans text-sm">
-                <GlossaryLink term={pattern.type} inline className="text-arcana-parchment/90">
+              <li key={`${pattern.type}-${patternPlanets(pattern).join("-")}`} className="py-2 font-text text-sm">
+                <GlossaryLink term={pattern.type} inline className="text-text/90">
                   {copy.name(pattern)}
                 </GlossaryLink>
                 {patternApproximate(pattern, chart) && (
@@ -116,8 +116,8 @@ export default function KeyAspects({
                     <ApproximateMark />
                   </>
                 )}
-                <p className="mt-1 text-xs leading-relaxed text-arcana-mist">{copy.line(pattern)}</p>
-                <p className="mt-1 text-xs leading-relaxed text-arcana-muted">{copy.definition(pattern)}</p>
+                <p className="mt-1 text-xs leading-relaxed text-text-secondary">{copy.line(pattern)}</p>
+                <p className="mt-1 text-xs leading-relaxed text-text-muted">{copy.definition(pattern)}</p>
               </li>
             ))}
           </ul>

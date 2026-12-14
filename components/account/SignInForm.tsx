@@ -204,7 +204,7 @@ export default function SignInForm({
         <>
           <button
             type="button"
-            className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-3 rounded-xl border border-arcana-accent/20 px-3 text-sm text-arcana-parchment hover:border-arcana-accent/60 focus-ring disabled:cursor-default disabled:opacity-50"
+            className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-3 rounded-xl border border-accent/20 px-3 text-sm text-text hover:border-accent/60 focus-ring disabled:cursor-default disabled:opacity-50"
             disabled={pending}
             onClick={() => signInWith("google")}
           >
@@ -224,17 +224,17 @@ export default function SignInForm({
               {copy.apple}
             </button>
           )}
-          <p className="flex items-center gap-3 text-xs text-arcana-mist before:flex-1 before:border-t before:border-arcana-accent/20 after:flex-1 after:border-t after:border-arcana-accent/20">
+          <p className="flex items-center gap-3 text-xs text-text-secondary before:flex-1 before:border-t before:border-accent/20 after:flex-1 after:border-t after:border-accent/20">
             {copy.orEmail}
           </p>
-          <div className="grid grid-cols-2 rounded-xl border border-arcana-accent/20">
+          <div className="grid grid-cols-2 rounded-xl border border-accent/20">
             {(["signUp", "signIn"] as const).map((option) => (
               <button
                 key={option}
                 type="button"
                 aria-pressed={mode === option}
                 disabled={pending}
-                className="min-h-11 cursor-pointer px-2 py-2 text-xs font-medium uppercase tracking-wide text-arcana-mist first:rounded-l-[11px] last:rounded-r-[11px] hover:text-arcana-parchment focus-ring focus-visible:z-10 disabled:cursor-default aria-pressed:bg-arcana-accent/15 aria-pressed:text-arcana-accent"
+                className="min-h-11 cursor-pointer px-2 py-2 text-xs font-medium uppercase tracking-wide text-text-secondary first:rounded-l-[11px] last:rounded-r-[11px] hover:text-text focus-ring focus-visible:z-10 disabled:cursor-default aria-pressed:bg-accent/15 aria-pressed:text-accent"
                 onClick={() => {
                   if (mode === option) return;
                   setMode(option);
@@ -261,7 +261,7 @@ export default function SignInForm({
         className="space-y-3"
       >
         {/* The labels are hidden (the placeholders repeat them), and so is their required mark. */}
-        <p className="text-xs text-arcana-muted">{copy.allRequired}</p>
+        <p className="text-xs text-text-muted">{copy.allRequired}</p>
         <TextField
           ref={emailRef}
           label={copy.email}
@@ -293,7 +293,7 @@ export default function SignInForm({
           <button
             type="button"
             disabled={pending}
-            className="mx-auto block min-h-11 cursor-pointer rounded-sm px-2 text-sm text-arcana-accent underline underline-offset-4 focus-ring disabled:cursor-default"
+            className="mx-auto block min-h-11 cursor-pointer rounded-sm px-2 text-sm text-accent underline underline-offset-4 focus-ring disabled:cursor-default"
             onClick={() => {
               setEmail(emailRef.current?.value ?? "");
               focusEmail.current = true;
@@ -309,7 +309,7 @@ export default function SignInForm({
       {message && (
         <p
           role={messageIsStatus ? "status" : "alert"}
-          className={messageIsStatus ? "text-sm text-arcana-accent" : "text-sm text-arcana-danger"}
+          className={messageIsStatus ? "text-sm text-accent" : "text-sm text-danger"}
         >
           {copy[message]}
           {message === "checkEmail" && mode === "signUp" && <> {copy.alreadyHaveAccount}</>}
@@ -319,7 +319,7 @@ export default function SignInForm({
         <button
           type="button"
           disabled={pending}
-          className="mx-auto block min-h-11 cursor-pointer rounded-sm px-2 text-sm text-arcana-accent underline underline-offset-4 focus-ring disabled:cursor-default"
+          className="mx-auto block min-h-11 cursor-pointer rounded-sm px-2 text-sm text-accent underline underline-offset-4 focus-ring disabled:cursor-default"
           onClick={resendConfirmation}
         >
           {copy.resendConfirmation}
@@ -329,7 +329,7 @@ export default function SignInForm({
         (message === "checkEmail" || message === "confirmationResent" || message === "resendFailed") && (
           <button
             type="button"
-            className="mx-auto block min-h-11 cursor-pointer rounded-sm px-2 text-sm text-arcana-accent underline underline-offset-4 focus-ring"
+            className="mx-auto block min-h-11 cursor-pointer rounded-sm px-2 text-sm text-accent underline underline-offset-4 focus-ring"
             onClick={() => {
               // Prefer what's in the field now, in case the address was corrected after signing up.
               setEmail(emailRef.current?.value.trim() || signedUpEmail.current);

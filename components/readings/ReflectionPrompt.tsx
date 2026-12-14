@@ -17,11 +17,11 @@ export default function ReflectionPrompt({ transits }: { transits: readonly Tran
     <section aria-labelledby="reflection-prompt-title">
       <h2
         id="reflection-prompt-title"
-        className="mb-3 font-sans text-xs font-medium uppercase tracking-widest text-arcana-accent"
+        className="mb-3 font-text text-xs font-medium uppercase tracking-widest text-accent"
       >
         {reflectionPromptTitle[language]}
       </h2>
-      <p lang={language} className="font-serif text-xl font-light text-arcana-parchment">
+      <p lang={language} className="font-display text-xl font-light text-text">
         {pickReflectionPrompt(transits, language)}
       </p>
     </section>
