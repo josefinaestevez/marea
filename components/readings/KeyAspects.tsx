@@ -1,34 +1,42 @@
 "use client";
 
-import { useMemo } from "react";
+import { useContext, useMemo } from "react";
 import ApproximateMark from "@/components/ApproximateMark";
 import GlossaryLink from "@/components/GlossaryLink";
-import { usePersonLanguage } from "@/components/ForSelf";
-import Meaning from "@/components/synastry/Meaning";
+import { ForSelfContext, usePersonLanguage } from "@/components/ForSelf";
+import Meaning from "@/components/readings/Meaning";
 import { aspectPatternsCopy } from "@/lib/aspect-patterns-copy";
 import { chartApproximate } from "@/lib/explain-sections";
-import { pairCoreText, pairTone } from "@/lib/interpretations/planet-pairs";
+import { MEANING_TOGGLE, type ChartContext } from "@/lib/aspect-meaning-copy";
+import { chartPairText } from "@/lib/interpretations/chart-pairs";
 import { aspectPatterns, keyAspects, patternApproximate, patternPlanets } from "@/lib/natal/aspect-patterns";
 import { ASPECT_COLORS, ASPECT_SYMBOLS } from "@/lib/symbols";
 import type { ChartView, NatalAspect } from "@/types";
 
 const subTitle = "mb-1 font-sans text-sm font-medium text-arcana-parchment";
 
-/** One aspect within a chart: the two planets, the aspect and its orb, and what it can mean when given. */
+/**
+ * One aspect within a chart: the two planets, the aspect and its orb, and what it can mean (#209), shown
+ * under it or, with `toggle`, behind a "What this can mean" toggle.
+ */
 export function AspectRow({
   chart,
   aspect: { planetA, planetB, aspect },
-  meaning,
+  context,
+  toggle = false,
 }: {
   chart: ChartView;
   aspect: NatalAspect;
-  meaning?: string;
+  context: ChartContext;
+  toggle?: boolean;
 }) {
   const {
+    language,
     locale,
     names,
     t: { terms },
   } = usePersonLanguage();
+  const forSelf = useContext(ForSelfContext);
   return (
     <li className="flex flex-wrap items-baseline justify-between gap-x-3 py-2 font-sans text-sm">
       <span className="text-arcana-parchment/90">
@@ -48,7 +56,12 @@ export function AspectRow({
       <span className="text-xs text-arcana-muted">
         {aspect.orb.toLocaleString(locale)}° {terms.orb}
       </span>
-      <Meaning text={meaning} toggle={false} label="" context="" />
+      <Meaning
+        text={chartPairText(planetA, planetB, aspect.type, context, language, forSelf)}
+        toggle={toggle}
+        label={MEANING_TOGGLE[language]}
+        context={`${names(planetA)} ${names(aspect.type)} ${names(planetB)}`}
+      />
     </li>
   );
 }
@@ -57,7 +70,15 @@ export function AspectRow({
  * The chart's key aspects, with what each can mean, and the patterns its aspects make (#205), above the
  * full list of aspects. Nothing when the chart has neither.
  */
-export default function KeyAspects({ chart, idPrefix }: { chart: ChartView; idPrefix: string }) {
+export default function KeyAspects({
+  chart,
+  idPrefix,
+  context,
+}: {
+  chart: ChartView;
+  idPrefix: string;
+  context: ChartContext;
+}) {
   const { language } = usePersonLanguage();
   const copy = aspectPatternsCopy[language];
   const key = useMemo(() => keyAspects(chart), [chart]);
@@ -72,17 +93,7 @@ export default function KeyAspects({ chart, idPrefix }: { chart: ChartView; idPr
           </h3>
           <ul className="divide-y divide-arcana-accent/10">
             {key.map((aspect) => (
-              <AspectRow
-                key={aspect.id}
-                chart={chart}
-                aspect={aspect}
-                meaning={pairCoreText(
-                  aspect.planetA,
-                  aspect.planetB,
-                  pairTone(aspect.aspect.type, aspect.planetA, aspect.planetB),
-                  language
-                )}
-              />
+              <AspectRow key={aspect.id} chart={chart} aspect={aspect} context={context} />
             ))}
           </ul>
           <p className="mt-2 font-sans text-xs leading-relaxed text-arcana-muted">{copy.keyNote}</p>

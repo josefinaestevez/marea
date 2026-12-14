@@ -17,10 +17,13 @@ import {
   Terms,
 } from "@/components/NatalChartView";
 import PlaceSearch from "@/components/PlaceSearch";
+import Meaning from "@/components/readings/Meaning";
 import ReturnAtAGlance from "@/components/readings/ReturnAtAGlance";
 import { birthDetailsKey } from "@/lib/journal";
 import { chartApproximate } from "@/lib/explain-sections";
 import { ANGLE_ROLES, PLANET_ROLES } from "@/lib/glossary";
+import { MEANING_TOGGLE } from "@/lib/aspect-meaning-copy";
+import { returnContactText } from "@/lib/interpretations/chart-pairs";
 import { houseTheme, ordinal } from "@/lib/natal/interpretations";
 import { chartView } from "@/lib/natal/view";
 import type { ReturnPlace } from "@/lib/profiles";
@@ -417,7 +420,7 @@ export function SolarReturnChart({
             )}
             <Planets chart={chart} idPrefix="solar-return" placements="year" />
             {chart.angles && chart.houses && <AnglesAndHouses chart={chart} idPrefix="solar-return" />}
-            <Aspects chart={chart} idPrefix="solar-return" />
+            <Aspects chart={chart} idPrefix="solar-return" context="year" />
           </>
         )}
         <Terms />
@@ -569,7 +572,7 @@ function AgainstBirthChart({
               <p className="text-arcana-mist">{t.noAspects}</p>
             ) : (
               <>
-                <ContactList contacts={overlay.keyContacts} chart={chart} natal={natal} showAngleTag />
+                <ContactList contacts={overlay.keyContacts} chart={chart} natal={natal} showAngleTag meanings="shown" />
                 <p className="mt-1 text-xs text-arcana-muted">{t.keyContactsNote}</p>
               </>
             )}
@@ -643,7 +646,7 @@ function AgainstBirthChart({
 
       {overlay.aspects.length > 0 && (
         <Disclosure variant="card" summary={t.allAspects(overlay.aspects.length)}>
-          <ContactList contacts={overlay.aspects} chart={chart} natal={natal} />
+          <ContactList contacts={overlay.aspects} chart={chart} natal={natal} meanings="toggle" />
           <p className="mt-3 font-sans text-xs text-arcana-muted">{t.aspectsNote}</p>
         </Disclosure>
       )}
@@ -683,12 +686,16 @@ function AngleContactText({ contact: { planet, angle, aspect } }: { contact: Ret
   );
 }
 
-/** Contacts from the year's planets to the birth planets and angles, with their orbs. */
+/**
+ * Contacts from the year's planets to the birth planets and angles, with their orbs and, for the contacts
+ * between planets, what each can mean (#209): shown, or behind a toggle.
+ */
 function ContactList({
   contacts,
   chart,
   natal,
   showAngleTag = false,
+  meanings,
 }: {
   contacts: ReturnKeyContact[];
   /** The return chart: without a birth time its Moon is approximate. */
@@ -696,8 +703,10 @@ function ContactList({
   natal: ChartView;
   /** Marks the contacts to an angle, where the list mixes them with aspects. */
   showAngleTag?: boolean;
+  meanings?: "shown" | "toggle";
 }) {
   const { language, locale, names, t: base } = usePersonLanguage();
+  const forSelf = useContext(ForSelfContext);
   const t = solarReturnCopy[language].compare;
   return (
     <ul className="divide-y divide-arcana-accent/10">
@@ -725,6 +734,20 @@ function ContactList({
             {showAngleTag && isReturnAngleContact(contact) && `${t.angleTag} · `}
             {contact.aspect.orb.toLocaleString(locale)}° {base.terms.orb}
           </span>
+          {meanings && !isReturnAngleContact(contact) && (
+            <Meaning
+              text={returnContactText(
+                contact.returnPlanet,
+                contact.natalPlanet,
+                contact.aspect.type,
+                language,
+                forSelf
+              )}
+              toggle={meanings === "toggle"}
+              label={MEANING_TOGGLE[language]}
+              context={`${t.returnPlanet(names(contact.returnPlanet))} ${names(contact.aspect.type)} ${t.natalPlanet(names(contact.natalPlanet))}`}
+            />
+          )}
         </li>
       ))}
     </ul>

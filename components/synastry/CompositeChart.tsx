@@ -3,7 +3,7 @@
 import { cardVariants } from "@josefinaestevez/ui";
 import ApproximateMark from "@/components/ApproximateMark";
 import ChartWheel from "@/components/ChartWheel";
-import Meaning from "@/components/synastry/Meaning";
+import Meaning from "@/components/readings/Meaning";
 import { usePersonLanguage } from "@/components/ForSelf";
 import { QUADRANT_SYSTEMS } from "@/lib/composite";
 import { compositeCopy } from "@/lib/composite-copy";

@@ -16,7 +16,7 @@ import SaveReading from "@/components/SaveReading";
 import SaveReadingGuest from "@/components/SaveReadingGuest";
 import BalanceTable from "@/components/synastry/BalanceTable";
 import CompositeChart from "@/components/synastry/CompositeChart";
-import Meaning from "@/components/synastry/Meaning";
+import Meaning from "@/components/readings/Meaning";
 import { useAuthUser } from "@/components/useAuthUser";
 import { useProfiles } from "@/components/useProfiles";
 import { balanceCopy } from "@/lib/balance-copy";

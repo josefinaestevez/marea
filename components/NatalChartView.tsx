@@ -7,6 +7,7 @@ import AtAGlance from "@/components/readings/AtAGlance";
 import ChartWheel from "@/components/ChartWheel";
 import ExplainThis from "@/components/ExplainThis";
 import KeyAspects, { AspectRow } from "@/components/readings/KeyAspects";
+import type { ChartContext } from "@/lib/aspect-meaning-copy";
 import { chartApproximate as approximate, chartSection, type ChartSectionTarget } from "@/lib/explain-sections";
 import { explainCopy } from "@/lib/explain-copy";
 import LoadingSpinner from "@/components/LoadingSpinner";
@@ -463,7 +464,16 @@ export function AnglesAndHouses({ chart, idPrefix = "chart" }: { chart: ChartVie
   );
 }
 
-export function Aspects({ chart, idPrefix = "chart" }: { chart: ChartView; idPrefix?: string }) {
+export function Aspects({
+  chart,
+  idPrefix = "chart",
+  context = "birth",
+}: {
+  chart: ChartView;
+  idPrefix?: string;
+  /** Whose chart this is, for the framing of what each aspect can mean: the birth chart or the year's. */
+  context?: ChartContext;
+}) {
   const {
     locale,
     names,
@@ -479,10 +489,10 @@ export function Aspects({ chart, idPrefix = "chart" }: { chart: ChartView; idPre
           <p className="font-sans text-sm text-arcana-mist">{t.noAspects}</p>
         ) : (
           <>
-            <KeyAspects chart={chart} idPrefix={idPrefix} />
+            <KeyAspects chart={chart} idPrefix={idPrefix} context={context} />
             <ul className="divide-y divide-arcana-accent/10">
               {chart.aspects.map((aspect) => (
-                <AspectRow key={aspect.id} chart={chart} aspect={aspect} />
+                <AspectRow key={aspect.id} chart={chart} aspect={aspect} context={context} toggle />
               ))}
               {chart.nodes.contacts.map(({ id, planet, node, orb }) => (
                 <li key={id} className="flex flex-wrap items-baseline justify-between gap-x-3 py-2 font-sans text-sm">
