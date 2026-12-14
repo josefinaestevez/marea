@@ -1,6 +1,6 @@
 import { localizedHref } from "@/lib/localized-href";
 import type { Page } from "@playwright/test";
-import { expect, STUB_SUMMARY, stubExplanations, stubSummary, test } from "./fixtures/providers";
+import { expect, test } from "./fixtures/providers";
 import { ReadingsPage } from "./pages/readings";
 
 // The nonce-based Content-Security-Policy from proxy.ts (#162): every page gets a fresh nonce, and nothing the app
@@ -47,7 +47,6 @@ for (const example of [
     language: "en",
     locale: "en-US",
     planets: "Planets and nodes",
-    chartTitle: "Your chart in plain words",
     transits: "Transits",
     natalPositions: "Your natal positions",
   },
@@ -55,7 +54,6 @@ for (const example of [
     language: "es",
     locale: "es-AR",
     planets: "Planetas y nodos",
-    chartTitle: "Tu carta en palabras sencillas",
     transits: "Tránsitos",
     natalPositions: "Tus posiciones natales",
   },
@@ -93,18 +91,12 @@ for (const example of [
 
     test("blocks nothing while casting a chart and explaining it", async ({ page }) => {
       const violations = await watchViolations(page);
-      await stubSummary(page, "/api/chart/summary");
-      await stubExplanations(page);
       await page.goto(localizedHref("/chart", example.language));
       const readings = new ReadingsPage(page, example.language);
       await readings.fillBirthDetails();
       await readings.submit("chart");
       await expect(page.getByRole("heading", { name: example.planets, exact: true })).toBeVisible();
 
-      await page.getByRole("button", { name: example.chartTitle, exact: true }).click();
-      await expect(page.getByRole("region", { name: example.chartTitle, exact: true })).toContainText(
-        STUB_SUMMARY.headline
-      );
       await page.locator("details summary").first().click();
 
       // Client-side navigation loads the next page's scripts without the nonce, and the transits keep the details.

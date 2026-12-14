@@ -1,6 +1,6 @@
 import { returnContactText } from "@/lib/interpretations/chart-pairs";
 import { localizedHref } from "@/lib/localized-href";
-import { expect, STUB_SUMMARY, stubSummary, test } from "./fixtures/providers";
+import { expect, test } from "./fixtures/providers";
 import { ReadingsPage } from "./pages/readings";
 
 for (const example of [
@@ -18,8 +18,6 @@ for (const example of [
     moment: "Moment of the return",
     planets: "Planets and nodes",
     chartTitle: "Your birth chart",
-    summaryTitle: "Your year in plain words",
-    disclaimer: "Written by an AI, inspired by your solar return.",
     compareTitle: "The year against the birth chart",
     biWheel: /Two-chart wheel: the birth chart inside/,
     thisYear: "This year",
@@ -58,8 +56,6 @@ for (const example of [
     moment: "Momento del retorno",
     planets: "Planetas y nodos",
     chartTitle: "Tu carta natal",
-    summaryTitle: "Tu año en palabras sencillas",
-    disclaimer: "Escrito por una IA, inspirado en tu revolución solar.",
     compareTitle: "El año frente a la carta natal",
     biWheel: /Rueda doble: la carta natal dentro/,
     thisYear: "Este año",
@@ -128,34 +124,6 @@ for (const example of [
       await expect(page.getByText(example.birthplace)).toBeVisible();
       await expect(page.getByText(example.moment, { exact: true })).toBeVisible();
       expect(bodies.at(-1)).not.toHaveProperty("returnLat");
-    });
-
-    test("describes the year only when asked, for the year and place shown", async ({ page }) => {
-      const readings = new ReadingsPage(page, example.language);
-      const requests = await stubSummary(page, "/api/solar-return/summary");
-      await page.goto("/solar-return");
-      await readings.fillBirthDetails();
-      await readings.submit("solarReturn");
-      await expect(page.getByText(example.moment, { exact: true })).toBeVisible();
-      await page.waitForTimeout(500);
-      expect(requests.bodies).toEqual([]);
-
-      await page.getByLabel(example.year, { exact: true }).selectOption("2025");
-      await expect(page.getByText(example.returnDate)).toBeVisible();
-      await page.getByRole("button", { name: example.summaryTitle, exact: true }).click();
-      await expect(page.getByRole("region", { name: example.summaryTitle, exact: true })).toContainText(
-        STUB_SUMMARY.headline
-      );
-      // Strict mode runs the dev effect twice, so count what was asked rather than expecting one.
-      const asked = requests.bodies.length;
-      expect(asked).toBeGreaterThan(0);
-      expect(requests.bodies[0]).toMatchObject({ year: 2025, language: example.language, houseSystem: "placidus" });
-      await expect(page.getByText(example.disclaimer, { exact: false })).toBeVisible();
-
-      // Another year starts over with the button: nothing is generated until it is pressed.
-      await page.getByLabel(example.year, { exact: true }).selectOption("2024");
-      await expect(page.getByRole("button", { name: example.summaryTitle, exact: true })).toBeVisible();
-      expect(requests.bodies).toHaveLength(asked);
     });
 
     test("reads the year against the birth chart, one wheel at a time", async ({ page }) => {

@@ -4,8 +4,7 @@
  * (#162). The other headers are static and set on every route from next.config.ts.
  *
  * Everything the browser loads is same-origin: fonts are self-hosted by next/font, place search goes through
- * /api/geocode, and Gemini is called only from the server. The only cross-origin request from the browser is
- * Supabase auth and data. Google and Apple sign-in and the Ko-fi link are top-level navigations, which CSP does not restrict.
+ * /api/geocode. The only cross-origin request from the browser is Supabase auth and data. Google and Apple sign-in and the Ko-fi link are top-level navigations, which CSP does not restrict.
  */
 export interface SecurityHeaderOptions {
   supabaseUrl?: string;

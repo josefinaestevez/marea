@@ -101,22 +101,6 @@ export const solarReturnCopy = {
       noAspects: "No close aspects between the two charts.",
       aspectsNote: `Tightest first. Orbs up to ${luminary}° when the Sun or Moon is involved and ${other}° otherwise (${sextile.luminary}° and ${sextile.other}° for sextiles). The Sun to itself is left out: in a solar return it is always exact.`,
     },
-    summary: {
-      button: "Describe this year in plain words",
-      unavailable: "Couldn't put this year into words right now. Try again in a minute.",
-      title: "Your year in plain words",
-      loading: "Putting your year into words…",
-      disclaimer:
-        "Written by an AI, inspired by your solar return. A prompt for reflection, not a forecast of what will happen.",
-      other: {
-        button: "Describe this year in plain words",
-        unavailable: "Couldn't put this year into words right now. Try again in a minute.",
-        title: "This year in plain words",
-        loading: "Putting this year into words…",
-        disclaimer:
-          "Written by an AI, inspired by this solar return. A prompt for reflection, not a forecast of what will happen.",
-      },
-    },
     glance: {
       title: "The year at a glance",
       intro: "The markers a solar return is classically read by, before the details below.",
@@ -242,22 +226,6 @@ export const solarReturnCopy = {
       natalPlanet: (planet: string) => `${planet} natal`,
       noAspects: "No hay aspectos cercanos entre las dos cartas.",
       aspectsNote: `Primero los más exactos. Orbes de hasta ${luminary}° con el Sol o la Luna y de ${other}° en los demás casos (${sextile.luminary}° y ${sextile.other}° en los sextiles). Se omite el Sol consigo mismo: en una revolución solar siempre es exacto.`,
-    },
-    summary: {
-      button: "Describir este año en palabras sencillas",
-      unavailable: "No hemos podido poner este año en palabras. Inténtalo de nuevo en un minuto.",
-      title: "Tu año en palabras sencillas",
-      loading: "Poniendo tu año en palabras…",
-      disclaimer:
-        "Escrito por una IA, inspirado en tu revolución solar. Una invitación a reflexionar, no un pronóstico de lo que va a pasar.",
-      other: {
-        button: "Describir este año en palabras sencillas",
-        unavailable: "No hemos podido poner este año en palabras. Inténtalo de nuevo en un minuto.",
-        title: "Este año en palabras sencillas",
-        loading: "Poniendo este año en palabras…",
-        disclaimer:
-          "Escrito por una IA, inspirado en esta revolución solar. Una invitación a reflexionar, no un pronóstico de lo que va a pasar.",
-      },
     },
     glance: {
       title: "El año de un vistazo",

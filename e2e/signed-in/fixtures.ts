@@ -57,17 +57,6 @@ export class Database {
     return data.reading as Record<string, unknown>;
   }
 
-  /** The birth chart summary kept on a saved person, if any. */
-  async chartSummary(profileId: string): Promise<unknown> {
-    const { data, error } = await this.admin
-      .from("phase_profiles")
-      .select("chart_summary")
-      .eq("id", profileId)
-      .single();
-    if (error) throw error;
-    return data.chart_summary;
-  }
-
   /** Where a saved person's solar return was last cast; null for the birthplace. */
   async solarReturnPlace(profileId: string): Promise<unknown> {
     const { data, error } = await this.admin
@@ -89,20 +78,6 @@ export class Database {
   async unlinkReading(id: string): Promise<void> {
     const { error } = await this.admin.from("phase_saved_readings").update({ profile_id: null }).eq("id", id);
     if (error) throw error;
-  }
-
-  /** The summary saved with a reading, if any. */
-  async readingSummary(id: string): Promise<unknown> {
-    const { data, error } = await this.admin.from("phase_saved_readings").select("reading").eq("id", id).single();
-    if (error) throw error;
-    return (data.reading as { summary?: unknown }).summary;
-  }
-
-  /** The "Explain this" paragraphs saved with a reading, if any. */
-  async readingExplanations(id: string): Promise<unknown> {
-    const { data, error } = await this.admin.from("phase_saved_readings").select("reading").eq("id", id).single();
-    if (error) throw error;
-    return (data.reading as { explanations?: unknown }).explanations;
   }
 
   /** Saves a person as the app would, in Paris at 14:30 unless given otherwise. */

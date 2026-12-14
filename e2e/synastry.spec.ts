@@ -1,5 +1,5 @@
 import { localizedHref } from "@/lib/localized-href";
-import { expect, STUB_SUMMARY, stubSummary, test } from "./fixtures/providers";
+import { expect, test } from "./fixtures/providers";
 import { ReadingsPage } from "./pages/readings";
 
 for (const example of [
@@ -28,8 +28,6 @@ for (const example of [
     togetherLine: /^Together, the two lean most toward .+ signs\.$/,
     leoOnAna: "Leo’s planets on Ana’s Ascendant and Midheaven",
     anaOnLeo: "Ana’s planets on Leo’s Ascendant and Midheaven",
-    summaryButton: "This connection in plain words",
-    footnote: "* Written by an AI, inspired by the two birth charts.",
     swap: "Swap inside and outside",
     change: "Change Ana",
     composite: "The relationship as one chart",
@@ -62,8 +60,6 @@ for (const example of [
     togetherLine: /^En conjunto, las dos se inclinan sobre todo hacia signos .+\.$/,
     leoOnAna: "Planetas de Leo en el Ascendente y el Medio Cielo de Ana",
     anaOnLeo: "Planetas de Ana en el Ascendente y el Medio Cielo de Leo",
-    summaryButton: "Este vínculo en palabras sencillas",
-    footnote: "* Escrito por una IA, inspirado en las dos cartas natales.",
     swap: "Intercambiar dentro y fuera",
     change: "Cambiar Ana",
     composite: "La relación como una sola carta",
@@ -73,8 +69,7 @@ for (const example of [
   },
 ] as const) {
   test.describe(`Synastry (${example.language})`, () => {
-    test("compares two people entered in the form, with a summary only on request", async ({ page }) => {
-      const summaries = await stubSummary(page, "/api/synastry/summary");
+    test("compares two people entered in the form", async ({ page }) => {
       const readings = new ReadingsPage(page, example.language);
       await page.goto(localizedHref("/synastry", example.language));
       await expect(page.getByRole("heading", { level: 1, name: example.title })).toBeVisible();
@@ -137,24 +132,6 @@ for (const example of [
       await expect(composite.getByRole("img")).toBeVisible();
       await expect(composite.getByRole("listitem").filter({ hasText: example.compositeSun })).toBeVisible();
       await expect(composite.getByText(example.compositeNoHouses)).toBeVisible();
-
-      // The summary is asked for only on request, with both people's details and no names.
-      expect(summaries.bodies).toHaveLength(0);
-      await page.getByRole("button", { name: example.summaryButton, exact: true }).click();
-      await expect(page.getByText(STUB_SUMMARY.headline)).toBeVisible();
-      // As on the other readings, the disclaimer is a footnote below the charts.
-      await expect(page.getByText(example.footnote)).toBeVisible();
-      // Strict mode runs the dev effect twice, so count what was asked rather than expecting one.
-      expect(summaries.bodies.length).toBeGreaterThan(0);
-      const body = summaries.bodies[0] as Record<string, unknown>;
-      expect(body).toMatchObject({
-        a: { birthDate: "1990-06-15", birthTime: "14:30" },
-        b: { birthDate: "1985-01-02" },
-        language: example.language,
-        forSelf: false,
-        houseSystem: "placidus",
-      });
-      expect(JSON.stringify(body)).not.toContain("Ana");
 
       // Swapping puts Leo inside.
       await page.getByRole("button", { name: example.swap }).click();

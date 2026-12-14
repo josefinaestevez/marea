@@ -17,9 +17,7 @@ export function personLanguage(language: Language, forSelf: boolean): Language {
     copy: { ...copy, ...copy.other },
     t: {
       ...t,
-      summary: { ...t.summary, ...t.summary.other },
       chart: { ...t.chart, ...t.chart.other },
-      chartSummary: { ...t.chartSummary, ...t.chartSummary.other },
     },
   };
 }

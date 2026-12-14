@@ -132,7 +132,8 @@ function hashIp(ip: string): string {
 /**
  * A budget shared by every caller, across several sliding windows (e.g. per
  * minute and per day). Resolves to 0 when allowed, otherwise seconds until
- * retry. A refused call uses up no budget in any window.
+ * retry. A refused call uses up no budget in any window. No route uses one
+ * since the AI summaries were removed (#234); kept in step with Veyra's copy.
  */
 export function createSharedCap(name: string, windows: Window[]) {
   const local = windows.map(({ windowMs, limit }) => new SlidingWindowLimiter(limit, windowMs));

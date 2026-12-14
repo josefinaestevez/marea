@@ -1,13 +1,11 @@
 /**
- * The "Explain this" section for each part of a reading, built from the calculated data (#23). The
- * pages and /api/explain both build sections here, so the personalised paragraph is written for
- * exactly the section the reader sees. Client-safe.
+ * The "Explain this" section for each part of a reading, built from the calculated data (#23).
+ * Client-safe.
  */
 import type { ExplainSection } from "@/lib/explain";
-import type { ExplainTarget } from "@/lib/explanations";
 import { toZodiacDegree } from "@/lib/natal/format";
 import { dependsOnBirthTime } from "@/lib/readings/birth-time";
-import type { ChartView, PlanetPosition, Transit } from "@/types";
+import type { ChartView, Planet, PlanetPosition, Transit } from "@/types";
 
 /** A transit card's section. `birthTimeKnown` false marks transits to the time-sensitive bodies. */
 export function transitSection(transit: Transit, birthTimeKnown?: boolean): ExplainSection {
@@ -38,8 +36,12 @@ export function natalPositionsSection(
 export const chartApproximate = (chart: ChartView, ...bodies: string[]) =>
   !chart.birthTimeKnown && dependsOnBirthTime(...bodies);
 
+/** Which part of the birth chart an "Explain this" is for. */
+export type ChartSectionTarget =
+  { kind: "planet"; planet: Planet } | { kind: "wheel" | "nodes" | "angles" | "houses" | "aspects" };
+
 /** A birth chart section, or undefined when the chart doesn't have it (no planet, no houses). */
-export function chartSection(chart: ChartView, target: ExplainTarget): ExplainSection | undefined {
+export function chartSection(chart: ChartView, target: ChartSectionTarget): ExplainSection | undefined {
   switch (target.kind) {
     case "wheel":
       return { kind: "wheel", hasHouses: Boolean(chart.houses), approximate: !chart.birthTimeKnown };
@@ -82,7 +84,5 @@ export function chartSection(chart: ChartView, target: ExplainTarget): ExplainSe
           chart.aspects.some(({ planetA, planetB }) => chartApproximate(chart, planetA, planetB)) ||
           chart.nodes.contacts.some(({ planet }) => chartApproximate(chart, planet)),
       };
-    default:
-      return undefined;
   }
 }
