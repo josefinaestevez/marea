@@ -11,7 +11,7 @@ import { chartSection, natalPositionsSection, transitSection } from "@/lib/expla
 import { sectionKey, type ExplainTarget } from "@/lib/explanations";
 import { summaryLanguageInstruction, wordingInstruction, type Language } from "@/lib/language";
 import { toZodiacDegree } from "@/lib/natal/format";
-import { NATAL_SUMMARY_CACHE_TTL_MS, natalChartFacts } from "@/lib/natal/summary";
+import { ASPECTS_HEADING, NATAL_SUMMARY_CACHE_TTL_MS, natalChartFacts, rankedAspectLines } from "@/lib/natal/summary";
 import { explanationResponseSchema, type ExplanationResponse } from "@/lib/schemas";
 import { summaryCacheTtlMs } from "@/lib/summary";
 import type { ChartView, Transit, TransitRequest, TransitResult } from "@/types";
@@ -139,14 +139,13 @@ function chartFacts(chart: ChartView, target: ExplainTarget): string {
       return `House system: ${chart.houses!.system}.\n\nPlanets by house:\n${byHouse.join("\n")}`;
     }
     case "aspects": {
-      const aspects = chart.aspects
-        .slice(0, MAX_LISTED)
-        .map(({ planetA, planetB, aspect }) => `- ${planetA} ${aspect.type} ${planetB} (orb ${aspect.orb}°)`);
-      return `Tightest aspects:\n${[...aspects, ...contacts].join("\n") || "- none"}${timeNote}`;
+      // As the section shows them: the key aspects first (#205), then the tightest.
+      const aspects = rankedAspectLines(chart, MAX_LISTED);
+      return `${ASPECTS_HEADING}:\n${[...aspects, ...contacts].join("\n") || "- none"}${timeNote}`;
     }
     default: {
       const { placements, aspects } = natalChartFacts(chart);
-      return `Placements:\n${placements}\n\nTightest aspects between planets:\n${aspects}`;
+      return `Placements:\n${placements}\n\n${ASPECTS_HEADING}:\n${aspects}`;
     }
   }
 }

@@ -8,9 +8,30 @@
 import { generateJson, geminiDeadline } from "@/lib/gemini";
 import { summaryLanguageInstruction, wordingInstruction, type Language } from "@/lib/language";
 import { summaryResponseSchema, type SummaryResponse } from "@/lib/schemas";
-import type { ChartView, TransitRequest } from "@/types";
+import type { ChartView, Planet, TransitRequest } from "@/types";
+import {
+  aspectPatterns,
+  keyAspects,
+  natalAspectScore,
+  patternApproximate,
+  type AspectPattern,
+  type PatternShared,
+} from "./aspect-patterns";
+import {
+  dominant,
+  ELEMENTS,
+  LITTLE_SHARE,
+  missing,
+  MODALITIES,
+  PLENTY_SHARE,
+  chartBalance,
+  type Balance,
+} from "./balance";
+import { dignities } from "./dignity";
 import { toZodiacDegree } from "./format";
+import { chartRuler, hemispheres, stelliums, type Placement } from "./overview";
 
+/** Aspects given to the model: the key aspects the page shows first, then the tightest of the rest. */
 const MAX_ASPECTS = 8;
 
 /** A birth chart never changes, so its summary can be kept for a day. */
@@ -29,7 +50,7 @@ Rules:
 - Be insightful, but humble. Present interpretations as possibilities, not certainties.
 - Write in plain everyday language. Never use astrology jargon: no planet names, sign names, house numbers, aspect names, degrees, "natal", "rising", "ascendant" or "orb".
 
-Blend the placements into one coherent picture of tendencies and inner tensions rather than listing them. Give tighter aspects (smaller orb) more weight.
+Blend the placements into one coherent picture of tendencies and inner tensions rather than listing them. Give most weight to what stands out (the chart ruler, the balance, any stellium or aspect pattern) and to the key aspects; among the rest, tighter aspects (smaller orb) weigh more.
 
 You must respond with valid JSON only, matching this exact structure:
 {
@@ -102,12 +123,121 @@ export function natalChartFacts(chart: ChartView): { placements: string; aspects
     .join("\n");
   const houseSystem = chart.houses ? `\nHouse system: ${chart.houses.system}.` : "";
 
-  const aspects = chart.aspects
-    .slice(0, MAX_ASPECTS)
-    .map(({ planetA, planetB, aspect }) => `- ${planetA} ${aspect.type} ${planetB} (orb ${aspect.orb}°)`)
-    .join("\n");
+  const aspects = rankedAspectLines(chart, MAX_ASPECTS).join("\n");
 
   return { placements: `${planets}\n${nodes}${angles}${houseSystem}`, aspects: aspects || "- none" };
+}
+
+/**
+ * The key aspects the page ranks first (lib/natal/aspect-patterns.ts), marked, then the tightest of the
+ * rest, leaving out the generational ones the ranking scores 0. A Moon without a birth time is flagged.
+ */
+export function rankedAspectLines(chart: ChartView, max: number): string[] {
+  const key = keyAspects(chart);
+  const rest = chart.aspects.filter((aspect) => !key.includes(aspect) && natalAspectScore(aspect, chart) > 0);
+  return [...key, ...rest]
+    .slice(0, max)
+    .map(
+      (natal) =>
+        `- ${natal.planetA} ${natal.aspect.type} ${natal.planetB} (orb ${natal.aspect.orb}°)` +
+        (!chart.birthTimeKnown && (natal.planetA === "Moon" || natal.planetB === "Moon")
+          ? " (uncertain: birth time unknown)"
+          : "") +
+        (key.includes(natal) ? " (key aspect)" : "")
+    );
+}
+
+/** The heading of rankedAspectLines in a prompt. */
+export const ASPECTS_HEADING = "Aspects between planets, the strongest first and marked key aspect, then the tightest";
+
+/** Where the weight falls across elements and modalities, with the thresholds At a glance uses. */
+export function balanceFact(balance: Balance): string {
+  const lean = <K extends string>(counts: Record<K, number>, order: readonly K[]) => {
+    const keys = dominant(counts, order);
+    return keys.length && keys.length < order.length && counts[keys[0]] / balance.total >= PLENTY_SHARE ? keys : [];
+  };
+  const low = <K extends string>(counts: Record<K, number>, order: readonly K[]) => [
+    ...missing(counts, order).map((key) => `no ${key}`),
+    ...order
+      .filter((key) => counts[key] > 0 && counts[key] / balance.total <= LITTLE_SHARE)
+      .map((key) => `little ${key} (${counts[key]} of ${balance.total})`),
+  ];
+  const leans = [
+    [lean(balance.elements, ELEMENTS), "element"],
+    [lean(balance.modalities, MODALITIES), "modality"],
+  ] as const;
+  const most = leans
+    .filter(([keys]) => keys.length)
+    .map(
+      ([keys, kind]) =>
+        `${keys.join(" and ")} (${keys.length > 1 ? (kind === "element" ? "elements" : "modalities") : kind})`
+    );
+  const lows = [...low(balance.elements, ELEMENTS), ...low(balance.modalities, MODALITIES)];
+  return [most.length ? `most weight in ${most.join(", ")}` : "evenly spread", ...lows].join("; ");
+}
+
+const placementFact = ({ planet, sign, house }: Placement) => `${planet} in ${sign}${house ? `, house ${house}` : ""}`;
+
+const sharedFact = (shared?: PatternShared) =>
+  shared ? `, all ${shared.kind === "element" ? shared.element : shared.modality}` : "";
+
+function patternFact(pattern: AspectPattern): string {
+  switch (pattern.type) {
+    case "T-square":
+      return `T-square: ${pattern.opposition.join(" opposite ")}, both square ${pattern.apex} (the apex)${sharedFact(pattern.shared)}`;
+    case "grand cross":
+      return `grand cross: ${pattern.oppositions.map((pair) => pair.join(" opposite ")).join(" and ")}, each square the other pair${sharedFact(pattern.shared)}`;
+    case "grand trine":
+      return `grand trine: ${pattern.planets.join(", ")}${sharedFact(pattern.shared)}`;
+  }
+}
+
+/**
+ * What the birth chart's At a glance panel and placement lines point out (#203, #204, #205): the chart
+ * ruler, the element and modality balance, stelliums, a lopsided hemisphere, aspect patterns and
+ * dignities, so the summary leans on what the page shows. Compact: a line each, only what is there.
+ */
+export function natalGlanceFacts(chart: ChartView): string {
+  const uncertain = (...planets: Planet[]) =>
+    !chart.birthTimeKnown && planets.includes("Moon") ? " (uncertain: birth time unknown)" : "";
+  const lines: string[] = [];
+  const ruler = chartRuler(chart);
+  if (ruler) {
+    lines.push(
+      `- Chart ruler (ruler of the Ascendant's sign): ${placementFact(ruler.ruler)}` +
+        (ruler.coRuler ? `; modern co-ruler ${placementFact(ruler.coRuler)}` : "")
+    );
+  }
+  lines.push(`- Element and modality balance: ${balanceFact(chartBalance(chart))}`);
+  for (const stellium of stelliums(chart)) {
+    lines.push(
+      `- Stellium in ${stellium.by === "sign" ? stellium.sign : `house ${stellium.house}`}: ${stellium.planets.join(", ")}${uncertain(...stellium.planets)}`
+    );
+  }
+  const halves = hemispheres(chart);
+  for (const half of halves?.emphasis ?? []) {
+    const where = {
+      above: "above the horizon",
+      below: "below the horizon",
+      east: "in the eastern half",
+      west: "in the western half",
+    };
+    lines.push(`- ${halves!.counts[half]} of ${halves!.total} planets ${where[half]}`);
+  }
+  for (const pattern of aspectPatterns(chart)) {
+    lines.push(
+      `- Aspect pattern, ${patternFact(pattern)}${patternApproximate(pattern, chart) ? " (uncertain: birth time unknown)" : ""}`
+    );
+  }
+  // As the placement lines show them: not the Moon's without a birth time, since its sign may be off.
+  const dignified = chart.planets.flatMap(({ planet, longitude }) => {
+    if (planet === "Moon" && !chart.birthTimeKnown) return [];
+    const sign = toZodiacDegree(longitude).sign;
+    const kinds = dignities(planet, sign).map(({ kind, modern }) => (modern ? `${kind}, modern rulers` : kind));
+    return kinds.length ? [`${planet} in ${sign} (${kinds.join(", ")})`] : [];
+  });
+  if (dignified.length) lines.push(`- Dignities: ${dignified.join("; ")}`);
+  return lines.join("\n");
 }
 
 /** Builds the prompt from the computed chart only, as shown with the reader's settings. */
@@ -115,7 +245,8 @@ export function buildNatalSummaryPrompt(chart: ChartView, forSelf = true): strin
   const { placements, aspects } = natalChartFacts(chart);
   return (
     `${forSelf ? "The reader's" : "This person's"} birth chart.\n\nPlacements:\n${placements}` +
-    `\n\nTightest aspects between planets:\n${aspects}` +
+    `\n\nWhat stands out:\n${natalGlanceFacts(chart)}` +
+    `\n\n${ASPECTS_HEADING}:\n${aspects}` +
     `\n\nPlease write the summary of their chart.`
   );
 }
