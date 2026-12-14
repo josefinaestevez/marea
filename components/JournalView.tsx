@@ -8,7 +8,7 @@ import { useLanguage } from "@/components/LanguageProvider";
 import { ForSelfContext, personLanguage } from "@/components/ForSelf";
 import SiteHeader from "@/components/SiteHeader";
 import { SolarReturnChart } from "@/components/SolarReturnView";
-import { SynastryCharts } from "@/components/SynastryView";
+import SynastryCharts from "@/components/synastry/SynastryCharts";
 import TransitReading from "@/components/TransitReading";
 import { useAuthUser, useSignInWhenSignedOut } from "@/components/useAuthUser";
 import ConfirmDialog from "@/components/ConfirmDialog";

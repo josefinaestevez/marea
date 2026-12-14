@@ -5,6 +5,7 @@ import ApproximateMark from "@/components/ApproximateMark";
 import ChartWheel from "@/components/ChartWheel";
 import Meaning from "@/components/readings/Meaning";
 import { usePersonLanguage } from "@/components/ForSelf";
+import AspectSign from "@/components/readings/AspectSign";
 import { QUADRANT_SYSTEMS } from "@/lib/composite";
 import { compositeCopy } from "@/lib/composite-copy";
 import { chartApproximate } from "@/lib/explain-sections";
@@ -13,7 +14,7 @@ import { pairCoreText, pairTone } from "@/lib/interpretations/planet-pairs";
 import { formatDegree, toZodiacDegree } from "@/lib/natal/format";
 import { houseTheme, ordinal } from "@/lib/natal/interpretations";
 import { synastryCopy } from "@/lib/synastry-copy";
-import { ASPECT_COLORS, ASPECT_SYMBOLS, PLANET_SYMBOLS, SIGN_SYMBOLS } from "@/lib/symbols";
+import { PLANET_SYMBOLS, SIGN_SYMBOLS } from "@/lib/symbols";
 import type { ChartView } from "@/types";
 
 const sectionTitle = "mb-3 font-text text-xs font-medium uppercase tracking-widest text-text-muted";
@@ -91,12 +92,7 @@ export default function CompositeChart({ composite }: { composite: ChartView }) 
               {composite.aspects.map(({ id, planetA, planetB, aspect }) => (
                 <li key={id} className="flex flex-wrap items-baseline justify-between gap-x-3 py-2 font-text text-sm">
                   <span className="text-text/90">
-                    {names(planetA)}{" "}
-                    <span className={ASPECT_COLORS[aspect.type]}>
-                      <span aria-hidden>{ASPECT_SYMBOLS[aspect.type]} </span>
-                      {names(aspect.type)}
-                    </span>{" "}
-                    {names(planetB)}
+                    {names(planetA)} <AspectSign type={aspect.type} /> {names(planetB)}
                     {chartApproximate(composite, planetA, planetB) && (
                       <>
                         {" "}

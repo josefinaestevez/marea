@@ -4,13 +4,13 @@ import { useContext, useMemo } from "react";
 import ApproximateMark from "@/components/ApproximateMark";
 import GlossaryLink from "@/components/GlossaryLink";
 import { ForSelfContext, usePersonLanguage } from "@/components/ForSelf";
+import AspectSign from "@/components/readings/AspectSign";
 import Meaning from "@/components/readings/Meaning";
 import { aspectPatternsCopy } from "@/lib/aspect-patterns-copy";
 import { chartApproximate } from "@/lib/explain-sections";
 import { MEANING_TOGGLE, type ChartContext } from "@/lib/aspect-meaning-copy";
 import { chartPairText } from "@/lib/interpretations/chart-pairs";
 import { aspectPatterns, keyAspects, patternApproximate, patternPlanets } from "@/lib/natal/aspect-patterns";
-import { ASPECT_COLORS, ASPECT_SYMBOLS } from "@/lib/symbols";
 import type { ChartView, NatalAspect } from "@/types";
 
 const subTitle = "mb-1 font-text text-sm font-medium text-text";
@@ -40,12 +40,7 @@ export function AspectRow({
   return (
     <li className="flex flex-wrap items-baseline justify-between gap-x-3 py-2 font-text text-sm">
       <span className="text-text/90">
-        {names(planetA)}{" "}
-        <span className={ASPECT_COLORS[aspect.type]}>
-          <span aria-hidden>{ASPECT_SYMBOLS[aspect.type]} </span>
-          {names(aspect.type)}
-        </span>{" "}
-        {names(planetB)}
+        {names(planetA)} <AspectSign type={aspect.type} /> {names(planetB)}
         {chartApproximate(chart, planetA, planetB) && (
           <>
             {" "}
