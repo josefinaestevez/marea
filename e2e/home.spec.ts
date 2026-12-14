@@ -54,6 +54,20 @@ for (const example of [
       }
     });
 
+    test("fits a 13-inch laptop's browser window without scrolling", async ({ page }) => {
+      // A 13-inch MacBook (1440 × 900) leaves about 780px for the page under the browser's toolbars. These tests run
+      // without Supabase, so the journal note under the cards (one line and its margin, 44px), shown in production,
+      // is missing here: the window is that much shorter to leave room for it.
+      const journalNote = 44;
+      const height = 780 - journalNote;
+      await page.setViewportSize({ width: 1440, height });
+      await page.goto("/");
+      await page.evaluate(() => document.fonts.ready);
+
+      await expect(page.getByRole("contentinfo")).toBeInViewport({ ratio: 1 });
+      expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(height);
+    });
+
     test("names the language buttons by their visible code and switches language", async ({ page }) => {
       await page.goto("/");
       const current = page.getByRole("button", { name: example.languageButton, exact: true });
