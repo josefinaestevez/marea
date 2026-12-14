@@ -22,7 +22,7 @@ An astrology-based reflection app: today's planetary transits against your birth
 - **Plain-words overview**: an AI summary of the day, of the chart, of a solar return year or of a synastry, only when you ask for it. A saved person’s chart summary is kept with their details, until those change.
 - **A question for today**: a curated reflection question (English and Spanish, no AI) chosen from your strongest transit; not shown on someone else's reading.
 - **Glossary** (`/glossary`) and **feedback** form (`/feedback`).
-- **Optional accounts**: save birth details for yourself and others, keep transit readings, solar returns and synastries in **My journal** (`/journal`), and see, edit or delete what's stored in **My data** (`/my-data`). Opening either signed out leads to a sign-in page (`/sign-in`) that comes back to the page after signing in.
+- **Optional accounts**: save birth details for yourself and others, keep transit readings, solar returns and synastries in **My journal** (`/journal`), and see, edit or delete what's stored in **My data** (`/my-data`), where **Delete my account** also closes the account itself (`DELETE /api/account`, which deletes the Supabase Auth user with the secret key; their rows go with it by `on delete cascade`). Opening either signed out leads to a sign-in page (`/sign-in`) that comes back to the page after signing in.
 - English and Spanish. The public pages have a Spanish address under `/es` (`/es/chart`, `/es/glossary`, …) with `hreflang` links between the two; the signed-in pages keep one address and follow the saved choice. Everything except accounts, AI text and feedback works with no environment variables.
 
 Transits are meant for reflection, not prediction.
@@ -53,15 +53,16 @@ npm run build    # production build, then npm start
 
 All environment variables are optional. Copy `.env.example` to `.env.local` to set them.
 
-| Variable                                             | Without it                                                                                                                                                 |
-| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GEMINI_API_KEY`                                     | No AI summaries or paragraphs                                                                                                                              |
-| `NEXT_PUBLIC_SUPABASE_URL`                           | No accounts (needs both Supabase variables)                                                                                                                |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`               | Only a publishable key (`sb_publishable_…`) passes the build                                                                                               |
-| `RESEND_API_KEY`                                     | Sending feedback fails with `503`                                                                                                                          |
-| `FEEDBACK_TO_EMAIL`                                  | Same; it's the inbox that receives feedback                                                                                                                |
-| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Rate limits and the Gemini cap are counted per instance; on Vercel the Upstash integration sets `KV_REST_API_URL` and `KV_REST_API_TOKEN`, which also work |
-| `NEXT_PUBLIC_KOFI_URL`                               | No tip jar link in the footer                                                                                                                              |
+| Variable                                             | Without it                                                                                                                                                          |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GEMINI_API_KEY`                                     | No AI summaries or paragraphs                                                                                                                                       |
+| `NEXT_PUBLIC_SUPABASE_URL`                           | No accounts (needs both Supabase variables)                                                                                                                         |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`               | Only a publishable key (`sb_publishable_…`) passes the build                                                                                                        |
+| `SUPABASE_SECRET_KEY`                                | My data doesn't offer **Delete my account** (the route answers `503`); server only, a secret key (`sb_secret_…`) from **Settings → API Keys**, never `NEXT_PUBLIC_` |
+| `RESEND_API_KEY`                                     | Sending feedback fails with `503`                                                                                                                                   |
+| `FEEDBACK_TO_EMAIL`                                  | Same; it's the inbox that receives feedback                                                                                                                         |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Rate limits and the Gemini cap are counted per instance; on Vercel the Upstash integration sets `KV_REST_API_URL` and `KV_REST_API_TOKEN`, which also work          |
+| `NEXT_PUBLIC_KOFI_URL`                               | No tip jar link in the footer                                                                                                                                       |
 
 ### Accounts (optional)
 
@@ -82,7 +83,7 @@ supabase db push --remote
 
 That is for setting up your own project. After that, [`db-migrate.yml`](.github/workflows/db-migrate.yml) applies new migrations when they merge to `main` (see [Database migrations](#database-migrations)).
 
-The migrations in [`supabase/migrations/`](supabase/migrations/) create the readings and saved-people tables, their row-level security, `phase_delete_my_data()` and per-account limits (500 readings, 100 people).
+The migrations in [`supabase/migrations/`](supabase/migrations/) create the readings and saved-people tables, their row-level security, `phase_delete_my_data()` and per-account limits (500 readings, 100 people). Every table references `auth.users` with `on delete cascade`, so deleting an account needs no function of its own; keep that true for new tables.
 
 `supabase/config.jsonc` is for the local test stack only: don't run `supabase config push`.
 

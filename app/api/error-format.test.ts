@@ -40,6 +40,7 @@ vi.mock("@/lib/natal/chart", async (importOriginal) => {
 });
 
 const API_ROUTES = [
+  "account",
   "birth-details",
   "chart",
   "chart/summary",
@@ -98,7 +99,7 @@ const INVALID_BIRTH_DETAILS: [string, unknown, TransitInputField | undefined][] 
   ["an out-of-range longitude", { ...valid, lon: 181 }, "birthPlace"],
 ];
 
-type PostRoute = Exclude<ApiRoute, "geocode">;
+type PostRoute = Exclude<ApiRoute, "geocode" | "account">;
 const routeModules: Record<PostRoute, () => Promise<{ POST: (req: NextRequest) => Promise<Response> }>> = {
   "birth-details": () => import("./birth-details/route"),
   chart: () => import("./chart/route"),
@@ -358,6 +359,34 @@ describe("POST /api/feedback", () => {
     const headers = { "x-real-ip": "192.0.2.60" };
     let res: Response | undefined;
     for (let i = 0; i < 6; i++) res = await post("feedback", body, headers);
+    await expectApiError(res!, 429);
+    expect(res!.headers.get("Retry-After")).toBeTruthy();
+  });
+});
+
+describe("DELETE /api/account", () => {
+  // Without a session cookie or Supabase settings; the happy path and Supabase failures are in account/route.test.ts.
+  const remove = async (headers: Record<string, string>) => {
+    const { DELETE } = await import("./account/route");
+    return DELETE(new NextRequest("http://localhost/api/account", { method: "DELETE", headers }));
+  };
+
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("answers another site's request with 403", async () => {
+    await expectApiError(await remove({ Origin: "https://evil.example", "x-real-ip": "192.0.2.80" }), 403);
+  });
+
+  it("answers 503 when accounts are not configured", async () => {
+    vi.stubEnv("SUPABASE_SECRET_KEY", "");
+    await expectApiError(await remove({ Origin: "http://localhost", "x-real-ip": "192.0.2.81" }), 503);
+  });
+
+  it("answers 429 with Retry-After once a client is over its limit", async () => {
+    vi.stubEnv("SUPABASE_SECRET_KEY", "");
+    const headers = { Origin: "http://localhost", "x-real-ip": "192.0.2.82" };
+    let res: Response | undefined;
+    for (let i = 0; i < 6; i++) res = await remove(headers);
     await expectApiError(res!, 429);
     expect(res!.headers.get("Retry-After")).toBeTruthy();
   });

@@ -73,6 +73,13 @@ export const profilesCopy = {
     confirmDeleteAllTitle: "Delete all your data?",
     confirmDeleteAll: "All saved people and readings will be deleted permanently. This can’t be undone.",
     deletedAll: "All your saved people and readings were deleted.",
+    deleteAccount: "Delete my account",
+    deleteAccountHelp:
+      "Closes your account and removes everything in it: your sign-in, saved people and journal readings.",
+    confirmDeleteAccountTitle: "Delete your account?",
+    confirmDeleteAccount:
+      "Your account, saved people and readings will be deleted permanently, and you’ll be signed out. This can’t be undone. You can create a new account later with the same email.",
+    deleteAccountFailed: "Couldn’t delete your account. Try again.",
   },
   es: {
     title: "Mis datos",
@@ -148,6 +155,13 @@ export const profilesCopy = {
     confirmDeleteAllTitle: "¿Eliminar todos tus datos?",
     confirmDeleteAll: "Todas las personas y lecturas guardadas se eliminarán permanentemente. No se puede deshacer.",
     deletedAll: "Se han eliminado todas tus personas y lecturas guardadas.",
+    deleteAccount: "Eliminar mi cuenta",
+    deleteAccountHelp:
+      "Cierra tu cuenta y elimina todo lo que contiene: tu inicio de sesión, las personas y las lecturas guardadas.",
+    confirmDeleteAccountTitle: "¿Eliminar tu cuenta?",
+    confirmDeleteAccount:
+      "Tu cuenta, las personas y las lecturas guardadas se eliminarán permanentemente y se cerrará tu sesión. No se puede deshacer. Más adelante puedes crear una cuenta nueva con el mismo correo.",
+    deleteAccountFailed: "No hemos podido eliminar tu cuenta. Inténtalo de nuevo.",
   },
 } as const;
 

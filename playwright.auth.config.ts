@@ -41,6 +41,8 @@ export default defineConfig({
       GEMINI_API_KEY: SUMMARY_KEY_PLACEHOLDER,
       NEXT_PUBLIC_SUPABASE_URL: supabase?.url ?? "",
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: supabase?.publishableKey ?? "",
+      // The local stack's secret key, so My data can delete accounts (app/api/account).
+      SUPABASE_SECRET_KEY: supabase?.secretKey ?? "",
       NEXT_PUBLIC_KOFI_URL: "",
     },
   },
