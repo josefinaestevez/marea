@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { Button, Card, Disclosure, cardVariants } from "@josefinaestevez/ui";
 import ApproximateMark from "@/components/ApproximateMark";
+import AtAGlance from "@/components/readings/AtAGlance";
 import ChartWheel from "@/components/ChartWheel";
 import ExplainSection from "@/components/ExplainSection";
 import ExplanationsProvider from "@/components/ExplanationsProvider";
@@ -191,6 +192,8 @@ export default function NatalChartView({
             }
           />
         )}
+
+        <AtAGlance chart={chart} />
 
         <div>
           <figure>

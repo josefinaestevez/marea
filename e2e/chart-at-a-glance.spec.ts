@@ -1,0 +1,81 @@
+import { expect, test } from "./fixtures/providers";
+import { ReadingsPage } from "./pages/readings";
+
+// 15 June 1990 in Paris: Sun in Gemini, Moon in Pisces; at 14:30, Libra rising with Venus in Taurus
+// in the 8th house, and Saturn, Uranus and Neptune together in Capricorn and in the 4th house.
+for (const example of [
+  {
+    language: "en",
+    locale: "en-US",
+    title: "At a glance",
+    bigThree: { Sun: "Gemini", Moon: "Pisces", Ascendant: "Libra" },
+    ruler: "Venus, ruler of Libra rising, in Taurus in the 8th house.",
+    weight:
+      "Most of the weight is in air signs, for curiosity and connection, and in cardinal signs, for a push to start things.",
+    weightNoTime: /^Most of the weight is in earth and water signs/,
+    stelliumSign: "Stellium in Capricorn: Saturn, Uranus and Neptune.",
+    stelliumHouse: "Stellium in the 4th house: Saturn, Uranus and Neptune.",
+    hemisphere: "8 of 10 planets on the western side (houses 4 to 9).",
+    needsBirthTime: "The Ascendant, the chart ruler and the hemispheres need a birth time.",
+    chartRuler: "Chart ruler",
+  },
+  {
+    language: "es",
+    locale: "es-AR",
+    title: "De un vistazo",
+    bigThree: { Sol: "Géminis", Luna: "Piscis", Ascendente: "Libra" },
+    ruler: "Venus, regente del Ascendente en Libra, en Tauro, en la casa 8.ª.",
+    weight:
+      "La mayor parte del peso está en signos de aire, que aportan curiosidad y trato con los demás, y en signos cardinales, que aportan el impulso de empezar cosas.",
+    weightNoTime: /^La mayor parte del peso está en signos de tierra y agua/,
+    stelliumSign: "Stellium en Capricornio: Saturno, Urano y Neptuno.",
+    stelliumHouse: "Stellium en la casa 4.ª: Saturno, Urano y Neptuno.",
+    hemisphere: "8 de 10 planetas en el lado occidental (casas 4 a 9).",
+    needsBirthTime: "El Ascendente, el regente de la carta y los hemisferios requieren una hora de nacimiento.",
+    chartRuler: "Regente de la carta",
+  },
+] as const) {
+  test.describe(`Birth chart at a glance (${example.language})`, () => {
+    test.use({ locale: example.locale });
+
+    test("shows the Big Three, chart ruler, balance and emphasis with a birth time", async ({ page }) => {
+      await page.goto(example.language === "es" ? "/es/chart" : "/chart");
+      const readings = new ReadingsPage(page, example.language);
+      await readings.fillBirthDetails();
+      await readings.submit("chart");
+
+      const panel = page.getByRole("region", { name: example.title, exact: true });
+      await expect(panel).toBeVisible();
+      for (const [label, sign] of Object.entries(example.bigThree)) {
+        const item = panel.getByRole("term").filter({ hasText: label });
+        await expect(item).toHaveCount(1);
+        await expect(panel.getByRole("definition").filter({ hasText: sign }).first()).toBeVisible();
+      }
+      await expect(panel.getByRole("link", { name: new RegExp(`^${example.chartRuler}`) })).toBeVisible();
+      await expect(panel).toContainText(example.ruler);
+      await expect(panel.getByRole("listitem").filter({ hasText: example.weight })).toHaveCount(1);
+      await expect(panel).toContainText(example.stelliumSign);
+      await expect(panel).toContainText(example.stelliumHouse);
+      await expect(panel).toContainText(example.hemisphere);
+      await expect(panel.getByText(example.needsBirthTime)).toHaveCount(0);
+    });
+
+    test("leaves out the Ascendant, ruler and hemispheres without a birth time", async ({ page }) => {
+      await page.goto(example.language === "es" ? "/es/chart" : "/chart");
+      const readings = new ReadingsPage(page, example.language);
+      await readings.fillBirthDetails("1990-06-15", "");
+      await readings.submit("chart");
+
+      const panel = page.getByRole("region", { name: example.title, exact: true });
+      await expect(panel).toBeVisible();
+      const [ascendant] = Object.keys(example.bigThree).slice(-1);
+      await expect(panel.getByRole("term").filter({ hasText: ascendant })).toHaveCount(0);
+      await expect(panel).toContainText(example.needsBirthTime);
+      await expect(panel.getByRole("link", { name: new RegExp(`^${example.chartRuler}`) })).toHaveCount(0);
+      await expect(panel.getByRole("listitem").filter({ hasText: example.weightNoTime })).toHaveCount(1);
+      await expect(panel).toContainText(example.stelliumSign);
+      await expect(panel).not.toContainText(example.stelliumHouse);
+      await expect(panel).not.toContainText(example.hemisphere);
+    });
+  });
+}

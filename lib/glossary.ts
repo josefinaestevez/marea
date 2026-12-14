@@ -1,5 +1,6 @@
 import type { AspectType, Planet, ZodiacSign } from "@/types";
 import type { Language } from "@/lib/translations";
+import type { Element, Modality } from "@/lib/natal/balance";
 import { houseTheme, ordinal } from "@/lib/natal/interpretations";
 import { pageCopy } from "@/lib/page-copy";
 
@@ -39,6 +40,9 @@ export type GlossaryTerm =
   | "lunar nodes"
   | "true node"
   | "mean node"
+  | "chart ruler"
+  | "stellium"
+  | "hemispheres"
   | "natal"
   | "transit"
   | "natal vs transit"
@@ -297,7 +301,7 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
       definition: "The four groups the signs fall into, fire, earth, air and water, each with a basic temperament.",
       why: "Fire (Aries, Leo, Sagittarius) is spirited, earth (Taurus, Virgo, Capricorn) practical, air (Gemini, Libra, Aquarius) curious and social, and water (Cancer, Scorpio, Pisces) emotional.",
       where:
-        "On the Synastry page, as each person’s balance of elements; and each sign below names its element, so you can see which ones your planets lean toward.",
+        "In your birth chart’s “At a glance” and on the Synastry page, as a balance of elements; and each sign below names its element, so you can see which ones your planets lean toward.",
     },
     es: {
       name: "Elementos",
@@ -305,7 +309,7 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
         "Los cuatro grupos en los que se reparten los signos, fuego, tierra, aire y agua, cada uno con un temperamento básico.",
       why: "El fuego (Aries, Leo, Sagitario) es entusiasta; la tierra (Tauro, Virgo, Capricornio), práctica; el aire (Géminis, Libra, Acuario), curioso y sociable; y el agua (Cáncer, Escorpio, Piscis), emocional.",
       where:
-        "En la página de sinastría, como el equilibrio de elementos de cada persona; y cada signo de este glosario indica su elemento, así puedes ver hacia cuáles se inclinan tus planetas.",
+        "En «De un vistazo», dentro de tu carta natal, y en la página de sinastría, como equilibrio de elementos; y cada signo de este glosario indica su elemento, así puedes ver hacia cuáles se inclinan tus planetas.",
     },
   },
   modalities: {
@@ -315,7 +319,8 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
       definition:
         "The three ways the signs move energy: cardinal signs start things, fixed signs sustain them and mutable signs adapt.",
       why: "Cardinal: Aries, Cancer, Libra, Capricorn; fixed: Taurus, Leo, Scorpio, Aquarius; mutable: Gemini, Virgo, Sagittarius, Pisces. Together with the element, it gives each sign its character.",
-      where: "On the Synastry page, as each person’s balance of modalities; and each sign below names its modality.",
+      where:
+        "In your birth chart’s “At a glance” and on the Synastry page, as a balance of modalities; and each sign below names its modality.",
     },
     es: {
       name: "Modalidades",
@@ -323,7 +328,7 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
         "Las tres formas en que los signos mueven la energía: los cardinales inician, los fijos sostienen y los mutables se adaptan.",
       why: "Cardinales: Aries, Cáncer, Libra y Capricornio; fijos: Tauro, Leo, Escorpio y Acuario; mutables: Géminis, Virgo, Sagitario y Piscis. Junto con el elemento, la modalidad le da a cada signo su carácter.",
       where:
-        "En la página de sinastría, como el equilibrio de modalidades de cada persona; y cada signo de este glosario indica su modalidad.",
+        "En «De un vistazo», dentro de tu carta natal, y en la página de sinastría, como equilibrio de modalidades; y cada signo de este glosario indica su modalidad.",
     },
   },
   Aries: sign(
@@ -779,6 +784,53 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
       where: "En «Configuración de la carta», dentro de tu carta natal.",
     },
   },
+  // The birth chart's "At a glance" (#203)
+  "chart ruler": {
+    group: "points",
+    en: {
+      name: "Chart ruler",
+      definition: "The planet that rules the sign on your Ascendant, read as a guide to the whole chart.",
+      why: "Its sign and house show where much of your energy goes. Phase uses the traditional rulers and notes the modern co-ruler for Scorpio (Pluto), Aquarius (Uranus) and Pisces (Neptune).",
+      where: "In your birth chart’s “At a glance”, with its sign and house; it needs a birth time.",
+    },
+    es: {
+      name: "Regente de la carta",
+      definition: "El planeta que rige el signo de tu Ascendente, que se lee como guía de toda la carta.",
+      why: "Su signo y su casa muestran hacia dónde va buena parte de tu energía. Phase usa los regentes tradicionales e indica el corregente moderno de Escorpio (Plutón), Acuario (Urano) y Piscis (Neptuno).",
+      where: "En «De un vistazo», dentro de tu carta natal, con su signo y su casa. Requiere una hora de nacimiento.",
+    },
+  },
+  stellium: {
+    group: "points",
+    en: {
+      name: "Stellium",
+      definition: "Three or more planets gathered in one sign or one house.",
+      why: "It concentrates a lot of the chart in one place, so that sign’s style or that house’s area of life tends to carry extra weight.",
+      where: "In your birth chart’s “At a glance”, by sign and, with a birth time, by house.",
+    },
+    es: {
+      name: "Stellium",
+      definition: "Tres o más planetas reunidos en un mismo signo o en una misma casa.",
+      why: "Concentra buena parte de la carta en un solo lugar, así que el estilo de ese signo o el área de vida de esa casa suele pesar más.",
+      where: "En «De un vistazo», dentro de tu carta natal, por signo y, con hora de nacimiento, por casa.",
+    },
+  },
+  hemispheres: {
+    group: "points",
+    en: {
+      name: "Hemispheres",
+      definition: "The halves of the chart: above or below the horizon, and the eastern or western side.",
+      why: "Planets above the horizon (houses 7 to 12) are often read as outward and public, below (1 to 6) as private; the eastern side (10 to 3) as self-directed, the western (4 to 9) as shaped by others.",
+      where: "In your birth chart’s “At a glance”, when most planets fall in one half; it needs a birth time.",
+    },
+    es: {
+      name: "Hemisferios",
+      definition: "Las mitades de la carta: por encima o por debajo del horizonte, y el lado oriental u occidental.",
+      why: "Los planetas por encima del horizonte (casas 7 a 12) suelen leerse como más públicos y los de abajo (1 a 6), como más privados; el lado oriental (10 a 3), como iniciativa propia, y el occidental (4 a 9), como lo que se construye con los demás.",
+      where:
+        "En «De un vistazo», dentro de tu carta natal, cuando la mayoría de los planetas caen en una mitad. Requiere una hora de nacimiento.",
+    },
+  },
 
   // Techniques
   natal: {
@@ -941,6 +993,24 @@ export const PLANET_ROLES: Record<Planet, Record<Language, string>> = {
   Uranus: { en: "change, surprise and freedom", es: "cambio, sorpresa y libertad" },
   Neptune: { en: "dreams, empathy and idealism", es: "sueños, empatía e idealismo" },
   Pluto: { en: "depth, intensity and transformation", es: "profundidad, intensidad y transformación" },
+};
+
+/**
+ * What each element and modality brings, as a short noun phrase with no "you", for composed lines such
+ * as the birth chart's balance in "At a glance" (#203). The same temperaments as the `elements` and
+ * `modalities` entries above.
+ */
+export const ELEMENT_QUALITIES: Record<Element, Record<Language, string>> = {
+  fire: { en: "spirit and drive", es: "entusiasmo e impulso" },
+  earth: { en: "practical sense", es: "sentido práctico" },
+  air: { en: "curiosity and connection", es: "curiosidad y trato con los demás" },
+  water: { en: "feeling", es: "sensibilidad" },
+};
+
+export const MODALITY_QUALITIES: Record<Modality, Record<Language, string>> = {
+  cardinal: { en: "a push to start things", es: "el impulso de empezar cosas" },
+  fixed: { en: "staying power", es: "constancia" },
+  mutable: { en: "a readiness to adapt", es: "facilidad para adaptarse" },
 };
 
 type NeutralText = Partial<Pick<GlossaryText, "definition" | "why">>;
