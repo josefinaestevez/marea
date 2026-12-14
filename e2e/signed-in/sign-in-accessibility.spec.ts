@@ -1,6 +1,6 @@
 import { expectNoSeriousViolations } from "../fixtures/axe";
-import { expect, test } from "./fixtures";
-import { LANGUAGE_COOKIE } from "../../lib/language";
+import { LANGUAGE_COOKIE } from "@/lib/language";
+import { expect, expectUnchanged, test } from "./fixtures";
 
 // The sign-in page needs Supabase (without it, it redirects home), so its axe checks run here rather than in
 // e2e/accessibility.spec.ts.
@@ -32,6 +32,7 @@ for (const example of [
 ] as const) {
   test(`/sign-in in ${example.language}, each form and a failed sign-in, has no serious axe violations`, async ({
     page,
+    db,
     account,
   }, testInfo) => {
     await page
@@ -58,5 +59,8 @@ for (const example of [
     await main.getByRole("button", { name: example.forgotPassword }).click();
     await expect(main.getByRole("heading", { level: 1, name: example.resetPassword })).toBeVisible();
     await expectNoSeriousViolations(page, testInfo, `/sign-in password reset (${example.language})`);
+    // Nothing was signed in to, so nothing was written.
+    await expectUnchanged(() => db.profiles(), []);
+    await expectUnchanged(() => db.readings(), []);
   });
 }
