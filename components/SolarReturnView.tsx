@@ -1,18 +1,12 @@
 "use client";
 
-import { useContext, useEffect, useId, useMemo, useState, type ReactNode } from "react";
-import { Button, Card, inputVariants } from "@josefinaestevez/ui";
+import { useContext, useEffect, useId, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
+import { Button, inputVariants } from "@josefinaestevez/ui";
 import ChartWheel from "@/components/ChartWheel";
 import { ForSelfContext, usePersonLanguage } from "@/components/ForSelf";
 import LoadingSpinner from "@/components/LoadingSpinner";
-import {
-  AnglesAndHouses,
-  Aspects,
-  ChartExplainContext,
-  ChartSettingsPanel,
-  Planets,
-  Terms,
-} from "@/components/NatalChartView";
+import { AnglesAndHouses, Aspects, ChartExplainContext, Planets, Terms } from "@/components/NatalChartView";
 import PlaceSearch from "@/components/PlaceSearch";
 import AgainstBirthChart from "@/components/readings/AgainstBirthChart";
 import ReturnAtAGlance from "@/components/readings/ReturnAtAGlance";
@@ -41,7 +35,6 @@ export type ShownReturn = {
 /** A text action beside a value, as Change details is in the results bar. */
 const textAction =
   "inline-flex min-h-11 cursor-pointer items-center rounded-sm font-text text-sm text-accent underline-offset-4 hover:underline focus-ring";
-const label = "font-text text-xs font-medium uppercase tracking-widest text-text-muted";
 
 /**
  * The solar return for the submitted birth details: the chart for the moment the Sun returns to its
@@ -53,19 +46,17 @@ export default function SolarReturnView({
   owner,
   birthData,
   settings,
-  onSettingsChange,
   onResult,
   keptPlace,
   placeKnown = true,
   onPlaceChange,
   onPick,
-  saveAction,
+  controlsTarget,
 }: {
   /** The signed-in account, whose journal may already hold the return shown. */
   owner?: string;
   birthData: BirthData;
   settings: ChartSettings;
-  onSettingsChange: (settings: ChartSettings) => void;
   /** Told what's on screen (null while it loads or after a failure), so the page can save it. */
   onResult?: (shown: ShownReturn | null) => void;
   /** Where the saved person's return was last cast (null: the birthplace), to open there. */
@@ -76,8 +67,11 @@ export default function SolarReturnView({
   onPlaceChange?: (place: ReturnPlace | null) => void;
   /** The reader picked another year or place. */
   onPick?: () => void;
-  /** Saving the return shown, beside its year and place. */
-  saveAction?: ReactNode;
+  /**
+   * Where the year and place go: a row of the results bar, so everything that sets up the chart is in
+   * one place. Null while the solar return isn't the page shown.
+   */
+  controlsTarget?: HTMLElement | null;
 }) {
   const { language } = usePersonLanguage();
   const forSelf = useContext(ForSelfContext);
@@ -113,6 +107,8 @@ export default function SolarReturnView({
     setChosen(place);
   }
   const [changingPlace, setChangingPlace] = useState(false);
+  // The place search lives in the results bar, which shows it only on this page: leaving closes it.
+  if (!controlsTarget && changingPlace) setChangingPlace(false);
   // Other details (another person, or a birth time just added) start over.
   const [returnFor, setReturnFor] = useState(birthData);
   if (returnFor !== birthData) {
@@ -186,79 +182,81 @@ export default function SolarReturnView({
       <div className="space-y-10">
         <p className="font-text text-sm leading-relaxed text-text-secondary">{t.intro(forSelf)}</p>
 
-        <Card className="space-y-5 p-5 sm:p-6">
-          <div className="flex flex-col gap-2">
-            <label htmlFor={yearId} className={label}>
-              {t.year}
-            </label>
-            <div className="relative w-36">
-              <select
-                id={yearId}
-                // The native arrow ignores the dark theme, so it's replaced by the chevron below.
-                className={inputVariants({ className: "min-h-11 cursor-pointer appearance-none pr-11" })}
-                value={shownYear ?? ""}
-                disabled={shownYear === undefined && state === "loading"}
-                onChange={(event) => chooseYear(Number(event.target.value))}
-              >
-                {shownYear === undefined && <option value="" />}
-                {years.map((option) => (
-                  <option key={option} value={option}>
-                    {option}
-                  </option>
-                ))}
-              </select>
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 16 16"
-                fill="none"
-                className="pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2 stroke-current text-text-secondary"
-              >
-                <path d="m4 6 4 4 4-4" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" />
-              </svg>
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-2">
-            <span className={label}>{t.place}</span>
-            <div className="flex flex-wrap items-center gap-x-4">
-              <p className="font-text text-sm text-text/90">
-                {place?.displayName ?? birthData.birthPlace}
-                {!place && <span className="text-text-muted"> ({t.birthplace})</span>}
-              </p>
-              <button
-                type="button"
-                aria-expanded={changingPlace}
-                onClick={() => setChangingPlace((open) => !open)}
-                className={textAction}
-              >
-                {t.changePlace}
-              </button>
-              {place && (
-                <button type="button" onClick={() => choosePlace(null)} className={textAction}>
-                  {t.useBirthplace}
-                </button>
-              )}
-            </div>
-            {changingPlace && (
-              <>
-                {/* A visible label: a placeholder alone disappears once the reader types (axe label-title-only). */}
-                <label htmlFor="solar-return-place" className="mt-1 font-text text-sm text-text-secondary">
-                  {t.placeLabel}
-                </label>
-                <PlaceSearch
-                  id="solar-return-place"
-                  describedBy="solar-return-place-help"
-                  onSelect={choosePlace}
-                  onClear={() => {}}
-                />
-                <p id="solar-return-place-help" className="font-text text-xs text-text-muted">
-                  {t.placeHelp}
+        {/* Year and place sit in the results bar, with the other things that set up the chart. */}
+        {controlsTarget &&
+          createPortal(
+            <>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                <div className="flex items-center gap-2">
+                  <label htmlFor={yearId}>{t.year}</label>
+                  <div className="relative w-28">
+                    <select
+                      id={yearId}
+                      // The native arrow ignores the dark theme, so it's replaced by the chevron below.
+                      className={inputVariants({
+                        className: "min-h-11 cursor-pointer appearance-none py-2 pr-10 text-sm",
+                      })}
+                      value={shownYear ?? ""}
+                      disabled={shownYear === undefined && state === "loading"}
+                      onChange={(event) => chooseYear(Number(event.target.value))}
+                    >
+                      {shownYear === undefined && <option value="" />}
+                      {years.map((option) => (
+                        <option key={option} value={option}>
+                          {option}
+                        </option>
+                      ))}
+                    </select>
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 stroke-current text-text-secondary"
+                    >
+                      <path d="m4 6 4 4 4-4" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" />
+                    </svg>
+                  </div>
+                </div>
+                <p className="min-w-0 wrap-anywhere">
+                  {t.place}: <span className="text-text">{place?.displayName ?? birthData.birthPlace}</span>
+                  {!place && <span> ({t.birthplace})</span>}
                 </p>
-              </>
-            )}
-          </div>
-          {typeof shown === "object" && saveAction}
-        </Card>
+                <div className="flex flex-wrap items-center gap-x-4">
+                  <button
+                    type="button"
+                    aria-expanded={changingPlace}
+                    onClick={() => setChangingPlace((open) => !open)}
+                    className={textAction}
+                  >
+                    {t.changePlace}
+                  </button>
+                  {place && (
+                    <button type="button" onClick={() => choosePlace(null)} className={textAction}>
+                      {t.useBirthplace}
+                    </button>
+                  )}
+                </div>
+              </div>
+              {changingPlace && (
+                <div className="flex basis-full flex-col gap-2 pb-2">
+                  {/* A visible label: a placeholder alone disappears once the reader types (axe label-title-only). */}
+                  <label htmlFor="solar-return-place" className="font-text text-sm text-text-secondary">
+                    {t.placeLabel}
+                  </label>
+                  <PlaceSearch
+                    id="solar-return-place"
+                    describedBy="solar-return-place-help"
+                    onSelect={choosePlace}
+                    onClear={() => {}}
+                  />
+                  <p id="solar-return-place-help" className="font-text text-xs text-text-muted">
+                    {t.placeHelp}
+                  </p>
+                </div>
+              )}
+            </>,
+            controlsTarget
+          )}
 
         {shown === "loading" && <LoadingSpinner label={t.loading} />}
 
@@ -272,12 +270,7 @@ export default function SolarReturnView({
         )}
 
         {typeof shown === "object" && (
-          <SolarReturnChart
-            solarReturn={shown}
-            comparison={shown.comparison}
-            settings={settings}
-            onSettingsChange={onSettingsChange}
-          />
+          <SolarReturnChart solarReturn={shown} comparison={shown.comparison} settings={settings} />
         )}
       </div>
     </ChartExplainContext.Provider>
@@ -293,12 +286,10 @@ export function SolarReturnChart({
   solarReturn,
   comparison,
   settings,
-  onSettingsChange,
 }: {
   solarReturn: SolarReturn;
   comparison?: SolarReturnComparison;
   settings: ChartSettings;
-  onSettingsChange: (settings: ChartSettings) => void;
 }) {
   const { language, locale, t: base } = usePersonLanguage();
   const forSelf = useContext(ForSelfContext);
@@ -362,12 +353,6 @@ export function SolarReturnChart({
           </>
         )}
 
-        <ChartSettingsPanel
-          settings={settings}
-          onChange={onSettingsChange}
-          hasHouses={Boolean(chart.houses)}
-          idPrefix="solar-return"
-        />
         {!comparing && (
           <>
             {!chart.houses && (

@@ -9,8 +9,8 @@ import { formatDate, formatTime, parseIsoDate } from "@/lib/readings/format";
 import type { BirthData } from "@/types";
 
 /**
- * Whose readings these are, shared by Transits and Birth chart: pick a saved person and press
- * Show; Change details goes back to the form with these details.
+ * Whose readings these are, shared by Transits, Birth chart and Solar return: pick a saved person and press
+ * Show; Change details goes back to the form with these details. The charts add their settings.
  */
 export default function ResultsBar({
   people,
@@ -20,6 +20,8 @@ export default function ResultsBar({
   onSwitch,
   onChangeDetails,
   renderAction,
+  settings,
+  controlsRef,
 }: {
   people: Profile[];
   personId?: string;
@@ -33,6 +35,10 @@ export default function ResultsBar({
    * longer note (help, an error) goes to `noteTarget`, a full-width row below, with createPortal.
    */
   renderAction?: (noteTarget: HTMLElement | null) => ReactNode;
+  /** The chart settings in use (ChartSettingsButton), on the pages whose charts use them. */
+  settings?: ReactNode;
+  /** A full-width row under the details, where a page puts what else sets up its chart (the solar return's year and place). */
+  controlsRef?: (node: HTMLElement | null) => void;
 }) {
   const { language, locale } = useLanguage();
   const [noteTarget, setNoteTarget] = useState<HTMLElement | null>(null);
@@ -61,6 +67,13 @@ export default function ResultsBar({
             {profilesCopy[language].changeDetails}
           </button>
         </div>
+        {/* What sets up the chart, on a row of its own under the details: its settings, and what else the page adds. */}
+        {(settings || controlsRef) && (
+          <div className="order-last flex basis-full flex-wrap items-center gap-x-6 gap-y-1">
+            {settings}
+            {controlsRef && <div ref={controlsRef} className="contents" />}
+          </div>
+        )}
         <div ref={setNoteTarget} className="order-last basis-full space-y-1 empty:hidden" />
       </div>
     </div>

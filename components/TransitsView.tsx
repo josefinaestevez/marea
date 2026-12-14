@@ -12,13 +12,14 @@ import SolarReturnView, { type ShownReturn } from "@/components/SolarReturnView"
 import SaveReadingGuest from "@/components/SaveReadingGuest";
 import SiteHeader from "@/components/SiteHeader";
 import DetailsSaveMessage from "@/components/readings/DetailsSaveMessage";
-import ReturnSaveAction from "@/components/readings/ReturnSaveAction";
 import ErrorActions from "@/components/readings/ErrorActions";
 import LeaveDialog from "@/components/readings/LeaveDialog";
 import ReadingAbout from "@/components/readings/ReadingAbout";
 import ReadingForm from "@/components/readings/ReadingForm";
 import { Button } from "@josefinaestevez/ui";
 import ResultsBar from "@/components/readings/ResultsBar";
+import { ChartSettingsButton } from "@/components/readings/ChartSettings";
+import { useChartSettings } from "@/components/readings/useChartSettings";
 import TransitsResults from "@/components/readings/TransitsResults";
 import { useArrival } from "@/components/readings/useArrival";
 import { useBirthFormState } from "@/components/readings/useBirthFormState";
@@ -31,7 +32,6 @@ import { useAuthUser } from "@/components/useAuthUser";
 import { useProfiles } from "@/components/useProfiles";
 import { readingSnapshot, solarReturnSnapshot } from "@/lib/journal";
 import { journalCopy } from "@/lib/journal-copy";
-import { DEFAULT_SETTINGS } from "@/lib/natal/view";
 import { NEW_PROFILE, profileBirthData, sameBirthDetails, type Profile, type ReturnPlace } from "@/lib/profiles";
 import { profilesCopy } from "@/lib/profiles-copy";
 import { addedTimePlan, addedTimeToKeep, addingTimeAsks, withBirthTime } from "@/lib/readings/birth-time";
@@ -102,7 +102,7 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
   const [resultProfile, setResultProfile] = useState<string>();
   // Whether the submitted details were the reader's own, for wording ("your" or neutral).
   const [submittedForSelf, setSubmittedForSelf] = useState(true);
-  const [chartSettings, setChartSettings] = useState(DEFAULT_SETTINGS);
+  const [chartSettings] = useChartSettings();
 
   const { profiles, reload: reloadProfiles } = useProfiles(owner);
   const savedPeople = Array.isArray(profiles) ? profiles : [];
@@ -215,6 +215,8 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
   const leave = useLeaveGuard({ unsavedKind, timeQuestion });
   const saveReading = useRef<SaveReadingHandle>(null);
   const saveReturn = useRef<SaveReadingHandle>(null);
+  // The results bar's row for the solar return's year and place.
+  const [returnControls, setReturnControls] = useState<HTMLElement | null>(null);
   // "Details saved." is about the form: once another year or place is picked, it would read as if
   // that return were saved, so it goes (#184). A new details save shows its outcome again.
   const [returnPicked, setReturnPicked] = useState(false);
@@ -235,7 +237,6 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
             forSelf: submittedForSelf,
             submittedProfile,
             resultProfile,
-            chartSettings,
             transits: unsavedKind === "transits" && result ? { result, saveAttempt: transits.saveAttempt } : undefined,
           }
         : null,
@@ -247,7 +248,6 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
       submittedForSelf,
       submittedProfile,
       resultProfile,
-      chartSettings,
       result,
       transits.saveAttempt,
     ]
@@ -266,7 +266,6 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
       setSubmittedProfile(draft.submittedProfile);
       setResultProfile(draft.resultProfile);
       form.setInitial(draft.birthData);
-      setChartSettings(draft.chartSettings);
       if (draft.submittedProfile) form.restoreChosen(draft.owner, draft.submittedProfile.id);
       if (draft.transits) transits.restore(draft.transits);
     },
@@ -355,7 +354,6 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
     if (refocus) focus.move("results");
     setSubmittedData(data);
     setOpened(openOnly(submittedView));
-    if (submittedView === "transits") setChartSettings(DEFAULT_SETTINGS);
     transits.startOver();
     form.setInvalidField(null);
     if (keep) void details.save(keep, data, active);
@@ -399,7 +397,6 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
     form.clearErrors();
     form.setChecking(false);
     setSubmittedData(null);
-    setChartSettings(DEFAULT_SETTINGS);
     setOpened(openOnly(view));
   }
 
@@ -487,6 +484,20 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
             birthData={submittedData}
             onSwitch={(id) => leave.afterConfirm(() => switchPerson(id))}
             onChangeDetails={() => leave.afterConfirm(changeDetails)}
+            // The charts' settings; transits don't depend on them.
+            settings={
+              view !== "transits" && (
+                <ChartSettingsButton
+                  // A solar return has houses even without a birth time (cast for its place and moment).
+                  hasHouses={
+                    view === "solar-return"
+                      ? !shownReturn || Boolean(shownReturn.solarReturn.chart.houses)
+                      : Boolean(submittedData.birthTime)
+                  }
+                />
+              )
+            }
+            controlsRef={view === "solar-return" ? setReturnControls : undefined}
             renderAction={(noteTarget) => (
               // Kept mounted on the Birth chart tab (hidden), so what it knows about the save isn't lost.
               <>
@@ -696,13 +707,7 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
                 </div>
 
                 <div hidden={view !== "chart"}>
-                  {opened.chart && (
-                    <NatalChartView
-                      birthData={submittedData}
-                      settings={chartSettings}
-                      onSettingsChange={setChartSettings}
-                    />
-                  )}
+                  {opened.chart && <NatalChartView birthData={submittedData} settings={chartSettings} />}
                 </div>
 
                 <div hidden={view !== "solar-return"}>
@@ -711,27 +716,12 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
                       owner={owner}
                       birthData={submittedData}
                       settings={chartSettings}
-                      onSettingsChange={setChartSettings}
                       onResult={setShownReturn}
                       keptPlace={keptPlace}
                       placeKnown={peopleKnown}
                       onPlaceChange={keepPlace}
                       onPick={pickReturn}
-                      saveAction={
-                        user &&
-                        returnSnapshot && (
-                          <ReturnSaveAction
-                            // Another return starts over, without the last one's failure.
-                            key={solarReturnKey(user.id, returnSnapshot)}
-                            saveRef={saveReturn}
-                            // As the results bar's Save reports it, so the two never disagree.
-                            saved={savedReturnKeys.includes(solarReturnKey(user.id, returnSnapshot))}
-                            year={returnSnapshot.year}
-                            placeName={returnSnapshot.placeName ?? submittedData.birthPlace}
-                            disabled={details.status === "saving"}
-                          />
-                        )
-                      }
+                      controlsTarget={returnControls}
                     />
                   )}
                 </div>

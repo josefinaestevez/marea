@@ -89,7 +89,7 @@ export default function BiWheel({
       viewBox={`${-PADDING} ${-PADDING} ${SIZE + 2 * PADDING} ${SIZE + 2 * PADDING}`}
       role="img"
       aria-label={label}
-      className="mx-auto block h-auto w-full max-w-md select-none font-text"
+      className="mx-auto block h-auto w-full max-w-md select-none font-text sm:max-w-lg"
     >
       <ZodiacRing point={point} line={line} />
       <circle cx={C} cy={C} r={R_MID} className="fill-none stroke-accent/30" />
