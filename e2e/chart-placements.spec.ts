@@ -27,6 +27,7 @@ for (const example of [
         const readings = new ReadingsPage(page, example.language);
         await readings.fillBirthDetails("1990-06-15", time);
         await readings.submit("chart");
+        await readings.openGoDeeper();
 
         const planets = page.locator('section[aria-labelledby="chart-planets"]');
         const venus = planets.getByRole("listitem").filter({ hasText: time ? example.line : example.lineNoTime });

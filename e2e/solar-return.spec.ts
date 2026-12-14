@@ -16,7 +16,7 @@ for (const example of [
     useBirthplace: "Use the birthplace",
     birthplace: "(birthplace)",
     moment: "Moment of the return",
-    planets: "Planets and nodes",
+    startHere: "Start here",
     chartTitle: "Your birth chart",
     compareTitle: "The year against the birth chart",
     biWheel: /Two-chart wheel: the birth chart inside/,
@@ -54,7 +54,7 @@ for (const example of [
     useBirthplace: "Usar el lugar de nacimiento",
     birthplace: "(lugar de nacimiento)",
     moment: "Momento del retorno",
-    planets: "Planetas y nodos",
+    startHere: "Para empezar",
     chartTitle: "Tu carta natal",
     compareTitle: "El año frente a la carta natal",
     biWheel: /Rueda doble: la carta natal dentro/,
@@ -93,7 +93,7 @@ for (const example of [
       await expect(page.getByRole("heading", { level: 1, name: example.title })).toBeVisible();
       await expect(page.getByText(example.moment, { exact: true })).toBeVisible();
       await expect(page.getByText(example.birthplace)).toBeVisible();
-      await expect(page.getByRole("heading", { name: example.planets })).toBeVisible();
+      await expect(page.getByRole("heading", { name: example.startHere, exact: true })).toBeVisible();
 
       await page.getByLabel(example.year, { exact: true }).selectOption("2025");
       // 15 June 1990 at 14:30 in Paris: the return falls on or next to the birthday.
@@ -139,7 +139,7 @@ for (const example of [
       const thisYear = page.getByRole("button", { name: example.thisYear, exact: true });
       const against = page.getByRole("button", { name: example.against, exact: true });
       await expect(thisYear).toHaveAttribute("aria-pressed", "true");
-      await expect(page.getByRole("heading", { name: example.planets })).toBeVisible();
+      await expect(page.getByRole("heading", { name: example.startHere, exact: true })).toBeVisible();
       await expect(page.getByRole("region", { name: example.compareTitle })).toBeHidden();
 
       await against.click();
@@ -147,7 +147,7 @@ for (const example of [
       const compare = page.getByRole("region", { name: example.compareTitle });
       await expect(compare.getByRole("img", { name: example.biWheel })).toBeVisible();
       await expect(page.getByRole("img", { name: /^Chart wheel of the solar return/ })).toBeHidden();
-      await expect(page.getByRole("heading", { name: example.planets })).toBeHidden();
+      await expect(page.getByRole("heading", { name: example.startHere, exact: true })).toBeHidden();
 
       const highlights = compare.getByRole("region", { name: example.highlights });
       await expect(highlights).toContainText(example.focusText);
@@ -180,7 +180,7 @@ for (const example of [
       await expect(moonMercury.getByText(meaning)).toBeVisible();
 
       await thisYear.click();
-      await expect(page.getByRole("heading", { name: example.planets })).toBeVisible();
+      await expect(page.getByRole("heading", { name: example.startHere, exact: true })).toBeVisible();
     });
 
     test("explains that the birth chart's houses need a birth time, and still ranks the key contacts", async ({

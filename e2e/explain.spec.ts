@@ -43,6 +43,7 @@ for (const example of [
       const readings = new ReadingsPage(page, example.language);
       await readings.fillBirthDetails("1990-06-15", time);
       await readings.submit(view);
+      if (view === "chart") await readings.openGoDeeper();
       const heading = view === "transits" ? example.natalPositions : example.planets;
       await expect(page.getByRole("heading", { name: heading, exact: true })).toBeVisible();
     }
@@ -96,7 +97,8 @@ for (const example of [
 
       const houses = page.getByText(example.housesText);
       await expect(houses).toBeHidden();
-      await page.locator("details").filter({ has: houses }).locator("summary").click();
+      // The innermost details holding the text: "Go deeper" holds it too.
+      await page.locator("details").filter({ has: houses }).last().locator("summary").click();
       await expect(houses).toBeVisible();
     });
 

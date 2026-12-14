@@ -18,6 +18,7 @@ for (const example of [
     chart: "Birth chart",
     natalPositions: "Your natal positions",
     planets: "Planets and nodes",
+    startHere: "Start here",
     transitLoading: "Calculating your planetary transits…",
     chartLoading: "Casting your birth chart...",
     transitError: "We couldn't read your sky just now.",
@@ -63,6 +64,7 @@ for (const example of [
     chart: "Carta natal",
     natalPositions: "Tus posiciones natales",
     planets: "Planetas y nodos",
+    startHere: "Para empezar",
     transitLoading: "Calculando tus tránsitos planetarios…",
     chartLoading: "Calculando tu carta natal…",
     transitError: "No hemos podido leer tu cielo ahora.",
@@ -161,8 +163,7 @@ for (const example of [
       await readings.submit("chart");
 
       expect((await chartCalculation).status()).toBe(200);
-      const planets = page.getByRole("heading", { name: example.planets, exact: true });
-      await expect(planets).toBeVisible();
+      await expect(readings.startHere).toBeVisible();
       expect(transitRequests).toEqual([]);
       // Strict Mode can start and abort an initial chart fetch in dev; use the
       // count once results are visible as the baseline for later navigation.
@@ -179,7 +180,7 @@ for (const example of [
 
       await mainNav.getByRole("link", { name: example.chart, exact: true }).click();
       await expect(page).toHaveURL(localizedHref("/chart", example.language));
-      await expect(planets).toBeVisible();
+      await expect(readings.startHere).toBeVisible();
       expect(chartRequests).toHaveLength(initialChartRequests);
 
       await mainNav.getByRole("link", { name: example.transits, exact: true }).click();
@@ -205,7 +206,7 @@ for (const example of [
         api: chartApi,
         loading: example.chartLoading,
         error: example.chartError,
-        result: example.planets,
+        result: example.startHere,
       },
     ] as const) {
       test(`times out a stalled ${view} request and retries`, async ({ page }) => {
@@ -273,7 +274,7 @@ for (const example of [
       await readings.fillBirthDetails();
       await readings.submit("chart");
 
-      await expect(page.getByRole("heading", { name: example.planets, exact: true })).toBeVisible();
+      await expect(readings.startHere).toBeVisible();
       await expect(page.getByRole("heading", { level: 1, name: example.chartTitle, exact: true })).toBeFocused();
     });
 
@@ -282,6 +283,7 @@ for (const example of [
       const readings = new ReadingsPage(page, example.language);
       await readings.fillBirthDetails();
       await readings.submit("chart");
+      await readings.openGoDeeper();
 
       const listAfter = (heading: string) =>
         page
@@ -366,6 +368,7 @@ for (const example of [
       const readings = new ReadingsPage(page, example.language);
       await readings.fillBirthDetails("1990-06-15", "");
       await readings.submit("chart");
+      await readings.openGoDeeper();
       const planets = page.getByRole("region", { name: example.planets, exact: true });
       await expect(planets).toBeVisible();
 
@@ -383,6 +386,8 @@ for (const example of [
       );
       await page.keyboard.press("Enter");
       expect((await calculation).status()).toBe(200);
+      // The chart is cast again, so "Go deeper" starts closed again.
+      await readings.openGoDeeper();
       await expect(page.getByRole("heading", { name: noTime.angles, exact: true })).toBeVisible();
       await expect(notice).toHaveCount(0);
       await expect(planets.getByText(noTime.badge, { exact: false })).toHaveCount(0);
