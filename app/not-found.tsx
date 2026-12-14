@@ -5,7 +5,8 @@ import { pageCopy } from "@/lib/page-copy";
 import { localizedHref } from "@/lib/localized-href";
 import { getRequestLanguage } from "@/lib/request-language";
 
-import { APP_FULL_NAME, APP_NAME } from "@/lib/brand";
+import Wordmark from "@/components/Wordmark";
+import { APP_FULL_NAME } from "@/lib/brand";
 export async function generateMetadata(): Promise<Metadata> {
   const { language } = await getRequestLanguage();
   return { title: `${pageCopy[language].notFoundTitle} · ${APP_FULL_NAME}` };
@@ -17,7 +18,12 @@ export default async function NotFound() {
 
   return (
     <>
-      <Header brand={APP_NAME} brandHref={localizedHref("/", language)} brandLabel={copy.home} linkComponent={Link} />
+      <Header
+        brand={<Wordmark />}
+        brandHref={localizedHref("/", language)}
+        brandLabel={copy.home}
+        linkComponent={Link}
+      />
       <main className="flex w-full flex-1 flex-col items-center justify-center">
         <NotFoundContent
           title={copy.notFoundTitle}
