@@ -50,8 +50,8 @@ function line(pattern: AspectPattern, language: Language): string {
       const [a, b] = pattern.opposition.map(p);
       const apex = p(pattern.apex);
       return en
-        ? `${capitalize(a)} and ${b} oppose each other and both square ${apex}${shared && `, all${shared}`}, with ${apex} as the focal point.`
-        : `${capitalize(a)} y ${b} están en oposición y ambos en cuadratura con ${apex}${shared && `, todos${shared}`}, con ${apex} como punto focal.`;
+        ? `${capitalize(a)} opposite ${b}, both square ${apex}${shared && `, all${shared}`}. ${capitalize(apex)} is the focal point.`
+        : `${capitalize(a)} en oposición a ${b}, ambos en cuadratura con ${apex}${shared && `, todos${shared}`}. ${capitalize(apex)} es el punto focal.`;
     }
     case "grand trine": {
       const list = join(pattern.planets.map(p), en ? "and" : "y");
@@ -62,8 +62,8 @@ function line(pattern: AspectPattern, language: Language): string {
     case "grand cross": {
       const [[a, b], [c, d]] = pattern.oppositions.map((pair) => pair.map(p));
       return en
-        ? `${capitalize(a)} opposes ${b} and ${c} opposes ${d}, and each squares the other pair${shared && `, all${shared}`}.`
-        : `${capitalize(a)} está en oposición con ${b} y ${c} con ${d}, y cada uno en cuadratura con la otra pareja${shared && `, todos${shared}`}.`;
+        ? `${capitalize(a)} opposite ${b} and ${c} opposite ${d}, each squares the other pair${shared && `, all${shared}`}.`
+        : `${capitalize(a)} en oposición a ${b} y ${c} a ${d}, cada uno en cuadratura con la otra pareja${shared && `, todos${shared}`}.`;
     }
   }
 }
@@ -71,7 +71,7 @@ function line(pattern: AspectPattern, language: Language): string {
 export const aspectPatternsCopy = {
   en: {
     keyTitle: "Key aspects",
-    keyNote: `At most the ${KEY_ASPECTS} strongest, weighing the planets involved, the kind of aspect and how close to exact it is. Aspects among Uranus, Neptune and Pluto are left out: a whole generation shares them.`,
+    keyNote: `Up to ${KEY_ASPECTS} of the strongest, by the planets involved, the aspect and how close to exact it is. Aspects among Uranus, Neptune and Pluto are left out: a whole generation shares them.`,
     patternsTitle: "Aspect patterns",
     allTitle: "All aspects",
     /** The pattern's name, as the glossary gives it. */
@@ -82,7 +82,7 @@ export const aspectPatternsCopy = {
   },
   es: {
     keyTitle: "Aspectos clave",
-    keyNote: `Como mucho los ${KEY_ASPECTS} más fuertes, según los planetas implicados, el tipo de aspecto y lo cerca que está de ser exacto. Se dejan fuera los aspectos entre Urano, Neptuno y Plutón: los comparte toda una generación.`,
+    keyNote: `Hasta ${KEY_ASPECTS} de los más fuertes, según los planetas, el aspecto y lo cerca que está de ser exacto. Los aspectos entre Urano, Neptuno y Plutón se quedan fuera: los comparte toda una generación.`,
     patternsTitle: "Patrones de aspectos",
     allTitle: "Todos los aspectos",
     name: (pattern: AspectPattern) => GLOSSARY[pattern.type].es.name,

@@ -44,7 +44,7 @@ export const solarReturnCopy = {
     compare: {
       title: "The year against the birth chart",
       intro: (forSelf: boolean) =>
-        `A solar return is usually read in light of ${forSelf ? "your" : "the"} birth chart: where the year's chart falls among its houses, and the aspects the year's planets make to the birth planets.`,
+        `The year read against ${forSelf ? "your" : "the"} birth chart: which of its houses the year lands in, and what the year's planets touch.`,
       wheelLabel:
         "Two-chart wheel: the birth chart inside, the solar return in the outer ring, and the aspects between them. The same details are listed below.",
       wheelLegend:
@@ -58,15 +58,14 @@ export const solarReturnCopy = {
       against: (forSelf: boolean) => (forSelf ? "Against my birth chart" : "Against the birth chart"),
       highlights: "Highlights",
       focus: "The year's focus",
-      focusApproximate:
-        "Without a birth time the return moment is only close, so this house is uncertain: it could be another one.",
+      focusApproximate: "Without a birth time this house is uncertain: it could be another.",
       focusText: (house: string, theme: string) =>
-        `The year's focus: in the year's own chart, the Sun falls in the ${house} house (${theme}). It is often read as where the year puts its weight.`,
+        `The year's focus: in the year's own chart the Sun is in the ${house} house (${theme}), where the year puts its weight.`,
       ascendantIn: (house: string, theme: string) =>
-        `The year's Ascendant falls in the ${house} house of the birth chart (${theme}): the area of life the year opens onto.`,
+        `The year's Ascendant lands in the birth chart's ${house} house (${theme}): the part of life the year opens onto.`,
       keyContacts: "Key contacts",
       keyContactsNote:
-        "The strongest contacts between the year's chart and the birth chart, a place to start a reading. The Sun and Moon count most, then Venus and Mars, then the other planets; a conjunction counts more than a sextile, and a tight aspect more than a wide one. A year's planet on a birth Ascendant, Descendant, Midheaven or IC counts as much as one on the birth Sun. A contact with a Moon calculated without a birth time counts half, since that Moon is approximate. The year's Sun is left out, since it comes back to the same degree every year, and so are contacts between Uranus, Neptune and Pluto, which move so slowly that they repeat for years.",
+        "Where to start: the strongest contacts between the year and the birth chart, by the planets involved, the aspect and how close it is. A planet on a birth angle counts like one on the birth Sun; a Moon without a birth time counts half. Left out: the year's Sun, which returns to the same degree every year, and contacts among Uranus, Neptune and Pluto, which repeat for years.",
       angleTag: "Angle",
       birthAngles: { ascendant: "birth Ascendant", midheaven: "birth Midheaven" },
       /** The angle opposite: a planet opposite the Ascendant is on the Descendant, opposite the Midheaven on the IC. */
@@ -74,27 +73,27 @@ export const solarReturnCopy = {
       onOpposite: (angle: string) => `on the ${angle}`,
       onAngles: "On the birth chart's angles",
       onAnglesNote:
-        "The year's planets close to the birth Ascendant, Descendant, Midheaven or IC, which classic readings of a solar return look at first.",
-      noAngleContacts: "None of the year's planets is close to the birth chart's angles.",
+        "The year's planets near the birth Ascendant, Descendant, Midheaven or IC. Classic readings start here.",
+      noAngleContacts: "None of the year's planets is near the birth angles.",
       themes: "Themes that repeat",
       themesNote:
-        "Areas of life the year points at in more than one way. A solar return is classically read through repetition: what comes up twice is usually read as carrying more of the year's weight.",
-      noThemes: "No area of life comes up more than once this year.",
+        "Areas of life the year points at more than once. What comes up twice tends to carry more of the year.",
+      noThemes: "No area of life comes up twice this year.",
       themeLine: (house: string, theme: string, sources: string[]) => `${house} (${theme}): ${join(sources, "and")}.`,
       themeSources: {
-        focus: "the year's focus (the Sun's house in the year's chart)",
-        ascendant: "where the year's Ascendant falls in the birth chart",
-        emphasis: `a birth house with ${EMPHASIS} or more of the year's planets`,
-        ruler: (planet: string) => `where the year's chart ruler, ${planet}, falls in the year's chart`,
+        focus: "the Sun in the year's chart",
+        ascendant: "the year's Ascendant in the birth chart",
+        emphasis: `${EMPHASIS} or more of the year's planets in this birth house`,
+        ruler: (planet: string) => `the year's ruler (${planet}) in the year's chart`,
       } satisfies ThemeSourceCopy,
       inNatalHouses: "Where the year falls in the birth chart",
-      inNatalHousesNote: `The year's angles and planets, grouped by the birth chart house they fall in: the areas of life the year touches, and what each brings there. A house with ${EMPHASIS} or more of them is emphasised.`,
+      inNatalHousesNote: `The year's angles and planets by the birth house they land in, and what each brings there. A house with ${EMPHASIS} or more is emphasised.`,
       emphasisTag: "Emphasised",
       ascendant: "Ascendant",
       midheaven: "Midheaven",
       // Without a time the time is what's missing (the forms always send a place's coordinates); with one, the place.
       noNatalHouses: (timeKnown: boolean) =>
-        `The birth chart's houses need a ${timeKnown ? "birthplace" : "birth time"}. With it, this shows which areas of life the year's chart falls in.`,
+        `The birth chart's houses need a ${timeKnown ? "birthplace" : "birth time"}. With one, this shows where the year lands.`,
       allAspects: (count: number) => `All ${count} aspects to the birth chart`,
       returnPlanet: (planet: string) => `Year's ${planet}`,
       natalPlanet: (planet: string) => `birth ${planet}`,
@@ -103,18 +102,18 @@ export const solarReturnCopy = {
     },
     glance: {
       title: "The year at a glance",
-      intro: "The markers a solar return is classically read by, before the details below.",
+      intro: "What a solar return is read by first.",
       ascendant: "The year's Ascendant",
       /** "Capricorn rising this year". */
       ascendantHeading: (sign: string) => `${sign} rising this year`,
       ascendantLead: (forSelf: boolean) =>
-        `In a solar return the Ascendant is read as the tone of the year: the way ${
+        `The year's Ascendant sets its tone: how ${
           forSelf ? "you" : "they"
-        } may meet what it brings. Read the text below for these twelve months, not for a lifetime.`,
+        } may meet what comes. Read the text below for these twelve months, not a lifetime.`,
       ruler: "Ruler of the year",
       /** "Saturn, ruler of Capricorn rising, in Aries in the year's 4th house: …" */
       rulerText: (planet: string, rising: string, sign: string, house: string, theme: string) =>
-        `${planet}, ruler of ${rising} rising, in ${sign} in the year's ${house} house: much of the year's energy may go to the area of ${theme}.`,
+        `${planet}, ruler of ${rising} rising, in ${sign} in the year's ${house} house: much of the year may go to ${theme}.`,
       angular: "Angular planets",
       angles: {
         ascendant: "Ascendant",
@@ -139,7 +138,7 @@ export const solarReturnCopy = {
       balance: "The year's elements and modalities",
       needsPlace: "The year's Ascendant, its ruler, the angular planets and the houses need a place for the return.",
       needsBirthTime:
-        "Without a birth time the return moment may be off by up to half a day, which turns the whole chart, so the year's Ascendant, its ruler, the angular planets and the houses are left out here.",
+        "Without a birth time the return could be off by up to half a day, which turns the whole chart. So the year's Ascendant, its ruler, the angular planets and the houses are left out.",
     },
   },
   es: {
@@ -172,7 +171,7 @@ export const solarReturnCopy = {
     compare: {
       title: "El año frente a la carta natal",
       intro: (forSelf: boolean) =>
-        `La revolución solar suele leerse a la luz de ${forSelf ? "tu" : "la"} carta natal: en qué casas cae la carta del año y qué aspectos forman sus planetas con los planetas natales.`,
+        `El año leído junto a ${forSelf ? "tu" : "la"} carta natal: en qué casas natales cae y qué tocan los planetas del año.`,
       wheelLabel:
         "Rueda doble: la carta natal dentro, la revolución solar en el anillo exterior y los aspectos entre ambas. Debajo se detallan los mismos datos.",
       wheelLegend:
@@ -186,41 +185,40 @@ export const solarReturnCopy = {
       against: (forSelf: boolean) => (forSelf ? "Frente a mi carta natal" : "Frente a la carta natal"),
       highlights: "Lo más destacado",
       focus: "El foco del año",
-      focusApproximate:
-        "Sin hora de nacimiento, el momento del retorno es solo aproximado, así que esta casa es incierta: podría ser otra.",
+      focusApproximate: "Sin hora de nacimiento, esta casa es incierta: podría ser otra.",
       focusText: (house: string, theme: string) =>
-        `El foco del año: en la propia carta del año, el Sol cae en la casa ${house} (${theme}). Suele leerse como el lugar donde el año pone su peso.`,
+        `El foco del año: en la propia carta del año, el Sol está en la casa ${house} (${theme}), donde el año pone su peso.`,
       ascendantIn: (house: string, theme: string) =>
-        `El Ascendente del año cae en la casa ${house} de la carta natal (${theme}): el área de la vida hacia la que se abre el año.`,
+        `El Ascendente del año cae en la casa ${house} natal (${theme}): la parte de la vida a la que se abre el año.`,
       keyContacts: "Contactos clave",
       keyContactsNote:
-        "Los contactos más fuertes entre la carta del año y la carta natal, un punto de partida para la lectura. El Sol y la Luna cuentan más, luego Venus y Marte, y después los demás planetas; una conjunción cuenta más que un sextil, y un aspecto exacto más que uno amplio. Un planeta del año sobre el Ascendente, el Descendente, el Medio Cielo o el Fondo del Cielo natales cuenta tanto como uno sobre el Sol natal. Un contacto con una Luna calculada sin hora de nacimiento cuenta la mitad, porque esa Luna es aproximada. Quedan fuera el Sol del año, que vuelve cada año al mismo grado, y los contactos entre Urano, Neptuno y Plutón, que se mueven tan despacio que se repiten durante años.",
+        "Por dónde empezar: los contactos más fuertes entre el año y la carta natal, según los planetas, el aspecto y lo exacto que es. Un planeta sobre un ángulo natal cuenta como uno sobre el Sol natal; una Luna sin hora de nacimiento cuenta la mitad. Quedan fuera el Sol del año, que vuelve cada año al mismo grado, y los contactos entre Urano, Neptuno y Plutón, que se repiten durante años.",
       angleTag: "Ángulo",
       birthAngles: { ascendant: "Ascendente natal", midheaven: "Medio Cielo natal" },
       oppositeAngles: { ascendant: "Descendente natal", midheaven: "Fondo del Cielo (IC) natal" },
       onOpposite: (angle: string) => `en el ${angle}`,
       onAngles: "En los ángulos de la carta natal",
       onAnglesNote:
-        "Los planetas del año cercanos al Ascendente, el Descendente, el Medio Cielo o el Fondo del Cielo natales, lo primero que miran las lecturas clásicas de una revolución solar.",
-      noAngleContacts: "Ningún planeta del año está cerca de los ángulos de la carta natal.",
+        "Los planetas del año cerca del Ascendente, el Descendente, el Medio Cielo o el Fondo del Cielo natales. Las lecturas clásicas empiezan aquí.",
+      noAngleContacts: "Ningún planeta del año está cerca de los ángulos natales.",
       themes: "Temas que se repiten",
       themesNote:
-        "Áreas de la vida a las que el año apunta de más de una manera. La revolución solar se lee tradicionalmente a través de las repeticiones: lo que aparece dos veces suele leerse como lo que más pesa en el año.",
-      noThemes: "Este año ningún área de la vida aparece más de una vez.",
+        "Áreas de la vida a las que el año apunta más de una vez. Lo que se repite suele pesar más en el año.",
+      noThemes: "Este año ningún área de la vida se repite.",
       themeLine: (house: string, theme: string, sources: string[]) => `${house} (${theme}): ${join(sources, "y")}.`,
       themeSources: {
-        focus: "el foco del año (la casa del Sol en la carta del año)",
-        ascendant: "donde cae el Ascendente del año en la carta natal",
-        emphasis: `una casa natal con ${EMPHASIS} o más planetas del año`,
-        ruler: (planet: string) => `donde cae el regente de la carta del año, ${planet}, en la carta del año`,
+        focus: "el Sol en la carta del año",
+        ascendant: "el Ascendente del año en la carta natal",
+        emphasis: `${EMPHASIS} o más planetas del año en esta casa natal`,
+        ruler: (planet: string) => `el regente del año (${planet}) en la carta del año`,
       } satisfies ThemeSourceCopy,
       inNatalHouses: "Dónde cae el año en la carta natal",
-      inNatalHousesNote: `Los ángulos y los planetas del año, agrupados según la casa natal en la que caen: las áreas de la vida que toca el año y lo que aporta cada uno. Una casa con ${EMPHASIS} o más está destacada.`,
+      inNatalHousesNote: `Los ángulos y los planetas del año según la casa natal en la que caen, y lo que aporta cada uno allí. Una casa con ${EMPHASIS} o más está destacada.`,
       emphasisTag: "Destacada",
       ascendant: "Ascendente",
       midheaven: "Medio Cielo",
       noNatalHouses: (timeKnown: boolean) =>
-        `Las casas de la carta natal requieren ${timeKnown ? "un lugar de nacimiento. Con él" : "una hora de nacimiento. Con ella"}, aquí se ve en qué áreas de la vida cae la carta del año.`,
+        `Las casas de la carta natal requieren ${timeKnown ? "un lugar de nacimiento. Con él" : "una hora de nacimiento. Con ella"}, aquí se ve dónde cae el año.`,
       allAspects: (count: number) => `Los ${count} aspectos con la carta natal`,
       returnPlanet: (planet: string) => `${planet} del año`,
       natalPlanet: (planet: string) => `${planet} natal`,
@@ -229,16 +227,16 @@ export const solarReturnCopy = {
     },
     glance: {
       title: "El año de un vistazo",
-      intro: "Las claves con las que se lee tradicionalmente una revolución solar, antes de los detalles de abajo.",
+      intro: "Lo primero que se mira en una revolución solar.",
       ascendant: "El Ascendente del año",
       ascendantHeading: (sign: string) => `Ascendente en ${sign} este año`,
       ascendantLead: (forSelf: boolean) =>
-        `En la revolución solar, el Ascendente se lee como el tono del año: la manera en que ${
+        `El Ascendente del año marca su tono: cómo ${
           forSelf ? "quizá recibas" : "quizá reciba"
-        } lo que traiga. Lee el texto de abajo pensando en estos doce meses, no en toda la vida.`,
+        } lo que llegue. Lee el texto de abajo pensando en estos doce meses, no en toda una vida.`,
       ruler: "Regente del año",
       rulerText: (planet: string, rising: string, sign: string, house: string, theme: string) =>
-        `${planet}, regente del Ascendente en ${rising}, en ${sign}, en la casa ${house} del año: buena parte de la energía del año puede ir al área de ${theme}.`,
+        `${planet}, regente del Ascendente en ${rising}, en ${sign}, en la casa ${house} del año: buena parte del año puede ir al área de ${theme}.`,
       angular: "Planetas angulares",
       angles: {
         ascendant: "Ascendente",
@@ -261,7 +259,7 @@ export const solarReturnCopy = {
       needsPlace:
         "El Ascendente del año, su regente, los planetas angulares y las casas requieren un lugar para la revolución.",
       needsBirthTime:
-        "Sin hora de nacimiento, el momento del retorno puede desviarse hasta medio día, lo que gira toda la carta, así que aquí se omiten el Ascendente del año, su regente, los planetas angulares y las casas.",
+        "Sin hora de nacimiento, el retorno puede desviarse hasta medio día, y eso gira toda la carta. Por eso faltan el Ascendente del año, su regente, los planetas angulares y las casas.",
     },
   },
 } as const satisfies Record<Language, unknown>;

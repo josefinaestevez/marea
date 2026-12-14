@@ -13,7 +13,7 @@ const SECOND_PERSON = {
 describe("placementLine", () => {
   it("composes the planet's role, the sign's style and the house's area of life in English", () => {
     expect(placementLine({ planet: "Venus", sign: "Aries", house: 5 }, "en")).toBe(
-      "Venus in Aries in the 5th house: affection, pleasure and what is valued, expressed directly and boldly, in the area of creativity, play and romance."
+      "Venus in Aries in the 5th house: affection, pleasure and what is valued, expressed directly and boldly, around creativity, play and romance."
     );
   });
 

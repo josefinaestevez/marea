@@ -11,7 +11,7 @@ for (const example of [
     title: "The year at a glance",
     rising: "Pisces rising this year",
     ruler:
-      "Jupiter, ruler of Pisces rising, in Cancer in the year's 4th house: much of the year's energy may go to the area of home, family and roots.",
+      "Jupiter, ruler of Pisces rising, in Cancer in the year's 4th house: much of the year may go to home, family and roots.",
     rulerLink: "Ruler of the year",
     angularLink: "Angular planets",
     angular: "Sun in the 4th house, 2.9° from the IC: identity, vitality and purpose.",
@@ -19,7 +19,7 @@ for (const example of [
     balance: "The year's elements and modalities",
     placement: /^This year's Sun in Gemini in the 4th house: /,
     placementNoTime: /^This year's Sun in Gemini: /,
-    needsBirthTime: "Without a birth time the return moment may be off by up to half a day",
+    needsBirthTime: "Without a birth time the return could be off by up to half a day",
   },
   {
     language: "es",
@@ -28,7 +28,7 @@ for (const example of [
     title: "El año de un vistazo",
     rising: "Ascendente en Piscis este año",
     ruler:
-      "Júpiter, regente del Ascendente en Piscis, en Cáncer, en la casa 4.ª del año: buena parte de la energía del año puede ir al área de hogar, familia y raíces.",
+      "Júpiter, regente del Ascendente en Piscis, en Cáncer, en la casa 4.ª del año: buena parte del año puede ir al área de hogar, familia y raíces.",
     rulerLink: "Regente del año",
     angularLink: "Planetas angulares",
     angular: "Sol en la casa 4.ª, a 2,9° del Fondo del Cielo (IC): identidad, vitalidad y propósito.",
@@ -36,7 +36,7 @@ for (const example of [
     balance: "Elementos y modalidades del año",
     placement: /^Sol del año en Géminis en la casa 4\.ª: /,
     placementNoTime: /^Sol del año en Géminis: /,
-    needsBirthTime: "Sin hora de nacimiento, el momento del retorno puede desviarse hasta medio día",
+    needsBirthTime: "Sin hora de nacimiento, el retorno puede desviarse hasta medio día",
   },
 ] as const) {
   test.describe(`Solar return at a glance (${example.language})`, () => {

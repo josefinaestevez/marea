@@ -10,10 +10,8 @@ for (const example of [
     title: "At a glance",
     bigThree: { Sun: "Gemini", Moon: "Pisces", Ascendant: "Libra" },
     ruler: "Venus, ruler of Libra rising, in Taurus in the 8th house.",
-    weight:
-      "Most of the weight is in air signs, for curiosity and connection, and in cardinal signs, for a push to start things.",
-    weightNoTime:
-      "Most of the weight is in cardinal and mutable signs, for a push to start things and a readiness to adapt.",
+    weight: "Leans toward air signs, for curiosity and connection, and cardinal signs, for a push to start things.",
+    weightNoTime: "Leans toward cardinal and mutable signs, for a push to start things and a readiness to adapt.",
     stelliumSign: "Stellium in Capricorn: Saturn, Uranus and Neptune.",
     stelliumHouse: "Stellium in the 4th house: Saturn, Uranus and Neptune.",
     hemisphere: "8 of 10 planets on the western side.",
@@ -27,9 +25,9 @@ for (const example of [
     bigThree: { Sol: "Géminis", Luna: "Piscis", Ascendente: "Libra" },
     ruler: "Venus, regente del Ascendente en Libra, en Tauro, en la casa 8.ª.",
     weight:
-      "La mayor parte del peso está en signos de aire, que aportan curiosidad y trato con los demás, y en signos cardinales, que aportan el impulso de empezar cosas.",
+      "Se inclina hacia los signos de aire, que aportan curiosidad y trato con los demás, y los signos cardinales, que aportan el impulso de empezar cosas.",
     weightNoTime:
-      "La mayor parte del peso está en signos cardinales y mutables, que aportan el impulso de empezar cosas y facilidad para adaptarse.",
+      "Se inclina hacia los signos cardinales y mutables, que aportan el impulso de empezar cosas y facilidad para adaptarse.",
     stelliumSign: "Stellium en Capricornio: Saturno, Urano y Neptuno.",
     stelliumHouse: "Stellium en la casa 4.ª: Saturno, Urano y Neptuno.",
     hemisphere: "8 de 10 planetas en el lado occidental.",

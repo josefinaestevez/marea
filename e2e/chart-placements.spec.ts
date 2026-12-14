@@ -6,7 +6,7 @@ for (const example of [
   {
     language: "en",
     locale: "en-US",
-    line: "Venus in Taurus in the 8th house: affection, pleasure and what is valued, expressed steadily and sensually, in the area of intimacy, shared resources and change.",
+    line: "Venus in Taurus in the 8th house: affection, pleasure and what is valued, expressed steadily and sensually, around intimacy, shared resources and change.",
     lineNoTime: "Venus in Taurus: affection, pleasure and what is valued, expressed steadily and sensually.",
     dignity: "Dignity: Domicile",
   },
