@@ -22,7 +22,7 @@ const READINGS: { key: ReadingKey; path: string; glyph: string }[] = [
 export default function HomeView() {
   const { copy, href } = useLanguage();
   return (
-    <main className="relative flex flex-1 flex-col items-center px-4 pb-8 pt-16 text-center sm:pt-12">
+    <main className="relative flex flex-1 flex-col items-center px-4 pb-8 pt-16 text-center sm:pt-12 lg:pt-10">
       <div className="absolute right-4 top-2 z-10">
         <AccountMenu />
       </div>
@@ -39,7 +39,7 @@ export default function HomeView() {
         </h1>
 
         {/* Subtitle */}
-        <p className="mx-auto mb-10 max-w-lg font-text text-lg lg:mb-8 text-text-secondary leading-relaxed">
+        <p className="mx-auto mb-10 max-w-lg font-text text-lg lg:mb-7 text-text-secondary leading-relaxed">
           {copy.heroIntro}
         </p>
 
@@ -61,7 +61,7 @@ export default function HomeView() {
             decides on each visit: the client router would keep a guest's redirect to the sign-in page for /journal,
             and send the reader back there after signing in. */}
         {supabaseConfig && (
-          <p className="mx-auto mt-6 max-w-md font-text text-sm lg:max-w-2xl text-text-secondary">
+          <p className="mx-auto mt-6 max-w-md font-text text-sm lg:max-w-3xl text-text-secondary">
             {copy.journalNote} {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- see above */}
             <a href="/journal" className="focus-ring rounded-sm text-accent underline-offset-4 hover:underline">
               {copy.journalLink}
@@ -69,7 +69,7 @@ export default function HomeView() {
           </p>
         )}
 
-        <p className="mx-auto mt-4 max-w-lg font-text text-xs lg:mt-3 lg:max-w-2xl text-text-secondary">
+        <p className="mx-auto mt-4 max-w-lg font-text text-xs lg:mt-3 lg:max-w-3xl text-text-secondary">
           {copy.privacy}
         </p>
       </div>
