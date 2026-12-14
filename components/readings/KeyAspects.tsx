@@ -106,6 +106,7 @@ export default function KeyAspects({ chart, idPrefix }: { chart: ChartView; idPr
                   </>
                 )}
                 <p className="mt-1 text-xs leading-relaxed text-arcana-mist">{copy.line(pattern)}</p>
+                <p className="mt-1 text-xs leading-relaxed text-arcana-muted">{copy.definition(pattern)}</p>
               </li>
             ))}
           </ul>

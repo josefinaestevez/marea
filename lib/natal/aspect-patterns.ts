@@ -84,10 +84,10 @@ function same<T>(values: T[]): T | undefined {
 export function aspectPatterns(chart: Pick<ChartView, "planets" | "aspects">): AspectPattern[] {
   const planets = chart.planets.map(({ planet }) => planet);
   const signs = new Map(chart.planets.map(({ planet, longitude }) => [planet, toZodiacDegree(longitude).sign]));
-  const types = new Map<string, AspectType>();
+  const found = new Map<string, { type: AspectType; orb: number }>();
   const pair = (a: Planet, b: Planet) => [a, b].sort().join("|");
-  for (const { planetA, planetB, aspect } of chart.aspects) types.set(pair(planetA, planetB), aspect.type);
-  const is = (a: Planet, b: Planet, type: AspectType) => types.get(pair(a, b)) === type;
+  for (const { planetA, planetB, aspect } of chart.aspects) found.set(pair(planetA, planetB), aspect);
+  const is = (a: Planet, b: Planet, type: AspectType) => found.get(pair(a, b))?.type === type;
 
   const signsOf = (group: Planet[]) => group.map((planet) => signs.get(planet)!);
   const byElement = (group: Planet[]): PatternShared | undefined => {
@@ -152,7 +152,8 @@ export function aspectPatterns(chart: Pick<ChartView, "planets" | "aspects">): A
     }
   }
 
-  // Stelliums: groups of three or more planets joined by conjunctions, in chart order.
+  // Stelliums: three or more planets, each conjunct all the others (a chain whose ends are too far apart
+  // to be conjunct isn't one), in chart order.
   const seen = new Set<Planet>();
   for (const start of planets) {
     if (seen.has(start)) continue;
@@ -168,11 +169,51 @@ export function aspectPatterns(chart: Pick<ChartView, "planets" | "aspects">): A
       }
     }
     for (const planet of group) seen.add(planet);
-    if (group.size >= 3) {
-      const members = planets.filter((planet) => group.has(planet));
+    const members = planets.filter((planet) => group.has(planet));
+    if (members.length >= 3 && members.every((a, i) => members.slice(i + 1).every((b) => is(a, b, "conjunction")))) {
       patterns.push({ type: "stellium", planets: members, shared: bySign(members) });
     }
   }
 
-  return patterns;
+  return withoutRepeats(
+    patterns,
+    (a, b) => is(a, b, "conjunction"),
+    (group) => totalOrb(group, found, pair)
+  );
+}
+
+/** The orbs of every aspect among a pattern's planets, added up: smaller is tighter. */
+function totalOrb(group: Planet[], found: Map<string, { orb: number }>, pair: (a: Planet, b: Planet) => string) {
+  let total = 0;
+  for (let i = 0; i < group.length; i++) {
+    for (let j = i + 1; j < group.length; j++) total += found.get(pair(group[i], group[j]))?.orb ?? 0;
+  }
+  return total;
+}
+
+/**
+ * One shape listed once: when two patterns of a type differ only by one planet, and those two planets are
+ * conjunct (two planets at one corner), only the tighter is kept. Such a pair always plays the same role
+ * in both, since a planet can't be square and opposite the same planet.
+ */
+function withoutRepeats(
+  patterns: AspectPattern[],
+  conjunct: (a: Planet, b: Planet) => boolean,
+  orbOf: (group: Planet[]) => number
+): AspectPattern[] {
+  const sameShape = (x: AspectPattern, y: AspectPattern) => {
+    if (x.type !== y.type) return false;
+    const [px, py] = [patternPlanets(x), patternPlanets(y)];
+    const onlyX = px.filter((planet) => !py.includes(planet));
+    const onlyY = py.filter((planet) => !px.includes(planet));
+    return onlyX.length === 1 && onlyY.length === 1 && conjunct(onlyX[0], onlyY[0]);
+  };
+  return patterns.filter((pattern, i) =>
+    patterns.every((other, j) => {
+      if (i === j || !sameShape(pattern, other)) return true;
+      const [mine, theirs] = [orbOf(patternPlanets(pattern)), orbOf(patternPlanets(other))];
+      // Keep the tighter; on a tie, the one found first.
+      return mine < theirs || (mine === theirs && i < j);
+    })
+  );
 }

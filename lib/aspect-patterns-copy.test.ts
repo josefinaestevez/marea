@@ -19,26 +19,29 @@ describe("aspectPatternsCopy", () => {
   it("names the planets and what they share", () => {
     const [tSquare, trine, cross, stellium] = PATTERNS;
     expect(aspectPatternsCopy.en.line(tSquare)).toMatch(
-      /^The Sun and Saturn oppose each other and both square Mars, all in cardinal signs\. Mars is the focal point/
+      /^The Sun and Saturn oppose each other and both square Mars, all in cardinal signs, with Mars as the focal point\.$/
     );
     expect(aspectPatternsCopy.es.line(tSquare)).toMatch(
-      /^El Sol y Saturno están en oposición y ambos en cuadratura con Marte, todos en signos cardinales\. Marte es/
+      /^El Sol y Saturno están en oposición y ambos en cuadratura con Marte, todos en signos cardinales, con Marte como punto focal\.$/
     );
-    expect(aspectPatternsCopy.en.line(trine)).toMatch(/^The Moon, Venus and Jupiter trine one another in water signs:/);
+    expect(aspectPatternsCopy.en.line(trine)).toMatch(
+      /^The Moon, Venus and Jupiter trine one another in water signs\.$/
+    );
     expect(aspectPatternsCopy.es.line(trine)).toMatch(
-      /^La Luna, Venus y Júpiter forman trígonos entre sí en signos de agua:/
+      /^La Luna, Venus y Júpiter forman trígonos entre sí en signos de agua\.$/
     );
     // Nothing shared: no "in … signs".
     expect(aspectPatternsCopy.en.line(cross)).toMatch(
-      /^The Sun opposes Saturn and Mars opposes Pluto, and each squares the other pair:/
+      /^The Sun opposes Saturn and Mars opposes Pluto, and each squares the other pair\.$/
     );
-    expect(aspectPatternsCopy.es.line(stellium)).toMatch(/^Mercurio, Venus y Marte se reúnen en Géminis,/);
+    expect(aspectPatternsCopy.es.line(stellium)).toMatch(/^Mercurio, Venus y Marte se reúnen en Géminis\.$/);
   });
 
   it.each(["en", "es"] as const)("uses the glossary's names and never addresses the reader in %s", (language) => {
     const copy = aspectPatternsCopy[language];
     expect(copy.name(PATTERNS[0])).toBe(language === "en" ? "T-square" : "Cuadratura en T");
     for (const pattern of PATTERNS) {
+      expect(copy.definition(pattern)).toBeTruthy();
       expect(copy.line(pattern)).not.toMatch(
         language === "en" ? /\byours?\b|\byou\b/i : /(?<!\p{L})(tú|tu|tus|te|ti)(?!\p{L})/iu
       );

@@ -1,4 +1,4 @@
-import { GLOSSARY } from "@/lib/glossary";
+import { define, GLOSSARY } from "@/lib/glossary";
 import type { Language } from "@/lib/language";
 import { KEY_ASPECTS, type AspectPattern, type PatternShared } from "@/lib/natal/aspect-patterns";
 import type { Element, Modality } from "@/lib/natal/balance";
@@ -8,7 +8,8 @@ import type { Planet } from "@/types";
 /**
  * Copy for the birth chart's key aspects and aspect patterns (#205), also shown for a solar return's own
  * chart. No "you", so it reads the same for the reader's chart and someone else's. What each pattern is
- * lives in the glossary; the lines here name the planets and what they share.
+ * and means lives in the glossary (shown under each line); the lines here only name the planets, their
+ * roles and what they share.
  */
 
 const join = (items: string[], and: string) =>
@@ -54,26 +55,24 @@ function line(pattern: AspectPattern, language: Language): string {
       const [a, b] = pattern.opposition.map(p);
       const apex = p(pattern.apex);
       return en
-        ? `${capitalize(a)} and ${b} oppose each other and both square ${apex}${shared && `, all${shared}`}. ${capitalize(apex)} is the focal point, where the pull between the other two tends to look for an outlet.`
-        : `${capitalize(a)} y ${b} están en oposición y ambos en cuadratura con ${apex}${shared && `, todos${shared}`}. ${capitalize(apex)} es el punto focal, donde la tensión entre los otros dos suele buscar una salida.`;
+        ? `${capitalize(a)} and ${b} oppose each other and both square ${apex}${shared && `, all${shared}`}, with ${apex} as the focal point.`
+        : `${capitalize(a)} y ${b} están en oposición y ambos en cuadratura con ${apex}${shared && `, todos${shared}`}, con ${apex} como punto focal.`;
     }
     case "grand trine": {
       const list = join(pattern.planets.map(p), en ? "and" : "y");
       return en
-        ? `${capitalize(list)} trine one another${shared}: a closed loop of ease, a natural gift that can also be taken for granted.`
-        : `${capitalize(list)} forman trígonos entre sí${shared}: un circuito cerrado de facilidad, un don natural que también puede darse por sentado.`;
+        ? `${capitalize(list)} trine one another${shared}.`
+        : `${capitalize(list)} forman trígonos entre sí${shared}.`;
     }
     case "grand cross": {
       const [[a, b], [c, d]] = pattern.oppositions.map((pair) => pair.map(p));
       return en
-        ? `${capitalize(a)} opposes ${b} and ${c} opposes ${d}, and each squares the other pair${shared && `, all${shared}`}: four pulls that keep one another in check, demanding but steady.`
-        : `${capitalize(a)} está en oposición con ${b} y ${c} con ${d}, y cada uno en cuadratura con la otra pareja${shared && `, todos${shared}`}: cuatro fuerzas que se contienen entre sí, exigentes pero estables.`;
+        ? `${capitalize(a)} opposes ${b} and ${c} opposes ${d}, and each squares the other pair${shared && `, all${shared}`}.`
+        : `${capitalize(a)} está en oposición con ${b} y ${c} con ${d}, y cada uno en cuadratura con la otra pareja${shared && `, todos${shared}`}.`;
     }
     case "stellium": {
       const list = join(pattern.planets.map(p), en ? "and" : "y");
-      return en
-        ? `${capitalize(list)} meet${shared}, so their themes work as one concentrated group rather than apart.`
-        : `${capitalize(list)} se reúnen${shared}, de modo que sus temas funcionan como un solo grupo concentrado.`;
+      return en ? `${capitalize(list)} meet${shared}.` : `${capitalize(list)} se reúnen${shared}.`;
     }
   }
 }
@@ -86,6 +85,8 @@ export const aspectPatternsCopy = {
     allTitle: "All aspects",
     /** The pattern's name, as the glossary gives it. */
     name: (pattern: AspectPattern) => GLOSSARY[pattern.type].en.name,
+    /** What the pattern is, as the glossary defines it. */
+    definition: (pattern: AspectPattern) => define(pattern.type, "en"),
     line: (pattern: AspectPattern) => line(pattern, "en"),
   },
   es: {
@@ -94,6 +95,7 @@ export const aspectPatternsCopy = {
     patternsTitle: "Patrones de aspectos",
     allTitle: "Todos los aspectos",
     name: (pattern: AspectPattern) => GLOSSARY[pattern.type].es.name,
+    definition: (pattern: AspectPattern) => define(pattern.type, "es"),
     line: (pattern: AspectPattern) => line(pattern, "es"),
   },
 } as const satisfies Record<Language, unknown>;

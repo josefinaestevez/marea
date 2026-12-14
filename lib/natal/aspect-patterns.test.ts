@@ -118,14 +118,37 @@ describe("aspectPatterns", () => {
     ]);
   });
 
-  it("reads a run of conjunctions as one stellium, with its sign", () => {
-    // Mercury, Venus and Mars in Gemini; Mercury and Mars 12° apart, joined through Venus.
-    const patterns = aspectPatterns(chart({ Sun: 300, Mercury: 64, Venus: 70, Mars: 76 }));
+  it("reads three or more planets all conjunct as one stellium, with its sign", () => {
+    // Mercury, Venus and Mars in Gemini, each within 8° of the others.
+    const patterns = aspectPatterns(chart({ Sun: 300, Mercury: 64, Venus: 70, Mars: 71 }));
     expect(patterns).toEqual([
       { type: "stellium", planets: ["Mercury", "Venus", "Mars"], shared: { kind: "sign", sign: "Gemini" } },
     ]);
     // Across a sign's edge it names no sign.
-    expect(aspectPatterns(chart({ Mercury: 85, Venus: 92, Mars: 99 }))[0].shared).toBeUndefined();
+    expect(aspectPatterns(chart({ Mercury: 87, Venus: 92, Mars: 94 }))[0].shared).toBeUndefined();
+  });
+
+  it("doesn't call a chain of conjunctions a stellium when its ends aren't conjunct", () => {
+    // Moon–Sun 10° and Sun–Venus 8° are conjunctions, but Moon and Venus are 18° apart.
+    expect(aspectPatterns(chart({ Moon: 0, Sun: 10, Venus: 18 }))).toEqual([]);
+  });
+
+  it("lists a shape once when one corner holds two conjunct planets, keeping the tighter", () => {
+    // Venus and Mars are conjunct, and both trine the Moon and Jupiter: one triangle, not two.
+    const trines = aspectPatterns(chart({ Moon: 100, Jupiter: 343, Venus: 220, Mars: 224 }));
+    expect(trines).toEqual([
+      { type: "grand trine", planets: ["Moon", "Jupiter", "Venus"], shared: { kind: "element", element: "water" } },
+    ]);
+    // Uranus and Neptune are conjunct, both opposite Jupiter and square Mars: one T-square.
+    const tSquares = aspectPatterns(chart({ Mars: 5, Jupiter: 95, Uranus: 274, Neptune: 280 }));
+    expect(tSquares).toEqual([
+      {
+        type: "T-square",
+        opposition: ["Jupiter", "Uranus"],
+        apex: "Mars",
+        shared: { kind: "modality", modality: "cardinal" },
+      },
+    ]);
   });
 
   it("names nothing shared when the signs don't match", () => {
