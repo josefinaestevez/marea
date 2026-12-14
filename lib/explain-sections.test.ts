@@ -3,7 +3,7 @@ import { chartApproximate, chartSection, natalPositionsSection, transitSection }
 import { computeNatalChart } from "@/lib/natal/chart";
 import { toZodiacDegree } from "@/lib/natal/format";
 import { chartView, DEFAULT_SETTINGS } from "@/lib/natal/view";
-import type { BirthData, ChartView, Planet, PlanetPosition, Transit } from "@/types";
+import type { BirthData, ChartView, NodeContact, Planet, PlanetPosition, Transit } from "@/types";
 
 const timed: BirthData = {
   birthDate: "1990-06-15",
@@ -25,18 +25,17 @@ const position = (planet: Planet, longitude = 0): PlanetPosition => ({
   degreeInSign: longitude,
 });
 
-const transit = (natalPlanet: Planet): Transit =>
-  ({
-    id: `Saturn-square-${natalPlanet}`,
-    transitPlanet: "Saturn",
-    natalPlanet,
-    aspect: { type: "square", orb: 1.2 },
-    intensity: "strong",
-    label: "",
-    description: "",
-    transitPosition: position("Saturn"),
-    natalPosition: position(natalPlanet),
-  }) as unknown as Transit;
+const transit = (natalPlanet: Planet): Transit => ({
+  id: `Saturn-square-${natalPlanet}`,
+  transitPlanet: "Saturn",
+  natalPlanet,
+  aspect: { type: "square", orb: 1.2 },
+  intensity: "strong",
+  label: "",
+  description: "",
+  transitPosition: position("Saturn"),
+  natalPosition: position(natalPlanet),
+});
 
 describe("transitSection", () => {
   it("copies the transit's planets, aspect, orb and intensity", () => {
@@ -146,8 +145,9 @@ describe("chartSection", () => {
       south: { sign: toZodiacDegree(south.longitude).sign, house: south.house },
       nodeType: "true",
     });
-    // The nodes are always opposite each other.
-    expect(section).not.toMatchObject({ north: { sign: toZodiacDegree(south.longitude).sign } });
+    // The nodes are always opposite each other, so their signs are six apart.
+    const signIndex = (longitude: number) => Math.floor((((longitude % 360) + 360) % 360) / 30);
+    expect((signIndex(south.longitude) - signIndex(north.longitude) + 12) % 12).toBe(6);
 
     const mean = chartView(computeNatalChart(timed), { ...DEFAULT_SETTINGS, nodeType: "mean" });
     expect(chartSection(mean, { kind: "nodes" })).toMatchObject({ nodeType: "mean" });
@@ -173,7 +173,7 @@ describe("chartSection", () => {
       nodes: { ...withoutTime.nodes, contacts: withoutTime.nodes.contacts.filter((c) => c.planet !== "Moon") },
     };
     const moonAspect = withoutTime.aspects.find((a) => a.planetA === "Moon" || a.planetB === "Moon");
-    const moonContact = { ...withoutTime.nodes.contacts[0], planet: "Moon" as Planet };
+    const moonContact: NodeContact = { id: "Moon-North Node", planet: "Moon", node: "North Node", orb: 1 };
 
     expect(chartSection(noMoon, { kind: "aspects" })).toMatchObject({ approximate: false });
     expect(moonAspect).toBeDefined();
