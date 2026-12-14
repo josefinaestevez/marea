@@ -3,6 +3,7 @@ import { ZODIAC_SIGNS } from "@/lib/zodiac";
 import { ASPECT_STROKES, NODE_SYMBOLS, PLANET_SYMBOLS, SIGN_SYMBOLS } from "@/lib/symbols";
 import { spreadLongitudes } from "@/lib/natal/wheel";
 import { forwardArc } from "@/lib/natal/angles";
+import { toZodiacDegree } from "@/lib/natal/format";
 
 export const SIZE = 400;
 export const PADDING = 16; // room for the AC/MC labels outside the outer ring
@@ -155,16 +156,19 @@ export default function ChartWheel({
             >
               {body.symbol}
             </text>
-            {/* The degree in its sign, and ℞ when retrograde, just inside the glyph */}
+            {/* The degree in its sign as the lists round it, and ℞ when retrograde, just inside the glyph. A
+                halo in the surface colour keeps cusp and axis lines from running through it. */}
             <text
               x={degree.x}
               y={degree.y}
               textAnchor="middle"
               dominantBaseline="central"
-              fontSize={8}
-              className="fill-text-secondary"
+              fontSize={7}
+              strokeWidth={3}
+              paintOrder="stroke"
+              className="fill-text-secondary stroke-surface"
             >
-              {Math.floor(body.longitude % 30)}°{body.retrograde && "℞"}
+              {toZodiacDegree(body.longitude).degrees}°{body.retrograde && "℞"}
             </text>
           </g>
         );
