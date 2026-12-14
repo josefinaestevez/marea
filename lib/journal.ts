@@ -1,4 +1,4 @@
-import { z } from "@/lib/zod";
+import * as z from "@/lib/zod";
 import { ZODIAC_SIGNS } from "@/lib/zodiac";
 import type { SolarReturn } from "@/lib/solar-return";
 import type { BirthData, SynastryReading, TransitResult } from "@/types";
@@ -32,14 +32,11 @@ const houseSystem = z.enum(["placidus", "koch", "whole-sign", "equal", "porphyry
 
 export const readingSnapshotSchema = z.object({
   version: z.literal(1),
-  transits: z.array(transit).max(100),
-  natalPositions: z.array(position).max(10),
+  transits: z.array(transit).check(z.maxLength(100)),
+  natalPositions: z.array(position).check(z.maxLength(10)),
   birthTimeKnown: z.boolean(),
   /** Fingerprint of the birth details it was calculated for (birthDetailsKey); absent in older readings. */
-  detailsKey: z
-    .string()
-    .regex(/^[0-9a-f]{14}$/)
-    .optional(),
+  detailsKey: z.optional(z.string().check(z.regex(/^[0-9a-f]{14}$/))),
 });
 
 export type ReadingSnapshot = z.infer<typeof readingSnapshotSchema>;
@@ -48,20 +45,20 @@ const nodeContact = z.object({ id: z.string(), planet, node: z.enum(["North Node
 const nodeLongitudes = z.object({
   north: z.number(),
   south: z.number(),
-  contacts: z.array(nodeContact).max(20),
+  contacts: z.array(nodeContact).check(z.maxLength(20)),
 });
 const houses = z.object({
   requested: houseSystem,
   system: houseSystem,
   fallback: z.boolean(),
-  cusps: z.array(z.number()).length(12),
+  cusps: z.array(z.number()).check(z.length(12)),
 });
 
 /** The solar return chart as /api/solar-return computes it, so a saved return opens without calculating. */
 const returnChart = z.object({
   planets: z
-    .array(position.extend({ retrograde: z.boolean(), house: z.number().int().min(1).max(12).optional() }))
-    .max(10),
+    .array(z.extend(position, { retrograde: z.boolean(), house: z.optional(z.int().check(z.gte(1), z.lte(12))) }))
+    .check(z.maxLength(10)),
   aspects: z
     .array(
       z.object({
@@ -74,10 +71,10 @@ const returnChart = z.object({
         }),
       })
     )
-    .max(100),
+    .check(z.maxLength(100)),
   nodes: z.object({ true: nodeLongitudes, mean: nodeLongitudes }),
-  angles: z.object({ ascendant: z.number(), midheaven: z.number() }).optional(),
-  houses: z.record(houseSystem, houses).optional(),
+  angles: z.optional(z.object({ ascendant: z.number(), midheaven: z.number() })),
+  houses: z.optional(z.record(houseSystem, houses)),
   birthTimeKnown: z.boolean(),
   calculatedFor: z.string(),
 });
@@ -86,23 +83,20 @@ const returnChart = z.object({
 export const solarReturnSnapshotSchema = z.object({
   version: z.literal(1),
   kind: z.literal("solar-return"),
-  year: z.number().int(),
+  year: z.int(),
   /** The exact return moment (UTC), and the zone of the place it was cast for, to show it in local time. */
   moment: readingDateSchema,
-  timezone: z.string().max(100),
+  timezone: z.string().check(z.maxLength(100)),
   approximate: z.boolean(),
   /** The name of the place when the reader changed it; null for the birthplace, whose name isn't kept. */
-  placeName: z.string().max(300).nullable(),
-  detailsKey: z
-    .string()
-    .regex(/^[0-9a-f]{14}$/)
-    .optional(),
+  placeName: z.nullable(z.string().check(z.maxLength(300))),
+  detailsKey: z.optional(z.string().check(z.regex(/^[0-9a-f]{14}$/))),
   chart: returnChart,
 });
 
 export type SolarReturnSnapshot = z.infer<typeof solarReturnSnapshotSchema>;
 
-const detailsKey = z.string().regex(/^[0-9a-f]{14}$/);
+const detailsKey = z.string().check(z.regex(/^[0-9a-f]{14}$/));
 const aspectType = z.enum(["conjunction", "sextile", "square", "trine", "opposition"]);
 
 /**
@@ -114,7 +108,10 @@ const aspectType = z.enum(["conjunction", "sextile", "square", "trine", "opposit
 export const synastrySnapshotSchema = z.object({
   version: z.literal(1),
   kind: z.literal("synastry"),
-  names: z.tuple([z.string().min(1).max(80), z.string().min(1).max(80)]),
+  names: z.tuple([
+    z.string().check(z.minLength(1), z.maxLength(80)),
+    z.string().check(z.minLength(1), z.maxLength(80)),
+  ]),
   detailsKeys: z.tuple([detailsKey, detailsKey]),
   a: returnChart,
   b: returnChart,
@@ -128,7 +125,7 @@ export const synastrySnapshotSchema = z.object({
         theme: z.enum(["attraction", "communication", "support", "friction"]),
       })
     )
-    .max(100),
+    .check(z.maxLength(100)),
 });
 
 export type SynastrySnapshot = z.infer<typeof synastrySnapshotSchema>;

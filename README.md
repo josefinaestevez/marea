@@ -44,7 +44,7 @@ Transits are meant for reflection, not prediction.
 - Supabase (auth and Postgres with row-level security), optional
 - Upstash Redis for rate limits shared across instances, optional
 - Resend for feedback email, optional
-- Zod for validation; Vitest, Playwright and pgTAP for tests
+- Zod Mini for validation (`lib/zod.ts`); Vitest, Playwright and pgTAP for tests
 - Hosted on Vercel
 
 ## Built with my libraries

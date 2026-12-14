@@ -1,5 +1,5 @@
 import type { NextRequest } from "next/server";
-import { z } from "@/lib/zod";
+import * as z from "@/lib/zod";
 import { createIpLimit } from "@/lib/shared-limit";
 import {
   createRecoveryClient,
@@ -10,11 +10,7 @@ import {
 } from "@/lib/supabase/recovery";
 
 const ipLimit = createIpLimit("recovery", { windowMs: 60_000, limit: 5 });
-const emailInput = z
-  .string()
-  .trim()
-  .max(254)
-  .pipe(z.email({ pattern: z.regexes.html5Email }));
+const emailInput = z.pipe(z.string().check(z.trim(), z.maxLength(254)), z.email({ pattern: z.regexes.html5Email }));
 
 export async function POST(request: NextRequest) {
   if (!isSameOrigin(request)) return recoveryResponse(403);

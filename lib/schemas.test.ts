@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { MAX_FEEDBACK_LENGTH, feedbackRequestSchema, geocodeResponseSchema } from "./schemas";
+import { MAX_FEEDBACK_LENGTH } from "./feedback";
+import { feedbackRequestSchema } from "./schemas";
 
 describe("feedbackRequestSchema", () => {
   it("trims the message and accepts a missing email", () => {
@@ -24,21 +25,5 @@ describe("feedbackRequestSchema", () => {
     ["an email over 254 characters", { type: "bug", message: "Hello", email: "a".repeat(255) }],
   ])("rejects %s", (_case, body) => {
     expect(feedbackRequestSchema.safeParse(body).success).toBe(false);
-  });
-});
-
-describe("geocodeResponseSchema", () => {
-  const place = { placeId: 1, displayName: "Paris", lat: 48.8, lon: 2.3 };
-
-  it("accepts the places /api/geocode answers", () => {
-    expect(geocodeResponseSchema.parse([place])).toEqual([place]);
-  });
-
-  it.each([
-    ["an error body", { error: "Place search is unavailable." }],
-    ["a place without a name", [{ ...place, displayName: undefined }]],
-    ["a coordinate that isn't a number", [{ ...place, lat: null }]],
-  ])("rejects %s", (_case, value) => {
-    expect(geocodeResponseSchema.safeParse(value).success).toBe(false);
   });
 });

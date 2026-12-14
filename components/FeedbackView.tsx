@@ -6,14 +6,14 @@ import { Button, TextField, inputVariants } from "@josefinaestevez/ui";
 import { useLanguage } from "@/components/LanguageProvider";
 import SiteHeader from "@/components/SiteHeader";
 import { feedbackCopy } from "@/lib/feedback-copy";
-import { FEEDBACK_TYPES, MAX_FEEDBACK_LENGTH, type FeedbackRequest } from "@/lib/schemas";
+import { FEEDBACK_TYPES, MAX_FEEDBACK_LENGTH, type FeedbackType } from "@/lib/feedback";
 
 type Status = "idle" | "sending" | "success" | "error";
 
 export default function FeedbackView() {
   const { language, href } = useLanguage();
   const copy = feedbackCopy[language];
-  const [type, setType] = useState<FeedbackRequest["type"]>("general");
+  const [type, setType] = useState<FeedbackType>("general");
   const [message, setMessage] = useState("");
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<Status>("idle");
