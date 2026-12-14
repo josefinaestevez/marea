@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import { Button, cardVariants } from "@josefinaestevez/ui";
 import BiWheel from "@/components/BiWheel";
 import { usePersonLanguage } from "@/components/ForSelf";
-import { ChartExplainContext, ChartSettingsPanel, Terms } from "@/components/NatalChartView";
+import { ChartExplainContext, Terms } from "@/components/NatalChartView";
 import AngleList from "@/components/synastry/AngleList";
 import AspectList from "@/components/synastry/AspectList";
 import BalanceTable from "@/components/synastry/BalanceTable";
@@ -27,13 +27,11 @@ export default function SynastryCharts({
   names,
   reading,
   settings,
-  onSettingsChange,
   onSwap,
 }: {
   names: [string, string];
   reading: SynastryReading;
   settings: ChartSettings;
-  onSettingsChange: (settings: ChartSettings) => void;
   /** Swaps inside and outside; not offered on a saved comparison. */
   onSwap?: () => void;
 }) {
@@ -95,14 +93,6 @@ export default function SynastryCharts({
             </div>
           )}
         </figure>
-
-        <ChartSettingsPanel
-          settings={settings}
-          onChange={onSettingsChange}
-          hasHouses={Boolean(overlay.a.houses || overlay.b.houses)}
-          idPrefix="synastry"
-          nodes={false}
-        />
 
         <section aria-labelledby="synastry-balance">
           <h3 id="synastry-balance" className={sectionTitle}>

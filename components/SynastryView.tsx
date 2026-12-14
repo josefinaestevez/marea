@@ -17,10 +17,11 @@ import { useAuthUser } from "@/components/useAuthUser";
 import { useProfiles } from "@/components/useProfiles";
 import { GLOSSARY } from "@/lib/glossary";
 import { createReadingSaveAttempt, synastryId, synastrySnapshot } from "@/lib/journal";
-import { DEFAULT_SETTINGS } from "@/lib/natal/view";
 import { isSynastryReading, isSynastryRejection } from "@/lib/readings/replies";
 import { synastryCopy } from "@/lib/synastry-copy";
 import type { ChartSettings } from "@/types";
+import { ChartSettingsButton, ChartSettingsLine } from "@/components/readings/ChartSettings";
+import { useChartSettings } from "@/components/readings/useChartSettings";
 
 type Pair = [SynastryPerson | null, SynastryPerson | null];
 
@@ -63,7 +64,7 @@ function Synastry({
   const [editing, setEditing] = useState<0 | 1 | null>(0);
   // Details the comparison turned down, per person, until they are chosen again.
   const [rejections, setRejections] = useState<[Rejection | null, Rejection | null]>([null, null]);
-  const [settings, setSettings] = useState<ChartSettings>(DEFAULT_SETTINGS);
+  const [settings] = useChartSettings();
   const headings = [useRef<HTMLHeadingElement>(null), useRef<HTMLHeadingElement>(null)] as const;
   const resultsHeading = useRef<HTMLHeadingElement>(null);
   // Where the results put Save and its note, in the results bar.
@@ -135,6 +136,8 @@ function Synastry({
                 onChange={() => change(index)}
               />
             ))}
+            {/* The charts' settings, in one line; synastry shows no nodes. */}
+            <ChartSettingsLine nodes={false} idPrefix="synastry-form" />
           </div>
         )}
         <p className="mt-4 text-center font-text text-xs text-text-muted">{t.privacy}</p>
@@ -151,7 +154,6 @@ function Synastry({
               saveSlot={saveSlot}
               noteSlot={noteSlot}
               settings={settings}
-              onSettingsChange={setSettings}
               onSwap={swap}
               onRejected={(person, rejection) => {
                 const index = person === "a" ? 0 : 1;
@@ -175,7 +177,6 @@ function SynastryResults({
   saveSlot,
   noteSlot,
   settings,
-  onSettingsChange,
   onSwap,
   onRejected,
 }: {
@@ -188,7 +189,6 @@ function SynastryResults({
   saveSlot: HTMLElement | null;
   noteSlot: HTMLElement | null;
   settings: ChartSettings;
-  onSettingsChange: (settings: ChartSettings) => void;
   onSwap: () => void;
   onRejected: (person: "a" | "b", rejection: Rejection) => void;
 }) {
@@ -285,15 +285,7 @@ function SynastryResults({
         </div>
       )}
 
-      {reading && (
-        <SynastryCharts
-          names={names}
-          reading={reading}
-          settings={settings}
-          onSettingsChange={onSettingsChange}
-          onSwap={onSwap}
-        />
-      )}
+      {reading && <SynastryCharts names={names} reading={reading} settings={settings} onSwap={onSwap} />}
     </section>
   );
 }
@@ -335,6 +327,11 @@ function SynastryBar({
             </li>
           ))}
         </ul>
+        <ChartSettingsButton
+          hasHouses={people.some((person) => Boolean(person.birthData.birthTime))}
+          nodes={false}
+          idPrefix="synastry"
+        />
         <div ref={saveSlotRef} className="ml-auto flex shrink-0 items-center gap-x-4 empty:hidden" />
         <div ref={noteSlotRef} className="order-last basis-full space-y-1 empty:hidden" />
       </div>

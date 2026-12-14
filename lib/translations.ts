@@ -74,6 +74,14 @@ export interface Translations {
       node: string;
       needsBirthTime: string;
       defaultOption: string;
+      /** The house system in the summary line, e.g. "Placidus houses"; {system} is its label. */
+      houses: string;
+      /** The node in the summary line. */
+      nodes: Record<NodeType, string>;
+      change: string;
+      done: string;
+      close: string;
+      kept: string;
     };
     houseSystems: Record<HouseSystem, { label: string; description: string }>;
     nodeTypes: Record<NodeType, { label: string; description: string }>;
@@ -157,6 +165,12 @@ export const translations: Record<Language, Translations> = {
         node: "Lunar node",
         needsBirthTime: "Needs a birth time.",
         defaultOption: "(default)",
+        houses: "{system} houses",
+        nodes: { true: "True node", mean: "Mean node" },
+        change: "Change",
+        done: "Done",
+        close: "Close",
+        kept: "Kept for your next charts on this device.",
       },
       houseSystems: {
         placidus: {
@@ -267,6 +281,12 @@ export const translations: Record<Language, Translations> = {
         node: "Nodo lunar",
         needsBirthTime: "Requiere una hora de nacimiento.",
         defaultOption: "(predeterminado)",
+        houses: "{system}",
+        nodes: { true: "Nodo verdadero", mean: "Nodo medio" },
+        change: "Cambiar",
+        done: "Listo",
+        close: "Cerrar",
+        kept: "Se guardan en este dispositivo para tus próximas cartas.",
       },
       houseSystems: {
         placidus: {
