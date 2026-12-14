@@ -1,6 +1,6 @@
-import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, expectUnchanged, test } from "./fixtures";
+import { expectNoSeriousViolations } from "../fixtures/axe";
 import { AccountMenu } from "../pages/account";
 import { LANGUAGE_COOKIE } from "../../lib/language";
 
@@ -26,8 +26,7 @@ test("a signed-out visitor of a private page signs in on the sign-in page and co
   await page.goto("/my-data?from=email");
   await expect(page).toHaveURL(`/sign-in?next=${encodeURIComponent("/my-data?from=email")}`);
   await expect(page.getByRole("heading", { level: 1, name: "Welcome back" })).toBeVisible();
-  const axe = await new AxeBuilder({ page }).exclude("nextjs-portal").analyze();
-  expect(axe.violations.filter((v) => v.impact === "serious" || v.impact === "critical")).toEqual([]);
+  await expectNoSeriousViolations(page, test.info(), "/sign-in");
 
   await signInOnPage(page, account);
   await expect(page).toHaveURL("/my-data?from=email");
