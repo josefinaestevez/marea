@@ -22,6 +22,8 @@ export const chartImageCopy = {
     download: "Download image",
     making: "Making the image…",
     failed: "The image couldn’t be made. Please try again.",
+    /** When the browser held back the share sheet because making the image took a moment. */
+    ready: "Your image is ready. Press Share image again to share it.",
     /** The file's name, without the extension. */
     fileName: "birth-chart",
     shareTitle: (name?: string) => (name ? `${name}’s birth chart` : "Birth chart"),
@@ -37,10 +39,23 @@ export const chartImageCopy = {
     download: "Descargar imagen",
     making: "Preparando la imagen…",
     failed: "No se ha podido crear la imagen. Inténtalo de nuevo.",
+    ready: "Tu imagen está lista. Pulsa Compartir imagen otra vez para compartirla.",
     fileName: "carta-natal",
     shareTitle: (name?: string) => (name ? `Carta natal de ${name}` : "Carta natal"),
   },
 } satisfies Record<Language, unknown>;
+
+/**
+ * The characters the image's fonts carry (assets/fonts/README.md). Anything else in a name or place is left out, so
+ * drawing never fetches fonts from elsewhere for text that someone typed.
+ */
+const UNSUPPORTED = /[^\u0020-\u007E\u00A0-\u017F\u2010-\u2027\u2030-\u203A\u20AC\u2122\u2212]/gu;
+
+/** Typed text as the image can draw it: supported characters only, spaces collapsed, at most `max` characters. */
+export function imageText(value: string, max: number): string {
+  const text = value.replace(UNSUPPORTED, "").replace(/\s+/g, " ").trim();
+  return text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text;
+}
 
 export interface ChartImageText {
   label: string;
@@ -76,9 +91,9 @@ export function chartImageText(chart: ChartView, birthData: BirthData, language:
   const date = formatDate(parseIsoDate(birthData.birthDate), locale);
   return {
     label: copy.label,
-    name: name?.trim() || undefined,
+    name: imageText(name ?? "", 80) || undefined,
     when: `${date} · ${birthData.birthTime ? formatTime(birthData.birthTime, locale) : copy.timeUnknown}`,
-    place: birthData.birthPlace,
+    place: imageText(birthData.birthPlace, 120),
     bigThree: points,
   } satisfies ChartImageText;
 }

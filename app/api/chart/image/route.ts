@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import * as z from "@/lib/zod";
-import { calculationLimit } from "@/lib/calculation-limit";
+import { calculationLimit, chartImageLimit } from "@/lib/calculation-limit";
 import { chartImage } from "@/lib/chart-image";
 import { chartImageText } from "@/lib/chart-image-copy";
 import { requestLanguage } from "@/lib/language";
@@ -17,7 +17,7 @@ const nameSchema = z.optional(z.string().check(z.maxLength(80)));
  * /api/chart plus the chart settings shown, the language and an optional name. Nothing is stored.
  */
 export async function POST(request: Request) {
-  const limited = await calculationLimit(request);
+  const limited = (await calculationLimit(request)) ?? (await chartImageLimit(request));
   if (limited) return limited;
 
   const body: unknown = await request.json().catch(() => undefined);

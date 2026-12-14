@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chartImageText } from "@/lib/chart-image-copy";
+import { chartImageText, imageText } from "@/lib/chart-image-copy";
 import { computeNatalChart } from "@/lib/natal/chart";
 import { chartView, DEFAULT_SETTINGS } from "@/lib/natal/view";
 import type { BirthData } from "@/types";
@@ -9,6 +9,21 @@ import type { BirthData } from "@/types";
 const paris = { birthPlace: "Paris, France", lat: 48.8566, lon: 2.3522, timezone: "Europe/Paris" };
 const text = (data: BirthData, language: "en" | "es", name?: string) =>
   chartImageText(chartView(computeNatalChart(data), DEFAULT_SETTINGS), data, language, name);
+
+describe("imageText", () => {
+  it("keeps Latin text, accents and punctuation", () => {
+    expect(imageText("  María José   Fernández-Ortiz ", 80)).toBe("María José Fernández-Ortiz");
+  });
+
+  it("leaves out what the image's fonts can't draw", () => {
+    expect(imageText("Ana 🌙 東京", 80)).toBe("Ana");
+    expect(imageText("東京", 80)).toBe("");
+  });
+
+  it("shortens long text with an ellipsis", () => {
+    expect(imageText("a".repeat(130), 120)).toBe(`${"a".repeat(119)}…`);
+  });
+});
 
 describe("chartImageText", () => {
   it("names the person, the birth moment and the Big Three", () => {
@@ -30,6 +45,7 @@ describe("chartImageText", () => {
     expect(result.name).toBeUndefined();
     expect(result.label).toBe("Carta natal");
     expect(result.when).toBe("16 de junio de 1990 · Hora de nacimiento desconocida");
+    expect(text({ ...paris, birthDate: "1990-06-16" }, "en", "🌙").name).toBeUndefined();
     expect(result.bigThree).toEqual([
       { point: "Sun", label: "Sol", signs: ["Gemini"], value: "Géminis" },
       { point: "Moon", label: "Luna", signs: ["Pisces", "Aries"], value: "Piscis o Aries" },

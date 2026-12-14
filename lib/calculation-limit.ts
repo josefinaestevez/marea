@@ -20,3 +20,13 @@ export const calculationLimit = createIpLimit(
   { windowMs: 60_000, limit: perMinute() },
   "Too many calculations. Please try again in a moment."
 );
+
+/**
+ * The chart image's own, lower budget, on top of the calculation limit: drawing a 1080×1920 PNG costs far more
+ * function time than a calculation, and a person makes one or two at a time.
+ */
+export const chartImageLimit = createIpLimit(
+  "chart-image",
+  { windowMs: 60_000, limit: 10 },
+  "Too many images. Please try again in a moment."
+);

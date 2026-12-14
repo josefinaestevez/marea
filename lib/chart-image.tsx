@@ -69,7 +69,11 @@ function loadFonts() {
       weight,
       style: "normal" as const,
     }))
-  );
+  ).catch((err: unknown) => {
+    // A failed read is tried again on the next request rather than kept.
+    fonts = undefined;
+    throw err;
+  });
   return fonts;
 }
 
@@ -128,6 +132,8 @@ function ChartImage({ chart, text, site }: { chart: ChartView; text: ChartImageT
       <div
         style={{
           marginTop: text.name ? 12 : 64,
+          // Satori clamps lines only on block elements.
+          display: "block",
           maxWidth: "100%",
           fontFamily: DISPLAY_FONT,
           fontWeight: 300,
@@ -142,6 +148,7 @@ function ChartImage({ chart, text, site }: { chart: ChartView; text: ChartImageT
       <div style={{ marginTop: 20, fontSize: 32, color: BONE, opacity: 0.9 }}>{text.when}</div>
       <div
         style={{
+          display: "block",
           marginTop: 6,
           maxWidth: 860,
           fontSize: 28,

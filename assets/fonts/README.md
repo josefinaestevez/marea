@@ -9,7 +9,7 @@
 | `NotoSansSymbols-Astro.ttf`             | Noto Sans Symbols                               | the planet, sign, node and aspect glyphs (U+2609–2653) |
 | `NotoSansSymbols2-Sun.ttf`              | Noto Sans Symbols 2                             | ☉ (U+2609), which Noto Sans Symbols lacks              |
 
-All four families are from Google Fonts under the [SIL Open Font License 1.1](https://openfontlicense.org), which allows subsetting and bundling them. A name with letters outside these subsets is still drawn: `next/og` fetches the missing glyphs from Google Fonts.
+All four families are from Google Fonts under the [SIL Open Font License 1.1](https://openfontlicense.org), which allows subsetting and bundling them. Characters outside these subsets are left out of the name and place before drawing (`imageText` in `lib/chart-image-copy.ts`), so `next/og` never fetches fonts for text someone typed. Adding characters here means widening that list too.
 
 To add characters, download the full TTF from Google Fonts and subset it again, e.g.:
 

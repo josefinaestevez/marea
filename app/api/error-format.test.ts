@@ -201,6 +201,16 @@ describe("POST /api/chart", () => {
 });
 
 describe("POST /api/chart/image", () => {
+  it("has its own, lower limit, and answers 429 with Retry-After once a client is over it", async () => {
+    const headers = { "x-real-ip": "192.0.2.91" };
+    for (let i = 0; i < 10; i++) expect((await post("chart/image", valid, headers)).status).toBe(200);
+    const res = await post("chart/image", valid, headers);
+    await expectApiError(res, 429);
+    expect(Number(res.headers.get("Retry-After"))).toBeGreaterThan(0);
+    // The calculations themselves are unaffected.
+    expect((await post("chart", valid, headers)).status).toBe(200);
+  }, 60_000);
+
   it("answers a calculation failure with 500", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     failures.chart = true;

@@ -35,7 +35,7 @@ export default function ShareChartImage({
   const copy = chartImageCopy[language];
   const shareable = useSyncExternalStore(noSubscription, canShareFiles, () => false);
   const [busy, setBusy] = useState<"share" | "download" | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [note, setNote] = useState<"failed" | "ready" | null>(null);
   // The last image made, so a second press (or a share the browser refused after the wait) needs no new request.
   const made = useRef<{ key: string; file: File } | null>(null);
 
@@ -56,16 +56,18 @@ export default function ShareChartImage({
 
   async function run(action: "share" | "download") {
     setBusy(action);
-    setFailed(false);
+    setNote(null);
+    const ready = made.current?.key === body;
     try {
       const file = await imageFile();
-      if (action === "share") await share(file, copy.shareTitle(name));
+      if (action === "share") await navigator.share({ files: [file], title: copy.shareTitle(name) });
       else download(file);
     } catch (err) {
-      // Closing the share sheet isn't a failure. A share refused because the wait used up the press works on the next one.
-      if (!(err instanceof DOMException && (err.name === "AbortError" || err.name === "NotAllowedError"))) {
-        setFailed(true);
-      }
+      const refused = err instanceof DOMException && err.name === "NotAllowedError";
+      // Closing the share sheet isn't a failure. Some browsers (Safari) refuse a share sheet that opens after the
+      // wait for the image; with the image made, the next press opens it at once.
+      if (refused && !ready) setNote("ready");
+      else if (!(err instanceof DOMException && err.name === "AbortError")) setNote("failed");
     } finally {
       setBusy(null);
     }
@@ -100,19 +102,15 @@ export default function ShareChartImage({
         </Button>
       </div>
       <p className="font-text text-xs text-text-muted" role="status">
-        {busy ? copy.making : ""}
+        {busy ? copy.making : note === "ready" ? copy.ready : ""}
       </p>
-      {failed && (
+      {note === "failed" && (
         <p className="font-text text-xs text-danger" role="alert">
           {copy.failed}
         </p>
       )}
     </div>
   );
-}
-
-async function share(file: File, title: string) {
-  await navigator.share({ files: [file], title });
 }
 
 function download(file: File) {
