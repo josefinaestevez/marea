@@ -1,11 +1,9 @@
 "use client";
 
 import { useContext, type ReactNode } from "react";
-import { useLanguage } from "@/components/LanguageProvider";
 import { Card } from "@josefinaestevez/ui";
 import TransitReading from "@/components/TransitReading";
 import { ForSelfContext } from "@/components/ForSelf";
-import { journalCopy } from "@/lib/journal-copy";
 import type { BirthData, TransitResult } from "@/types";
 import ReflectionPrompt from "./ReflectionPrompt";
 import { rankTransits } from "@/lib/transits/rank";
@@ -14,20 +12,16 @@ import { rankTransits } from "@/lib/transits/rank";
 export default function TransitsResults({
   result,
   birthData,
-  savedToday,
   timeNoticeShown,
   onOpenChart,
   children,
 }: {
   result: TransitResult;
   birthData: BirthData;
-  /** Whether this is today's saved reading, reopened. */
-  savedToday: boolean;
   timeNoticeShown: boolean;
   onOpenChart: () => void;
   children?: ReactNode;
 }) {
-  const { language } = useLanguage();
   const forSelf = useContext(ForSelfContext);
 
   return (
@@ -39,7 +33,6 @@ export default function TransitsResults({
           <ReflectionPrompt transits={rankTransits(result.transits, Boolean(birthData.birthTime))} />
         </Card>
       )}
-      {savedToday && <p className="mb-6 text-center text-sm text-text-secondary">{journalCopy[language].savedToday}</p>}
       {children}
       <TransitReading
         transits={result.transits}
