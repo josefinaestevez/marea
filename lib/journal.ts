@@ -22,6 +22,9 @@ export const positionSchema = z.object({
   sign: z.enum(ZODIAC_SIGNS),
   degreeInSign: z.number(),
 });
+/** A moment in a transit's timing, as `Date.toISOString()` writes it. */
+const timingTime = z.iso.datetime();
+
 export const transitSchema = z.object({
   id: z.string(),
   transitPlanet: planetSchema,
@@ -35,6 +38,17 @@ export const transitSchema = z.object({
   description: z.string(),
   transitPosition: positionSchema,
   natalPosition: positionSchema,
+  timing: z.optional(
+    z.object({
+      motion: z.enum(["applying", "separating"]),
+      exact: z.optional(timingTime),
+      closest: z.optional(timingTime),
+      start: z.optional(timingTime),
+      end: z.optional(timingTime),
+      retrograde: z.boolean(),
+      station: z.optional(z.enum(["retrograde", "direct"])),
+    })
+  ),
 });
 
 export const readingDateSchema = z.iso.datetime({ offset: true });

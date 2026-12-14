@@ -13,6 +13,8 @@ import type { Planet, PlanetPosition, AspectType, Transit, TransitResult, BirthD
 import { generateTransitDescription, generateTransitLabel, getIntensity } from "./interpretations";
 import { zonedTimeToUtc } from "@/lib/geo/timezone";
 import { ZODIAC_SIGNS } from "@/lib/zodiac";
+import { rankTransits, transitOrb } from "./rank";
+import { transitTiming } from "./timing";
 
 // Map from our Planet type to astronomy-engine Body enum
 export const PLANET_TO_BODY: Record<Planet, Astronomy.Body> = {
@@ -46,19 +48,15 @@ export const TRANSIT_PLANETS: Planet[] = [
 ];
 
 // Aspect definitions: angle in degrees and maximum orb for a transit (Uranus, Neptune and Pluto get
-// OUTER_PLANET_ORB instead). Transits use much tighter orbs than a birth chart: a transit is felt around
-// the days it's exact, and wide orbs would list most of the sky.
+// 2° at most, transitOrb in ./rank). Transits use much tighter orbs than a birth chart: a transit is felt
+// around the days it's exact, and wide orbs would list most of the sky.
 export const ASPECTS: { type: AspectType; angle: number; orb: number }[] = [
-  { type: "conjunction", angle: 0, orb: 3 },
-  { type: "sextile", angle: 60, orb: 2 },
-  { type: "square", angle: 90, orb: 3 },
-  { type: "trine", angle: 120, orb: 3 },
-  { type: "opposition", angle: 180, orb: 3 },
+  { type: "conjunction", angle: 0, orb: transitOrb("Sun", "conjunction") },
+  { type: "sextile", angle: 60, orb: transitOrb("Sun", "sextile") },
+  { type: "square", angle: 90, orb: transitOrb("Sun", "square") },
+  { type: "trine", angle: 120, orb: transitOrb("Sun", "trine") },
+  { type: "opposition", angle: 180, orb: transitOrb("Sun", "opposition") },
 ];
-
-/** The slow outer planets stay near a point for months, so their transits count only within 2°. */
-export const OUTER_PLANET_ORB = 2;
-const OUTER_PLANETS: Planet[] = ["Uranus", "Neptune", "Pluto"];
 
 /** Apparent geocentric ecliptic longitude, relative to the true equinox of date. */
 export function getEclipticLongitude(body: Astronomy.Body, date: Date): number {
@@ -83,12 +81,12 @@ export function getAngularDifference(lon1: number, lon2: number): number {
   return diff;
 }
 
-/** The transit's aspect, if any; `maxOrb` caps every aspect's orb (the outer planets'). */
-export function findAspect(lon1: number, lon2: number, maxOrb = Infinity) {
+/** The transit's aspect, if any, within the orbs of `planet`, the transiting planet (the Sun's by default). */
+export function findAspect(lon1: number, lon2: number, planet: Planet = "Sun") {
   const diff = getAngularDifference(lon1, lon2);
   for (const aspect of ASPECTS) {
     const orb = Math.abs(diff - aspect.angle);
-    if (orb <= Math.min(aspect.orb, maxOrb)) {
+    if (orb <= transitOrb(planet, aspect.type)) {
       return { type: aspect.type, orb: Math.round(orb * 10) / 10 };
     }
   }
@@ -124,8 +122,7 @@ export async function getTransits(birthData: BirthData, today: Date = new Date()
 
   for (const current of currentPositions) {
     for (const natal of natalPositions) {
-      const maxOrb = OUTER_PLANETS.includes(current.planet) ? OUTER_PLANET_ORB : Infinity;
-      const aspect = findAspect(current.longitude, natal.longitude, maxOrb);
+      const aspect = findAspect(current.longitude, natal.longitude, current.planet);
       if (!aspect) continue;
 
       const id = `${current.planet}-${aspect.type}-${natal.planet}`;
@@ -139,34 +136,20 @@ export async function getTransits(birthData: BirthData, today: Date = new Date()
         description: generateTransitDescription(current.planet, natal.planet, aspect.type),
         transitPosition: current,
         natalPosition: natal,
+        timing: transitTiming(
+          current.planet,
+          natal.longitude,
+          aspect.type,
+          transitOrb(current.planet, aspect.type),
+          today,
+          (date) => getEclipticLongitude(PLANET_TO_BODY[current.planet], date)
+        ),
       });
     }
   }
 
-  // Sort: stronger (tighter orb) first, then by importance (outer planets first)
-  const PLANET_WEIGHT: Record<Planet, number> = {
-    Pluto: 10,
-    Neptune: 9,
-    Uranus: 8,
-    Saturn: 7,
-    Jupiter: 6,
-    Mars: 5,
-    Venus: 4,
-    Mercury: 3,
-    Sun: 2,
-    Moon: 1,
-  };
-
-  transits.sort((a, b) => {
-    if (a.intensity !== b.intensity) {
-      const order = { strong: 0, moderate: 1, mild: 2 };
-      return order[a.intensity] - order[b.intensity];
-    }
-    return PLANET_WEIGHT[b.transitPlanet] - PLANET_WEIGHT[a.transitPlanet];
-  });
-
   return {
-    transits,
+    transits: rankTransits(transits, Boolean(birthData.birthTime)),
     natalPositions,
     currentPositions,
     calculatedFor: today.toISOString(),

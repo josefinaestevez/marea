@@ -113,6 +113,7 @@ describe("with the clock fixed at 2026-06-21T12:00:00Z", () => {
         "label",
         "natalPlanet",
         "natalPosition",
+        "timing",
         "transitPlanet",
         "transitPosition",
       ]);

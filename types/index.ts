@@ -59,6 +59,25 @@ export interface Transit {
   description: string; // grounded, readable explanation
   transitPosition: PlanetPosition;
   natalPosition: PlanetPosition;
+  /** When it peaks and how long it lasts (lib/transits/timing.ts); absent in readings saved before it. */
+  timing?: TransitTiming;
+}
+
+/** A transit's timing; times are ISO strings, which the client shows in its own timezone. */
+export interface TransitTiming {
+  /** Applying: getting closer to exact. Separating: moving away from it. */
+  motion: "applying" | "separating";
+  /** The next exact pass within the transit's run, or the last one; absent when it never gets exact. */
+  exact?: string;
+  /** The closest approach, when the planet turns back before the aspect is exact. */
+  closest?: string;
+  /** When the aspect came into orb and leaves it; absent when beyond the search range. */
+  start?: string;
+  end?: string;
+  /** Whether the transiting planet is moving backward in the sky now. */
+  retrograde: boolean;
+  /** Whether it is turning around within a few days, which makes the transit linger. */
+  station?: "retrograde" | "direct";
 }
 
 // Full result returned by the transit service

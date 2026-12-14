@@ -6,6 +6,7 @@ import TransitReading from "@/components/TransitReading";
 import { ForSelfContext } from "@/components/ForSelf";
 import type { BirthData, TransitResult } from "@/types";
 import ReflectionPrompt from "./ReflectionPrompt";
+import { rankTransits } from "@/lib/transits/rank";
 
 /** Today's transits: the reflection question, the journal controls (`children`) and the reading itself. */
 export default function TransitsResults({
@@ -28,7 +29,8 @@ export default function TransitsResults({
       {/* A curated question for the reader's own transits; not shown on someone else's. */}
       {forSelf && (
         <Card className="mb-6">
-          <ReflectionPrompt transits={result.transits} />
+          {/* The question comes from the first card, so it reads the transits in the cards' order. */}
+          <ReflectionPrompt transits={rankTransits(result.transits, Boolean(birthData.birthTime))} />
         </Card>
       )}
       {children}
@@ -38,6 +40,7 @@ export default function TransitsResults({
         birthTimeKnown={Boolean(birthData.birthTime)}
         timeNoticeShown={timeNoticeShown}
         onOpenChart={onOpenChart}
+        calculatedFor={result.calculatedFor}
       />
     </>
   );

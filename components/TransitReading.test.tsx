@@ -97,3 +97,39 @@ it("marks the natal Moon and transits to it as approximate without a birth time,
   expect(known).not.toContain("≈");
   expect(known).toContain("All positions are precise.");
 });
+
+it("reads a saved reading's timing from the day it was calculated, and keeps only the motion when approximate", () => {
+  const sun = { planet: "Sun", longitude: 300, sign: "Aquarius", degreeInSign: 0 };
+  const moon = { planet: "Moon", longitude: 120, sign: "Leo", degreeInSign: 0 };
+  const timing = {
+    motion: "applying",
+    exact: "2026-11-02T15:00:00.000Z",
+    end: "2026-11-20T12:00:00.000Z",
+    retrograde: false,
+  };
+  const transit = (natal: typeof sun) => ({
+    id: `Mars-conjunction-${natal.planet}`,
+    transitPlanet: "Mars",
+    natalPlanet: natal.planet,
+    aspect: { type: "conjunction", orb: 0.5 },
+    intensity: "strong",
+    label: `Mars conjunct natal ${natal.planet}`,
+    description: "",
+    transitPosition: { ...natal, planet: "Mars" },
+    natalPosition: natal,
+    timing,
+  });
+  const reading = readingSnapshotSchema.parse({
+    version: 1,
+    transits: [transit(sun), transit(moon)],
+    natalPositions: [sun, moon],
+    birthTimeKnown: false,
+  });
+
+  const html = renderToStaticMarkup(<TransitReading {...reading} calculatedFor="2026-11-01T12:00:00.000Z" />);
+  expect(html).toContain("Building: exact on Nov 2 · Lasts until Nov 20");
+  expect(html).not.toContain("today at");
+  // The transit to the untimed natal Moon says only that it's building.
+  expect(html.match(/Building/g)).toHaveLength(2);
+  expect(html).toMatch(/>Building<\/p>/);
+});

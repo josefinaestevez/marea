@@ -1,6 +1,6 @@
 "use client";
 
-import { Card } from "@josefinaestevez/ui";
+import { Card, Disclosure } from "@josefinaestevez/ui";
 import HowToRead from "@/components/HowToRead";
 import TransitCard from "@/components/TransitCard";
 import { usePersonLanguage } from "@/components/ForSelf";
@@ -9,6 +9,7 @@ import ExplainThis from "@/components/ExplainThis";
 import { natalPositionsSection } from "@/lib/explain-sections";
 import { dependsOnBirthTime } from "@/lib/readings/birth-time";
 import { formatTransitDegree } from "@/lib/transits/format";
+import { MAIN_THEMES, rankTransits } from "@/lib/transits/rank";
 import type { PlanetPosition, Transit } from "@/types";
 
 /**
@@ -22,15 +23,32 @@ export default function TransitReading({
   birthTimeKnown,
   timeNoticeShown = false,
   onOpenChart,
+  calculatedFor,
 }: {
   transits: Transit[];
   natalPositions: PlanetPosition[];
   birthTimeKnown?: boolean;
   timeNoticeShown?: boolean;
   onOpenChart?: () => void;
+  /** When the reading was calculated, which the cards' timing reads from. */
+  calculatedFor?: string;
 }) {
   const { copy, t, locale, names } = usePersonLanguage();
   const approximate = birthTimeKnown === false;
+  // Most important first, also for readings saved before the server ranked them this way.
+  const ranked = rankTransits(transits, birthTimeKnown !== false);
+  // The main themes lead; the rest wait behind one toggle, unless that would hide a single card.
+  const grouped = ranked.length > MAIN_THEMES + 1;
+  const main = grouped ? ranked.slice(0, MAIN_THEMES) : ranked;
+  const more = grouped ? ranked.slice(MAIN_THEMES) : [];
+  const card = (transit: Transit) => (
+    <TransitCard
+      key={transit.id}
+      transit={transit}
+      approximate={approximate && dependsOnBirthTime(transit.natalPlanet)}
+      calculatedFor={calculatedFor}
+    />
+  );
 
   return (
     <>
@@ -41,23 +59,27 @@ export default function TransitReading({
       ) : (
         <>
           <HowToRead />
-          {/* The cards' h3 titles sit under this heading, not straight under the page's h1. */}
-          <h2 className="sr-only">{t.transitList.title}</h2>
           <div className="mb-4 flex items-center justify-between">
             <p className="font-text text-xs text-text-muted">
               {copy.transitCount(transits.length.toLocaleString(locale), transits.length === 1)}
             </p>
             <p className="font-text text-xs text-text-muted">{copy.sort}</p>
           </div>
-          <div className="space-y-3">
-            {transits.map((transit) => (
-              <TransitCard
-                key={transit.id}
-                transit={transit}
-                approximate={approximate && dependsOnBirthTime(transit.natalPlanet)}
-              />
-            ))}
-          </div>
+          {/* The cards' h3 titles sit under these headings, not straight under the page's h1. */}
+          <h2 className="mb-3 font-text text-xs font-medium uppercase tracking-widest text-text-muted">
+            {grouped ? copy.mainThemes : t.transitList.title}
+          </h2>
+          <div className="space-y-3">{main.map(card)}</div>
+          {more.length > 0 && (
+            <Disclosure
+              variant="card"
+              className="mt-3"
+              summary={copy.moreTransits(more.length.toLocaleString(locale), more.length === 1)}
+            >
+              <h2 className="sr-only">{copy.moreTitle}</h2>
+              <div className="space-y-3">{more.map(card)}</div>
+            </Disclosure>
+          )}
         </>
       )}
 

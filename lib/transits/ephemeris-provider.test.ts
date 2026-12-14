@@ -35,9 +35,10 @@ describe("findAspect", () => {
     expect(findAspect(0, 63)).toBeNull();
   });
 
-  it("caps the orb when asked, as for the outer planets", () => {
-    expect(findAspect(0, 92, 2)).toEqual({ type: "square", orb: 2 });
-    expect(findAspect(0, 92.5, 2)).toBeNull();
+  it("gives Uranus, Neptune and Pluto 2° at most", () => {
+    expect(findAspect(0, 92, "Neptune")).toEqual({ type: "square", orb: 2 });
+    expect(findAspect(0, 92.5, "Neptune")).toBeNull();
+    expect(findAspect(0, 92.5, "Saturn")).toEqual({ type: "square", orb: 2.5 });
   });
 
   it("returns null when no aspect is in orb", () => {
