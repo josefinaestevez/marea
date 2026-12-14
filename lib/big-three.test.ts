@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { BIG_THREE_POINTS, bigThreeCopy, bigThreeText, MOON_HALF_DAY_DEGREES, moonAlternativeSign } from "./big-three";
+import { BIG_THREE_POINTS, bigThreeText, MOON_HALF_DAY_DEGREES, moonAlternativeSign } from "./big-three";
+import { bigThreeCopy } from "./big-three-copy";
 import { ZODIAC_SIGNS } from "@/lib/zodiac";
 import type { ChartView } from "@/types";
 

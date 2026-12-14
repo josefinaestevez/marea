@@ -4,7 +4,8 @@ import { useContext, useId, useState } from "react";
 import { cn } from "@josefinaestevez/ui";
 import ApproximateMark from "@/components/ApproximateMark";
 import { ForSelfContext, usePersonLanguage } from "@/components/ForSelf";
-import { bigThreeCopy, bigThreeText, moonAlternativeSign } from "@/lib/big-three";
+import { bigThreeText, moonAlternativeSign } from "@/lib/big-three";
+import { bigThreeCopy } from "@/lib/big-three-copy";
 import type { BigThree } from "@/lib/natal/overview";
 import type { ChartView } from "@/types";
 
@@ -32,7 +33,7 @@ export default function BigThreeTexts({ chart, big }: { chart: ChartView; big: B
     <div className="mt-4 space-y-3">
       {items.map(({ point, sign }) => (
         <Text
-          key={point}
+          key={`${point}-${sign}`}
           title={copy.heading(point, names(sign))}
           text={bigThreeText(point, sign, language, forSelf)}
           folds={point !== "Sun"}
