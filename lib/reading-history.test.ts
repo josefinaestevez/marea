@@ -140,7 +140,7 @@ describe("remembered readings", () => {
 });
 
 describe("remembered screens", () => {
-  const form = { kind: "form", initial: draft("guest").birthData, fromResults: true } as const;
+  const form = { kind: "form", initial: draft("guest").birthData, fromResults: "/chart" } as const;
 
   it("keeps what each entry showed, for whoever saw it", () => {
     visit("a");

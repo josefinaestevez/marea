@@ -194,6 +194,16 @@ for (const example of [
       await expect(readings.birthDate).toHaveValue("1985-01-02");
       await page.goForward();
       await expect(shownDate).toHaveAttribute("datetime", "1985-01-02");
+
+      // Another tab's copy of the form has no results one step back, so it offers no Cancel.
+      await changeDetails.click();
+      await expect(cancel).toBeVisible();
+      await page.getByRole("navigation").getByRole("link", { name: example.transits, exact: true }).click();
+      await expect(readings.birthDate).toHaveValue("1985-01-02");
+      await expect(cancel).toBeHidden();
+      await page.goBack();
+      await cancel.click();
+      await expect(shownDate).toHaveAttribute("datetime", "1985-01-02");
     });
 
     test("calculates the chart first, keeps it after a transits failure, and retries", async ({ page }) => {

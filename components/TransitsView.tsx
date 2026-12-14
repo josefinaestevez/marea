@@ -106,7 +106,10 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
   const [submittedForSelf, setSubmittedForSelf] = useState(true);
   const [chartSettings] = useChartSettings();
   // The form was opened from results (Change details, Someone else), so it offers to go back to them.
-  const [formFromResults, setFormFromResults] = useState(false);
+  // The path it was opened on: another tab's copy of the form has no results one step back.
+  const [formFromResults, setFormFromResults] = useState<string | null>(null);
+  // Where a submission from that form returns it if the details are rejected after its entry was added.
+  const submittedFrom = useRef<string | null>(null);
 
   const { profiles, reload: reloadProfiles } = useProfiles(owner);
   const savedPeople = Array.isArray(profiles) ? profiles : [];
@@ -133,6 +136,7 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
     onInvalid: (field) => {
       form.setInvalidField(field);
       setPageState((state) => (state === "results" ? "results" : "form"));
+      setFormFromResults(submittedFrom.current);
     },
     // Already showing the chart: keep it, and let the transits view show the failure.
     onFailed: () => setPageState((state) => (state === "results" ? "results" : "error")),
@@ -343,7 +347,8 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
     const submittedView = pageOf(pathWithoutLanguage(window.location.pathname));
     if (!submittedView) return;
     if (newEntry) screenHistory.push();
-    setFormFromResults(false);
+    submittedFrom.current = formFromResults;
+    setFormFromResults(null);
 
     const name = same ? submittedName : typedName(active, form.keepChoice.name);
     // Saved alongside the calculation: the reader's own new details always ("Mine"); someone
@@ -405,7 +410,7 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
     handleReset();
     if (fromResults) {
       screenHistory.push();
-      setFormFromResults(true);
+      setFormFromResults(pathname);
     }
     focus.move("form");
   }
@@ -452,7 +457,8 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
   // What this history entry shows, so Back and Forward bring it back (see useScreenHistory).
   const chosenId = form.activeProfile?.id;
   const screen = useMemo<ReadingScreen | null>(() => {
-    if (awaitingArrival) return null;
+    // Not decided yet: this entry may have something to bring back, which a blank form would replace.
+    if (awaitingArrival || arrival === "pending") return null;
     if (pageState === "form") {
       return { kind: "form", initial: form.initial, chosen: chosenId, fromResults: formFromResults };
     }
@@ -470,6 +476,7 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
     };
   }, [
     awaitingArrival,
+    arrival,
     pageState,
     form.initial,
     chosenId,
@@ -510,7 +517,7 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
     form.clearErrors();
     form.setChecking(false);
     setAutoOpening(false);
-    setFormFromResults(false);
+    setFormFromResults(null);
     details.setStatus(undefined);
     setPageState("results");
     setSubmittedData(reading.birthData);
@@ -691,7 +698,7 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
                 onRetryPeople={reloadProfiles}
                 loading={pageState === "loading"}
                 onSubmit={(data) => void handleFormSubmit(data, form.activeProfile, true)}
-                onCancel={formFromResults ? screenHistory.back : undefined}
+                onCancel={formFromResults === pathname ? screenHistory.back : undefined}
               />
             </div>
           )}

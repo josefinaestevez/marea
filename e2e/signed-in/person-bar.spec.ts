@@ -80,6 +80,13 @@ test("Back after someone new returns to the form, then to the reader's own chart
   await page.goForward();
   await expect(readings.resultsDetails).toHaveText(longDate("1985-03-02"));
   await expect(page.getByRole("heading", { level: 1, name: "Birth chart" })).toBeVisible();
+
+  // Leaving without saving them: Back doesn't bring them back, and opens the reader's own chart.
+  await page.getByRole("contentinfo").getByRole("link", { name: "Glossary", exact: true }).click();
+  await readings.leaveDialog("chart").getByRole("button", { name: labels.dontSave }).click();
+  await expect(page).toHaveURL("/glossary");
+  await page.goBack();
+  await expect(readings.resultsDetails).toHaveText(longDate("1990-06-15"));
 });
 
 test("Someone else… in the person bar goes back to an empty form", async ({ page, db }) => {

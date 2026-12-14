@@ -68,8 +68,8 @@ export type ReadingScreen =
       initial?: BirthData;
       /** The saved person picked in the form, if any. */
       chosen?: string;
-      /** Opened from results, so Cancel and the back arrow return to them. */
-      fromResults: boolean;
+      /** The path it was opened from results on, where Cancel and the back arrow return to them. */
+      fromResults: string | null;
     }
   | { kind: "results"; reading: Omit<ReadingDraft, "owner"> };
 
@@ -87,6 +87,11 @@ export function rememberScreen(owner: string, screen: ReadingScreen) {
     if (!oldest.done) screens.delete(oldest.value);
   }
   screens.set(key, { owner, screen });
+}
+
+/** The reader chose not to keep what this entry showed: Back or Forward to it shows the form instead. */
+export function forgetScreen(key: string) {
+  screens.delete(key);
 }
 
 /** What the current entry showed, if this account (or guest) was the one who saw it. */

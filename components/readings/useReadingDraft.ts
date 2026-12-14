@@ -1,7 +1,13 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { forgetReadingEntry, markReadingEntry, rememberReading } from "@/lib/reading-history";
+import {
+  forgetReadingEntry,
+  forgetScreen,
+  markReadingEntry,
+  readingEntryKey,
+  rememberReading,
+} from "@/lib/reading-history";
 
 /**
  * Keeps an in-memory copy of unsaved results for the current history entry, so Back and Forward
@@ -27,6 +33,8 @@ export function useReadingDraft(draft: Parameters<typeof rememberReading>[1] | n
   return {
     /** The reader chose to leave: don't bring this entry's results back. */
     discard() {
+      const key = readingEntryKey();
+      if (key) forgetScreen(key);
       if (!stored.current) return;
       discarded.current = stored.current;
       forgetReadingEntry(stored.current);

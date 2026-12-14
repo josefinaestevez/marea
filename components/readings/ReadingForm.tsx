@@ -60,9 +60,10 @@ export default function ReadingForm({
         <button
           type="button"
           onClick={onCancel}
+          disabled={form.checking || loading}
           aria-label={profilesCopy[language].backToResults}
           title={profilesCopy[language].backToResults}
-          className="-ml-3 mb-2 inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full text-text-muted hover:text-accent focus-ring"
+          className="-ml-3 mb-2 inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full text-text-muted hover:text-accent focus-ring disabled:cursor-default disabled:opacity-50"
         >
           <svg
             aria-hidden="true"
