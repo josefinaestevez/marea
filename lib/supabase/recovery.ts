@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { requestOrigin as recoveryOrigin } from "@/lib/request-origin";
 import { supabaseConfig } from "./config";
 import { authCookieOptions } from "./cookie-options";
 
@@ -22,15 +23,7 @@ export function recoveryResponse(status: number) {
   });
 }
 
-export function isSameOrigin(request: NextRequest) {
-  return request.headers.get("origin") === recoveryOrigin(request).origin;
-}
-
-export function recoveryOrigin(request: NextRequest) {
-  // Next's internal URL can use the listener hostname rather than the public host.
-  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? request.nextUrl.host;
-  return new URL(`${request.nextUrl.protocol}//${host}`);
-}
+export { isSameOrigin, requestOrigin as recoveryOrigin } from "@/lib/request-origin";
 
 export function createRecoveryClient(request: NextRequest, response: NextResponse) {
   if (!supabaseConfig) return null;

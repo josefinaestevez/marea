@@ -7,6 +7,8 @@ export type LocalSupabase = {
   url: string;
   publishableKey: string;
   serviceRoleKey: string;
+  /** The `sb_secret_` key the app server uses to delete accounts (SUPABASE_SECRET_KEY). */
+  secretKey: string;
   /** The local mail catcher (Mailpit), where Auth's emails end up. */
   mailUrl: string;
 };
@@ -39,6 +41,7 @@ function readStatus(): LocalSupabase {
     url: status.API_URL,
     publishableKey: status.PUBLISHABLE_KEY,
     serviceRoleKey: status.SERVICE_ROLE_KEY,
+    secretKey: status.SECRET_KEY,
     // Older CLIs call it INBUCKET_URL; both point at the same server.
     mailUrl: status.MAILPIT_URL || status.INBUCKET_URL,
   };
@@ -65,7 +68,8 @@ export function localSupabase(): LocalSupabase {
       `Refusing to run the signed-in tests against ${config.url || "an empty URL"}: only Phase's local Supabase (port ${phaseApiPort()}) is allowed.`
     );
   }
-  if (!config.publishableKey || !config.serviceRoleKey) throw new Error("`supabase status` returned no API keys.");
+  if (!config.publishableKey || !config.serviceRoleKey || !config.secretKey)
+    throw new Error("`supabase status` returned no API keys.");
   let mailUrl: URL | undefined;
   try {
     mailUrl = new URL(config.mailUrl);

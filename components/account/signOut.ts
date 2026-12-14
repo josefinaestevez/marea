@@ -1,4 +1,5 @@
 import { confirmLeave, leaveFailed } from "@/lib/leave-guard";
+import { deleteAccount } from "@/lib/supabase/account";
 import { createAuthBrowserClient } from "@/lib/supabase/browser";
 
 /**
@@ -29,4 +30,20 @@ export async function signOutAndReload({ onStart, onFailed }: { onStart: () => v
     leaveFailed();
     onFailed();
   }
+}
+
+/**
+ * Deletes the reader's whole account (My data), then reloads the home page signed out. Counts as signing out
+ * meanwhile, so the private page doesn't send the reader to sign in before home loads. `onFailed` runs if the
+ * account is still there.
+ */
+export async function deleteAccountAndReload({ onFailed }: { onFailed: () => void }) {
+  signingOut = true;
+  if (await deleteAccount()) {
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    window.location.assign("/");
+    return;
+  }
+  signingOut = false;
+  onFailed();
 }

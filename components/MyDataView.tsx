@@ -9,6 +9,7 @@ import LoadFailed from "@/components/LoadFailed";
 import SiteHeader from "@/components/SiteHeader";
 import { profileLabel } from "@/components/ProfileFields";
 import { useAuthUser, useSignInWhenSignedOut } from "@/components/useAuthUser";
+import { deleteAccountAndReload } from "@/components/account/signOut";
 import { useProfiles } from "@/components/useProfiles";
 import { journalCopy } from "@/lib/journal-copy";
 import type { Profile } from "@/lib/profiles";
@@ -54,8 +55,8 @@ function AccountData({ owner, summaryEnabled }: { owner: string; summaryEnabled:
   const [editing, setEditing] = useState<string>();
   const editingProfile = Array.isArray(profiles) ? profiles.find((p) => p.id === editing) : undefined;
 
-  // What the dialog is asking about: a saved person, or everything.
-  const [confirming, setConfirming] = useState<Profile | "all">();
+  // What the dialog is asking about: a saved person, all the data, or the whole account.
+  const [confirming, setConfirming] = useState<Profile | "all" | "account">();
   const peopleHeading = useRef<HTMLHeadingElement>(null);
   const [focusPeople, setFocusPeople] = useState(0);
 
@@ -63,14 +64,26 @@ function AccountData({ owner, summaryEnabled }: { owner: string; summaryEnabled:
     if (focusPeople) peopleHeading.current?.focus();
   }, [focusPeople]);
 
-  function ask(target: Profile | "all") {
+  function ask(target: Profile | "all" | "account") {
     if (busy) return;
     setMessage(undefined);
     setConfirming(target);
   }
 
-  async function confirmDelete(target: Profile | "all") {
+  async function confirmDelete(target: Profile | "all" | "account") {
     if (busy) return;
+    if (target === "account") {
+      setBusy("account");
+      // On success the home page loads, signed out; the dialog stays busy until then.
+      await deleteAccountAndReload({
+        onFailed: () => {
+          setMessage("failed:account");
+          setBusy(undefined);
+          setConfirming(undefined);
+        },
+      });
+      return;
+    }
     const key = target === "all" ? "all" : target.id;
     setBusy(key);
     const ok = target === "all" ? await deleteMyData() : await deleteProfile(owner, target.id);
@@ -219,17 +232,36 @@ function AccountData({ owner, summaryEnabled }: { owner: string; summaryEnabled:
           </p>
         )}
       </section>
+      <section className="space-y-2 border-t border-arcana-accent/15 pt-6">
+        <Button variant="ghost" isLoading={busy === "account"} onClick={() => ask("account")}>
+          {copy.deleteAccount}
+        </Button>
+        <p className="text-xs text-arcana-mist">{copy.deleteAccountHelp}</p>
+        {message === "failed:account" && (
+          <p role="alert" className="text-sm text-arcana-danger">
+            {copy.deleteAccountFailed}
+          </p>
+        )}
+      </section>
       {confirming && (
         <ConfirmDialog
           title={
             confirming === "all"
               ? copy.confirmDeleteAllTitle
-              : copy.confirmDeletePersonTitle(profileLabel(confirming, language))
+              : confirming === "account"
+                ? copy.confirmDeleteAccountTitle
+                : copy.confirmDeletePersonTitle(profileLabel(confirming, language))
           }
           body={
-            confirming === "all" ? copy.confirmDeleteAll : copy.confirmDeletePerson(profileLabel(confirming, language))
+            confirming === "all"
+              ? copy.confirmDeleteAll
+              : confirming === "account"
+                ? copy.confirmDeleteAccount
+                : copy.confirmDeletePerson(profileLabel(confirming, language))
           }
-          confirmLabel={confirming === "all" ? copy.deleteAll : copy.confirmDelete}
+          confirmLabel={
+            confirming === "all" ? copy.deleteAll : confirming === "account" ? copy.deleteAccount : copy.confirmDelete
+          }
           busy={Boolean(busy)}
           onConfirm={() => void confirmDelete(confirming)}
           onCancel={() => setConfirming(undefined)}
