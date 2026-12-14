@@ -2,7 +2,7 @@
  * The journal's queries. RLS limits every one to the signed-in account; the `user_id` filters make
  * that explicit and use the index. Each returns an outcome rather than throwing.
  */
-import { createAuthBrowserClient } from "./browser";
+import { loadAuthBrowserClient } from "./browser";
 import { FOREIGN_KEY_VIOLATION, ROW_LIMIT_ERROR } from "./errors";
 import type { SavedSnapshot } from "@/lib/journal";
 
@@ -46,7 +46,7 @@ function linkedProfile(value: unknown): LinkedProfile {
  * Solar returns are left out: one dated in the future would hide today's transits.
  */
 export async function findLatestReading(owner: string, profileId: string, signal: AbortSignal) {
-  const client = createAuthBrowserClient();
+  const client = await loadAuthBrowserClient();
   if (!client) return null;
   try {
     const { data } = await client
@@ -72,7 +72,7 @@ export async function listReadings(
   to: number,
   signal: AbortSignal
 ): Promise<ReadingEntry[] | null> {
-  const client = createAuthBrowserClient();
+  const client = await loadAuthBrowserClient();
   if (!client) return null;
   try {
     const { data, error } = await client
@@ -99,7 +99,7 @@ export async function listReadings(
 
 /** One reading as stored (unchecked) with its person; null if missing or on failure. */
 export async function getReading(owner: string, id: string, signal: AbortSignal) {
-  const client = createAuthBrowserClient();
+  const client = await loadAuthBrowserClient();
   if (!client) return null;
   try {
     const { data, error } = await client
@@ -132,7 +132,7 @@ export async function upsertReading(row: {
   reading: SavedSnapshot;
   profile_id: string | null;
 }): Promise<"saved" | "full" | "failed"> {
-  const client = createAuthBrowserClient();
+  const client = await loadAuthBrowserClient();
   if (!client) return "failed";
   try {
     let { error } = await client.from(TABLE).upsert(row, { onConflict: "id" });
@@ -152,7 +152,7 @@ export async function updateReading(
   id: string,
   patch: { reading: SavedSnapshot; profile_id?: string | null }
 ): Promise<"saved" | "gone" | "failed"> {
-  const client = createAuthBrowserClient();
+  const client = await loadAuthBrowserClient();
   if (!client) return "failed";
   const run = (values: typeof patch) => client.from(TABLE).update(values).eq("id", id).eq("user_id", owner).select("id");
   try {
@@ -168,7 +168,7 @@ export async function updateReading(
 }
 
 export async function deleteReading(owner: string, id: string): Promise<boolean> {
-  const client = createAuthBrowserClient();
+  const client = await loadAuthBrowserClient();
   if (!client) return false;
   try {
     const { error } = await client.from(TABLE).delete().eq("id", id).eq("user_id", owner);

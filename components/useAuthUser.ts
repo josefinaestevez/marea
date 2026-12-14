@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { isSigningOut } from "@/components/account/signOut";
 import { signInHref } from "@/lib/private-pages";
 import { confirmedUser, sessionState } from "@/lib/supabase/session-state";
-import { createAuthBrowserClient } from "@/lib/supabase/browser";
+import { hasAuthSessionCookie, loadAuthBrowserClient, whenAuthBrowserClientLoads } from "@/lib/supabase/browser";
 import { supabaseConfig } from "@/lib/supabase/config";
 import { clearRememberedReadings } from "@/lib/reading-history";
 
@@ -18,19 +18,53 @@ export function useAuthUser() {
   const signedIn = useRef(false);
 
   useEffect(() => {
-    const client = createAuthBrowserClient();
-    if (!client) return;
+    if (!supabaseConfig) return;
+    let stopped = false;
+    let subscription: { unsubscribe: () => void } | undefined;
 
-    const {
-      data: { subscription },
-    } = client.auth.onAuthStateChange((event, session) => {
-      // An account whose email isn't confirmed is shown as signed out, as proxy.ts treats it (#189).
-      const sessionUser = confirmedUser(session?.user);
-      if (event === "SIGNED_OUT" && signedIn.current) clearRememberedReadings();
-      signedIn.current = Boolean(sessionUser);
-      setUser(sessionUser);
+    // Follows the session once the Supabase client is loaded: here for a reader with a session, or by the sign-in
+    // form for a guest who opens it.
+    const stopWaiting = whenAuthBrowserClientLoads((client) => {
+      if (stopped) return;
+      ({
+        data: { subscription },
+      } = client.auth.onAuthStateChange((event, session) => {
+        // An account whose email isn't confirmed is shown as signed out, as proxy.ts treats it (#189).
+        const sessionUser = confirmedUser(session?.user);
+        if (event === "SIGNED_OUT" && signedIn.current) clearRememberedReadings();
+        signedIn.current = Boolean(sessionUser);
+        setUser(sessionUser);
+      }));
     });
-    return () => subscription.unsubscribe();
+
+    // Without a session cookie the visitor is a guest, and the client isn't downloaded for them (#250). If it fails
+    // to download, they're shown as signed out until a retry loads it.
+    const { url } = supabaseConfig;
+    function loadIfSignedIn() {
+      const load = hasAuthSessionCookie(document.cookie, url) ? loadAuthBrowserClient() : Promise.resolve(null);
+      void load.then((client) => {
+        if (!client && !stopped) setUser(null);
+      });
+    }
+    loadIfSignedIn();
+
+    // Back to this tab, or back online: a session cookie may have appeared (signed in in another tab), or a failed
+    // download can be tried again. A tab with the client follows the session itself.
+    function recheck() {
+      if (document.visibilityState === "visible" && !subscription) loadIfSignedIn();
+    }
+    document.addEventListener("visibilitychange", recheck);
+    window.addEventListener("focus", recheck);
+    window.addEventListener("online", recheck);
+
+    return () => {
+      stopped = true;
+      stopWaiting();
+      subscription?.unsubscribe();
+      document.removeEventListener("visibilitychange", recheck);
+      window.removeEventListener("focus", recheck);
+      window.removeEventListener("online", recheck);
+    };
   }, []);
 
   return user;
@@ -45,12 +79,11 @@ export function useSignInWhenSignedOut(user: User | null | undefined) {
   const router = useRouter();
   useEffect(() => {
     if (user !== null || isSigningOut()) return;
-    const client = createAuthBrowserClient();
-    if (!client) return;
     let cancelled = false;
-    client.auth
-      .getUser()
-      .then(({ data, error }) => {
+    loadAuthBrowserClient()
+      .then(async (client) => {
+        if (!client) return;
+        const { data, error } = await client.auth.getUser();
         if (cancelled || isSigningOut() || sessionState({ user: data.user, error }) !== "signedOut") return;
         router.replace(signInHref(`${window.location.pathname}${window.location.search}`));
       })

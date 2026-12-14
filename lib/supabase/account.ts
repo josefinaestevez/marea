@@ -1,4 +1,4 @@
-import { createAuthBrowserClient } from "./browser";
+import { loadAuthBrowserClient } from "./browser";
 
 export const ACCOUNT_API = "/api/account";
 
@@ -16,7 +16,7 @@ export async function deleteAccount(): Promise<"deleted" | "signedOut" | "failed
     return "failed";
   }
   try {
-    await createAuthBrowserClient()?.auth.signOut({ scope: "local" });
+    await (await loadAuthBrowserClient())?.auth.signOut({ scope: "local" });
   } catch {
     // The account is gone either way.
   }

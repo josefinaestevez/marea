@@ -4,7 +4,7 @@ import { fakeClient } from "./test-client";
 import type { ReadingSnapshot } from "@/lib/journal";
 
 const create = vi.hoisted(() => vi.fn());
-vi.mock("./browser", () => ({ createAuthBrowserClient: create }));
+vi.mock("./browser", () => ({ loadAuthBrowserClient: async () => create() }));
 
 const answerWith = (...answers: Parameters<typeof fakeClient>) => {
   const fake = fakeClient(...answers);

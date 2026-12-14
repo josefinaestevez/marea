@@ -1,5 +1,3 @@
-import { isAuthSessionMissingError } from "@supabase/supabase-js";
-
 /**
  * What a server-side `getUser()` says about the visitor: signed in, signed out, or unknown because Supabase Auth
  * couldn't answer (offline, 5xx, rate limited). Only "signedOut" may send a reader to sign in: an outage or a 429
@@ -14,6 +12,20 @@ export type SessionState = "signedIn" | "signedOut" | "unknown";
 
 // Statuses Supabase Auth gives a session that is missing, expired, revoked or malformed.
 const NO_SESSION_STATUSES = new Set([400, 401, 403, 404]);
+
+/**
+ * Supabase's own `isAuthSessionMissingError`, without importing `@supabase/supabase-js`: the browser pages use this
+ * module, and guests shouldn't download the client for it (#250). session-state.test.ts checks it against the real
+ * errors.
+ */
+function isAuthSessionMissingError(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "__isAuthError" in error &&
+    (error as { name?: unknown }).name === "AuthSessionMissingError"
+  );
+}
 
 export function sessionState({ user, error }: { user: unknown; error: unknown }): SessionState {
   if (user) return isConfirmed(user) ? "signedIn" : "signedOut";
