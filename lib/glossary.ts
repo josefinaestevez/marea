@@ -29,6 +29,7 @@ export type GlossaryTerm =
   | ZodiacSign
   | HouseTerm
   | "retrograde"
+  | "dignity"
   | "elements"
   | "modalities"
   | "house"
@@ -299,6 +300,24 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
         "Desde la Tierra, el planeta parecía retroceder. Se suele interpretar como un giro de sus temas hacia el interior.",
       why: "Es un efecto óptico, no un retroceso real, y el Sol y la Luna nunca lo están. Muchas personas lo leen como un momento para revisar o rehacer los temas de ese planeta.",
       where: "Se marca con ℞ en la lista de planetas de tu carta natal y en la rueda.",
+    },
+  },
+
+  dignity: {
+    group: "planets",
+    en: {
+      name: "Dignity",
+      definition: "How a planet’s nature fits the sign it’s in: domicile, exaltation, detriment or fall.",
+      why: "It’s a traditional way to read how a planet works in a sign, not a verdict: in its domicile or exaltation it acts in a familiar style; in detriment or fall it works in a less familiar one, often with more effort and more to learn. Phase uses the traditional table and notes the modern rulers of Scorpio (Pluto), Aquarius (Uranus) and Pisces (Neptune).",
+      where: "In your birth chart’s list of planets, as a small tag next to a planet in one of these signs.",
+    },
+    es: {
+      name: "Dignidad",
+      definition:
+        "Cómo encaja la naturaleza de un planeta con el signo en el que está: domicilio, exaltación, exilio o caída.",
+      why: "Es una forma tradicional de leer cómo actúa un planeta en un signo, no un veredicto: en su domicilio o en exaltación actúa con un estilo que le resulta propio; en exilio o en caída, con uno menos habitual, a menudo con más esfuerzo y más aprendizaje. Phase usa la tabla tradicional e indica los regentes modernos de Escorpio (Plutón), Acuario (Urano) y Piscis (Neptuno).",
+      where:
+        "En la lista de planetas de tu carta natal, como una pequeña etiqueta junto al planeta que esté en uno de esos signos.",
     },
   },
 
@@ -1066,6 +1085,26 @@ export const PLANET_ROLES: Record<Planet, Record<Language, string>> = {
   Uranus: { en: "change, surprise and freedom", es: "cambio, sorpresa y libertad" },
   Neptune: { en: "dreams, empathy and idealism", es: "sueños, empatía e idealismo" },
   Pluto: { en: "depth, intensity and transformation", es: "profundidad, intensidad y transformación" },
+};
+
+/**
+ * How each sign colours what a planet brings, for the placement line in the birth chart's list of
+ * planets (#204): in English an adverbial phrase after "expressed", in Spanish the adjectives after
+ * "con un estilo". No "you", so it reads the same for someone else's chart.
+ */
+export const SIGN_STYLES: Record<ZodiacSign, Record<Language, string>> = {
+  Aries: { en: "directly and boldly", es: "directo y audaz" },
+  Taurus: { en: "steadily and sensually", es: "constante y sensorial" },
+  Gemini: { en: "with curiosity and a light touch", es: "curioso y versátil" },
+  Cancer: { en: "protectively and with feeling", es: "protector y sensible" },
+  Leo: { en: "warmly and generously", es: "cálido y generoso" },
+  Virgo: { en: "carefully and precisely", es: "cuidadoso y preciso" },
+  Libra: { en: "gracefully and with an eye for balance", es: "amable y equilibrado" },
+  Scorpio: { en: "intensely and privately", es: "intenso y reservado" },
+  Sagittarius: { en: "openly and with enthusiasm", es: "abierto y entusiasta" },
+  Capricorn: { en: "patiently and with ambition", es: "paciente y ambicioso" },
+  Aquarius: { en: "independently and inventively", es: "independiente y original" },
+  Pisces: { en: "gently and imaginatively", es: "delicado e imaginativo" },
 };
 
 /**
