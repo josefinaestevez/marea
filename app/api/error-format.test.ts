@@ -37,6 +37,7 @@ const API_ROUTES = [
   "account",
   "birth-details",
   "chart",
+  "chart/image",
   "feedback",
   "geocode",
   "solar-return",
@@ -92,6 +93,7 @@ type PostRoute = Exclude<ApiRoute, "geocode" | "account">;
 const routeModules: Record<PostRoute, () => Promise<{ POST: (req: NextRequest) => Promise<Response> }>> = {
   "birth-details": () => import("./birth-details/route"),
   chart: () => import("./chart/route"),
+  "chart/image": () => import("./chart/image/route"),
   "solar-return": () => import("./solar-return/route"),
   feedback: () => import("./feedback/route"),
   synastry: () => import("./synastry/route"),
@@ -131,7 +133,7 @@ it("covers every route under app/api", () => {
   expect(routes).toEqual([...API_ROUTES].sort());
 });
 
-describe.each(["birth-details", "chart", "solar-return", "transits"] as const)(
+describe.each(["birth-details", "chart", "chart/image", "solar-return", "transits"] as const)(
   "POST /api/%s validation errors",
   (route) => {
     it.each(INVALID_BIRTH_DETAILS)("rejects %s with 400", async (_case, body, field) => {
@@ -198,11 +200,29 @@ describe("POST /api/chart", () => {
   });
 });
 
+describe("POST /api/chart/image", () => {
+  it("has its own, lower limit, and answers 429 with Retry-After once a client is over it", async () => {
+    const headers = { "x-real-ip": "192.0.2.91" };
+    for (let i = 0; i < 10; i++) expect((await post("chart/image", valid, headers)).status).toBe(200);
+    const res = await post("chart/image", valid, headers);
+    await expectApiError(res, 429);
+    expect(Number(res.headers.get("Retry-After"))).toBeGreaterThan(0);
+    // The calculations themselves are unaffected.
+    expect((await post("chart", valid, headers)).status).toBe(200);
+  }, 60_000);
+
+  it("answers a calculation failure with 500", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    failures.chart = true;
+    await expectApiError(await post("chart/image", valid), 500);
+  });
+});
+
 describe("the calculation routes", () => {
   it("share one per-client limit, and answer 429 with Retry-After once a client is over it", async () => {
     const headers = { "x-real-ip": "192.0.2.90" };
     for (let i = 0; i < 60; i++) expect((await post("birth-details", valid, headers)).status).toBe(200);
-    for (const route of ["birth-details", "chart", "solar-return", "synastry", "transits"] as const) {
+    for (const route of ["birth-details", "chart", "chart/image", "solar-return", "synastry", "transits"] as const) {
       const res = await post(route, route === "synastry" ? { a: valid, b: valid } : valid, headers);
       await expectApiError(res, 429);
       expect(Number(res.headers.get("Retry-After"))).toBeGreaterThan(0);
