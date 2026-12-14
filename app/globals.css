@@ -15,7 +15,7 @@
 
 /* The display face: Newsreader, from next/font in app/layout.tsx. Inline, so the variable resolves where it's used. */
 @theme inline {
-  --font-display: var(--font-newsreader), Georgia, serif;
+  --font-display: var(--font-newsreader, "Newsreader"), Georgia, serif;
 }
 
 /* Labels above titles sit in ash: the accent is kept for the one thing on a screen that matters most. */
@@ -23,7 +23,7 @@
   color: var(--color-text-secondary);
 }
 
-/* Hues that tell aspects and elements apart, on top of the arcana tokens. */
+/* Hues that tell aspects and elements apart, on top of the colour roles. */
 @theme inline {
   --color-aspect-sextile: var(--color-emerald-400);
   --color-aspect-square: var(--color-rose-400);

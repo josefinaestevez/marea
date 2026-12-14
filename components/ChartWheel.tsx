@@ -98,7 +98,7 @@ export default function ChartWheel({
               textAnchor="middle"
               dominantBaseline="central"
               fontSize={10}
-              className="fill-text-secondary/80"
+              className="fill-text-secondary"
             >
               {i + 1}
             </text>
@@ -154,7 +154,7 @@ export default function ChartWheel({
               {body.symbol}
             </text>
             {body.retrograde && (
-              <text x={glyph.x + 9} y={glyph.y + 8} fontSize={8} textAnchor="middle" className="fill-text-secondary/70">
+              <text x={glyph.x + 9} y={glyph.y + 8} fontSize={8} textAnchor="middle" className="fill-text-secondary">
                 ℞
               </text>
             )}

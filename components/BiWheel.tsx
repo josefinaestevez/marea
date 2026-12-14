@@ -109,7 +109,7 @@ export default function BiWheel({
               textAnchor="middle"
               dominantBaseline="central"
               fontSize={9}
-              className="fill-text-secondary/80"
+              className="fill-text-secondary"
             >
               {i + 1}
             </text>
@@ -205,7 +205,7 @@ function Ring({
               {body.symbol}
             </text>
             {body.retrograde && (
-              <text x={glyph.x + 8} y={glyph.y + 7} fontSize={7} textAnchor="middle" className="fill-text-secondary/70">
+              <text x={glyph.x + 8} y={glyph.y + 7} fontSize={7} textAnchor="middle" className="fill-text-secondary">
                 ℞
               </text>
             )}
