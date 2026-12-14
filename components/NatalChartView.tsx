@@ -86,7 +86,7 @@ export default function NatalChartView({
       </div>
 
       <ChartSettingsPanel settings={settings} onChange={onSettingsChange} hasHouses={Boolean(chart.houses)} />
-      <GoDeeper>
+      <GoDeeper houses={Boolean(chart.angles && chart.houses)}>
         <Planets chart={chart} placements />
         {chart.angles && chart.houses && <AnglesAndHouses chart={chart} />}
         <Aspects chart={chart} />

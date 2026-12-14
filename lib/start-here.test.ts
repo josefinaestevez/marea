@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { computeNatalChart } from "@/lib/natal/chart";
 import { chartView, DEFAULT_SETTINGS } from "@/lib/natal/view";
 import { computeSolarReturn } from "@/lib/solar-return";
-import { MOON_NEED, startHereCopy, SUN_GIST } from "@/lib/start-here-copy";
+import { MOON_NEED, SUN_GIST } from "@/lib/glossary";
+import { startHereCopy } from "@/lib/start-here-copy";
 import { chartStart, leaningElement, returnStart } from "@/lib/start-here";
 import { ZODIAC_SIGNS } from "@/lib/zodiac";
 import type { BirthData } from "@/types";
@@ -39,6 +40,14 @@ describe("sign phrases", () => {
         }
       }
     }
+  });
+});
+
+describe("startHereCopy", () => {
+  it("gives each element its article in Spanish", () => {
+    expect(startHereCopy.es.leanLabel("earth")).toBe("Predomina la tierra");
+    expect(startHereCopy.es.leanLabel("water")).toBe("Predomina el agua");
+    expect(startHereCopy.en.leanLabel("earth")).toBe("Leaning toward earth");
   });
 });
 

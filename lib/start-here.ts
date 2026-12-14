@@ -7,7 +7,7 @@
 import { balanceCopy } from "@/lib/balance-copy";
 import { moonAlternativeSign } from "@/lib/big-three";
 import { bigThreeCopy } from "@/lib/big-three-copy";
-import { ELEMENT_QUALITIES, SIGN_STYLES } from "@/lib/glossary";
+import { ELEMENT_QUALITIES, MOON_NEED, SIGN_STYLES, SUN_GIST } from "@/lib/glossary";
 import type { Language } from "@/lib/language";
 import { chartBalance, dominant, ELEMENTS, type Element } from "@/lib/natal/balance";
 import { houseTheme, ordinal } from "@/lib/natal/interpretations";
@@ -15,7 +15,7 @@ import { bigThree } from "@/lib/natal/overview";
 import { names } from "@/lib/page-copy";
 import { solarReturnCopy } from "@/lib/solar-return-copy";
 import { returnGlance } from "@/lib/solar-return-glance";
-import { chartPrompt, MOON_NEED, startHereCopy, SUN_GIST } from "@/lib/start-here-copy";
+import { chartPrompt, startHereCopy } from "@/lib/start-here-copy";
 import type { ChartView } from "@/types";
 
 export interface Takeaway {
@@ -41,7 +41,7 @@ export function leaningElement(chart: ChartView): Element | null {
 function leanTakeaway(element: Element, language: Language, year: boolean): Takeaway {
   const t = startHereCopy[language];
   const label = balanceCopy[language].elements[element];
-  return { label: t.leanLabel(label), text: t.lean(label, ELEMENT_QUALITIES[element][language], year) };
+  return { label: t.leanLabel(element), text: t.lean(label, ELEMENT_QUALITIES[element][language], year) };
 }
 
 /** The birth chart: Sun, Moon, and the Ascendant or, without a birth time, the element it leans toward. */

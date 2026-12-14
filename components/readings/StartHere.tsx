@@ -66,11 +66,11 @@ export default function StartHere({ chart, kind }: { chart: ChartView; kind: "ch
 }
 
 /** The technical sections (planets with degrees and dignities, houses, aspects with orbs), folded away. */
-export function GoDeeper({ children }: { children: ReactNode }) {
+export function GoDeeper({ houses, children }: { houses: boolean; children: ReactNode }) {
   const { language } = usePersonLanguage();
   const t = startHereCopy[language];
   return (
-    <Disclosure variant="card" summary={t.deeper} data-testid="go-deeper">
+    <Disclosure variant="card" summary={t.deeper(houses)} data-testid="go-deeper">
       <div className="space-y-10 px-2 pb-4 sm:px-5 sm:pb-5">
         <p className="px-3 font-text text-xs leading-relaxed text-text-muted sm:px-0">{t.deeperHint}</p>
         {children}

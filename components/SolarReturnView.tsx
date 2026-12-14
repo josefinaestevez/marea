@@ -378,7 +378,7 @@ export function SolarReturnChart({
                 {t.noHouses}
               </p>
             )}
-            <GoDeeper>
+            <GoDeeper houses={Boolean(chart.angles && chart.houses)}>
               <Planets chart={chart} idPrefix="solar-return" placements="year" />
               {chart.angles && chart.houses && <AnglesAndHouses chart={chart} idPrefix="solar-return" />}
               <Aspects chart={chart} idPrefix="solar-return" context="year" />

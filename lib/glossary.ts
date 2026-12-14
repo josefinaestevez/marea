@@ -1138,6 +1138,74 @@ export const SIGN_STYLES: Record<ZodiacSign, Record<Language, string>> = {
 };
 
 /**
+ * For "Start here" (lib/start-here.ts): no "you", so they read the same for someone else's chart.
+ */
+/** What may move someone at heart, by Sun sign: gerund phrases in English, infinitives in Spanish. */
+export const SUN_GIST: Record<ZodiacSign, Record<Language, string>> = {
+  Aries: { en: "starting things and meeting a challenge head-on", es: "empezar cosas y afrontar los retos de frente" },
+  Taurus: {
+    en: "building something steady, real and worth keeping",
+    es: "construir algo estable, real y que merezca la pena conservar",
+  },
+  Gemini: {
+    en: "learning, talking and following whatever sparks curiosity",
+    es: "aprender, conversar y seguir lo que despierta la curiosidad",
+  },
+  Cancer: {
+    en: "caring for the people and places that feel like home",
+    es: "cuidar de las personas y los lugares que se sienten como hogar",
+  },
+  Leo: { en: "creating, playing and sharing warmth", es: "crear, jugar y compartir calidez" },
+  Virgo: { en: "making things work better and being useful", es: "mejorar cómo funcionan las cosas y ser de ayuda" },
+  Libra: {
+    en: "seeking balance, fairness and beauty with others",
+    es: "buscar el equilibrio, la justicia y la belleza en el trato con los demás",
+  },
+  Scorpio: { en: "going deep and getting to the truth of things", es: "ir a fondo y llegar a la verdad de las cosas" },
+  Sagittarius: {
+    en: "exploring, finding meaning and widening horizons",
+    es: "explorar, buscar sentido y ampliar horizontes",
+  },
+  Capricorn: { en: "working steadily toward goals that last", es: "trabajar con constancia por metas que perduren" },
+  Aquarius: {
+    en: "thinking independently and imagining what could change",
+    es: "pensar con libertad e imaginar lo que podría cambiar",
+  },
+  Pisces: {
+    en: "imagining, empathising and feeling part of something larger",
+    es: "imaginar, ponerse en el lugar del otro y sentirse parte de algo más grande",
+  },
+};
+
+/** What may help someone feel at ease, by Moon sign: noun phrases. */
+export const MOON_NEED: Record<ZodiacSign, Record<Language, string>> = {
+  Aries: { en: "room to act and to speak up", es: "espacio para actuar y hablar claro" },
+  Taurus: { en: "comfort, routine and time to settle", es: "comodidad, rutina y tiempo para asentarse" },
+  Gemini: { en: "conversation and something new to think about", es: "conversación y algo nuevo en qué pensar" },
+  Cancer: { en: "closeness and a safe place to come back to", es: "cercanía y un lugar seguro al que volver" },
+  Leo: { en: "warmth and a little appreciation", es: "calidez y un poco de reconocimiento" },
+  Virgo: {
+    en: "order, a useful task and things done properly",
+    es: "orden, algo útil que hacer y las cosas bien hechas",
+  },
+  Libra: { en: "harmony and good company", es: "armonía y buena compañía" },
+  Scorpio: { en: "trust, privacy and honest depth", es: "confianza, intimidad y sinceridad de verdad" },
+  Sagittarius: {
+    en: "freedom, space and something to look forward to",
+    es: "libertad, espacio y algo que esperar con ilusión",
+  },
+  Capricorn: {
+    en: "a plan, a goal and a sense of control",
+    es: "un plan, una meta y la sensación de llevar las riendas",
+  },
+  Aquarius: {
+    en: "space of one's own and friends who respect it",
+    es: "un espacio propio y amistades que lo respeten",
+  },
+  Pisces: { en: "quiet, imagination and time to recharge", es: "calma, imaginación y tiempo para recargarse" },
+};
+
+/**
  * What each element and modality brings, as a short noun phrase with no "you", for composed lines such
  * as the birth chart's balance in "At a glance" (#203). The same temperaments as the `elements` and
  * `modalities` entries above.

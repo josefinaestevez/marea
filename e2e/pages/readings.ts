@@ -87,8 +87,9 @@ export class ReadingsPage {
 
   /** Opens "Go deeper", where the planets, houses and aspects are, on the birth chart or the solar return. */
   async openGoDeeper() {
-    const fold = this.page.getByTestId("go-deeper");
-    await fold.locator("summary").first().click();
+    // The birth chart and the solar return can both be mounted, one of them hidden.
+    const fold = this.page.getByTestId("go-deeper").filter({ visible: true });
+    if ((await fold.getAttribute("open")) === null) await fold.locator("summary").first().click();
     await expect(fold).toHaveAttribute("open", "");
   }
 }
