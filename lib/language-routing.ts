@@ -13,7 +13,9 @@ export type LanguageRoute =
   | { type: "redirect"; location: string; status: 307 | 308; save?: Language };
 // `save`: the language to store as the visitor's preference (the language cookie), when it changes. Reading a
 // page at a Spanish address, or following a `?lang=` link, is a choice of language: saving it keeps the pages
-// with one address (journal, feedback, the 404, …) and redirects to `/` in that language too.
+// with one address (journal, feedback, the 404, …) and redirects to `/` in that language too. Only a page load
+// chooses: the router's prefetches of Spanish links are fetches too, and one landing after a switch to English
+// would save Spanish again.
 
 export interface LanguageRequest {
   pathname: string;
@@ -23,14 +25,24 @@ export interface LanguageRequest {
   /** The saved preference (the language cookie), if any. */
   cookie?: string;
   acceptLanguage?: string | null;
+  /** The browser's Sec-Fetch-Dest: "document" for a page load, "empty" for the router's fetches; absent elsewhere. */
+  fetchDest?: string | null;
 }
 
 const isPage = (path: string) => (PUBLIC_PATHS as readonly string[]).includes(path);
 
-export function routeLanguage({ pathname, search, method, cookie, acceptLanguage }: LanguageRequest): LanguageRoute {
+export function routeLanguage({
+  pathname,
+  search,
+  method,
+  cookie,
+  acceptLanguage,
+  fetchDest,
+}: LanguageRequest): LanguageRoute {
   const { language: prefixed, path } = splitLanguage(pathname);
   const params = new URLSearchParams(search);
   const reading = method === "GET" || method === "HEAD";
+  const pageLoad = reading && (!fetchDest || fetchDest === "document");
 
   // `?lang=es` or `?lang=en` on a public page: moved for good to the page's own address in that language.
   const asked = params.get("lang");
@@ -38,12 +50,12 @@ export function routeLanguage({ pathname, search, method, cookie, acceptLanguage
     params.delete("lang");
     const query = params.toString();
     const location = localizedHref(path + (query ? `?${query}` : ""), asked);
-    return { type: "redirect", location, status: 308, ...(cookie !== asked && { save: asked }) };
+    return { type: "redirect", location, status: 308, ...(pageLoad && cookie !== asked && { save: asked }) };
   }
 
   if (prefixed) {
     if (isLocalizedPath(path)) {
-      return { type: "rewrite", path, language: prefixed, ...(reading && cookie !== prefixed && { save: prefixed }) };
+      return { type: "rewrite", path, language: prefixed, ...(pageLoad && cookie !== prefixed && { save: prefixed }) };
     }
     // Pages with one address for both languages (journal, account, …): the address without the prefix.
     return { type: "redirect", location: path + search, status: 307 };

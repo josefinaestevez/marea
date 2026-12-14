@@ -22,6 +22,10 @@ describe("routeLanguage", () => {
     });
     expect(route({ pathname: "/es/chart" })).toMatchObject({ save: "es" });
     expect(route({ pathname: "/es/chart", method: "POST" })).not.toHaveProperty("save");
+    // The router's prefetches and navigations are fetches: only a page load chooses the language.
+    expect(route({ pathname: "/es/chart", fetchDest: "document" })).toMatchObject({ save: "es" });
+    expect(route({ pathname: "/es/chart", fetchDest: "empty" })).not.toHaveProperty("save");
+    expect(route({ pathname: "/chart", search: "?lang=es", fetchDest: "empty" })).not.toHaveProperty("save");
   });
 
   it("sends pages with one address from /es to that address", () => {

@@ -45,6 +45,7 @@ export async function proxy(request: NextRequest) {
         method: request.method,
         cookie: request.cookies.get(LANGUAGE_COOKIE)?.value,
         acceptLanguage: request.headers.get("accept-language"),
+        fetchDest: request.headers.get("sec-fetch-dest"),
       });
 
   if (route.type === "redirect") {

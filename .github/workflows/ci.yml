@@ -40,15 +40,21 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number }}
+          CHANGED_FILES: ${{ github.event.pull_request.changed_files }}
         run: |
-          gh api --paginate "repos/$REPO/pulls/$PR/files?per_page=100" --jq '.[].filename' > files.txt
-          echo "Changed files:"; cat files.txt
+          # Old paths too, so moving a file out of supabase/ still runs the database checks.
+          gh api --paginate "repos/$REPO/pulls/$PR/files?per_page=100" \
+            --jq '.[] | [.filename, .previous_filename // ""] | @tsv' > changed.tsv
+          listed=$(wc -l < changed.tsv)
+          tr '\t' '\n' < changed.tsv | grep -v '^$' > files.txt || true
+          echo "Changed files:"; cat changed.tsv
           # Anything outside these paths runs the browser tests. Keep it to files the app never reads.
           docs='\.md$|^docs/|^\.claude/|^LICENSE$|^\.github/ISSUE_TEMPLATE/|^\.github/workflows/(links|project-status)\.yml$'
           db='^supabase/|^scripts/check-migrations\.sh$|^\.github/workflows/ci\.yml$|^package(-lock)?\.json$'
-          # An empty list (over GitHub's 3,000-file limit, say) runs everything.
-          if [ ! -s files.txt ] || grep -qvE "$docs" files.txt; then app=true; else app=false; fi
-          if [ ! -s files.txt ] || grep -qE "$db" files.txt; then db=true; else db=false; fi
+          # A list that is empty or incomplete (GitHub lists at most 3,000 files) runs everything.
+          if [ ! -s files.txt ] || [ "$listed" -ne "$CHANGED_FILES" ]; then all=true; else all=false; fi
+          if [ "$all" = true ] || grep -qvE "$docs" files.txt; then app=true; else app=false; fi
+          if [ "$all" = true ] || grep -qE "$db" files.txt; then db=true; else db=false; fi
           echo "app=$app" >> "$GITHUB_OUTPUT"
           echo "db=$db" >> "$GITHUB_OUTPUT"
           echo "Browser tests: $app, database tests: $db" >> "$GITHUB_STEP_SUMMARY"
@@ -157,7 +163,7 @@ jobs:
       # Postgres, auth and the API with supabase/migrations applied; local default keys, no secrets. Started in
       # the background, so its image pulls overlap npm ci and the browser install.
       - run: |
-          (npm run supabase:start > "$RUNNER_TEMP/supabase.log" 2>&1; echo $? > "$RUNNER_TEMP/supabase.exit") &
+          (npm run supabase:start > "$RUNNER_TEMP/supabase.log" 2>&1; echo $? > "$RUNNER_TEMP/supabase.status"; mv "$RUNNER_TEMP/supabase.status" "$RUNNER_TEMP/supabase.exit") &
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
