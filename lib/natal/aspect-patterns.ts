@@ -39,6 +39,12 @@ export function keyAspects(chart: Pick<ChartView, "aspects" | "birthTimeKnown">,
     .map(({ aspect }) => aspect);
 }
 
+/**
+ * The widest orb an aspect can have to count toward a pattern. The birth chart's own orbs go up to 10°
+ * with the Sun or Moon, but a shape built from aspects that wide isn't one most astrologers would name.
+ */
+export const PATTERN_ORB = 8;
+
 /** What the pattern's planets have in common, when they all share it. */
 export type PatternShared = { kind: "element"; element: Element } | { kind: "modality"; modality: Modality };
 
@@ -77,7 +83,7 @@ function same<T>(values: T[]): T | undefined {
  * Finds the patterns the chart's own aspects make, in this order: grand crosses, T-squares, grand trines.
  * A T-square inside a grand cross isn't listed again. Each pattern says what its planets share: the
  * element for a grand trine, the modality for a T-square or grand cross. A pattern whose planets sit in
- * signs that don't match (near a sign's edge) shares nothing. Stelliums are At a glance's
+ * signs that don't match (near a sign's edge) shares nothing. Only aspects within PATTERN_ORB count. Stelliums are At a glance's
  * (lib/natal/overview.ts), by sign and house, not repeated here.
  */
 export function aspectPatterns(chart: Pick<ChartView, "planets" | "aspects">): AspectPattern[] {
@@ -86,7 +92,10 @@ export function aspectPatterns(chart: Pick<ChartView, "planets" | "aspects">): A
   const found = new Map<string, { type: AspectType; orb: number }>();
   const pair = (a: Planet, b: Planet) => [a, b].sort().join("|");
   for (const { planetA, planetB, aspect } of chart.aspects) found.set(pair(planetA, planetB), aspect);
-  const is = (a: Planet, b: Planet, type: AspectType) => found.get(pair(a, b))?.type === type;
+  const is = (a: Planet, b: Planet, type: AspectType) => {
+    const aspect = found.get(pair(a, b));
+    return aspect?.type === type && aspect.orb <= PATTERN_ORB;
+  };
 
   const signsOf = (group: Planet[]) => group.map((planet) => signs.get(planet)!);
   const byElement = (group: Planet[]): PatternShared | undefined => {
@@ -149,7 +158,8 @@ export function aspectPatterns(chart: Pick<ChartView, "planets" | "aspects">): A
 
   return withoutRepeats(
     patterns,
-    (a, b) => is(a, b, "conjunction"),
+    // Merging uses the chart's own conjunctions, uncapped: two planets 9° apart still share a corner.
+    (a, b) => found.get(pair(a, b))?.type === "conjunction",
     (group) => totalOrb(group, found, pair)
   );
 }

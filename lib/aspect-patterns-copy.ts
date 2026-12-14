@@ -40,30 +40,39 @@ function where(shared: PatternShared | undefined, language: Language): string {
   return ` ${language === "en" ? "in" : "en"} ${place}`;
 }
 
-/** The pattern's line, naming its planets and what they share. */
+/** ", across signs of different elements" (or modalities) when the planets share nothing; empty otherwise. */
+function outOfSign(pattern: AspectPattern, language: Language): string {
+  if (pattern.shared) return "";
+  const byElement = pattern.type === "grand trine";
+  if (language === "en") return `, across signs of different ${byElement ? "elements" : "modalities"}`;
+  return `, en signos de distint${byElement ? "os elementos" : "as modalidades"}`;
+}
+
+/** The pattern's line, naming its planets and what they share, or that they're out of sign. */
 function line(pattern: AspectPattern, language: Language): string {
   const p = planet[language];
   const shared = where(pattern.shared, language);
+  const out = outOfSign(pattern, language);
   const en = language === "en";
   switch (pattern.type) {
     case "T-square": {
       const [a, b] = pattern.opposition.map(p);
       const apex = p(pattern.apex);
       return en
-        ? `${capitalize(a)} opposite ${b}, both square ${apex}${shared && `, all${shared}`}. ${capitalize(apex)} is the focal point.`
-        : `${capitalize(a)} en oposición a ${b}, ambos en cuadratura con ${apex}${shared && `, todos${shared}`}. ${capitalize(apex)} es el punto focal.`;
+        ? `${capitalize(a)} opposite ${b}, both square ${apex}${shared && `, all${shared}`}${out}. ${capitalize(apex)} is the focal point.`
+        : `${capitalize(a)} en oposición a ${b}, ambos en cuadratura con ${apex}${shared && `, todos${shared}`}${out}. ${capitalize(apex)} es el punto focal.`;
     }
     case "grand trine": {
       const list = join(pattern.planets.map(p), en ? "and" : "y");
       return en
-        ? `${capitalize(list)} trine one another${shared}.`
-        : `${capitalize(list)} forman trígonos entre sí${shared}.`;
+        ? `${capitalize(list)} trine one another${shared}${out}.`
+        : `${capitalize(list)} forman trígonos entre sí${shared}${out}.`;
     }
     case "grand cross": {
       const [[a, b], [c, d]] = pattern.oppositions.map((pair) => pair.map(p));
       return en
-        ? `${capitalize(a)} opposite ${b} and ${c} opposite ${d}, each squares the other pair${shared && `, all${shared}`}.`
-        : `${capitalize(a)} en oposición a ${b} y ${c} a ${d}, cada uno en cuadratura con la otra pareja${shared && `, todos${shared}`}.`;
+        ? `${capitalize(a)} opposite ${b} and ${c} opposite ${d}, each squares the other pair${shared && `, all${shared}`}${out}.`
+        : `${capitalize(a)} en oposición a ${b} y ${c} a ${d}, cada uno en cuadratura con la otra pareja${shared && `, todos${shared}`}${out}.`;
     }
   }
 }

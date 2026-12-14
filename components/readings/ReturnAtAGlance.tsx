@@ -150,15 +150,27 @@ export default function ReturnAtAGlance({ chart }: { chart: ChartView }) {
                   </li>
                 </>
               )}
-              {emphasised.map(({ house: n, planets }) => (
-                <li key={n}>
-                  {t.emphasised(
-                    planets.map((planet) => names(planet)),
-                    house(n),
-                    theme(n)
-                  )}
-                </li>
-              ))}
+              {emphasised.map(({ house: n, planets }) => {
+                // The Sun or Moon line above already names this house: add only the other planets.
+                const named = planets.filter(
+                  (planet) => (planet === "Sun" && n === sunHouse) || (planet === "Moon" && n === moonHouse)
+                );
+                const others = planets.filter((planet) => !named.includes(planet));
+                return (
+                  <li key={n}>
+                    {named.length > 0
+                      ? t.alsoEmphasised(
+                          others.map((planet) => names(planet)),
+                          house(n)
+                        )
+                      : t.emphasised(
+                          planets.map((planet) => names(planet)),
+                          house(n),
+                          theme(n)
+                        )}
+                  </li>
+                );
+              })}
             </ul>
           </div>
         )}

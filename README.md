@@ -172,7 +172,7 @@ Other things worth knowing:
 - Birth dates from 1800 to today at the birthplace. Local times before 1970 are best-effort, because time-zone data is incomplete.
 - Without a birth time, local noon is assumed, houses and angles are hidden, and results that depend on the Moon are marked ≈.
 - Placidus and Koch fall back to Whole Sign beyond the polar circles.
-- Aspect orbs are 8° (6° for sextiles); in the birth chart, 10° (7°) with the Sun or Moon.
+- Aspect orbs in the birth chart are 8° (6° for sextiles), 10° (7°) with the Sun or Moon; aspect patterns count only aspects within 8°. Transits use 3° (2° for sextiles), and 2° for Uranus, Neptune and Pluto.
 - Place search runs as the reader types (after a short pause), cached and rate-limited per client; Open-Meteo's geocoding API is free for non-commercial use with attribution (CC BY 4.0).
 - Pages get a Content-Security-Policy with a fresh nonce on every request from `proxy.ts`, so only the scripts and inline styles Next.js renders run; the other security headers, and a lock-down policy for the API, come from `next.config.ts`. Both are built in `lib/security-headers.ts`.
 

@@ -135,6 +135,9 @@ export const solarReturnCopy = {
       /** "Sun, Mercury and Jupiter in the 6th house: extra weight on daily work, routines and health." */
       emphasised: (planets: string[], house: string, theme: string) =>
         `${join(planets, "and")} in the ${house} house: extra weight on ${theme}.`,
+      /** When a line above already named the house for the Sun or Moon: "Venus and Saturn are in the 6th house too, adding weight to it." */
+      alsoEmphasised: (planets: string[], house: string) =>
+        `${join(planets, "and")} ${planets.length === 1 ? "is" : "are"} in the ${house} house too, adding weight to it.`,
       balance: "The year's elements and modalities",
       needsPlace: "The year's Ascendant, its ruler, the angular planets and the houses need a place for the return.",
       needsBirthTime:
@@ -255,6 +258,8 @@ export const solarReturnCopy = {
         `Sol y Luna en la casa ${house}: el foco del año y su foco emocional coinciden en ${theme}.`,
       emphasised: (planets: string[], house: string, theme: string) =>
         `${join(planets, "y")} en la casa ${house}: un peso añadido en ${theme}.`,
+      alsoEmphasised: (planets: string[], house: string) =>
+        `${join(planets, "y")} también ${planets.length === 1 ? "está" : "están"} en la casa ${house}, lo que le suma peso.`,
       balance: "Elementos y modalidades del año",
       needsPlace:
         "El Ascendente del año, su regente, los planetas angulares y las casas requieren un lugar para la revolución.",
