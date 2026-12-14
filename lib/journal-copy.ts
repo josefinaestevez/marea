@@ -98,8 +98,9 @@ export const journalCopy = {
     saveSignIn: "Inicia sesión o crea una cuenta para guardar esta lectura en tu diario.",
     transits: {
       label: "Tránsitos",
-      deleteRow: (label: string) => `Borrar ${label}`,
-      confirmDeleteBody: (label: string) => `${label} se borrará de forma permanente. No se puede deshacer.`,
+      deleteRow: (label: string) => `Eliminar ${label}`,
+      // Plural, to agree with "Tránsitos".
+      confirmDeleteBody: (label: string) => `${label} se eliminarán permanentemente. No se puede deshacer.`,
     },
     synastry: {
       save: "Guardar comparación",
