@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { computeNatalChart } from "./chart";
-import { keyAspects } from "./aspect-patterns";
+import { keyAspects, natalAspectScore } from "./aspect-patterns";
 import { balanceFact, buildNatalSummaryPrompt, natalChartFacts, natalSummaryCacheKey } from "./summary";
 import { chartView, DEFAULT_SETTINGS } from "./view";
 import type { ChartSettings, TransitRequest } from "@/types";
@@ -87,7 +87,11 @@ describe("what the page shows, in the prompt", () => {
     });
     const rest = lines.slice(key.length);
     expect(rest.every((line) => !line.includes("key aspect"))).toBe(true);
-    const tightest = chart.aspects.filter((aspect) => !key.includes(aspect)).slice(0, rest.length);
+    // Generational aspects (Neptune sextile Pluto here, the tightest) are left out, as from the ranking.
+    expect(rest.join("\n")).not.toContain("Neptune sextile Pluto");
+    const tightest = chart.aspects
+      .filter((aspect) => !key.includes(aspect) && natalAspectScore(aspect, chart) > 0)
+      .slice(0, rest.length);
     expect(rest).toEqual(
       tightest.map(({ planetA, planetB, aspect }) => `- ${planetA} ${aspect.type} ${planetB} (orb ${aspect.orb}°)`)
     );
@@ -97,7 +101,9 @@ describe("what the page shows, in the prompt", () => {
     const prompt = buildNatalSummaryPrompt(chart);
     expect(prompt).toContain("What stands out:");
     expect(prompt).toContain("- Chart ruler (ruler of the Ascendant's sign): Jupiter in Aquarius, house 3");
-    expect(prompt).toContain("- Element and modality balance: leans fire and cardinal; little earth (1 of 14)");
+    expect(prompt).toContain(
+      "- Element and modality balance: most weight in fire (element), cardinal (modality); little earth (1 of 14)"
+    );
     expect(prompt).toContain("- Aspect pattern, grand trine: Moon, Mercury, Uranus, all fire");
     expect(prompt).toContain("- Dignities: Mars in Cancer (fall); Pluto in Scorpio (domicile, modern rulers)");
     expect(prompt).toContain("marked key aspect");
@@ -108,6 +114,9 @@ describe("what the page shows, in the prompt", () => {
     expect(prompt).not.toContain("Chart ruler");
     expect(prompt).not.toMatch(/Dignities:.*Moon in/);
     expect(prompt).toMatch(/Element and modality balance: .+/);
+    const moonAspects = prompt.split("\n").filter((l) => /^- (Moon \w+ \w+|\w+ \w+ Moon) \(orb/.test(l));
+    expect(moonAspects.length).toBeGreaterThan(0);
+    for (const line of moonAspects) expect(line).toContain("(uncertain: birth time unknown)");
     for (const line of prompt.split("\n").filter((l) => l.startsWith("- Aspect pattern") && l.includes("Moon"))) {
       expect(line).toContain("(uncertain: birth time unknown)");
     }
@@ -124,10 +133,10 @@ describe("balanceFact", () => {
   it("names a lean only when it is clear, and what is missing or scarce", () => {
     expect(balanceFact(balance([3, 3, 3, 3], [4, 4, 4]))).toBe("evenly spread");
     expect(balanceFact(balance([6, 1, 5, 0], [5, 4, 3]))).toBe(
-      "leans fire and cardinal; no water; little earth (1 of 12)"
+      "most weight in fire (element), cardinal (modality); no water; little earth (1 of 12)"
     );
     // A tie for most weight still leans, unless every one ties.
-    expect(balanceFact(balance([5, 5, 2, 0], [4, 4, 4]))).toBe("leans fire and earth; no water");
+    expect(balanceFact(balance([5, 5, 2, 0], [4, 4, 4]))).toBe("most weight in fire and earth (elements); no water");
   });
 });
 

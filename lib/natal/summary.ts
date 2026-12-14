@@ -12,6 +12,7 @@ import type { ChartView, Planet, TransitRequest } from "@/types";
 import {
   aspectPatterns,
   keyAspects,
+  natalAspectScore,
   patternApproximate,
   type AspectPattern,
   type PatternShared,
@@ -122,21 +123,31 @@ export function natalChartFacts(chart: ChartView): { placements: string; aspects
     .join("\n");
   const houseSystem = chart.houses ? `\nHouse system: ${chart.houses.system}.` : "";
 
-  // The key aspects the page ranks first (lib/natal/aspect-patterns.ts), then the tightest of the rest.
-  const key = keyAspects(chart);
-  const aspects = [...key, ...chart.aspects.filter((aspect) => !key.includes(aspect))]
-    .slice(0, MAX_ASPECTS)
-    .map(
-      (natal) =>
-        `- ${natal.planetA} ${natal.aspect.type} ${natal.planetB} (orb ${natal.aspect.orb}°)` +
-        (key.includes(natal) ? " (key aspect)" : "")
-    )
-    .join("\n");
+  const aspects = rankedAspectLines(chart, MAX_ASPECTS).join("\n");
 
   return { placements: `${planets}\n${nodes}${angles}${houseSystem}`, aspects: aspects || "- none" };
 }
 
-/** The heading of natalChartFacts' aspects in a prompt. */
+/**
+ * The key aspects the page ranks first (lib/natal/aspect-patterns.ts), marked, then the tightest of the
+ * rest, leaving out the generational ones the ranking scores 0. A Moon without a birth time is flagged.
+ */
+export function rankedAspectLines(chart: ChartView, max: number): string[] {
+  const key = keyAspects(chart);
+  const rest = chart.aspects.filter((aspect) => !key.includes(aspect) && natalAspectScore(aspect, chart) > 0);
+  return [...key, ...rest]
+    .slice(0, max)
+    .map(
+      (natal) =>
+        `- ${natal.planetA} ${natal.aspect.type} ${natal.planetB} (orb ${natal.aspect.orb}°)` +
+        (!chart.birthTimeKnown && (natal.planetA === "Moon" || natal.planetB === "Moon")
+          ? " (uncertain: birth time unknown)"
+          : "") +
+        (key.includes(natal) ? " (key aspect)" : "")
+    );
+}
+
+/** The heading of rankedAspectLines in a prompt. */
 export const ASPECTS_HEADING = "Aspects between planets, the strongest first and marked key aspect, then the tightest";
 
 /** Where the weight falls across elements and modalities, with the thresholds At a glance uses. */
@@ -151,9 +162,18 @@ export function balanceFact(balance: Balance): string {
       .filter((key) => counts[key] > 0 && counts[key] / balance.total <= LITTLE_SHARE)
       .map((key) => `little ${key} (${counts[key]} of ${balance.total})`),
   ];
-  const leans = [...lean(balance.elements, ELEMENTS), ...lean(balance.modalities, MODALITIES)];
+  const leans = [
+    [lean(balance.elements, ELEMENTS), "element"],
+    [lean(balance.modalities, MODALITIES), "modality"],
+  ] as const;
+  const most = leans
+    .filter(([keys]) => keys.length)
+    .map(
+      ([keys, kind]) =>
+        `${keys.join(" and ")} (${keys.length > 1 ? (kind === "element" ? "elements" : "modalities") : kind})`
+    );
   const lows = [...low(balance.elements, ELEMENTS), ...low(balance.modalities, MODALITIES)];
-  return [leans.length ? `leans ${leans.join(" and ")}` : "evenly spread", ...lows].join("; ");
+  return [most.length ? `most weight in ${most.join(", ")}` : "evenly spread", ...lows].join("; ");
 }
 
 const placementFact = ({ planet, sign, house }: Placement) => `${planet} in ${sign}${house ? `, house ${house}` : ""}`;

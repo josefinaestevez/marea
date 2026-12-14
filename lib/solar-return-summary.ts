@@ -8,8 +8,14 @@ import { summaryLanguageInstruction, wordingInstruction, type Language } from "@
 import { ASPECTS_HEADING, balanceFact, natalChartFacts } from "@/lib/natal/summary";
 import { summaryResponseSchema, type SummaryResponse } from "@/lib/schemas";
 import { returnGlance } from "@/lib/solar-return-glance";
-import { isReturnAngleContact, type ReturnKeyContact, type ReturnOverlay } from "@/lib/solar-return-overlay";
+import {
+  isReturnAngleContact,
+  returnContactScore,
+  type ReturnKeyContact,
+  type ReturnOverlay,
+} from "@/lib/solar-return-overlay";
 import type { ThemeSource } from "@/lib/solar-return-themes";
+import type { Placement } from "@/lib/natal/overview";
 import type { ChartView, Planet, TransitRequest } from "@/types";
 
 /** Aspects between the return and the birth chart given to the model: the key contacts, then the tightest. */
@@ -134,7 +140,11 @@ export function comparisonFacts(overlay: ReturnOverlay): string {
       : `- solar return ${contact.returnPlanet} ${contact.aspect.type} birth ${contact.natalPlanet} (orb ${contact.aspect.orb}°)${moon(contact.returnPlanet, contact.natalPlanet)}`;
   // The key contacts the page shows first (angle contacts among them), then the tightest of the rest.
   const key = new Set<ReturnKeyContact>(overlay.keyContacts);
-  const contacts = [...overlay.keyContacts, ...overlay.aspects.filter((aspect) => !key.has(aspect))]
+  const contacts = [
+    ...overlay.keyContacts,
+    // Not the ones the ranking scores 0: the year's Sun on the birth Sun every year, outer to outer.
+    ...overlay.aspects.filter((aspect) => !key.has(aspect) && returnContactScore(aspect, timed) > 0),
+  ]
     .slice(0, MAX_CROSS_ASPECTS)
     .map((contact) => contactFact(contact) + (key.has(contact) ? " (key contact)" : ""));
   const onAngles = overlay.angleContacts?.filter((contact) => !key.has(contact)).map(contactFact);
@@ -156,23 +166,40 @@ export function returnGlanceFacts(chart: ChartView): string {
   const glance = returnGlance(chart);
   const lines: string[] = [];
   if (glance.ruler) {
-    const { ruler } = glance.ruler;
-    lines.push(`- Chart ruler: ${ruler.planet} in ${ruler.sign}${ruler.house ? `, house ${ruler.house}` : ""}.`);
+    const placed = ({ planet, sign, house }: Placement) =>
+      `${planet} in ${sign}${house ? `, solar return house ${house}` : ""}`;
+    const { ruler, coRuler } = glance.ruler;
+    lines.push(`- Chart ruler: ${placed(ruler)}${coRuler ? `; modern co-ruler ${placed(coRuler)}` : ""}.`);
   }
   if (glance.angular.length) {
     lines.push(
       `- Angular planets, the year's loudest: ${glance.angular
         .map(({ planet, house, near }) =>
-          near ? `${planet} on the ${ANGLE_NAMES[near.angle]} (${near.orb}°)` : `${planet} in house ${house}`
+          near
+            ? `${planet} on the ${ANGLE_NAMES[near.angle]} (${near.orb}°)`
+            : `${planet} in solar return house ${house}`
         )
         .join(", ")}.`
     );
   }
-  if (glance.moonHouse) lines.push(`- The Moon, the year's emotional focus, in house ${glance.moonHouse}.`);
+  if (glance.moonHouse)
+    lines.push(`- The Moon, the year's emotional focus, in solar return house ${glance.moonHouse}.`);
   for (const { house, planets } of glance.emphasised)
-    lines.push(`- Stellium in house ${house}: ${planets.join(", ")}.`);
+    lines.push(`- Stellium in solar return house ${house}: ${planets.join(", ")}.`);
   lines.push(`- Element and modality balance: ${balanceFact(glance.balance)}.`);
   return lines.join("\n");
+}
+
+/** The chart without its angles and houses, for a return cast without a birth time. */
+function withoutHouses(chart: ChartView): ChartView {
+  const { north, south } = chart.nodes;
+  return {
+    ...chart,
+    angles: undefined,
+    houses: undefined,
+    planets: chart.planets.map((planet) => ({ ...planet, house: undefined })),
+    nodes: { ...chart.nodes, north: { ...north, house: undefined }, south: { ...south, house: undefined } },
+  };
 }
 
 /**
@@ -185,7 +212,8 @@ export function buildSolarReturnSummaryPrompt(
   forSelf = true,
   overlay?: ReturnOverlay
 ): string {
-  const { placements, aspects } = natalChartFacts(chart);
+  // Without a birth time the return moment can be half a day off: no angles or houses, as on the page.
+  const { placements, aspects } = natalChartFacts(chart.birthTimeKnown ? chart : withoutHouses(chart));
   return (
     `${forSelf ? "The reader's" : "This person's"} solar return chart for the year that starts on their birthday in ${year}.` +
     `\n\nPlacements:\n${placements}` +

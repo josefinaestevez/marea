@@ -81,6 +81,10 @@ describe("buildSolarReturnSummaryPrompt", () => {
     const noHouses = returnOverlay(untimedView, compareWithBirthChart(untimed, untimedReturn.chart), DEFAULT_SETTINGS);
     const untimedPrompt = buildSolarReturnSummaryPrompt(untimedView, 2025, true, noHouses);
     expect(untimedPrompt).toContain("The birth chart has no houses");
+    // The return's own angles and houses are hidden too, as on the page.
+    expect(untimedPrompt).toContain("Birth time unknown: no ascendant or houses");
+    expect(untimedPrompt).not.toMatch(/- Sun in \w+, house/);
+    expect(untimedPrompt).not.toContain("Ascendant in");
     expect(untimedPrompt).toMatch(/The year's focus: .+ \(uncertain: birth time unknown/);
     expect(prompt).not.toContain("uncertain");
   });
@@ -97,17 +101,30 @@ describe("buildSolarReturnSummaryPrompt", () => {
 
   it("adds The year at a glance, with angles and houses only when the page has them", () => {
     const facts = returnGlanceFacts(view());
-    expect(facts).toContain("- Chart ruler: Moon in Capricorn, house 6.");
+    expect(facts).toContain("- Chart ruler: Moon in Capricorn, solar return house 6.");
     expect(facts).toContain(
-      "- Angular planets, the year's loudest: Moon on the Descendant (2.5°), Jupiter on the Ascendant (3.6°), Sun in house 1, Pluto in house 7."
+      "- Angular planets, the year's loudest: Moon on the Descendant (2.5°), Jupiter on the Ascendant (3.6°), Sun in solar return house 1, Pluto in solar return house 7."
     );
-    expect(facts).toContain("- The Moon, the year's emotional focus, in house 6.");
-    expect(facts).toContain("- Element and modality balance: leans water and cardinal.");
+    expect(facts).toContain("- The Moon, the year's emotional focus, in solar return house 6.");
+    expect(facts).toContain("- Element and modality balance: most weight in water (element), cardinal (modality).");
     expect(buildSolarReturnSummaryPrompt(view(), 2025)).toContain("The year at a glance:");
     const placeless = returnGlanceFacts(view(null));
     expect(placeless).not.toContain("Chart ruler");
     expect(placeless).not.toContain("Angular");
     expect(placeless).toContain("Element and modality balance");
+  });
+
+  it("names the return ruler's modern co-ruler, as the page does", () => {
+    const years = Array.from({ length: 12 }, (_, i) => 2020 + i);
+    const withCoRuler = years
+      .map((year) => returnGlanceFacts(chartView(computeSolarReturn(birth, year, home).chart, DEFAULT_SETTINGS)))
+      .filter((facts) => facts.includes("modern co-ruler"));
+    expect(withCoRuler.length).toBeGreaterThan(0);
+    for (const facts of withCoRuler) {
+      expect(facts).toMatch(
+        /- Chart ruler: \w+ in \w+, solar return house \d+; modern co-ruler (Pluto|Uranus|Neptune) in/
+      );
+    }
   });
 
   it("lists the key contacts first, marked, then the tightest, with repeated themes", () => {
@@ -120,6 +137,7 @@ describe("buildSolarReturnSummaryPrompt", () => {
     expect(contacts).toHaveLength(8);
     contacts.forEach((line, i) => expect(line.endsWith("(key contact)")).toBe(i < overlay.keyContacts.length));
     expect(contacts[0]).toBe("- solar return Venus conjunction birth Venus (orb 1.6°) (key contact)");
+    expect(facts).not.toContain("solar return Sun conjunction birth Sun");
     expect(facts).toContain("- Birth houses holding 3 or more of the year's planets and angles: house 5.");
 
     const themed = comparisonFacts({
