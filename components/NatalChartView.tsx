@@ -7,6 +7,7 @@ import AtAGlance from "@/components/readings/AtAGlance";
 import ChartWheel from "@/components/ChartWheel";
 import ExplainThis from "@/components/ExplainThis";
 import KeyAspects, { AspectRow } from "@/components/readings/KeyAspects";
+import ShareChartImage from "@/components/readings/ShareChartImage";
 import { useReadingRequest } from "@/components/readings/useReadingRequest";
 import type { ChartContext } from "@/lib/aspect-meaning-copy";
 import { chartApproximate as approximate, chartSection, type ChartSectionTarget } from "@/lib/explain-sections";
@@ -29,7 +30,16 @@ const sectionTitle = "mb-3 font-text text-xs font-medium uppercase tracking-wide
 const panel = cardVariants({ variant: "muted", className: "px-5 py-4 sm:px-5 sm:py-4" });
 
 /** The birth chart for the submitted birth data. Fetched once, when the tab is first opened. */
-export default function NatalChartView({ birthData, settings }: { birthData: BirthData; settings: ChartSettings }) {
+export default function NatalChartView({
+  birthData,
+  settings,
+  name,
+}: {
+  birthData: BirthData;
+  settings: ChartSettings;
+  /** Whose chart it is, for the shareable image. */
+  name?: string;
+}) {
   const {
     language,
     t: { chart: t },
@@ -72,6 +82,9 @@ export default function NatalChartView({ birthData, settings }: { birthData: Bir
           context={explainCopy[language].wheelName}
           target={{ kind: "wheel" }}
         />
+        <div className="mt-4">
+          <ShareChartImage birthData={birthData} settings={settings} name={name} />
+        </div>
       </div>
 
       <Planets chart={chart} placements />

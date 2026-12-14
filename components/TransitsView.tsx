@@ -32,7 +32,14 @@ import { useAuthUser } from "@/components/useAuthUser";
 import { useProfiles } from "@/components/useProfiles";
 import { readingSnapshot, solarReturnSnapshot } from "@/lib/journal";
 import { journalCopy } from "@/lib/journal-copy";
-import { NEW_PROFILE, profileBirthData, sameBirthDetails, type Profile, type ReturnPlace } from "@/lib/profiles";
+import {
+  isDefaultMeName,
+  NEW_PROFILE,
+  profileBirthData,
+  sameBirthDetails,
+  type Profile,
+  type ReturnPlace,
+} from "@/lib/profiles";
 import { profilesCopy } from "@/lib/profiles-copy";
 import { addedTimePlan, addedTimeToKeep, addingTimeAsks, withBirthTime } from "@/lib/readings/birth-time";
 import { formatDate } from "@/lib/readings/format";
@@ -151,6 +158,9 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
   // who signs in after calculating.
   const linkedProfile = linkedPersonId(savedPeople, { resultProfile, submittedData, submittedName });
   const linkedPerson = savedPeople.find((p) => p.id === linkedProfile);
+  // The name on the shareable chart image; own details saved without a name ("Me") go without one.
+  const shownName = linkedPerson?.name ?? submittedName;
+  const imageName = shownName && !isDefaultMeName(shownName) ? shownName : undefined;
   // Where each saved person's solar return was last cast, as picked here since the people loaded (#184).
   const [pickedPlaces, setPickedPlaces] = useState<Record<string, ReturnPlace | null>>({});
   const keptPlace = linkedPerson
@@ -707,7 +717,9 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
                 </div>
 
                 <div hidden={view !== "chart"}>
-                  {opened.chart && <NatalChartView birthData={submittedData} settings={chartSettings} />}
+                  {opened.chart && (
+                    <NatalChartView birthData={submittedData} settings={chartSettings} name={imageName} />
+                  )}
                 </div>
 
                 <div hidden={view !== "solar-return"}>
