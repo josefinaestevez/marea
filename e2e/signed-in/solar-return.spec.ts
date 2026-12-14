@@ -133,6 +133,35 @@ test("a return already in the journal shows as saved, with its summary, after a 
   expect(await db.readings()).toHaveLength(1);
 });
 
+test("a saved return, opened again, reads against the birth chart with its key contacts and themes", async ({
+  page,
+  db,
+}) => {
+  await db.addProfile({ name: "Ada", is_self: true, birth_date: "1990-06-15" });
+
+  await page.goto("/solar-return");
+  await page.getByLabel("Year", { exact: true }).selectOption("2025");
+  await expect(page.getByText(/June 1[45], 2025/)).toBeVisible();
+  await page.getByRole("button", { name: "Save solar return", exact: true }).click();
+  await expect(page.getByText("Solar return saved.")).toBeVisible();
+  const [saved] = await db.readings();
+  expect(await db.readingSnapshot(saved.id)).toMatchObject({ kind: "solar-return", year: 2025 });
+
+  await page.reload();
+  await page.getByLabel("Year", { exact: true }).selectOption("2025");
+  await expect(page.getByText("Solar return saved.")).toBeVisible();
+  await page.getByRole("button", { name: "Against my birth chart", exact: true }).click();
+  const compare = page.getByRole("region", { name: "The year against the birth chart" });
+  await expect(compare.getByRole("region", { name: "Key contacts" }).getByRole("listitem").first()).toContainText(
+    "Year's Saturn"
+  );
+  await expect(compare.getByRole("region", { name: "Themes that repeat" }).getByRole("listitem")).toHaveCount(2);
+  await expect(compare.getByRole("region", { name: "On the birth chart's angles" }).getByRole("listitem")).toHaveCount(
+    3
+  );
+  expect(await db.readings()).toHaveLength(1);
+});
+
 test("a return saved before its person is linked to them when opened again", async ({ page, db }) => {
   const me = await db.addProfile({ name: "Ada", is_self: true, birth_date: "1990-06-15" });
 
