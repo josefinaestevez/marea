@@ -63,6 +63,7 @@ All environment variables are optional. Copy `.env.example` to `.env.local` to s
 | `FEEDBACK_TO_EMAIL`                                  | Same; it's the inbox that receives feedback                                                                                                                         |
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Rate limits and the Gemini cap are counted per instance; on Vercel the Upstash integration sets `KV_REST_API_URL` and `KV_REST_API_TOKEN`, which also work          |
 | `NEXT_PUBLIC_KOFI_URL`                               | No tip jar link in the footer                                                                                                                                       |
+| `NEXT_PUBLIC_APPLE_SIGN_IN`                          | No **Continue with Apple** button; set to `1` once the Apple provider is set up ([docs/sign-in-with-apple.md](docs/sign-in-with-apple.md))                          |
 
 ### Accounts (optional)
 

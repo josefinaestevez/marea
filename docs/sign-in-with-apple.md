@@ -1,6 +1,6 @@
 # Sign in with Apple
 
-The sign-in window and the sign-in page offer **Continue with Apple** next to Google (#218). It goes through Supabase's Apple provider and comes back through the same `/auth/callback` route as Google, so nothing in Phase's code needs Apple keys: everything below is set up in the Apple Developer account and the Supabase dashboard. Until the provider is enabled, the button opens a Supabase error ("provider is not enabled"), so set it up before the button reaches production.
+The sign-in window and the sign-in page offer **Continue with Apple** next to Google (#218). It goes through Supabase's Apple provider and comes back through the same `/auth/callback` route as Google, so nothing in Phase's code needs Apple keys: everything below is set up in the Apple Developer account and the Supabase dashboard. The button shows only when `NEXT_PUBLIC_APPLE_SIGN_IN` is `1`, because until the provider is enabled it would open Supabase's "provider is not enabled" error: set the variable last (step 11).
 
 Supabase's own guide: [Login with Apple](https://supabase.com/docs/guides/auth/social-login/auth-apple).
 
@@ -28,6 +28,10 @@ In the Supabase dashboard, **Authentication → Sign In / Providers → Apple**:
 9. **Secret Key (for OAuth)**: the JWT from step 5. Save.
 10. The Redirect URLs need nothing new: Apple uses the same `<origin>/auth/callback**` entries as Google.
 
+In Vercel, **Settings → Environment Variables**:
+
+11. Add `NEXT_PUBLIC_APPLE_SIGN_IN` = `1` for Production and Preview, then redeploy (it's read at build time).
+
 Then try it on production in a private window: **Sign in → Continue with Apple** should come back to the same page, signed in, in English and on an `/es` page.
 
 ## Renewing the client secret every 6 months
@@ -43,7 +47,7 @@ If the `.p8` file is lost or leaked, revoke the key under **Keys**, create a new
 
 - **Email.** Apple's email is verified, so the account counts as confirmed (`isConfirmed()`) at once. With **Hide My Email** it's a relay address, which the account menu shows as it is. An Apple account and a Google or email account with the same real address are linked by Supabase into one; one with a relay address is a separate account.
 - **Name.** Apple sends the reader's name only the first time, and not at all in the web OAuth flow. Phase doesn't read names from the auth account (saved people have their own names), so nothing is lost.
-- **Deleting the account.** **Delete my account** in My data deletes the Supabase user as for any account. The reader can also remove Phase under **Settings → Apple Account → Sign in with Apple** on their device.
+- **Deleting the account.** **Delete my account** in My data deletes the Supabase user as for any account. Removing Phase under **Settings → Apple Account → Sign in with Apple** on a device only stops Apple sign-in: it doesn't delete the Phase account or its data, and Phase isn't told (Supabase has no server-to-server notification endpoint). Deleting the account doesn't revoke the Apple authorization either; App Review expects the iOS app to revoke it when an Apple account is deleted (guideline 5.1.1(v)), so plan that for #215.
 
 ## The iOS app (later, #215)
 

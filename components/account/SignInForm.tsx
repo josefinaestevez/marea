@@ -3,10 +3,14 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button, TextField } from "@josefinaestevez/ui";
 import { useLanguage } from "@/components/LanguageProvider";
+import { appleSignInEnabled } from "@/lib/apple-sign-in";
 import { authCopy } from "@/lib/auth-copy";
 import { authCallbackUrl, returnPath } from "@/lib/safe-redirect";
 import { createAuthBrowserClient } from "@/lib/supabase/browser";
 import { isConfirmed, isEmailNotConfirmed } from "@/lib/supabase/session-state";
+
+// Inlined at build time; on once the Apple provider is set up in Supabase (docs/sign-in-with-apple.md).
+const APPLE_SIGN_IN = appleSignInEnabled(process.env.NEXT_PUBLIC_APPLE_SIGN_IN);
 
 export type SignInMode = "signIn" | "signUp" | "recover";
 
@@ -59,6 +63,16 @@ export default function SignInForm({
   const [unconfirmed, setUnconfirmed] = useState<string | null>(null);
   const focusEmail = useRef(mode === "recover");
   const isRecovery = mode === "recover";
+
+  // Back from Google or Apple, the browser may restore this page as it was left, waiting on the redirect: let the
+  // reader try again.
+  useEffect(() => {
+    function restored(event: PageTransitionEvent) {
+      if (event.persisted) setPending(false);
+    }
+    window.addEventListener("pageshow", restored);
+    return () => window.removeEventListener("pageshow", restored);
+  }, []);
 
   useEffect(() => {
     if (focusEmail.current && emailRef.current) {
@@ -198,16 +212,18 @@ export default function SignInForm({
             {copy.google}
           </button>
           {/* Apple's button guidelines: white on a dark background, Apple's logo and "Continue with Apple", the same
-              size as the other sign-in buttons. */}
-          <button
-            type="button"
-            className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-3 rounded-xl bg-white px-3 text-sm font-medium text-black hover:bg-white/90 focus-ring disabled:cursor-default disabled:opacity-50"
-            disabled={pending}
-            onClick={() => signInWith("apple")}
-          >
-            <AppleIcon />
-            {copy.apple}
-          </button>
+            size as the other sign-in buttons. */}
+          {APPLE_SIGN_IN && (
+            <button
+              type="button"
+              className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-3 rounded-xl bg-white px-3 text-sm font-medium text-black hover:bg-white/90 focus-ring disabled:cursor-default disabled:opacity-50"
+              disabled={pending}
+              onClick={() => signInWith("apple")}
+            >
+              <AppleIcon />
+              {copy.apple}
+            </button>
+          )}
           <p className="flex items-center gap-3 text-xs text-arcana-mist before:flex-1 before:border-t before:border-arcana-accent/20 after:flex-1 after:border-t after:border-arcana-accent/20">
             {copy.orEmail}
           </p>
