@@ -17,8 +17,17 @@ import { geminiNote, profilesCopy } from "@/lib/profiles-copy";
 import { supabaseConfig } from "@/lib/supabase/config";
 import { deleteMyData, deleteProfile } from "@/lib/supabase/profiles";
 
-/** `summaryEnabled` is decided on the server (GEMINI_API_KEY), as on the readings pages. */
-export default function MyDataView({ summaryEnabled }: { summaryEnabled: boolean }) {
+/**
+ * `summaryEnabled` is decided on the server (GEMINI_API_KEY), as on the readings pages, and `accountDeletionEnabled`
+ * too (SUPABASE_SECRET_KEY): without the key, the server can't delete accounts, so it isn't offered.
+ */
+export default function MyDataView({
+  summaryEnabled,
+  accountDeletionEnabled,
+}: {
+  summaryEnabled: boolean;
+  accountDeletionEnabled: boolean;
+}) {
   const { language } = useLanguage();
   const data = profilesCopy[language];
   const journal = journalCopy[language];
@@ -36,13 +45,28 @@ export default function MyDataView({ summaryEnabled }: { summaryEnabled: boolean
             {data.loading}
           </p>
         )}
-        {user && <AccountData key={user.id} owner={user.id} summaryEnabled={summaryEnabled} />}
+        {user && (
+          <AccountData
+            key={user.id}
+            owner={user.id}
+            summaryEnabled={summaryEnabled}
+            accountDeletionEnabled={accountDeletionEnabled}
+          />
+        )}
       </main>
     </div>
   );
 }
 
-function AccountData({ owner, summaryEnabled }: { owner: string; summaryEnabled: boolean }) {
+function AccountData({
+  owner,
+  summaryEnabled,
+  accountDeletionEnabled,
+}: {
+  owner: string;
+  summaryEnabled: boolean;
+  accountDeletionEnabled: boolean;
+}) {
   const { language, locale } = useLanguage();
   const copy = profilesCopy[language];
   const gemini = geminiNote(language, summaryEnabled);
@@ -232,17 +256,19 @@ function AccountData({ owner, summaryEnabled }: { owner: string; summaryEnabled:
           </p>
         )}
       </section>
-      <section className="space-y-2 border-t border-arcana-accent/15 pt-6">
-        <Button variant="ghost" isLoading={busy === "account"} onClick={() => ask("account")}>
-          {copy.deleteAccount}
-        </Button>
-        <p className="text-xs text-arcana-mist">{copy.deleteAccountHelp}</p>
-        {message === "failed:account" && (
-          <p role="alert" className="text-sm text-arcana-danger">
-            {copy.deleteAccountFailed}
-          </p>
-        )}
-      </section>
+      {accountDeletionEnabled && (
+        <section className="space-y-2 border-t border-arcana-accent/15 pt-6">
+          <Button variant="ghost" isLoading={busy === "account"} onClick={() => ask("account")}>
+            {copy.deleteAccount}
+          </Button>
+          <p className="text-xs text-arcana-mist">{copy.deleteAccountHelp}</p>
+          {message === "failed:account" && (
+            <p role="alert" className="text-sm text-arcana-danger">
+              {copy.deleteAccountFailed}
+            </p>
+          )}
+        </section>
+      )}
       {confirming && (
         <ConfirmDialog
           title={

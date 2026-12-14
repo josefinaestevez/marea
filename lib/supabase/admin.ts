@@ -14,3 +14,8 @@ export function createAdminClient() {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
   });
 }
+
+/** Whether the server can delete accounts, so My data only offers it then. Read at request time. */
+export function isAccountDeletionConfigured() {
+  return Boolean(supabaseConfig) && isSupabaseSecretKey(process.env.SUPABASE_SECRET_KEY);
+}

@@ -14,7 +14,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 it("asks the server to delete the account, then signs out locally", async () => {
   fetchMock.mockResolvedValue(Response.json({ ok: true }));
-  expect(await deleteAccount()).toBe(true);
+  expect(await deleteAccount()).toBe("deleted");
   expect(fetchMock).toHaveBeenCalledWith(ACCOUNT_API, { method: "DELETE", credentials: "same-origin" });
   expect(signOut).toHaveBeenCalledWith({ scope: "local" });
 });
@@ -22,17 +22,23 @@ it("asks the server to delete the account, then signs out locally", async () => 
 it("still answers true when the local sign-out fails, since the account is gone", async () => {
   fetchMock.mockResolvedValue(Response.json({ ok: true }));
   signOut.mockRejectedValue(new Error("storage"));
-  expect(await deleteAccount()).toBe(true);
+  expect(await deleteAccount()).toBe("deleted");
 });
 
-it.each([401, 403, 429, 500, 503])("answers false when the server answers %s, and stays signed in", async (status) => {
-  fetchMock.mockResolvedValue(Response.json({ error: "x" }, { status }));
-  expect(await deleteAccount()).toBe(false);
+it("answers signedOut when the server found no session", async () => {
+  fetchMock.mockResolvedValue(Response.json({ error: "x" }, { status: 401 }));
+  expect(await deleteAccount()).toBe("signedOut");
   expect(signOut).not.toHaveBeenCalled();
 });
 
-it("answers false when the request fails", async () => {
+it.each([403, 429, 500, 503])("answers failed when the server answers %s, and stays signed in", async (status) => {
+  fetchMock.mockResolvedValue(Response.json({ error: "x" }, { status }));
+  expect(await deleteAccount()).toBe("failed");
+  expect(signOut).not.toHaveBeenCalled();
+});
+
+it("answers failed when the request fails", async () => {
   fetchMock.mockRejectedValue(new TypeError("offline"));
-  expect(await deleteAccount()).toBe(false);
+  expect(await deleteAccount()).toBe("failed");
   expect(signOut).not.toHaveBeenCalled();
 });

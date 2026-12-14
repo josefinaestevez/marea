@@ -68,8 +68,10 @@ export function localSupabase(): LocalSupabase {
       `Refusing to run the signed-in tests against ${config.url || "an empty URL"}: only Phase's local Supabase (port ${phaseApiPort()}) is allowed.`
     );
   }
-  if (!config.publishableKey || !config.serviceRoleKey || !config.secretKey)
-    throw new Error("`supabase status` returned no API keys.");
+  if (!config.publishableKey || !config.serviceRoleKey) throw new Error("`supabase status` returned no API keys.");
+  if (!config.secretKey) {
+    throw new Error("`supabase status` printed no SECRET_KEY (sb_secret_…): update the Supabase CLI (CI uses 3.5.0).");
+  }
   let mailUrl: URL | undefined;
   try {
     mailUrl = new URL(config.mailUrl);

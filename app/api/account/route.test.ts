@@ -64,6 +64,30 @@ describe("DELETE /api/account", () => {
     ]);
   });
 
+  it("also clears a PKCE verifier left by an unfinished sign-in", async () => {
+    const res = await DELETE(request({ cookie: "sb-ref-auth-token=abc; sb-ref-auth-token-code-verifier=v" }));
+    expect(res.cookies.getAll().map(({ name }) => name)).toEqual([
+      "sb-ref-auth-token",
+      "sb-ref-auth-token-code-verifier",
+    ]);
+  });
+
+  it("keeps a session refreshed while checking it when the account stays", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    mocks.createServerClient.mockImplementation((_url, _key, { cookies }) => ({
+      auth: {
+        getUser: async () => {
+          cookies.setAll([{ name: "sb-ref-auth-token", value: "refreshed", options: { path: "/" } }], {});
+          return { data: { user: confirmed }, error: null };
+        },
+      },
+    }));
+    mocks.deleteUser.mockResolvedValue({ data: null, error: new AuthApiError("db", 500, "unexpected_failure") });
+    const res = await DELETE(request());
+    expect(res.status).toBe(500);
+    expect(res.cookies.get("sb-ref-auth-token")?.value).toBe("refreshed");
+  });
+
   it("reads the session from the request's cookies with the publishable key", async () => {
     await DELETE(request());
     const [url, key, options] = mocks.createServerClient.mock.calls[0];

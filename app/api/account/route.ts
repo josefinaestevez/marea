@@ -16,16 +16,21 @@ function error(message: string, status: number) {
   return NextResponse.json({ error: message }, { status, headers: NO_STORE });
 }
 
-/** Supabase's session cookies (`sb-<ref>-auth-token`, possibly split into `.0`, `.1`…). */
+/**
+ * Supabase's session cookies (`sb-<ref>-auth-token`, possibly split into `.0`, `.1`…), and the PKCE verifier an
+ * unfinished sign-in leaves.
+ */
 function isAuthCookie(name: string) {
-  return /^sb-.+-auth-token(\.\d+)?$/.test(name);
+  return /^sb-.+-auth-token(\.\d+|-code-verifier)?$/.test(name);
 }
+
+type Cookie = { name: string; value: string; options: Record<string, unknown> };
 
 /**
  * Deletes the signed-in reader's account: the Supabase Auth user, and with it (on delete cascade) every saved
- * person and reading. App Store guideline 5.1.1(v) asks for this inside the app, so the Apple app will call it too.
- * The session comes from the request's cookies and is checked with Supabase Auth; only then does the secret key
- * delete that one user.
+ * person and reading. App Store guideline 5.1.1(v) asks for this inside the app (#215). The session comes from the
+ * request's cookies and is checked with Supabase Auth; only then does the secret key delete that one user. The Apple
+ * app will need a bearer-token way in as well, since it has no cookies.
  */
 export async function DELETE(request: NextRequest): Promise<NextResponse> {
   // The session rides on cookies, so only the site's own pages may ask.
@@ -37,25 +42,33 @@ export async function DELETE(request: NextRequest): Promise<NextResponse> {
   const admin = createAdminClient();
   if (!supabaseConfig || !admin) return error("Accounts not configured", 503);
 
+  // getUser() may refresh an expired session, which uses up the refresh token: if the account stays, the browser
+  // needs the new one, or it would be signed out later.
+  let refreshed: Cookie[] = [];
   const supabase = createServerClient(supabaseConfig.url, supabaseConfig.publishableKey, {
     cookieOptions: authCookieOptions(request.nextUrl),
     cookies: {
       getAll: () => request.cookies.getAll(),
-      // A refreshed session isn't worth keeping: the account is about to go.
-      setAll: () => {},
+      setAll: (cookies) => {
+        refreshed = cookies;
+      },
     },
   });
+  const kept = (response: NextResponse) => {
+    for (const { name, value, options } of refreshed) response.cookies.set(name, value, options);
+    return response;
+  };
 
   let userId: string;
   try {
     const { data, error: authError } = await supabase.auth.getUser();
     const state = sessionState({ user: data.user, error: authError });
     const user = confirmedUser(data.user);
-    if (state === "unknown") return error("Couldn't check your session", 503);
-    if (state === "signedOut" || !user) return error("Not signed in", 401);
+    if (state === "unknown") return kept(error("Couldn't check your session", 503));
+    if (state === "signedOut" || !user) return kept(error("Not signed in", 401));
     userId = user.id;
   } catch {
-    return error("Couldn't check your session", 503);
+    return kept(error("Couldn't check your session", 503));
   }
 
   try {
@@ -63,7 +76,7 @@ export async function DELETE(request: NextRequest): Promise<NextResponse> {
     if (deleteError) throw deleteError;
   } catch (err) {
     console.error("Account deletion failed:", err);
-    return error("Couldn't delete the account", 500);
+    return kept(error("Couldn't delete the account", 500));
   }
 
   const response = NextResponse.json({ ok: true }, { headers: NO_STORE });

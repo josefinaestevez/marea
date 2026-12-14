@@ -53,16 +53,16 @@ npm run build    # production build, then npm start
 
 All environment variables are optional. Copy `.env.example` to `.env.local` to set them.
 
-| Variable                                             | Without it                                                                                                                                                 |
-| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GEMINI_API_KEY`                                     | No AI summaries or paragraphs                                                                                                                              |
-| `NEXT_PUBLIC_SUPABASE_URL`                           | No accounts (needs both Supabase variables)                                                                                                                |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`               | Only a publishable key (`sb_publishable_…`) passes the build                                                                                               |
-| `SUPABASE_SECRET_KEY`                                | **Delete my account** fails with `503`; server only, a secret key (`sb_secret_…`) from **Settings → API Keys**, never `NEXT_PUBLIC_`                       |
-| `RESEND_API_KEY`                                     | Sending feedback fails with `503`                                                                                                                          |
-| `FEEDBACK_TO_EMAIL`                                  | Same; it's the inbox that receives feedback                                                                                                                |
-| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Rate limits and the Gemini cap are counted per instance; on Vercel the Upstash integration sets `KV_REST_API_URL` and `KV_REST_API_TOKEN`, which also work |
-| `NEXT_PUBLIC_KOFI_URL`                               | No tip jar link in the footer                                                                                                                              |
+| Variable                                             | Without it                                                                                                                                                          |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GEMINI_API_KEY`                                     | No AI summaries or paragraphs                                                                                                                                       |
+| `NEXT_PUBLIC_SUPABASE_URL`                           | No accounts (needs both Supabase variables)                                                                                                                         |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`               | Only a publishable key (`sb_publishable_…`) passes the build                                                                                                        |
+| `SUPABASE_SECRET_KEY`                                | My data doesn't offer **Delete my account** (the route answers `503`); server only, a secret key (`sb_secret_…`) from **Settings → API Keys**, never `NEXT_PUBLIC_` |
+| `RESEND_API_KEY`                                     | Sending feedback fails with `503`                                                                                                                                   |
+| `FEEDBACK_TO_EMAIL`                                  | Same; it's the inbox that receives feedback                                                                                                                         |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Rate limits and the Gemini cap are counted per instance; on Vercel the Upstash integration sets `KV_REST_API_URL` and `KV_REST_API_TOKEN`, which also work          |
+| `NEXT_PUBLIC_KOFI_URL`                               | No tip jar link in the footer                                                                                                                                       |
 
 ### Accounts (optional)
 

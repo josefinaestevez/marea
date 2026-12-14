@@ -1,4 +1,5 @@
 import { confirmLeave, leaveFailed } from "@/lib/leave-guard";
+import { signInHref } from "@/lib/private-pages";
 import { deleteAccount } from "@/lib/supabase/account";
 import { createAuthBrowserClient } from "@/lib/supabase/browser";
 
@@ -39,9 +40,11 @@ export async function signOutAndReload({ onStart, onFailed }: { onStart: () => v
  */
 export async function deleteAccountAndReload({ onFailed }: { onFailed: () => void }) {
   signingOut = true;
-  if (await deleteAccount()) {
-    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-    window.location.assign("/");
+  const outcome = await deleteAccount();
+  if (outcome !== "failed") {
+    // Deleted: home, signed out. No session any more (it ended elsewhere): sign in again, back to My data.
+    const next = outcome === "deleted" ? "/" : signInHref(`${window.location.pathname}${window.location.search}`);
+    window.location.assign(next);
     return;
   }
   signingOut = false;
