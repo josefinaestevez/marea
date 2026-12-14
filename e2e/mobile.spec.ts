@@ -74,8 +74,10 @@ for (const example of [
 
     test("the header's links open from a menu button", async ({ page }) => {
       await page.goto(localizedHref("/transits", example.language));
+      // The menu button only works once React has hydrated the page.
+      await new ReadingsPage(page, example.language).waitForHydration();
       const menu = page.getByRole("button", { name: example.menu, exact: true });
-      const last = page.getByRole("link", { name: example.last });
+      const last = page.getByRole("link", { name: example.last, exact: true });
       await expect(menu).toHaveAttribute("aria-expanded", "false");
       await expect(last).toBeHidden();
       await menu.click();
