@@ -19,6 +19,12 @@ export const journalCopy = {
     saveHelpWithSummary:
       "Saves these transits, and any summary and explanations shown, to your journal, with today’s date. It includes the planet positions at birth, which can reveal the birth date, so delete the reading too if you no longer want it kept.",
     saveSignIn: "Sign in or create an account to save this reading to your journal.",
+    transits: {
+      label: "Transits",
+      // `label` is the day of transits as the journal names it (kind, date and person).
+      deleteRow: (label: string) => `Delete ${label}`,
+      confirmDeleteBody: (label: string) => `${label} will be deleted permanently. This can’t be undone.`,
+    },
     synastry: {
       save: "Save comparison",
       saved: "Comparison saved.",
@@ -55,11 +61,7 @@ export const journalCopy = {
     journalFull: "Your journal is full. Delete a reading to save a new one.",
     readFailed: "Couldn’t open this reading.",
     delete: "Delete reading",
-    // `reading` is the reading's date (and person) as the journal shows it.
-    deleteRow: (reading: string) => `Delete reading from ${reading}`,
     confirmDeleteTitle: "Delete this reading?",
-    confirmDeleteBody: (reading: string) =>
-      `The reading from ${reading} will be deleted permanently. This can’t be undone.`,
     deleted: "Reading deleted.",
     deleteFailed: "Couldn’t delete this reading. Try again.",
     back: "Back to my journal",
@@ -94,6 +96,12 @@ export const journalCopy = {
     saveHelpWithSummary:
       "Guarda estos tránsitos, y el resumen y las explicaciones que aparezcan, en tu diario, con la fecha de hoy. Incluye las posiciones de los planetas al nacer, que pueden revelar la fecha de nacimiento: elimina también la lectura si ya no quieres guardarla.",
     saveSignIn: "Inicia sesión o crea una cuenta para guardar esta lectura en tu diario.",
+    transits: {
+      label: "Tránsitos",
+      deleteRow: (label: string) => `Eliminar ${label}`,
+      // Plural, to agree with "Tránsitos".
+      confirmDeleteBody: (label: string) => `${label} se eliminarán permanentemente. No se puede deshacer.`,
+    },
     synastry: {
       save: "Guardar comparación",
       saved: "Comparación guardada.",
@@ -128,10 +136,7 @@ export const journalCopy = {
     journalFull: "Tu diario está lleno. Elimina una lectura para guardar una nueva.",
     readFailed: "No hemos podido abrir esta lectura.",
     delete: "Eliminar lectura",
-    deleteRow: (reading: string) => `Eliminar la lectura del ${reading}`,
     confirmDeleteTitle: "¿Eliminar esta lectura?",
-    confirmDeleteBody: (reading: string) =>
-      `La lectura del ${reading} se eliminará permanentemente. No se puede deshacer.`,
     deleted: "Lectura eliminada.",
     deleteFailed: "No hemos podido eliminar esta lectura. Inténtalo de nuevo.",
     back: "Volver a mi diario",

@@ -129,16 +129,17 @@ function entryDate(entry: { calculated_for: string } & ReadingKind, locale: stri
     : new Date(entry.calculated_for).toLocaleString(locale, { dateStyle: "long", timeStyle: "short" });
 }
 
-/** What a journal entry is, before its date: a solar return's year, or a synastry's two people. */
+/** What a journal entry is, before its date: transits, a solar return's year, or a synastry's two people. */
 function entryKindLabel(entry: ReadingKind, language: Language) {
   if (entry.kind === "solar-return") return journalCopy[language].solarReturn.label(entry.year);
   if (entry.kind === "synastry") return journalCopy[language].synastry.label(...entry.names);
-  return undefined;
+  return journalCopy[language].transits.label;
 }
 
 /**
  * A reading as the journal list shows it and names it to delete it: a day of transits by its date
- * and time, a solar return by its year and date, a synastry by its people and date; then the person.
+ * and time, a solar return by its year and date, a synastry by its people and date, each after its
+ * kind; then the person. Worked out when shown, so readings saved before a kind had a title get it too.
  */
 function readingLabel(
   entry: { calculated_for: string; profile: LinkedProfile } & ReadingKind,
@@ -146,15 +147,14 @@ function readingLabel(
   locale: string
 ) {
   const date = entryDate(entry, locale);
-  const kind = entryKindLabel(entry, language);
-  const title = kind ? `${kind} · ${date}` : date;
+  const title = `${entryKindLabel(entry, language)} · ${date}`;
   return entry.profile ? `${title} · ${personLabel(entry.profile, language)}` : title;
 }
 
 /** The journal copy for deleting an entry of this kind. */
 function deleteCopy(entry: ReadingKind, language: Language) {
   const copy = journalCopy[language];
-  return entry.kind === "solar-return" ? copy.solarReturn : entry.kind === "synastry" ? copy.synastry : copy;
+  return entry.kind === "solar-return" ? copy.solarReturn : entry.kind === "synastry" ? copy.synastry : copy.transits;
 }
 
 function ReadingPage({
@@ -278,7 +278,7 @@ function ReadingPage({
                     href={`/journal/${row.id}`}
                     className="block min-w-0 flex-1 break-words rounded-xl p-4 text-arcana-parchment hover:text-arcana-accent focus-ring"
                   >
-                    {entryKindLabel(row, language) && <span>{entryKindLabel(row, language)} · </span>}
+                    <span>{entryKindLabel(row, language)} · </span>
                     <time dateTime={row.calculated_for}>{entryDate(row, locale)}</time>
                     {row.profile && <span className="text-arcana-mist"> · {personLabel(row.profile, language)}</span>}
                   </Link>
@@ -515,7 +515,7 @@ function SavedReading({ owner, id, heading }: { owner: string; id: string; headi
                             locale
                           )
                         )
-                      : journal.confirmDeleteBody(
+                      : journal.transits.confirmDeleteBody(
                           readingLabel(
                             { kind: "transits", calculated_for: snapshot.calculatedFor, profile: snapshot.person },
                             language,

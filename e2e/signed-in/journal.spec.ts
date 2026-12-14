@@ -35,8 +35,10 @@ test("saves today's reading, then opens and deletes it in the journal", async ({
 
   await new AccountMenu(page).choose("My journal");
   await expect(page).toHaveURL("/journal");
-  const entry = page.getByRole("link", { name: /· Ada \(you\)$/ });
+  // Saved transits are titled by their kind, like solar returns and synastries.
+  const entry = page.getByRole("link", { name: /^Transits · .* · Ada \(you\)$/ });
   await expect(entry).toHaveCount(1);
+  await expect(page.getByRole("button", { name: /^Delete Transits · .* · Ada \(you\)$/ })).toBeVisible();
   await entry.click();
 
   await expect(page).toHaveURL(`/journal/${saved.id}`);
