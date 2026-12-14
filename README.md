@@ -63,12 +63,13 @@ All environment variables are optional. Copy `.env.example` to `.env.local` to s
 | `FEEDBACK_TO_EMAIL`                                  | Same; it's the inbox that receives feedback                                                                                                                         |
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Rate limits and the Gemini cap are counted per instance; on Vercel the Upstash integration sets `KV_REST_API_URL` and `KV_REST_API_TOKEN`, which also work          |
 | `NEXT_PUBLIC_KOFI_URL`                               | No tip jar link in the footer                                                                                                                                       |
+| `NEXT_PUBLIC_APPLE_SIGN_IN`                          | No **Continue with Apple** button; set to `1` once the Apple provider is set up ([docs/sign-in-with-apple.md](docs/sign-in-with-apple.md))                          |
 
 ### Accounts (optional)
 
 In the Supabase project:
 
-1. Keep **Confirm email** on (Authentication → Sign In / Providers → Email) and enable the [Google provider](https://supabase.com/docs/guides/auth/social-login/auth-google). Until its confirmation link is opened, an email and password account gets no session: sign-up says to check the inbox, signing in says the email isn't confirmed yet, and both offer to send the email again.
+1. Keep **Confirm email** on (Authentication → Sign In / Providers → Email) and enable the [Google provider](https://supabase.com/docs/guides/auth/social-login/auth-google) and the Apple provider ([setup and renewal](docs/sign-in-with-apple.md); its client secret expires every 6 months). Until its confirmation link is opened, an email and password account gets no session: sign-up says to check the inbox, signing in says the email isn't confirmed yet, and both offer to send the email again.
 2. For each origin (local, production, previews), add `<origin>/auth/callback**` and `<origin>/auth/recovery` to the Redirect URLs. The `**` is required, because the callback carries the page to return to in its query string.
 3. Keep the default confirmation and reset-password email links. They must be opened in the browser that asked for them.
    The built-in mailer sends only a few emails an hour and isn't meant for production: set up custom SMTP under **Authentication → Emails → SMTP Settings** (for example Resend, which the feedback form already uses), raise the email limit under **Authentication → Rate Limits**, and update the privacy page if the provider changes.

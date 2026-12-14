@@ -44,6 +44,8 @@ export default defineConfig({
       // The local stack's secret key, so My data can delete accounts (app/api/account).
       SUPABASE_SECRET_KEY: supabase?.secretKey ?? "",
       NEXT_PUBLIC_KOFI_URL: "",
+      // Shows "Continue with Apple"; its authorize request is stubbed (e2e/signed-in/apple-sign-in.spec.ts).
+      NEXT_PUBLIC_APPLE_SIGN_IN: "1",
     },
   },
 });

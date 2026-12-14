@@ -13,7 +13,7 @@ import { sessionState } from "@/lib/supabase/session-state";
 
 /**
  * The sign-in page: the sign-in window's form on a page of its own. Signing in here, or from the header, takes
- * the reader to `returnTo`. Google and the sign-up confirmation link come back to this page through the auth callback,
+ * the reader to `returnTo`. Google, Apple and the sign-up confirmation link come back to this page through the auth callback,
  * which passes a success on to `returnTo` (proxy.ts) and shows a failure here.
  */
 export default function SignInView({ returnTo, callbackFailed }: { returnTo: string; callbackFailed: boolean }) {
