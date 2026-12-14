@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { birthDetailsKey, solarReturnId, solarReturnSnapshot } from "@/lib/journal";
 import { computeSolarReturn } from "@/lib/solar-return";
+import { getTransits } from "@/lib/transits/ephemeris-provider";
 import { checkBirthDetails, findSavedReturn, findSavedToday, requestTransits } from "./requests";
 
 const latest = vi.hoisted(() => vi.fn());
@@ -33,10 +34,15 @@ describe("checkBirthDetails", () => {
 
 describe("requestTransits", () => {
   it("returns the result, a rejected field, or a failure", async () => {
+    const result = await getTransits(details, new Date("2026-12-14T12:00:00Z"));
+    answer(200, { data: result });
+    expect(await requestTransits(details)).toEqual({ status: "ok", result: JSON.parse(JSON.stringify(result)) });
     answer(200, { data: { transits: [] } });
-    expect(await requestTransits(details)).toEqual({ status: "ok", result: { transits: [] } });
+    expect(await requestTransits(details)).toEqual({ status: "failed" });
     answer(400, { field: "birthPlace" });
     expect(await requestTransits(details)).toEqual({ status: "invalid", field: "birthPlace" });
+    answer(400, { field: "elsewhere" });
+    expect(await requestTransits(details)).toEqual({ status: "failed" });
     answer(200, {});
     expect(await requestTransits(details)).toEqual({ status: "failed" });
     offline();

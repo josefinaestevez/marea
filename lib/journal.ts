@@ -4,17 +4,28 @@ import type { SolarReturn } from "@/lib/solar-return";
 import type { BirthData, SynastryReading, TransitResult } from "@/types";
 import { randomUuid, uuidFromText } from "./uuid";
 
-const planet = z.enum(["Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto"]);
-const position = z.object({
-  planet,
+export const planetSchema = z.enum([
+  "Sun",
+  "Moon",
+  "Mercury",
+  "Venus",
+  "Mars",
+  "Jupiter",
+  "Saturn",
+  "Uranus",
+  "Neptune",
+  "Pluto",
+]);
+export const positionSchema = z.object({
+  planet: planetSchema,
   longitude: z.number(),
   sign: z.enum(ZODIAC_SIGNS),
   degreeInSign: z.number(),
 });
-const transit = z.object({
+export const transitSchema = z.object({
   id: z.string(),
-  transitPlanet: planet,
-  natalPlanet: planet,
+  transitPlanet: planetSchema,
+  natalPlanet: planetSchema,
   aspect: z.object({
     type: z.enum(["conjunction", "sextile", "square", "trine", "opposition"]),
     orb: z.number(),
@@ -22,8 +33,8 @@ const transit = z.object({
   intensity: z.enum(["mild", "moderate", "strong"]),
   label: z.string(),
   description: z.string(),
-  transitPosition: position,
-  natalPosition: position,
+  transitPosition: positionSchema,
+  natalPosition: positionSchema,
 });
 
 export const readingDateSchema = z.iso.datetime({ offset: true });
@@ -32,8 +43,8 @@ const houseSystem = z.enum(["placidus", "koch", "whole-sign", "equal", "porphyry
 
 export const readingSnapshotSchema = z.object({
   version: z.literal(1),
-  transits: z.array(transit).check(z.maxLength(100)),
-  natalPositions: z.array(position).check(z.maxLength(10)),
+  transits: z.array(transitSchema).check(z.maxLength(100)),
+  natalPositions: z.array(positionSchema).check(z.maxLength(10)),
   birthTimeKnown: z.boolean(),
   /** Fingerprint of the birth details it was calculated for (birthDetailsKey); absent in older readings. */
   detailsKey: z.optional(z.string().check(z.regex(/^[0-9a-f]{14}$/))),
@@ -41,7 +52,12 @@ export const readingSnapshotSchema = z.object({
 
 export type ReadingSnapshot = z.infer<typeof readingSnapshotSchema>;
 
-const nodeContact = z.object({ id: z.string(), planet, node: z.enum(["North Node", "South Node"]), orb: z.number() });
+const nodeContact = z.object({
+  id: z.string(),
+  planet: planetSchema,
+  node: z.enum(["North Node", "South Node"]),
+  orb: z.number(),
+});
 const nodeLongitudes = z.object({
   north: z.number(),
   south: z.number(),
@@ -54,17 +70,20 @@ const houses = z.object({
   cusps: z.array(z.number()).check(z.length(12)),
 });
 
-/** The solar return chart as /api/solar-return computes it, so a saved return opens without calculating. */
-const returnChart = z.object({
+/**
+ * A chart as /api/chart, /api/solar-return and /api/synastry cast it (NatalChart), so a saved return or synastry
+ * opens without calculating, and a reply is checked before it is shown (lib/readings/replies.ts).
+ */
+export const chartSchema = z.object({
   planets: z
-    .array(z.extend(position, { retrograde: z.boolean(), house: z.optional(z.int().check(z.gte(1), z.lte(12))) }))
+    .array(z.extend(positionSchema, { retrograde: z.boolean(), house: z.optional(z.int().check(z.gte(1), z.lte(12))) }))
     .check(z.maxLength(10)),
   aspects: z
     .array(
       z.object({
         id: z.string(),
-        planetA: planet,
-        planetB: planet,
+        planetA: planetSchema,
+        planetB: planetSchema,
         aspect: z.object({
           type: z.enum(["conjunction", "sextile", "square", "trine", "opposition"]),
           orb: z.number(),
@@ -91,13 +110,22 @@ export const solarReturnSnapshotSchema = z.object({
   /** The name of the place when the reader changed it; null for the birthplace, whose name isn't kept. */
   placeName: z.nullable(z.string().check(z.maxLength(300))),
   detailsKey: z.optional(z.string().check(z.regex(/^[0-9a-f]{14}$/))),
-  chart: returnChart,
+  chart: chartSchema,
 });
 
 export type SolarReturnSnapshot = z.infer<typeof solarReturnSnapshotSchema>;
 
 const detailsKey = z.string().check(z.regex(/^[0-9a-f]{14}$/));
-const aspectType = z.enum(["conjunction", "sextile", "square", "trine", "opposition"]);
+export const aspectTypeSchema = z.enum(["conjunction", "sextile", "square", "trine", "opposition"]);
+
+/** An aspect between two people's charts, as /api/synastry sends it. */
+export const synastryAspectSchema = z.object({
+  id: z.string(),
+  planetA: planetSchema,
+  planetB: planetSchema,
+  aspect: z.object({ type: aspectTypeSchema, orb: z.number() }),
+  theme: z.enum(["attraction", "communication", "support", "friction"]),
+});
 
 /**
  * A saved synastry (#21): the two names as shown and both birth charts as /api/synastry casts them,
@@ -113,19 +141,9 @@ export const synastrySnapshotSchema = z.object({
     z.string().check(z.minLength(1), z.maxLength(80)),
   ]),
   detailsKeys: z.tuple([detailsKey, detailsKey]),
-  a: returnChart,
-  b: returnChart,
-  aspects: z
-    .array(
-      z.object({
-        id: z.string(),
-        planetA: planet,
-        planetB: planet,
-        aspect: z.object({ type: aspectType, orb: z.number() }),
-        theme: z.enum(["attraction", "communication", "support", "friction"]),
-      })
-    )
-    .check(z.maxLength(100)),
+  a: chartSchema,
+  b: chartSchema,
+  aspects: z.array(synastryAspectSchema).check(z.maxLength(100)),
 });
 
 export type SynastrySnapshot = z.infer<typeof synastrySnapshotSchema>;

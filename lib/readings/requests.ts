@@ -8,10 +8,11 @@ import {
   type SolarReturnSnapshot,
 } from "@/lib/journal";
 import type { Language } from "@/lib/language";
-import { READING_REQUEST_TIMEOUT_MS } from "@/lib/reading-request";
+import { postReading, READING_REQUEST_TIMEOUT_MS } from "@/lib/reading-request";
 import { savedReadingFits } from "@/lib/readings/birth-time";
+import { isInputField, isTransitResult } from "@/lib/readings/replies";
 import { findLatestReading, getReading } from "@/lib/supabase/readings";
-import type { BirthData, BirthPlaceError, TransitInputField, TransitResponse, TransitResult } from "@/types";
+import type { BirthData, BirthPlaceError, TransitInputField, TransitResult } from "@/types";
 
 /** How long to look for a saved reading before going on without it. */
 const SAVED_LOOKUP_MS = 2500;
@@ -54,24 +55,13 @@ export type TransitsOutcome =
   { status: "ok"; result: TransitResult } | { status: "invalid"; field: TransitInputField } | { status: "failed" };
 
 export async function requestTransits(data: BirthData): Promise<TransitsOutcome> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), READING_REQUEST_TIMEOUT_MS);
-  try {
-    const response = await fetch("/api/transits", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(data),
-      signal: controller.signal,
-    });
-    const json = (await response.json().catch(() => null)) as TransitResponse | null;
-    if (response.status === 400 && json?.field) return { status: "invalid", field: json.field };
-    if (!response.ok || !json?.data) return { status: "failed" };
-    return { status: "ok", result: json.data };
-  } catch {
-    return { status: "failed" };
-  } finally {
-    clearTimeout(timer);
-  }
+  const reply = await postReading("/api/transits", data, isTransitResult);
+  if (reply.ok) return { status: "ok", result: reply.data };
+  const field =
+    reply.status === 400 && reply.body && typeof reply.body === "object" && "field" in reply.body
+      ? reply.body.field
+      : undefined;
+  return isInputField(field) ? { status: "invalid", field } : { status: "failed" };
 }
 
 /** The person's reading saved earlier today for these details, if any. Failures just mean "recalculate". */

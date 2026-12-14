@@ -1,0 +1,274 @@
+"use client";
+
+import { useId, useState, type RefObject } from "react";
+import { Button, Card, TextField, inputVariants } from "@josefinaestevez/ui";
+import BirthForm from "@/components/BirthForm";
+import { useLanguage } from "@/components/LanguageProvider";
+import type { BirthDateRangeError } from "@/lib/birth-date";
+import { profileBirthData, type Profile } from "@/lib/profiles";
+import { profilesCopy } from "@/lib/profiles-copy";
+import { formatDate, formatTime, parseIsoDate } from "@/lib/readings/format";
+import { checkBirthDetails } from "@/lib/readings/requests";
+import { synastryCopy } from "@/lib/synastry-copy";
+import type { BirthData, BirthPlaceError, TransitInputField } from "@/types";
+
+/** One of the two people compared: their details, and the name the page calls them by. */
+export interface SynastryPerson {
+  name: string;
+  birthData: BirthData;
+  /** The saved person these details came from, if any. */
+  profileId?: string;
+  /** Whether these are the reader's own saved details. */
+  isSelf: boolean;
+}
+
+/** Why the server turned a person's details down: the field to fix (none if the check itself failed). */
+export interface Rejection {
+  field?: TransitInputField;
+  birthDateError?: BirthDateRangeError;
+  birthPlaceError?: BirthPlaceError;
+}
+
+const NEW = "new";
+
+/** Birth details in one line: date, time if known, and place. */
+export function detailsLine(data: BirthData, locale: string): string {
+  return [
+    formatDate(parseIsoDate(data.birthDate), locale),
+    data.birthTime && formatTime(data.birthTime, locale),
+    data.birthPlace,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+/** One of the two people: a summary line once chosen, or the choice itself while it's the open step. */
+export default function PersonStep({
+  index,
+  person,
+  other,
+  editing,
+  rejection,
+  headingRef,
+  saved,
+  peopleLoading,
+  onChoose,
+  onChange,
+}: {
+  index: 0 | 1;
+  person: SynastryPerson | null;
+  other: SynastryPerson | null;
+  editing: boolean;
+  rejection: Rejection | null;
+  headingRef: RefObject<HTMLHeadingElement | null>;
+  saved: Profile[];
+  peopleLoading: boolean;
+  onChoose: (person: SynastryPerson) => void;
+  onChange: () => void;
+}) {
+  const { language, locale } = useLanguage();
+  const t = synastryCopy[language];
+  const heading = (
+    <h2
+      ref={headingRef}
+      tabIndex={-1}
+      className="font-text text-xs font-medium uppercase tracking-widest text-text-muted focus:outline-none"
+    >
+      {t.person(index)}
+    </h2>
+  );
+
+  if (!editing) {
+    return (
+      <Card className="p-5 sm:p-6">
+        {heading}
+        {person ? (
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4">
+            <div>
+              <p className="font-display text-lg text-text">{person.name}</p>
+              <p className="font-text text-xs text-text-secondary">{detailsLine(person.birthData, locale)}</p>
+            </div>
+            <button
+              type="button"
+              aria-label={t.change(person.name)}
+              onClick={onChange}
+              className="inline-flex min-h-11 cursor-pointer items-center rounded-sm font-text text-sm text-accent underline-offset-4 hover:underline focus-ring"
+            >
+              {t.changeLabel}
+            </button>
+          </div>
+        ) : (
+          <p className="mt-2 font-text text-sm text-text-muted">{t.upNext}</p>
+        )}
+      </Card>
+    );
+  }
+
+  return (
+    <Card className="p-6 sm:p-8">
+      <div className="mb-5">{heading}</div>
+      <PersonChoice
+        index={index}
+        person={person}
+        other={other}
+        rejection={rejection}
+        saved={saved}
+        loading={peopleLoading}
+        onChoose={onChoose}
+      />
+    </Card>
+  );
+}
+
+/** The person a step opens on: the one already chosen, or else the reader (first) or someone not yet picked. */
+function defaultChoice(index: 0 | 1, person: SynastryPerson | null, other: SynastryPerson | null, saved: Profile[]) {
+  if (person) return person.profileId ?? NEW;
+  const free = saved.filter((p) => p.id !== other?.profileId);
+  const pick = index === 0 ? (free.find((p) => p.is_self) ?? free[0]) : (free.find((p) => !p.is_self) ?? free[0]);
+  return pick?.id ?? NEW;
+}
+
+function PersonChoice({
+  index,
+  person,
+  other,
+  rejection,
+  saved,
+  loading,
+  onChoose,
+}: {
+  index: 0 | 1;
+  person: SynastryPerson | null;
+  other: SynastryPerson | null;
+  rejection: Rejection | null;
+  saved: Profile[];
+  loading: boolean;
+  onChoose: (person: SynastryPerson) => void;
+}) {
+  const { language, locale, copy } = useLanguage();
+  const t = synastryCopy[language];
+  const selectId = useId();
+  // Undefined until the reader picks: follows the saved people as they load. Turned-down details open
+  // in the form, saved or not, so the field to fix shows.
+  const [picked, setPicked] = useState<string | undefined>(rejection ? NEW : undefined);
+  const choice = picked ?? defaultChoice(index, person, other, saved);
+  const profile = saved.find((p) => p.id === choice);
+  const [name, setName] = useState(person && (rejection || !person.profileId) ? person.name : "");
+  const [checking, setChecking] = useState(false);
+  const [invalid, setInvalid] = useState<{
+    field: TransitInputField;
+    birthDateError?: BirthDateRangeError;
+    birthPlaceError?: BirthPlaceError;
+  } | null>(rejection?.field ? { ...rejection, field: rejection.field } : null);
+  const [checkFailed, setCheckFailed] = useState(Boolean(rejection && !rejection.field));
+
+  async function submit(data: BirthData) {
+    setChecking(true);
+    setCheckFailed(false);
+    const check = await checkBirthDetails(data, language);
+    setChecking(false);
+    if (check.status === "invalid") return setInvalid(check);
+    if (check.status === "failed") return setCheckFailed(true);
+    onChoose({ name: name.trim() || t.fallbackName(index), birthData: data, isSelf: false });
+  }
+
+  if (loading) {
+    return (
+      <p role="status" className="text-center text-sm text-text-secondary">
+        {profilesCopy[language].loading}
+      </p>
+    );
+  }
+
+  return (
+    <div className="space-y-5">
+      {saved.length > 0 && (
+        <div className="flex flex-col gap-2">
+          <label htmlFor={selectId} className="font-text text-sm text-text-secondary">
+            {t.whose}
+          </label>
+          <div className="relative">
+            <select
+              id={selectId}
+              className={inputVariants({ className: "min-h-11 cursor-pointer appearance-none pr-11" })}
+              value={choice}
+              onChange={(event) => setPicked(event.target.value)}
+            >
+              {saved.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+              <option value={NEW}>{t.someoneElse}</option>
+            </select>
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 16 16"
+              fill="none"
+              className="pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2 stroke-current text-text-secondary"
+            >
+              <path d="m4 6 4 4 4-4" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" />
+            </svg>
+          </div>
+        </div>
+      )}
+
+      {rejection && person?.profileId && choice === NEW && (
+        <p role="note" className="font-text text-xs leading-relaxed text-text-secondary">
+          {t.savedRejected(person.name)}
+        </p>
+      )}
+      {profile ? (
+        <>
+          <p className="font-text text-sm text-text-secondary">{detailsLine(profileBirthData(profile), locale)}</p>
+          <Button
+            shape="pill"
+            className="w-full"
+            onClick={() =>
+              onChoose({
+                name: profile.name,
+                birthData: profileBirthData(profile),
+                profileId: profile.id,
+                isSelf: profile.is_self,
+              })
+            }
+          >
+            {t.useSaved}
+          </Button>
+        </>
+      ) : (
+        <BirthForm
+          initial={person && (rejection || !person.profileId) ? person.birthData : undefined}
+          submitLabel={t.continue}
+          onSubmit={(data) => void submit(data)}
+          isLoading={checking}
+          invalidField={invalid?.field ?? null}
+          birthDateError={invalid?.birthDateError}
+          birthPlaceError={invalid?.birthPlaceError}
+          checkFailed={checkFailed}
+          onEdit={(field) => {
+            if (invalid?.field === field) setInvalid(null);
+            setCheckFailed(false);
+          }}
+          onInvalid={(field, birthDateError) => setInvalid({ field, birthDateError })}
+          leading={
+            <TextField
+              id="synastry-name"
+              label={
+                <>
+                  {t.name} <span className="text-text-muted">{copy.optional}</span>
+                </>
+              }
+              value={name}
+              maxLength={80}
+              autoComplete="off"
+              placeholder={t.fallbackName(index)}
+              onChange={(event) => setName(event.target.value)}
+              hint={t.nameHint}
+            />
+          }
+        />
+      )}
+    </div>
+  );
+}

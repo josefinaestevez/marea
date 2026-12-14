@@ -1,12 +1,13 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useContext, useMemo } from "react";
 import { Button, Disclosure, cardVariants } from "@josefinaestevez/ui";
 import ApproximateMark from "@/components/ApproximateMark";
 import AtAGlance from "@/components/readings/AtAGlance";
 import ChartWheel from "@/components/ChartWheel";
 import ExplainThis from "@/components/ExplainThis";
 import KeyAspects, { AspectRow } from "@/components/readings/KeyAspects";
+import { useReadingRequest } from "@/components/readings/useReadingRequest";
 import type { ChartContext } from "@/lib/aspect-meaning-copy";
 import { chartApproximate as approximate, chartSection, type ChartSectionTarget } from "@/lib/explain-sections";
 import { explainCopy } from "@/lib/explain-copy";
@@ -17,12 +18,12 @@ import { formatDegree, toZodiacDegree } from "@/lib/natal/format";
 import { houseTheme, ordinal } from "@/lib/natal/interpretations";
 import { dignities } from "@/lib/natal/dignity";
 import { dignityLabel, placementCopy, placementLine } from "@/lib/placement-copy";
-import { READING_REQUEST_TIMEOUT_MS } from "@/lib/reading-request";
+import { isNatalChart } from "@/lib/readings/replies";
 import { ASPECT_COLORS, ASPECT_SYMBOLS, NODE_SYMBOLS, PLANET_SYMBOLS, SIGN_SYMBOLS } from "@/lib/symbols";
 import { chartView, DEFAULT_SETTINGS, HOUSE_SYSTEM_IDS, NODE_TYPES } from "@/lib/natal/view";
 import type { Translations } from "@/lib/translations";
 import { ForSelfContext, usePersonLanguage } from "@/components/ForSelf";
-import type { BirthData, ChartResponse, ChartSettings, ChartView, NatalChart } from "@/types";
+import type { BirthData, ChartSettings, ChartView } from "@/types";
 
 const sectionTitle = "mb-3 font-text text-xs font-medium uppercase tracking-widest text-text-muted";
 const panel = cardVariants({ variant: "muted", className: "px-5 py-4 sm:px-5 sm:py-4" });
@@ -41,47 +42,9 @@ export default function NatalChartView({
     language,
     t: { chart: t },
   } = usePersonLanguage();
-  const [state, setState] = useState<NatalChart | "loading" | "error">("loading");
-  const [attempt, setAttempt] = useState(0);
-  // New details (another person, or a birth time just added): show the spinner, not the old chart.
-  const [chartFor, setChartFor] = useState(birthData);
-  if (chartFor !== birthData) {
-    setChartFor(birthData);
-    setState("loading");
-  }
+  // New details (another person, or a birth time just added) show the spinner, not the old chart.
+  const { state, retry } = useReadingRequest("/api/chart", birthData, [birthData], isNatalChart);
   const view = useMemo(() => (typeof state === "object" ? chartView(state, settings) : null), [state, settings]);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), READING_REQUEST_TIMEOUT_MS);
-    // A timeout should show the retry state; effect cleanup should stay silent.
-    let active = true;
-    fetch("/api/chart", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(birthData),
-      signal: controller.signal,
-    })
-      .then(async (res) => {
-        const json = (await res.json().catch(() => null)) as ChartResponse | null;
-        if (!res.ok || !json?.data) throw new Error(json?.error);
-        if (active) setState(json.data);
-      })
-      .catch(() => {
-        if (active) setState("error");
-      })
-      .finally(() => clearTimeout(timer));
-    return () => {
-      active = false;
-      clearTimeout(timer);
-      controller.abort();
-    };
-  }, [birthData, attempt]);
-
-  const retry = useCallback(() => {
-    setState("loading");
-    setAttempt((n) => n + 1);
-  }, []);
 
   if (state === "loading") return <LoadingSpinner label={t.loading} />;
 
