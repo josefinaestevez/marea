@@ -69,7 +69,9 @@ export default function HomeView() {
           </p>
         )}
 
-        <p className="mx-auto mt-4 max-w-lg font-text text-xs lg:mt-3 lg:max-w-2xl text-text-secondary">{copy.privacy}</p>
+        <p className="mx-auto mt-4 max-w-lg font-text text-xs lg:mt-3 lg:max-w-2xl text-text-secondary">
+          {copy.privacy}
+        </p>
       </div>
     </main>
   );
