@@ -198,6 +198,20 @@ describe("POST /api/chart", () => {
   });
 });
 
+describe("the calculation routes", () => {
+  it("share one per-client limit, and answer 429 with Retry-After once a client is over it", async () => {
+    const headers = { "x-real-ip": "192.0.2.90" };
+    for (let i = 0; i < 60; i++) expect((await post("birth-details", valid, headers)).status).toBe(200);
+    for (const route of ["birth-details", "chart", "solar-return", "synastry", "transits"] as const) {
+      const res = await post(route, route === "synastry" ? { a: valid, b: valid } : valid, headers);
+      await expectApiError(res, 429);
+      expect(Number(res.headers.get("Retry-After"))).toBeGreaterThan(0);
+    }
+    // Other clients are unaffected.
+    expect((await post("chart", valid)).status).toBe(200);
+  });
+});
+
 describe("POST /api/feedback", () => {
   const body = { type: "bug", message: "Something is off" };
 

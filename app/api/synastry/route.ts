@@ -3,6 +3,7 @@ import { computeSynastry } from "@/lib/synastry";
 import { synastryErrorBody, validateSynastryRequest, type SynastryPerson } from "@/lib/synastry-request";
 import type { BirthDateRangeError } from "@/lib/birth-date";
 import type { BirthPlaceError, SynastryReading, TransitInputField } from "@/types";
+import { calculationLimit } from "@/lib/calculation-limit";
 
 export interface SynastryResponse {
   data?: SynastryReading;
@@ -19,6 +20,9 @@ export interface SynastryResponse {
  * the same birth details as /api/chart. Nothing is stored: the details are used for this answer only.
  */
 export async function POST(request: Request) {
+  const limited = await calculationLimit(request);
+  if (limited) return limited;
+
   const validation = validateSynastryRequest(await request.json().catch(() => undefined));
   if (!validation.ok) {
     return NextResponse.json<SynastryResponse>(synastryErrorBody(validation), { status: 400 });

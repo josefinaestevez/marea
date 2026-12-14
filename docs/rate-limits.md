@@ -1,6 +1,6 @@
 # Rate limits runbook
 
-The per-client limits on `/api/geocode`, `/api/feedback`, `/api/account` and the password-reset form (`app/auth/recovery`) are best effort: per-IP limits do not stop a caller with many addresses, and without the shared store each serverless instance counts on its own.
+The per-client limits on `/api/geocode`, `/api/feedback`, `/api/account`, the password-reset form (`app/auth/recovery`) and the calculation routes (`/api/chart`, `/api/transits`, `/api/solar-return`, `/api/synastry` and `/api/birth-details`, which share one budget of 60 calls a minute in `lib/calculation-limit.ts`) are best effort: per-IP limits do not stop a caller with many addresses, and without the shared store each serverless instance counts on its own.
 
 ## Shared limits
 
