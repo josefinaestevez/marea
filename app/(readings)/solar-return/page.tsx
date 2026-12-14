@@ -1,11 +1,17 @@
+import JsonLd from "@/components/JsonLd";
 import { pageMetadata } from "@/lib/page-metadata";
 import { pageCopy } from "@/lib/page-copy";
+import { getRequestLanguage } from "@/lib/request-language";
+import { siteUrl } from "@/lib/site-url";
+import { readingData } from "@/lib/structured-data";
 
-export const generateMetadata = pageMetadata((language) => pageCopy[language].solarReturn, false, {
+export const generateMetadata = pageMetadata((language) => pageCopy[language].meta.solarReturn.title, false, {
   canonical: "/solar-return",
+  description: (language) => pageCopy[language].meta.solarReturn.description,
 });
 
-/** Rendered by the (readings) layout's TransitsView, which picks the view from the path. */
-export default function SolarReturnPage() {
-  return null;
+/** The page itself is rendered by the (readings) layout's TransitsView, which picks the view from the path. */
+export default async function SolarReturnPage() {
+  const { language } = await getRequestLanguage();
+  return <JsonLd data={readingData("solarReturn", language, siteUrl())} />;
 }

@@ -34,3 +34,30 @@ export function glossaryData(language: Language, siteUrl: string) {
     })),
   };
 }
+
+/** The reading pages, under the key their copy uses, and their path. */
+export const READING_PAGES = {
+  transits: "/transits",
+  chart: "/chart",
+  solarReturn: "/solar-return",
+  synastry: "/synastry",
+} as const;
+
+export type ReadingPage = keyof typeof READING_PAGES;
+
+/** A reading page as the free web tool it is (#251). */
+export function readingData(page: ReadingPage, language: Language, siteUrl: string) {
+  const { title, description } = pageCopy[language].meta[page];
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: `${title} · ${APP_FULL_NAME}`,
+    description,
+    url: new URL(localizedHref(READING_PAGES[page], language), siteUrl).href,
+    applicationCategory: "LifestyleApplication",
+    operatingSystem: "Any",
+    isAccessibleForFree: true,
+    inLanguage: language,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  };
+}

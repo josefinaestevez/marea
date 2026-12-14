@@ -1,11 +1,22 @@
+import JsonLd from "@/components/JsonLd";
 import SynastryView from "@/components/SynastryView";
 import { pageMetadata } from "@/lib/page-metadata";
-import { synastryCopy } from "@/lib/synastry-copy";
+import { pageCopy } from "@/lib/page-copy";
+import { getRequestLanguage } from "@/lib/request-language";
+import { siteUrl } from "@/lib/site-url";
+import { readingData } from "@/lib/structured-data";
 
-export const generateMetadata = pageMetadata((language) => synastryCopy[language].metaTitle, false, {
+export const generateMetadata = pageMetadata((language) => pageCopy[language].meta.synastry.title, false, {
   canonical: "/synastry",
+  description: (language) => pageCopy[language].meta.synastry.description,
 });
 
-export default function SynastryPage() {
-  return <SynastryView />;
+export default async function SynastryPage() {
+  const { language } = await getRequestLanguage();
+  return (
+    <>
+      <JsonLd data={readingData("synastry", language, siteUrl())} />
+      <SynastryView />
+    </>
+  );
 }

@@ -9,6 +9,29 @@ const en = {
   mainNav: "Main",
   siteDescription:
     "Read today’s transits, your birth chart, your solar return and how two charts meet, explained in plain language.",
+  /** Each reading page's search title and description (#248); the title is followed by the full app name. */
+  meta: {
+    transits: {
+      title: "Today’s transits to your birth chart",
+      description:
+        "See which planets in today’s sky are touching your birth chart, strongest first, and what each one may stir up. Free, in plain language.",
+    },
+    chart: {
+      title: "Free birth chart: where each planet was when you were born",
+      description:
+        "See your Sun, Moon and rising sign, your planets, houses and key aspects, in plain language. Free, no account needed.",
+    },
+    solarReturn: {
+      title: "Solar return chart: your year, birthday to birthday",
+      description:
+        "Cast your solar return for any year and place, and see the themes of the year read against your birth chart. Free, in plain language.",
+    },
+    synastry: {
+      title: "Synastry: compare two birth charts",
+      description:
+        "Compare two birth charts: the key contacts between them, where things flow and where they rub, and the composite chart. Free, in plain language.",
+    },
+  },
   heroStart: "What's moving",
   heroEnd: "in your sky",
   heroIntro: "Today's sky, read against the moment you were born.",
@@ -130,6 +153,28 @@ export const pageCopy: Record<Language, typeof en> = {
     mainNav: "Principal",
     siteDescription:
       "Lee los tránsitos de hoy, tu carta natal, tu revolución solar y cómo se cruzan dos cartas, con explicaciones claras.",
+    meta: {
+      transits: {
+        title: "Tus tránsitos de hoy sobre tu carta natal",
+        description:
+          "Mira qué planetas del cielo de hoy tocan tu carta natal, de más a menos intensos, y qué puede remover cada uno. Gratis y con explicaciones claras.",
+      },
+      chart: {
+        title: "Carta natal gratis: dónde estaba cada planeta cuando naciste",
+        description:
+          "Descubre tu Sol, tu Luna y tu Ascendente, tus planetas, casas y aspectos clave, con explicaciones claras. Gratis y sin cuenta.",
+      },
+      solarReturn: {
+        title: "Revolución solar: tu año, de cumpleaños a cumpleaños",
+        description:
+          "Calcula tu revolución solar para cualquier año y lugar, y mira los temas del año leídos junto a tu carta natal. Gratis y con explicaciones claras.",
+      },
+      synastry: {
+        title: "Sinastría: compara dos cartas natales",
+        description:
+          "Compara dos cartas natales: los contactos clave entre ellas, dónde hay sintonía y dónde hay roce, y la carta compuesta. Gratis y con explicaciones claras.",
+      },
+    },
     heroStart: "Qué se mueve",
     heroEnd: "en tu cielo",
     heroIntro: "El cielo de hoy, leído junto al momento en que naciste.",

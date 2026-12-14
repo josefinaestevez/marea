@@ -17,6 +17,7 @@ import SaveReadingGuest from "@/components/SaveReadingGuest";
 import BalanceTable from "@/components/synastry/BalanceTable";
 import CompositeChart from "@/components/synastry/CompositeChart";
 import Meaning from "@/components/readings/Meaning";
+import ReadingAbout from "@/components/readings/ReadingAbout";
 import { useAuthUser } from "@/components/useAuthUser";
 import { useProfiles } from "@/components/useProfiles";
 import { balanceCopy } from "@/lib/balance-copy";
@@ -191,6 +192,7 @@ function Synastry({
           </div>
         )}
         <p className="mt-4 text-center font-text text-xs text-text-muted">{t.privacy}</p>
+        {!comparing && <ReadingAbout page="synastry" />}
 
         {comparing && (
           // Worded for the reader when the first person is them.

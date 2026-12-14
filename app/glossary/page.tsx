@@ -9,6 +9,7 @@ import { glossaryData } from "@/lib/structured-data";
 export const generateMetadata = pageMetadata((language) => glossaryCopy[language].title, false, {
   canonical: "/glossary",
   image: "/glossary/opengraph-image",
+  description: (language) => glossaryCopy[language].intro,
 });
 
 export default async function GlossaryPage() {

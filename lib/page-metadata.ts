@@ -5,8 +5,16 @@ import { getRequestLanguage } from "@/lib/request-language";
 import { pageCopy } from "@/lib/page-copy";
 
 import { APP_FULL_NAME, APP_NAME } from "@/lib/brand";
-export function socialMetadata(language: Language, title: string, imageUrl?: string): Metadata {
-  const description = pageCopy[language].siteDescription;
+
+/**
+ * The description, Open Graph and Twitter tags. `description` defaults to the site's; `url` is the page's own
+ * address (relative, resolved against `metadataBase`), and `image` replaces the site-wide share image.
+ */
+export function socialMetadata(
+  language: Language,
+  title: string,
+  { description = pageCopy[language].siteDescription, url, image: imageUrl }: SocialOptions = {}
+): Metadata {
   // The site-wide image only shows the name; a page's own image also shows its title.
   const image = {
     url: imageUrl ?? "/opengraph-image",
@@ -23,27 +31,43 @@ export function socialMetadata(language: Language, title: string, imageUrl?: str
       siteName: APP_FULL_NAME,
       title,
       description,
+      ...(url ? { url } : {}),
       images: [image],
     },
     twitter: { card: "summary_large_image", title, description, images: [image] },
   };
 }
 
+interface SocialOptions {
+  description?: string;
+  url?: string;
+  image?: string;
+}
+
 /**
  * `canonical` is the page's own path (in English), for public pages: it gives the page its address in the language
- * shown and `hreflang` links to both languages. `image` replaces the site-wide share image.
+ * shown, `hreflang` links to both languages and `og:url`. `description` is the page's own, in the language shown
+ * (#248). `image` replaces the site-wide share image.
  */
 export function pageMetadata(
   titleFor: (language: Language) => string,
   privatePage = false,
-  { canonical, image }: { canonical?: string; image?: string } = {}
+  {
+    canonical,
+    image,
+    description,
+  }: { canonical?: string; image?: string; description?: (language: Language) => string } = {}
 ) {
   return async (): Promise<Metadata> => {
     const { language } = await getRequestLanguage();
     const title = `${titleFor(language)} · ${APP_FULL_NAME}`;
     return {
       title,
-      ...socialMetadata(language, title, image && localizedHref(image, language)),
+      ...socialMetadata(language, title, {
+        description: description?.(language),
+        url: canonical && localizedHref(canonical, language),
+        image: image && localizedHref(image, language),
+      }),
       ...(canonical ? { alternates: languageAlternates(canonical, language) } : {}),
       ...(privatePage ? { robots: { index: false, follow: false } } : {}),
     };

@@ -1,11 +1,17 @@
+import JsonLd from "@/components/JsonLd";
 import { pageMetadata } from "@/lib/page-metadata";
 import { pageCopy } from "@/lib/page-copy";
+import { getRequestLanguage } from "@/lib/request-language";
+import { siteUrl } from "@/lib/site-url";
+import { readingData } from "@/lib/structured-data";
 
-export const generateMetadata = pageMetadata((language) => pageCopy[language].birthChart, false, {
+export const generateMetadata = pageMetadata((language) => pageCopy[language].meta.chart.title, false, {
   canonical: "/chart",
+  description: (language) => pageCopy[language].meta.chart.description,
 });
 
-/** Rendered by the (readings) layout's TransitsView, which picks the view from the path. */
-export default function ChartPage() {
-  return null;
+/** The page itself is rendered by the (readings) layout's TransitsView, which picks the view from the path. */
+export default async function ChartPage() {
+  const { language } = await getRequestLanguage();
+  return <JsonLd data={readingData("chart", language, siteUrl())} />;
 }
