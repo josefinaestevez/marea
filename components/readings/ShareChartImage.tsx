@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, useSyncExternalStore } from "react";
-import { Button } from "@josefinaestevez/ui";
+import { createPortal } from "react-dom";
 import { useLanguage } from "@/components/LanguageProvider";
 import { chartImageCopy } from "@/lib/chart-image-copy";
 import type { BirthData, ChartSettings } from "@/types";
@@ -18,23 +18,26 @@ function canShareFiles(): boolean {
 const noSubscription = () => () => {};
 
 /**
- * Share or download the birth chart as an image for a phone screen or a story (POST /api/chart/image). Where the
- * device can share files, Share opens its share sheet and Download saves the file; elsewhere there is only Download.
+ * The birth chart as an image for a phone screen or a story (POST /api/chart/image), as an icon button in the results
+ * bar. Where the device can share files (phones, mostly) it opens the share sheet, which also saves to the photos;
+ * elsewhere it downloads the file. Its notes (making, failed, press again) go to `noteTarget`, the bar's row below.
  */
 export default function ShareChartImage({
   birthData,
   settings,
   name,
+  noteTarget,
 }: {
   birthData: BirthData;
   settings: ChartSettings;
   /** Whose chart it is, shown on the image; none for the reader's own details saved without a name. */
   name?: string;
+  noteTarget: HTMLElement | null;
 }) {
   const { language } = useLanguage();
   const copy = chartImageCopy[language];
   const shareable = useSyncExternalStore(noSubscription, canShareFiles, () => false);
-  const [busy, setBusy] = useState<"share" | "download" | null>(null);
+  const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<"failed" | "ready" | null>(null);
   // The last image made, so a second press (or a share the browser refused after the wait) needs no new request.
   const made = useRef<{ key: string; file: File } | null>(null);
@@ -54,8 +57,9 @@ export default function ShareChartImage({
     return file;
   }
 
-  async function run(action: "share" | "download") {
-    setBusy(action);
+  async function run() {
+    const action = shareable ? "share" : "download";
+    setBusy(true);
     setNote(null);
     const ready = made.current?.key === body;
     try {
@@ -69,47 +73,63 @@ export default function ShareChartImage({
       if (refused && !ready) setNote("ready");
       else if (!(err instanceof DOMException && err.name === "AbortError")) setNote("failed");
     } finally {
-      setBusy(null);
+      setBusy(false);
     }
   }
 
+  const label = shareable ? copy.share : copy.download;
+  const message = busy ? copy.making : note === "ready" ? copy.ready : note === "failed" ? copy.failed : "";
   return (
-    <div className="flex flex-col items-center gap-2">
-      <div className="flex flex-wrap justify-center gap-2" aria-busy={busy !== null}>
-        {shareable && (
-          <Button
-            variant="ghost"
-            shape="pill"
-            size="sm"
-            className="min-h-11"
-            disabled={busy !== null}
-            isLoading={busy === "share"}
-            onClick={() => void run("share")}
-          >
-            {copy.share}
-          </Button>
-        )}
-        <Button
-          variant="ghost"
-          shape="pill"
-          size="sm"
-          className="min-h-11"
-          disabled={busy !== null}
-          isLoading={busy === "download"}
-          onClick={() => void run("download")}
+    <>
+      <button
+        type="button"
+        aria-label={label}
+        title={label}
+        disabled={busy}
+        aria-busy={busy}
+        onClick={() => void run()}
+        className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-accent hover:bg-accent/10 focus-ring disabled:cursor-wait disabled:opacity-60"
+      >
+        <svg
+          aria-hidden="true"
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.75"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className={busy ? "animate-pulse" : undefined}
         >
-          {copy.download}
-        </Button>
-      </div>
-      <p className="font-text text-xs text-text-muted" role="status">
-        {busy ? copy.making : note === "ready" ? copy.ready : ""}
-      </p>
-      {note === "failed" && (
-        <p className="font-text text-xs text-danger" role="alert">
-          {copy.failed}
-        </p>
-      )}
-    </div>
+          {shareable ? (
+            // Share: an arrow up out of a tray.
+            <>
+              <path d="M12 15V3" />
+              <path d="m7 8 5-5 5 5" />
+              <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" />
+            </>
+          ) : (
+            // Download: an arrow down into a tray.
+            <>
+              <path d="M12 3v12" />
+              <path d="m7 10 5 5 5-5" />
+              <path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" />
+            </>
+          )}
+        </svg>
+      </button>
+      {noteTarget &&
+        createPortal(
+          <p
+            role={note === "failed" ? "alert" : "status"}
+            className={`text-xs ${note === "failed" ? "text-danger" : "text-text-secondary"} empty:sr-only`}
+          >
+            {message}
+          </p>,
+          noteTarget
+        )}
+    </>
   );
 }
 

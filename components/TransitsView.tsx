@@ -6,6 +6,7 @@ import BirthTimeNotice from "@/components/BirthTimeNotice";
 import { ForSelfContext, personLanguage } from "@/components/ForSelf";
 import LoadingSpinner from "@/components/LoadingSpinner";
 import NatalChartView from "@/components/NatalChartView";
+import ShareChartImage from "@/components/readings/ShareChartImage";
 import SaveReading, { type SaveReadingHandle } from "@/components/SaveReading";
 import SaveSolarReturn, { solarReturnKey } from "@/components/SaveSolarReturn";
 import SolarReturnView, { type ShownReturn } from "@/components/SolarReturnView";
@@ -557,6 +558,14 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
                 </div>
                 {/* Birth chart: the birth details, which the chart is drawn from. */}
                 <div className={view !== "transits" ? "contents" : "hidden"}>
+                  {view === "chart" && (
+                    <ShareChartImage
+                      birthData={submittedData}
+                      settings={chartSettings}
+                      name={imageName}
+                      noteTarget={noteTarget}
+                    />
+                  )}
                   {user === null && view === "chart" && <SaveReadingGuest kind="details" noteTarget={noteTarget} />}
                   {user && unsavedKind === "chart" && (
                     <Button
@@ -717,9 +726,7 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
                 </div>
 
                 <div hidden={view !== "chart"}>
-                  {opened.chart && (
-                    <NatalChartView birthData={submittedData} settings={chartSettings} name={imageName} />
-                  )}
+                  {opened.chart && <NatalChartView birthData={submittedData} settings={chartSettings} />}
                 </div>
 
                 <div hidden={view !== "solar-return"}>
