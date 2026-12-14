@@ -12,15 +12,16 @@ export default defineConfig([
       "no-restricted-imports": [
         "error",
         {
-          paths: [
-            { name: "zod", message: "Import * as z from @/lib/zod (Zod Mini)." },
-            {
-              name: "@/lib/zod",
-              importNames: ["z"],
-              message: "Import * as z from @/lib/zod: the z object brings all of Zod Mini into the bundle.",
-            },
-          ],
+          paths: [{ name: "zod", message: "Import * as z from @/lib/zod (Zod Mini)." }],
           patterns: [{ group: ["zod/*"], message: "Import * as z from @/lib/zod (Zod Mini)." }],
+        },
+      ],
+      // importNames would also reject `import * as z`, so the z object is caught by syntax instead.
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "ImportDeclaration[source.value='@/lib/zod'] > ImportSpecifier[imported.name='z']",
+          message: "Import * as z from @/lib/zod: the z object brings all of Zod Mini into the bundle.",
         },
       ],
     },
