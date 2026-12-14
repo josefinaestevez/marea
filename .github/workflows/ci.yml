@@ -11,8 +11,11 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  # A new push to a pull request cancels its older run. Other runs (pushes to
+  # main, manual runs) get a group of their own, so none is cancelled or
+  # replaced while queued and every commit there gets a result.
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
 
 # `db`, `e2e` and `e2e-auth` run on pull requests only: a merge to main
 # already ran them on the same code, and `check` still runs on main. `e2e` and
@@ -87,7 +90,10 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: playwright-traces
-          path: test-results/**/trace.zip
+          # Each failed test's trace, and its screenshot.
+          path: |
+            test-results/**/trace.zip
+            test-results/**/*.png
           if-no-files-found: ignore
           retention-days: 7
 
@@ -117,6 +123,9 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: playwright-auth-traces
-          path: test-results/**/trace.zip
+          # Each failed test's trace, and its screenshot.
+          path: |
+            test-results/**/trace.zip
+            test-results/**/*.png
           if-no-files-found: ignore
           retention-days: 7

@@ -10,6 +10,13 @@ node_modules/
 .env*
 !.env.example
 
+# Private keys (TLS .pem, Apple .p8 sign-in keys, .p12 bundles): keep them in a
+# password manager, never in the repo. To commit a public certificate, add it
+# with a ! line.
+*.pem
+*.p8
+*.p12
+
 # OS
 .DS_Store
 
@@ -23,6 +30,10 @@ dist/
 playwright-report/
 test-results/
 coverage/
+
+# Lighthouse CI (/seo-audit)
+.lighthouse/
+.lighthouseci/
 
 # Supabase CLI local state
 supabase/.temp/
