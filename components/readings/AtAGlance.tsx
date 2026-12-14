@@ -3,6 +3,9 @@
 import { useMemo } from "react";
 import { cardVariants } from "@josefinaestevez/ui";
 import GlossaryLink from "@/components/GlossaryLink";
+import BigThreeTexts from "@/components/readings/BigThreeTexts";
+import ApproximateMark from "@/components/ApproximateMark";
+import { moonAlternativeSign } from "@/lib/big-three";
 import { usePersonLanguage } from "@/components/ForSelf";
 import { balanceCopy } from "@/lib/balance-copy";
 import { GLOSSARY } from "@/lib/glossary";
@@ -81,6 +84,12 @@ export default function AtAGlance({ chart }: { chart: ChartView }) {
                       {SIGN_SYMBOLS[value]}
                     </span>
                     {sign(value)}
+                    {label === "Moon" && moonAlternativeSign(chart) && (
+                      <>
+                        {" "}
+                        <ApproximateMark />
+                      </>
+                    )}
                   </dd>
                 </div>
               ) : null
@@ -89,6 +98,7 @@ export default function AtAGlance({ chart }: { chart: ChartView }) {
           {!big.ascendant && (
             <p className="mt-2 text-xs text-arcana-mist">{chart.birthTimeKnown ? t.needsPlace : t.needsBirthTime}</p>
           )}
+          <BigThreeTexts chart={chart} big={big} />
         </div>
 
         {ruler && (
