@@ -8,7 +8,7 @@ Include what you found, how to reproduce it and what it could affect. You can ex
 
 ## Scope
 
-- The Phase web app and its API routes
+- The Marea Astrology web app (formerly Phase) and its API routes
 - The Supabase schema, row-level security policies and functions in `supabase/migrations/`
 
 ## Secrets

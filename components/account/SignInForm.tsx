@@ -175,7 +175,7 @@ export default function SignInForm({
     }
   }
 
-  // Google and Apple both leave Phase for the provider and come back through the auth callback (#218).
+  // Google and Apple both leave the app for the provider and come back through the auth callback (#218).
   async function signInWith(provider: "google" | "apple") {
     const client = createAuthBrowserClient();
     if (!client || pending) return;
@@ -188,7 +188,7 @@ export default function SignInForm({
         provider,
         options: { redirectTo: callbackUrl(returnTo) },
       });
-      if (!error) return; // The browser is leaving Phase for the provider.
+      if (!error) return; // The browser is leaving the app for the provider.
     } catch {
       // Show a localized message instead of a provider error.
     }

@@ -2,6 +2,7 @@ import type { Language } from "@/lib/language";
 import { ordinal } from "@/lib/natal/interpretations";
 import type { AspectType, Planet } from "@/types";
 
+import { APP_NAME } from "@/lib/brand";
 /**
  * Static "What this means" framing for each section of a reading (#23), in English and Spanish. What a
  * term means comes from lib/glossary.ts (the single source), passed in by lib/explain.ts as points or
@@ -101,7 +102,7 @@ const en = {
 
   transit: (v: TransitVars, self: boolean): ExplanationText => ({
     what: `This card is a [transit](transit): ${v.theTransit} in today’s sky forms ${v.anAspect} with the spot where ${v.theNatal} was when ${self ? "you were" : "this person was"} born, ${self ? "your" : "their"} [natal](natal) ${v.natal}.`,
-    how: `Read it as two parts of life meeting: the moving planet is what’s active today, and the natal planet is the part of ${self ? "you" : "this person"} it touches. The aspect says how they meet. The orb is ${v.orb}°, so Phase rates it ${v.intensity}.`,
+    how: `Read it as two parts of life meeting: the moving planet is what’s active today, and the natal planet is the part of ${self ? "you" : "this person"} it touches. The aspect says how they meet. The orb is ${v.orb}°, so ${APP_NAME} rates it ${v.intensity}.`,
     points: v.points,
     why: `${v.transitWhy} Take this as a cue for what to notice, not as a forecast.`,
   }),
@@ -198,7 +199,7 @@ const es: ExplainCopy = {
 
   transit: (v, self) => ({
     what: `Esta tarjeta muestra un [tránsito](transit): ${v.theTransit} en el cielo de hoy forma ${v.anAspect} con el punto donde estaba ${v.theNatal} cuando ${self ? "naciste, es decir, tu" : "nació esta persona, es decir, su"} ${v.natal} [natal](natal).`,
-    how: `Léelo como dos áreas de la vida que se encuentran: el planeta en movimiento es lo que se activa hoy, y el planeta natal, la parte ${self ? "de ti" : "de esta persona"} que recibe el contacto. El aspecto indica cómo se encuentran. El orbe es de ${v.orb}°, así que Phase lo considera ${v.intensity}.`,
+    how: `Léelo como dos áreas de la vida que se encuentran: el planeta en movimiento es lo que se activa hoy, y el planeta natal, la parte ${self ? "de ti" : "de esta persona"} que recibe el contacto. El aspecto indica cómo se encuentran. El orbe es de ${v.orb}°, así que ${APP_NAME} lo considera ${v.intensity}.`,
     points: v.points,
     why: `${v.transitWhy} Tómalo como una pista de qué observar, no como un pronóstico.`,
   }),

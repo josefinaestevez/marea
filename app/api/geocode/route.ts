@@ -8,6 +8,7 @@ import { isLanguage, type Language } from "@/lib/language";
 import { TtlCache, normalizeQuery } from "@/lib/rate-limit";
 import { createIpLimit } from "@/lib/shared-limit";
 
+import { APP_NAME } from "@/lib/brand";
 interface OpenMeteoPlace {
   id: number;
   name: string;
@@ -54,7 +55,7 @@ async function lookup(query: string, language: Language): Promise<GeocodeResult[
   url.searchParams.set("format", "json");
 
   const res = await fetch(url, {
-    headers: { "User-Agent": "Phase/0.1 (+https://phase-sandy.vercel.app)" },
+    headers: { "User-Agent": `${APP_NAME}/0.1 (+https://phase-sandy.vercel.app)` },
     next: { revalidate: ONE_DAY_SECONDS },
     signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
   });

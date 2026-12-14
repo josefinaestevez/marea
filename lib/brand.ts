@@ -1,0 +1,7 @@
+/**
+ * The app's name, in one place so a rename is a one-line change (#224). `APP_NAME` is the short
+ * name used in sentences and the header; `APP_FULL_NAME` is the store name, used in titles,
+ * metadata and the manifest.
+ */
+export const APP_NAME = "Marea";
+export const APP_FULL_NAME = "Marea Astrology";

@@ -1,5 +1,6 @@
 import type { Language } from "@/lib/language";
 
+import { APP_NAME } from "@/lib/brand";
 export const profilesCopy = {
   en: {
     title: "My data",
@@ -42,18 +43,17 @@ export const profilesCopy = {
     readingsUnlinked: "Readings saved for the old details will stay in your journal without this person’s name.",
     nameTaken: "You already saved someone with that name.",
     nameRequired: "Add a name to save these details.",
-    storedNote:
-      "We store the birth date, time (if given), place and its coordinates, so Phase can fill them in next time. Only you can see them, and you can delete them anytime in My data.",
+    storedNote: `We store the birth date, time (if given), place and its coordinates, so ${APP_NAME} can fill them in next time. Only you can see them, and you can delete them anytime in My data.`,
     saved: "Details saved.",
     saveFailed: "Couldn’t save these details. Try again.",
     peopleFull: "You’ve saved the most people an account can hold. Delete one in My data to save another.",
     selfExists: "Your own details are already saved. Pick “Me” to update them.",
     duplicateName: "You already saved someone with that name. Pick them from “Whose birth details?” to update them.",
-    intro: "Everything Phase keeps for your account. Only you can see it.",
+    intro: `Everything ${APP_NAME} keeps for your account. Only you can see it.`,
     stored: [
       "Your email address, to sign you in.",
       "The birth details you chose to save, for you and the people you added, with the summary of their birth chart if you asked for one (written by the Google Gemini API).",
-      "The readings you saved to your journal, with the date they were calculated, the planet positions at birth, a short code made from the birth details used (so Phase can tell whether a reading matches them; the details themselves aren’t stored) and any summary saved with them (written by the Google Gemini API). Deleting a person doesn’t delete their readings; delete those in My journal, or use Delete my data.",
+      `The readings you saved to your journal, with the date they were calculated, the planet positions at birth, a short code made from the birth details used (so ${APP_NAME} can tell whether a reading matches them; the details themselves aren’t stored) and any summary saved with them (written by the Google Gemini API). Deleting a person doesn’t delete their readings; delete those in My journal, or use Delete my data.`,
     ],
     // Shown only when Gemini is configured; see geminiNote. The `stored` readings line above always
     // mentions saved summaries: readings saved earlier keep them even if Gemini is turned off.
@@ -132,7 +132,7 @@ export const profilesCopy = {
     selfExists: "Tus propios datos ya están guardados. Elige “Yo” para actualizarlos.",
     duplicateName:
       "Ya has guardado a alguien con ese nombre. Elige a esa persona en “¿De quién son los datos de nacimiento?” para actualizar sus datos.",
-    intro: "Todo lo que Phase guarda en tu cuenta. Solo tú puedes verlo.",
+    intro: `Todo lo que ${APP_NAME} guarda en tu cuenta. Solo tú puedes verlo.`,
     stored: [
       "Tu correo electrónico, para iniciar sesión.",
       "Los datos de nacimiento que has elegido guardar, tuyos y de las personas que has añadido, con el resumen de su carta natal si lo has pedido (escrito con la API de Google Gemini).",
