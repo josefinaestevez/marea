@@ -10,7 +10,8 @@ export const C = SIZE / 2;
 export const R_OUTER = 192;
 export const R_SIGNS = 162; // inner edge of the zodiac ring
 const R_PLANETS = 138;
-const R_HOUSE_NUMBERS = 104;
+const R_DEGREES = 120; // each glyph's degree in its sign, just inside it
+const R_HOUSE_NUMBERS = 102;
 const R_INNER = 92; // aspect lines live inside this circle
 const GLYPH_SEPARATION = 9; // degrees between planet glyphs
 
@@ -77,7 +78,7 @@ export default function ChartWheel({
       viewBox={`${-PADDING} ${-PADDING} ${SIZE + 2 * PADDING} ${SIZE + 2 * PADDING}`}
       role="img"
       aria-label={label}
-      className="mx-auto block h-auto w-full max-w-md select-none font-text"
+      className="mx-auto block h-auto w-full max-w-md select-none font-text sm:max-w-lg"
     >
       <ZodiacRing point={point} line={line} />
       <circle cx={C} cy={C} r={R_INNER} className="fill-none stroke-accent/15" />
@@ -136,6 +137,7 @@ export default function ChartWheel({
       {/* Planets and nodes: a tick at the exact degree, the glyph spread out if crowded */}
       {bodies.map((body, i) => {
         const glyph = point(glyphLongitudes[i], R_PLANETS);
+        const degree = point(glyphLongitudes[i], R_DEGREES);
         const leader = { ...point(body.longitude, R_SIGNS - 6), to: point(glyphLongitudes[i], R_PLANETS + 11) };
         return (
           <g key={body.key}>
@@ -153,11 +155,17 @@ export default function ChartWheel({
             >
               {body.symbol}
             </text>
-            {body.retrograde && (
-              <text x={glyph.x + 9} y={glyph.y + 8} fontSize={8} textAnchor="middle" className="fill-text-secondary">
-                ℞
-              </text>
-            )}
+            {/* The degree in its sign, and ℞ when retrograde, just inside the glyph */}
+            <text
+              x={degree.x}
+              y={degree.y}
+              textAnchor="middle"
+              dominantBaseline="central"
+              fontSize={8}
+              className="fill-text-secondary"
+            >
+              {Math.floor(body.longitude % 30)}°{body.retrograde && "℞"}
+            </text>
           </g>
         );
       })}

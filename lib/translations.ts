@@ -132,8 +132,9 @@ export const translations: Record<Language, Translations> = {
       wheelLabel: "Chart wheel of your planets, signs, houses and aspects. The same details are listed below.",
       wheelLabelNoHouses: "Chart wheel of your planets, signs and aspects. The same details are listed below.",
       wheelLegend:
-        "AC is the Ascendant, MC the Midheaven, ☊ ☋ the North and South Nodes, ℞ a retrograde planet; the inner numbers are the houses.",
-      wheelLegendNoHouses: "0° Aries is on the left; ☊ ☋ are the North and South Nodes, ℞ a retrograde planet.",
+        "AC is the Ascendant, MC the Midheaven, ☊ ☋ the North and South Nodes, ℞ a retrograde planet; the small number by each glyph is its degree in its sign, and the inner numbers are the houses.",
+      wheelLegendNoHouses:
+        "0° Aries is on the left; ☊ ☋ are the North and South Nodes, ℞ a retrograde planet, and the small number by each glyph is its degree in its sign.",
       planets: "Planets and nodes",
       angles: "Rising sign and Midheaven",
       ascendant: "Ascendant (rising sign)",
@@ -238,9 +239,9 @@ export const translations: Record<Language, Translations> = {
       wheelLabel: "Rueda con tus planetas, signos, casas y aspectos. Debajo se detallan los mismos datos.",
       wheelLabelNoHouses: "Rueda con tus planetas, signos y aspectos. Debajo se detallan los mismos datos.",
       wheelLegend:
-        "AC es el Ascendente, MC el Medio Cielo, ☊ ☋ los nodos norte y sur, y ℞ indica un planeta retrógrado. Los números interiores son las casas.",
+        "AC es el Ascendente, MC el Medio Cielo, ☊ ☋ los nodos norte y sur, y ℞ indica un planeta retrógrado. El número pequeño junto a cada símbolo es su grado en el signo, y los números interiores son las casas.",
       wheelLegendNoHouses:
-        "A la izquierda está 0° de Aries. ☊ ☋ son los nodos norte y sur, y ℞ indica un planeta retrógrado.",
+        "A la izquierda está 0° de Aries. ☊ ☋ son los nodos norte y sur, ℞ indica un planeta retrógrado, y el número pequeño junto a cada símbolo es su grado en el signo.",
       planets: "Planetas y nodos",
       angles: "Ascendente y Medio Cielo",
       ascendant: "Ascendente",
