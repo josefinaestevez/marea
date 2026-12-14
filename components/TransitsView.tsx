@@ -93,6 +93,8 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
   const owner = user?.id;
 
   const [pageState, setPageState] = useState<PageState>("form");
+  // While the arrival person's details are checked, before their results take over. Back on the form, it's over.
+  const [autoOpening, setAutoOpening] = useState(false);
   const [submittedData, setSubmittedData] = useState<BirthData | null>(null);
   const [submittedName, setSubmittedName] = useState<string>();
   // The saved person selected at submit, and the one whose exact details produced this result, if any.
@@ -389,6 +391,7 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
     submission.current += 1;
     focus.move(null);
     setPageState("form");
+    setAutoOpening(false);
     transits.clear();
     setResultProfile(undefined);
     setSubmittedProfile(null);
@@ -403,8 +406,6 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
   // Opens the arrival person's results once. Deferred so it starts outside the effect body; the
   // cleanup cancels a run that's superseded (e.g. React's development double-run).
   const autoRan = useRef(false);
-  // While the arrival person's details are checked, before their results take over.
-  const [autoOpening, setAutoOpening] = useState(false);
   const openSaved = useEffectEvent((profile: Profile) => {
     setAutoOpening(true);
     void handleFormSubmit(profileBirthData(profile), profile).finally(() => setAutoOpening(false));
