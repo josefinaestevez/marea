@@ -29,7 +29,6 @@ for (const example of [
     explain: "What this means",
     solarReturn: "Your solar return",
     moment: "Moment of the return",
-    changePlace: "Change place",
     against: "Against my birth chart",
     compareTitle: "The year against the birth chart",
     synastry: "Synastry",
@@ -54,7 +53,6 @@ for (const example of [
     explain: "Qué significa esto",
     solarReturn: "Tu revolución solar",
     moment: "Momento del retorno",
-    changePlace: "Cambiar lugar",
     against: "Frente a mi carta natal",
     compareTitle: "El año frente a la carta natal",
     synastry: "Sinastría",
@@ -145,8 +143,6 @@ for (const example of [
       await readings.submit("solarReturn");
       await expect(page.getByRole("heading", { level: 1, name: example.solarReturn })).toBeVisible();
       await expect(page.getByText(example.moment, { exact: true })).toBeVisible();
-      // With the place field open, so its search box is checked too.
-      await page.getByRole("button", { name: example.changePlace }).click();
       await expectNoSeriousViolations(page, testInfo, `/solar-return results (${example.language})`);
 
       // The year against the birth chart, with every toggle open: the full list of aspects and each meaning.

@@ -12,6 +12,10 @@ const formLabels = {
     transits: "Show my transits",
     chart: "Show my birth chart",
     solarReturn: "Show my solar return",
+    changeDetails: "Change details",
+    year: "Year",
+    returnPlace: "Place of the solar return",
+    showReturn: /^Show (my )?solar return$/,
   },
   es: {
     date: "Fecha de nacimiento",
@@ -21,6 +25,10 @@ const formLabels = {
     transits: "Mostrar mis tránsitos",
     chart: "Mostrar mi carta natal",
     solarReturn: "Mostrar mi revolución solar",
+    changeDetails: "Cambiar datos",
+    year: "Año",
+    returnPlace: "Lugar de la revolución solar",
+    showReturn: /^Mostrar (mi )?revolución solar$/,
   },
 } as const;
 
@@ -91,5 +99,22 @@ export class ReadingsPage {
     const fold = this.page.getByTestId("go-deeper").filter({ visible: true });
     if ((await fold.getAttribute("open")) === null) await fold.locator("summary").first().click();
     await expect(fold).toHaveAttribute("open", "");
+  }
+
+  /**
+   * From solar return results: Change details, then another year and/or place (null: the birthplace), and
+   * cast it again. The year and place are on the same form as the birth details.
+   */
+  async changeReturn({ year, place }: { year?: string; place?: string | null }) {
+    const labels = formLabels[this.language];
+    await this.page.getByRole("button", { name: labels.changeDetails, exact: true }).click();
+    if (year) await this.page.getByLabel(labels.year, { exact: true }).selectOption(year);
+    const returnPlace = this.page.getByRole("combobox", { name: labels.returnPlace });
+    if (place === null) await returnPlace.fill("");
+    else if (place) {
+      await returnPlace.fill(place);
+      await this.page.getByRole("option").first().click();
+    }
+    await this.page.getByRole("button", { name: labels.showReturn }).click();
   }
 }

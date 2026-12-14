@@ -15,7 +15,6 @@ for (const example of [
     wholeSignNote: "Houses use the Whole Sign system",
     dialog: "Chart settings",
     close: "Close",
-    change: "Change Chart settings",
     synastryForm: "Chart settings: Equal houses",
   },
   {
@@ -30,7 +29,6 @@ for (const example of [
     wholeSignNote: "Las casas usan el sistema Signos enteros",
     dialog: "Configuración de la carta",
     close: "Cerrar",
-    change: "Cambiar Configuración de la carta",
     synastryForm: "Configuración de la carta: Casas iguales",
   },
 ] as const) {
@@ -47,7 +45,8 @@ for (const example of [
       const form = page.locator("form");
       await expect(form.getByText(example.defaults)).toBeVisible();
       await expect(form.getByRole("radio", { name: example.wholeSignRadio })).toBeHidden();
-      await form.getByRole("button", { name: example.change, exact: true }).click();
+      // The line opens the choices, as a disclosure.
+      await form.getByRole("button", { name: example.defaults, exact: true }).click();
       await form.getByRole("radio", { name: example.wholeSignRadio }).check();
       await expect(form.getByText(example.wholeSign)).toBeVisible();
       await readings.submit("chart");

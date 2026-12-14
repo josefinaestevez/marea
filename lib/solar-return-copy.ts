@@ -29,10 +29,10 @@ export const solarReturnCopy = {
     year: "Year",
     place: "Place",
     birthplace: "birthplace",
-    changePlace: "Change place",
-    useBirthplace: "Use the birthplace",
+    currentYear: "This year’s (default)",
     placeLabel: "Place of the solar return",
-    placeHelp: "Where the person is on their birthday. Search for a place and pick a result.",
+    placeHelp:
+      "Where the person is on their birthday. Search for a place and pick a result, or leave it empty for the birthplace.",
     momentLabel: "Moment of the return",
     noHouses: "The angles and houses need a place. Choose where the person is on their birthday to see them.",
     approximate:
@@ -158,10 +158,10 @@ export const solarReturnCopy = {
     year: "Año",
     place: "Lugar",
     birthplace: "lugar de nacimiento",
-    changePlace: "Cambiar lugar",
-    useBirthplace: "Usar el lugar de nacimiento",
+    currentYear: "La de este año (predeterminada)",
     placeLabel: "Lugar de la revolución solar",
-    placeHelp: "Donde está la persona el día de su cumpleaños. Busca un lugar y elige un resultado.",
+    placeHelp:
+      "Donde está la persona el día de su cumpleaños. Busca un lugar y elige un resultado, o déjalo vacío para usar el lugar de nacimiento.",
     momentLabel: "Momento del retorno",
     noHouses:
       "Los ángulos y las casas necesitan un lugar. Elige dónde está la persona el día de su cumpleaños para verlos.",

@@ -1,13 +1,12 @@
 "use client";
 
-import { useContext, useEffect, useId, useMemo, useState } from "react";
+import { useContext, useEffect, useEffectEvent, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { Button, inputVariants } from "@josefinaestevez/ui";
+import { Button } from "@josefinaestevez/ui";
 import ChartWheel from "@/components/ChartWheel";
 import { ForSelfContext, usePersonLanguage } from "@/components/ForSelf";
 import LoadingSpinner from "@/components/LoadingSpinner";
 import { AnglesAndHouses, Aspects, ChartExplainContext, Planets, Terms } from "@/components/NatalChartView";
-import PlaceSearch from "@/components/PlaceSearch";
 import AgainstBirthChart from "@/components/readings/AgainstBirthChart";
 import ReturnAtAGlance from "@/components/readings/ReturnAtAGlance";
 import StartHere, { GoDeeper } from "@/components/readings/StartHere";
@@ -17,7 +16,7 @@ import { chartView } from "@/lib/natal/view";
 import type { ReturnPlace } from "@/lib/profiles";
 import { isSolarReturnReading } from "@/lib/readings/replies";
 import { findSavedReturn, type SavedReturn } from "@/lib/readings/requests";
-import { formatReturnMoment, returnYears, solarReturnRequest } from "@/lib/readings/solar-return";
+import { formatReturnMoment, solarReturnRequest } from "@/lib/readings/solar-return";
 import { solarReturnCopy } from "@/lib/solar-return-copy";
 import type { SolarReturn, SolarReturnReading } from "@/lib/solar-return";
 import type { BirthData, ChartSettings, SolarReturnComparison } from "@/types";
@@ -29,12 +28,10 @@ import type { BirthData, ChartSettings, SolarReturnComparison } from "@/types";
 export type ShownReturn = {
   solarReturn: SolarReturn;
   placeName: string | null;
+  /** The place it was cast for; null: the birthplace. */
+  place: ReturnPlace | null;
   saved: SavedReturn | null;
 };
-
-/** A text action beside a value, as Change details is in the results bar. */
-const textAction =
-  "inline-flex min-h-11 cursor-pointer items-center rounded-sm font-text text-sm text-accent underline-offset-4 hover:underline focus-ring";
 
 /**
  * The solar return for the submitted birth details: the chart for the moment the Sun returns to its
@@ -50,7 +47,8 @@ export default function SolarReturnView({
   keptPlace,
   placeKnown = true,
   onPlaceChange,
-  onPick,
+  year,
+  chosenPlace,
   controlsTarget,
 }: {
   /** The signed-in account, whose journal may already hold the return shown. */
@@ -65,28 +63,25 @@ export default function SolarReturnView({
   placeKnown?: boolean;
   /** The reader picked another place (null: the birthplace), to keep it for next time. */
   onPlaceChange?: (place: ReturnPlace | null) => void;
-  /** The reader picked another year or place. */
-  onPick?: () => void;
-  /**
-   * Where the year and place go: a row of the results bar, so everything that sets up the chart is in
-   * one place. Null while the solar return isn't the page shown.
-   */
+  /** The year picked on the form; undefined: the current solar year, which the answer then names. */
+  year?: number;
+  /** The place picked on the form (null: the birthplace); undefined: the place kept on the person, or the birthplace. */
+  chosenPlace?: ReturnPlace | null;
+  /** Where the year and place are summed up: a row of the results bar. Null while this page isn't shown. */
   controlsTarget?: HTMLElement | null;
 }) {
   const { language } = usePersonLanguage();
   const forSelf = useContext(ForSelfContext);
   const t = solarReturnCopy[language];
-  const yearId = useId();
   // What the journal holds for a return, and for which account and return that was asked.
   const [lookup, setLookup] = useState<{
     owner: string;
     solarReturn: SolarReturn;
     entry: Awaited<ReturnType<typeof findSavedReturn>>;
   }>();
-  // Undefined year: the current solar year, which the answer then names. Null place: the birthplace.
-  const [year, setYear] = useState<number>();
-  // The place picked here; undefined until the reader picks one, so the page opens on the kept place.
-  const [chosen, setChosen] = useState<ReturnPlace | null>();
+  // The kept place, once a return is on screen with it settled; the place picked on the form wins.
+  const [settled, setSettled] = useState<ReturnPlace | null>();
+  const chosen = chosenPlace !== undefined ? chosenPlace : settled;
   const wanted = chosen !== undefined ? chosen : (keptPlace ?? null);
   const [place, setPlace] = useState<ReturnPlace | null>(wanted);
   // Other details, year or place cast again, showing the spinner from the render they change in.
@@ -104,19 +99,21 @@ export default function SolarReturnView({
     // Once a return is on screen with the kept place settled, it stays: signing in or out, or the
     // people loading again, never swaps it for another place. New details follow
     // the kept one again.
-    setChosen(place);
+    setSettled(place);
   }
-  const [changingPlace, setChangingPlace] = useState(false);
-  // The place search lives in the results bar, which shows it only on this page: leaving closes it.
-  if (!controlsTarget && changingPlace) setChangingPlace(false);
-  // Other details (another person, or a birth time just added) start over.
+  // Other details (another person, or a birth time just added) follow their own kept place again.
   const [returnFor, setReturnFor] = useState(birthData);
   if (returnFor !== birthData) {
     setReturnFor(birthData);
-    setYear(undefined);
-    setChosen(undefined);
-    setChangingPlace(false);
+    setSettled(undefined);
   }
+  // A place picked on the form is kept on the person for next time (#184).
+  const keep = useEffectEvent((picked: ReturnPlace | null) => {
+    if (placeKnown && !samePlace(picked, keptPlace ?? null)) onPlaceChange?.(picked);
+  });
+  useEffect(() => {
+    if (chosenPlace !== undefined) keep(chosenPlace);
+  }, [chosenPlace, placeKnown]);
 
   // Apart from the calculation, so signing in with a return on screen only asks the journal.
   useEffect(() => {
@@ -143,32 +140,14 @@ export default function SolarReturnView({
   const shown = pending && typeof state === "object" && guestReturn !== state ? "loading" : state;
   const saved = looked?.entry ?? null;
 
-  const chooseYear = (next: number) => {
-    setYear(next);
-    onPick?.();
-  };
-  const choosePlace = (next: ReturnPlace | null) => {
-    const picked = next && { displayName: next.displayName, lat: next.lat, lon: next.lon };
-    setChosen(picked);
-    setChangingPlace(false);
-    onPick?.();
-    if (!samePlace(picked, place)) onPlaceChange?.(picked);
-  };
-
   const shownYear = year ?? (typeof state === "object" ? state.year : undefined);
-  const years = useMemo(() => {
-    const listed = returnYears(birthData.birthDate);
-    // The default year always shows, even where the list wouldn't have it (someone born this year).
-    return shownYear === undefined || listed.includes(shownYear)
-      ? listed
-      : [...listed, shownYear].sort((a, b) => b - a);
-  }, [birthData.birthDate, shownYear]);
   useEffect(() => {
     onResult?.(
       typeof state === "object" && !pending
         ? {
             solarReturn: state,
             placeName: place?.displayName ?? null,
+            place,
             saved,
           }
         : null
@@ -182,79 +161,18 @@ export default function SolarReturnView({
       <div className="space-y-10">
         <p className="font-text text-sm leading-relaxed text-text-secondary">{t.intro(forSelf)}</p>
 
-        {/* Year and place sit in the results bar, with the other things that set up the chart. */}
+        {/* Year and place in the results bar, beside the chart settings; Change details changes them. */}
         {controlsTarget &&
           createPortal(
-            <>
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-                <div className="flex items-center gap-2">
-                  <label htmlFor={yearId}>{t.year}</label>
-                  <div className="relative w-28">
-                    <select
-                      id={yearId}
-                      // The native arrow ignores the dark theme, so it's replaced by the chevron below.
-                      className={inputVariants({
-                        className: "min-h-11 cursor-pointer appearance-none py-2 pr-10 text-sm",
-                      })}
-                      value={shownYear ?? ""}
-                      disabled={shownYear === undefined && state === "loading"}
-                      onChange={(event) => chooseYear(Number(event.target.value))}
-                    >
-                      {shownYear === undefined && <option value="" />}
-                      {years.map((option) => (
-                        <option key={option} value={option}>
-                          {option}
-                        </option>
-                      ))}
-                    </select>
-                    <svg
-                      aria-hidden="true"
-                      viewBox="0 0 16 16"
-                      fill="none"
-                      className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 stroke-current text-text-secondary"
-                    >
-                      <path d="m4 6 4 4 4-4" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" />
-                    </svg>
-                  </div>
-                </div>
-                <p className="min-w-0 wrap-anywhere">
-                  {t.place}: <span className="text-text">{place?.displayName ?? birthData.birthPlace}</span>
-                  {!place && <span> ({t.birthplace})</span>}
-                </p>
-                <div className="flex flex-wrap items-center gap-x-4">
-                  <button
-                    type="button"
-                    aria-expanded={changingPlace}
-                    onClick={() => setChangingPlace((open) => !open)}
-                    className={textAction}
-                  >
-                    {t.changePlace}
-                  </button>
-                  {place && (
-                    <button type="button" onClick={() => choosePlace(null)} className={textAction}>
-                      {t.useBirthplace}
-                    </button>
-                  )}
-                </div>
-              </div>
-              {changingPlace && (
-                <div className="flex basis-full flex-col gap-2 pb-2">
-                  {/* A visible label: a placeholder alone disappears once the reader types (axe label-title-only). */}
-                  <label htmlFor="solar-return-place" className="font-text text-sm text-text-secondary">
-                    {t.placeLabel}
-                  </label>
-                  <PlaceSearch
-                    id="solar-return-place"
-                    describedBy="solar-return-place-help"
-                    onSelect={choosePlace}
-                    onClear={() => {}}
-                  />
-                  <p id="solar-return-place-help" className="font-text text-xs text-text-muted">
-                    {t.placeHelp}
-                  </p>
-                </div>
+            <p className="min-w-0 wrap-anywhere">
+              {shownYear !== undefined && (
+                <>
+                  {t.year}: <span className="text-text">{shownYear}</span> ·{" "}
+                </>
               )}
-            </>,
+              {t.place}: <span className="text-text">{place?.displayName ?? birthData.birthPlace}</span>
+              {!place && <span> ({t.birthplace})</span>}
+            </p>,
             controlsTarget
           )}
 

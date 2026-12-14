@@ -116,7 +116,7 @@ function ChartSettingsFields({
 }
 
 /**
- * On the forms, above the submit button: the settings the chart will use, in one line, with Change to pick
+ * On the forms, above the submit button: the settings the chart will use, in one line that opens to pick
  * others there. Seen before every chart, so nobody reads one in a system they didn't expect.
  */
 export function ChartSettingsLine({ nodes = true, idPrefix = "form" }: { nodes?: boolean; idPrefix?: string }) {
@@ -128,25 +128,30 @@ export function ChartSettingsLine({ nodes = true, idPrefix = "form" }: { nodes?:
   const panelId = useId();
   return (
     <div className="border-t border-accent/10 pt-2">
-      <div className="flex items-center justify-between gap-3">
-        <p className="flex min-w-0 items-center gap-2 font-text text-sm text-text-secondary">
+      {/* The whole line opens and closes the choices, with an arrow, as a disclosure does. */}
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => setOpen(!open)}
+        className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-sm text-left font-text text-sm text-text-secondary hover:text-text focus-ring"
+      >
+        <span className="flex min-w-0 items-center gap-2">
           <SettingsIcon />
           <span>
             <span className="sr-only">{t.settings.title}: </span>
             {summary(settings, t, nodes)}
           </span>
-        </p>
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-controls={panelId}
-          onClick={() => setOpen(!open)}
-          className="inline-flex min-h-11 shrink-0 cursor-pointer items-center rounded-sm text-sm text-accent underline-offset-4 hover:underline focus-ring"
+        </span>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 16 16"
+          fill="none"
+          className={`size-4 shrink-0 stroke-current transition-transform ${open ? "rotate-180" : ""}`}
         >
-          {open ? t.settings.done : t.settings.change}
-          <span className="sr-only"> {t.settings.title}</span>
-        </button>
-      </div>
+          <path d="m4 6 4 4 4-4" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" />
+        </svg>
+      </button>
       <div id={panelId} hidden={!open} className="mt-2 space-y-4">
         <p className="text-xs leading-relaxed text-text-muted">
           {t.settings.hint} {t.settings.kept}

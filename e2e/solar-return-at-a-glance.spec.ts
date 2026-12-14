@@ -46,8 +46,8 @@ for (const example of [
       const readings = new ReadingsPage(page, example.language);
       await page.goto(example.language === "es" ? "/es/solar-return" : "/solar-return");
       await readings.fillBirthDetails();
-      await readings.submit("solarReturn");
       await page.getByLabel(example.year, { exact: true }).selectOption("2025");
+      await readings.submit("solarReturn");
 
       const panel = page.getByRole("region", { name: example.title, exact: true });
       await expect(panel.getByRole("heading", { name: example.rising })).toBeVisible();

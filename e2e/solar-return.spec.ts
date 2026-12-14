@@ -12,8 +12,7 @@ for (const example of [
     title: "Your solar return",
     placeLabel: "Place of the solar return",
     year: "Year",
-    changePlace: "Change place",
-    useBirthplace: "Use the birthplace",
+    yearShown: "Year: 2025",
     birthplace: "(birthplace)",
     moment: "Moment of the return",
     startHere: "Start here",
@@ -50,8 +49,7 @@ for (const example of [
     title: "Tu revolución solar",
     placeLabel: "Lugar de la revolución solar",
     year: "Año",
-    changePlace: "Cambiar lugar",
-    useBirthplace: "Usar el lugar de nacimiento",
+    yearShown: "Año: 2025",
     birthplace: "(lugar de nacimiento)",
     moment: "Momento del retorno",
     startHere: "Para empezar",
@@ -95,10 +93,11 @@ for (const example of [
       await expect(page.getByText(example.birthplace)).toBeVisible();
       await expect(page.getByRole("heading", { name: example.startHere, exact: true })).toBeVisible();
 
-      await page.getByLabel(example.year, { exact: true }).selectOption("2025");
+      // Another year from the same form as the birth details.
+      await readings.changeReturn({ year: "2025" });
       // 15 June 1990 at 14:30 in Paris: the return falls on or next to the birthday.
       await expect(page.getByText(example.returnDate)).toBeVisible();
-      await expect(page.getByLabel(example.year, { exact: true })).toHaveValue("2025");
+      await expect(page.getByText(example.yearShown)).toBeVisible();
     });
 
     test("casts the return for another place, and back to the birthplace", async ({ page }) => {
@@ -113,14 +112,13 @@ for (const example of [
       await expect(page.getByText(example.moment, { exact: true })).toBeVisible();
       expect(bodies.at(-1)).not.toHaveProperty("returnLat");
 
-      await page.getByRole("button", { name: example.changePlace }).click();
-      await page.getByRole("combobox", { name: example.placeLabel }).fill("Paris");
-      await readings.placeOption.click();
+      await readings.changeReturn({ place: "Paris" });
       await expect(page.getByText(example.birthplace)).toBeHidden();
       await expect(page.getByText(example.moment, { exact: true })).toBeVisible();
       expect(bodies.at(-1)).toMatchObject({ returnLat: 48.8566, returnLon: 2.3522 });
 
-      await page.getByRole("button", { name: example.useBirthplace }).click();
+      // Emptied, the place is the birthplace again.
+      await readings.changeReturn({ place: null });
       await expect(page.getByText(example.birthplace)).toBeVisible();
       await expect(page.getByText(example.moment, { exact: true })).toBeVisible();
       expect(bodies.at(-1)).not.toHaveProperty("returnLat");
@@ -130,9 +128,9 @@ for (const example of [
       const readings = new ReadingsPage(page, example.language);
       await page.goto("/solar-return");
       await readings.fillBirthDetails();
-      await readings.submit("solarReturn");
       // 2025 at the birthplace (Paris, 15 June 1990 at 14:30): a fixed return whose contacts the test can name.
       await page.getByLabel(example.year, { exact: true }).selectOption("2025");
+      await readings.submit("solarReturn");
       await expect(page.getByText(example.returnDate)).toBeVisible();
 
       // The year's own chart first; the comparison is a switch away.

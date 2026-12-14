@@ -1,5 +1,6 @@
 import { expect, expectUnchanged, test } from "./fixtures";
 import { AccountMenu, labels, SignedInReadings } from "../pages/account";
+import { ReadingsPage } from "../pages/readings";
 
 test.beforeEach(async ({ page, account }) => {
   await page.goto("/");
@@ -13,8 +14,9 @@ test("saves a solar return, then opens and deletes it in the journal", async ({ 
   const year = new Date().getUTCFullYear() + 1;
   await page.goto("/solar-return");
   await expect(page.getByText("Moment of the return", { exact: true })).toBeVisible();
-  await page.getByLabel("Year", { exact: true }).selectOption(String(year));
-  await expect(page.getByLabel("Year", { exact: true })).toHaveValue(String(year));
+  const readings = new ReadingsPage(page, "en");
+  await readings.changeReturn({ year: String(year) });
+  await expect(page.getByText(`Year: ${year}`)).toBeVisible();
   await expect(page.getByText(new RegExp(`June 1[45], ${year}`))).toBeVisible();
 
   await page.getByRole("button", { name: "Save solar return", exact: true }).click();
@@ -29,11 +31,11 @@ test("saves a solar return, then opens and deletes it in the journal", async ({ 
   for (const key of ["birthDate", "birthPlace", "birthTime", "lat", "lon"]) expect(snapshot).not.toHaveProperty(key);
 
   // Changing the year is another return, not an update of the saved one.
-  await page.getByLabel("Year", { exact: true }).selectOption(String(year + 1));
+  await readings.changeReturn({ year: String(year + 1) });
   await expect(page.getByRole("button", { name: "Save solar return", exact: true })).toBeVisible();
   await expectUnchanged(() => db.readings().then((rows) => rows.length), 1);
   // Back to the saved one: it shows as saved, and saving it never adds a second row.
-  await page.getByLabel("Year", { exact: true }).selectOption(String(year));
+  await readings.changeReturn({ year: String(year) });
   await expect(page.getByText("Solar return saved.")).toBeVisible();
   expect(await db.readings()).toHaveLength(1);
 
@@ -87,7 +89,8 @@ test("a saved return, opened again, reads against the birth chart with its key c
   await db.addProfile({ name: "Ada", is_self: true, birth_date: "1990-06-15" });
 
   await page.goto("/solar-return");
-  await page.getByLabel("Year", { exact: true }).selectOption("2025");
+  const readings = new ReadingsPage(page, "en");
+  await readings.changeReturn({ year: "2025" });
   await expect(page.getByText(/June 1[45], 2025/)).toBeVisible();
   await page.getByRole("button", { name: "Save solar return", exact: true }).click();
   await expect(page.getByText("Solar return saved.")).toBeVisible();
@@ -95,7 +98,7 @@ test("a saved return, opened again, reads against the birth chart with its key c
   expect(await db.readingSnapshot(saved.id)).toMatchObject({ kind: "solar-return", year: 2025 });
 
   await page.reload();
-  await page.getByLabel("Year", { exact: true }).selectOption("2025");
+  await readings.changeReturn({ year: "2025" });
   await expect(page.getByText("Solar return saved.")).toBeVisible();
   await page.getByRole("button", { name: "Against my birth chart", exact: true }).click();
   const compare = page.getByRole("region", { name: "The year against the birth chart" });
@@ -132,7 +135,7 @@ test("a saved transit reading is still found when a solar return is saved after 
   const [transitReading] = await db.readings();
 
   await page.goto("/solar-return");
-  await page.getByLabel("Year", { exact: true }).selectOption(String(new Date().getUTCFullYear() + 2));
+  await new ReadingsPage(page, "en").changeReturn({ year: String(new Date().getUTCFullYear() + 2) });
   await page.getByRole("button", { name: "Save solar return", exact: true }).click();
   await expect(page.getByText("Solar return saved.")).toBeVisible();
   expect(await db.readings()).toHaveLength(2);
@@ -187,11 +190,12 @@ test("Solar return asks before leaving an unsaved return: Cancel, Don't save, Sa
 test.describe("the place picked for a solar return (#184)", () => {
   const paris = { displayName: "Paris, Île-de-France, France", lat: 48.8566, lon: 2.3522 };
 
-  test("is kept for the person after a reload, saved from the results bar beside it, and back to the birthplace", async ({
+  test("is picked with the details, kept for the person after a reload, and back to the birthplace", async ({
     page,
     db,
   }) => {
     const me = await db.addProfile({ name: "Ada", is_self: true, birth_date: "1990-06-15" });
+    const readings = new ReadingsPage(page, "en");
     const save = page.getByRole("button", { name: "Save solar return", exact: true });
     const saved = page.getByText("Solar return saved.", { exact: true });
 
@@ -201,10 +205,8 @@ test.describe("the place picked for a solar return (#184)", () => {
     await expect(saved).toBeVisible();
     expect(await db.readings()).toHaveLength(1);
 
-    // Another place is another return: Save, in the same bar as the place, offers it again.
-    await page.getByRole("button", { name: "Change place", exact: true }).click();
-    await page.getByRole("combobox", { name: "Place of the solar return" }).fill("Paris");
-    await page.getByRole("option", { name: /^Paris/ }).click();
+    // Another place, picked on the same form as the details, is another return: Save offers it again.
+    await readings.changeReturn({ place: "Paris" });
     await expect(page.getByText("(birthplace)")).toBeHidden();
     await expect(save).toBeVisible();
     await expect.poll(() => db.solarReturnPlace(me)).toEqual(paris);
@@ -214,48 +216,28 @@ test.describe("the place picked for a solar return (#184)", () => {
     await expect(saved).toBeVisible();
     await expect.poll(() => db.readings().then((rows) => rows.length)).toBe(2);
 
-    // A reload opens on the place picked, still saved.
+    // A reload opens on the place picked, still saved, and the form starts on it.
     await page.reload();
     await expect(page.getByText("Moment of the return", { exact: true })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Use the birthplace", exact: true })).toBeVisible();
     await expect(page.getByText("(birthplace)")).toBeHidden();
     await expect(saved).toBeVisible();
 
-    await page.getByRole("button", { name: "Use the birthplace", exact: true }).click();
+    // Emptied on the form, the place is the birthplace again, for next time too.
+    await readings.changeReturn({ place: null });
     await expect(page.getByText("(birthplace)")).toBeVisible();
     await expect.poll(() => db.solarReturnPlace(me)).toBeNull();
     await page.reload();
     await expect(page.getByText("(birthplace)")).toBeVisible();
   });
 
-  test("hides “Details saved.” once another year is picked, so it can't read as the return", async ({ page, db }) => {
-    const readings = new SignedInReadings(page);
-    await page.goto("/solar-return");
-    await readings.fillBirthDetails("1985-03-02");
-    await page.getByRole("radio", { name: labels.someoneElses, exact: true }).check();
-    await readings.name.fill("Bea");
-    await page.getByRole("checkbox", { name: labels.keep, exact: true }).check();
-    await page.getByRole("button", { name: /^Show (my )?solar return$/ }).click();
-    await expect(page.getByText(labels.detailsSaved, { exact: true })).toBeVisible();
-    await expect.poll(() => db.profiles().then((rows) => rows.length)).toBe(1);
-
-    const year = new Date().getUTCFullYear() + 1;
-    await page.getByLabel("Year", { exact: true }).selectOption(String(year));
-    await expect(page.getByText(labels.detailsSaved, { exact: true })).toBeHidden();
-    await expect(page.getByRole("button", { name: "Save solar return", exact: true })).toBeVisible();
-  });
-
   test("in Spanish, opens on the place kept and saves from the results bar", async ({ page, db }) => {
     const me = await db.addProfile({ name: "Ada", is_self: true, birth_date: "1990-06-15" });
     await page.goto("/es/solar-return");
-    await page.getByRole("button", { name: "Cambiar lugar", exact: true }).click();
-    await page.getByRole("combobox", { name: "Lugar de la revolución solar" }).fill("Paris");
+    await new ReadingsPage(page, "es").changeReturn({ place: "Paris" });
     const place = "París, Isla de Francia, Francia";
-    await page.getByRole("option", { name: /^París/ }).click();
     await expect.poll(() => db.solarReturnPlace(me)).toMatchObject({ displayName: place });
 
     await page.reload();
-    await expect(page.getByRole("button", { name: "Usar el lugar de nacimiento", exact: true })).toBeVisible();
     await expect(page.getByText(place, { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Guardar revolución solar", exact: true }).click();
     await expect(page.getByText("Revolución solar guardada.", { exact: true })).toBeVisible();
