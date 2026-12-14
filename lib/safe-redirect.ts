@@ -61,7 +61,7 @@ export function returnPath(location: { pathname: string; search: string }): stri
 }
 
 /**
- * Google `redirectTo` and sign-up `emailRedirectTo`: the auth callback route, carrying
+ * Google and Apple `redirectTo` and sign-up `emailRedirectTo`: the auth callback route, carrying
  * the page to return to as `next`. The path goes through safeRedirectPath here and
  * again in the callback, which never trusts the query string.
  */

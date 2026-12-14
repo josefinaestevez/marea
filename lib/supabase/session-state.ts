@@ -22,7 +22,7 @@ export function sessionState({ user, error }: { user: unknown; error: unknown })
   return typeof status === "number" && NO_SESSION_STATUSES.has(status) ? "signedOut" : "unknown";
 }
 
-/** Whether the account's email is confirmed. Google sign-in confirms it; an email account, the link Supabase sends. */
+/** Whether the account's email is confirmed. Google and Apple sign-in confirm it; an email account, the link Supabase sends. */
 export function isConfirmed(user: unknown): boolean {
   if (typeof user !== "object" || user === null) return false;
   return Boolean((user as { email_confirmed_at?: unknown }).email_confirmed_at);

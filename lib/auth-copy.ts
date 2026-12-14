@@ -3,6 +3,8 @@ import type { Language } from "./language";
 const en = {
   account: "Account",
   google: "Continue with Google",
+  // Apple's wording for the button (Human Interface Guidelines, Sign in with Apple).
+  apple: "Continue with Apple",
   email: "Email address",
   password: "Password",
   signIn: "Sign in",
@@ -21,7 +23,7 @@ const en = {
   // Shown with checkEmail after every sign-up that needs confirmation: Supabase sends nothing for an
   // email that already has an account, and the same message for both keeps accounts private (#63).
   alreadyHaveAccount:
-    "No email after a few minutes? You may already have an account: sign in with your password, or with Google if you used it before.",
+    "No email after a few minutes? You may already have an account: sign in with your password, or with Google or Apple if you used them before.",
   signInInstead: "Sign in with this email",
   signInFailed: "Couldn’t sign in. Check your email and password.",
   // Signing in to an email account whose confirmation link hasn't been opened yet (#189).
@@ -33,6 +35,7 @@ const en = {
   resendFailed: "Couldn’t send the email again. Please wait a minute and try again.",
   signUpFailed: "Couldn’t create an account. Check your email and try a stronger password.",
   googleFailed: "Couldn’t start Google sign-in. Please try again.",
+  appleFailed: "Couldn’t start Apple sign-in. Please try again.",
   signOutFailed: "Couldn’t sign out. Please try again.",
   callbackFailed:
     "Couldn’t finish signing in. The link may have expired or been opened in another browser. Please try again.",
@@ -60,6 +63,7 @@ export const authCopy: Record<Language, typeof en> = {
   es: {
     account: "Cuenta",
     google: "Continuar con Google",
+    apple: "Continuar con Apple",
     email: "Correo electrónico",
     password: "Contraseña",
     signIn: "Iniciar sesión",
@@ -77,7 +81,7 @@ export const authCopy: Record<Language, typeof en> = {
     checkEmail:
       "Busca el enlace de confirmación en tu correo. Ábrelo en el mismo navegador para terminar de crear tu cuenta.",
     alreadyHaveAccount:
-      "¿No te ha llegado el correo en unos minutos? Puede que ya tengas una cuenta: inicia sesión con tu contraseña, o con Google si lo has usado antes.",
+      "¿No te ha llegado el correo en unos minutos? Puede que ya tengas una cuenta: inicia sesión con tu contraseña, o con Google o Apple si los has usado antes.",
     signInInstead: "Iniciar sesión con este correo",
     signInFailed: "No hemos podido iniciar sesión. Revisa tu correo y contraseña.",
     emailNotConfirmed: "Primero confirma tu correo: abre el enlace que te hemos enviado.",
@@ -87,6 +91,7 @@ export const authCopy: Record<Language, typeof en> = {
     resendFailed: "No hemos podido enviar el correo de nuevo. Espera un minuto e inténtalo otra vez.",
     signUpFailed: "No hemos podido crear tu cuenta. Revisa tu correo e inténtalo con una contraseña más segura.",
     googleFailed: "No hemos podido iniciar sesión con Google. Inténtalo de nuevo.",
+    appleFailed: "No hemos podido iniciar sesión con Apple. Inténtalo de nuevo.",
     signOutFailed: "No hemos podido cerrar sesión. Inténtalo de nuevo.",
     callbackFailed:
       "No hemos podido completar el inicio de sesión. El enlace puede haber caducado o haberse abierto en otro navegador. Inténtalo de nuevo.",

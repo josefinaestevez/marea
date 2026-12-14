@@ -68,7 +68,7 @@ All environment variables are optional. Copy `.env.example` to `.env.local` to s
 
 In the Supabase project:
 
-1. Keep **Confirm email** on (Authentication → Sign In / Providers → Email) and enable the [Google provider](https://supabase.com/docs/guides/auth/social-login/auth-google). Until its confirmation link is opened, an email and password account gets no session: sign-up says to check the inbox, signing in says the email isn't confirmed yet, and both offer to send the email again.
+1. Keep **Confirm email** on (Authentication → Sign In / Providers → Email) and enable the [Google provider](https://supabase.com/docs/guides/auth/social-login/auth-google) and the Apple provider ([setup and renewal](docs/sign-in-with-apple.md); its client secret expires every 6 months). Until its confirmation link is opened, an email and password account gets no session: sign-up says to check the inbox, signing in says the email isn't confirmed yet, and both offer to send the email again.
 2. For each origin (local, production, previews), add `<origin>/auth/callback**` and `<origin>/auth/recovery` to the Redirect URLs. The `**` is required, because the callback carries the page to return to in its query string.
 3. Keep the default confirmation and reset-password email links. They must be opened in the browser that asked for them.
    The built-in mailer sends only a few emails an hour and isn't meant for production: set up custom SMTP under **Authentication → Emails → SMTP Settings** (for example Resend, which the feedback form already uses), raise the email limit under **Authentication → Rate Limits**, and update the privacy page if the provider changes.
