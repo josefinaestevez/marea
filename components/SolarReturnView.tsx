@@ -285,9 +285,12 @@ export default function SolarReturnView({
             </div>
             {changingPlace && (
               <>
+                {/* A visible label: a placeholder alone disappears once the reader types (axe label-title-only). */}
+                <label htmlFor="solar-return-place" className="mt-1 font-text text-sm text-text-secondary">
+                  {t.placeLabel}
+                </label>
                 <PlaceSearch
                   id="solar-return-place"
-                  placeholder={t.placeLabel}
                   describedBy="solar-return-place-help"
                   onSelect={choosePlace}
                   onClear={() => {}}

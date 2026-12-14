@@ -1,26 +1,15 @@
-import AxeBuilder from "@axe-core/playwright";
-import type { Page, TestInfo } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { localizedHref } from "@/lib/localized-href";
+import { expectNoSeriousViolations } from "./fixtures/axe";
 import { expect, test } from "./fixtures/providers";
 import { ReadingsPage } from "./pages/readings";
 
-const BLOCKING_IMPACTS = new Set(["serious", "critical"]);
-
-/** Runs axe on the current page and fails on serious or critical violations. */
-async function expectNoSeriousViolations(page: Page, testInfo: TestInfo, label: string) {
-  // The Next.js dev tools overlay only exists in development.
-  const results = await new AxeBuilder({ page }).exclude("nextjs-portal").analyze();
-  const blocking = results.violations.filter((violation) => BLOCKING_IMPACTS.has(violation.impact ?? ""));
-  if (blocking.length > 0) {
-    await testInfo.attach(`axe-${label}.json`, {
-      body: JSON.stringify(blocking, null, 2),
-      contentType: "application/json",
-    });
-  }
-  const summary = blocking.map(
-    ({ id, impact, help, nodes }) =>
-      `${impact} ${id}: ${help}\n${nodes.map((node) => `  ${node.target.join(" ")}`).join("\n")}`
-  );
-  expect(summary, `axe on ${label}`).toEqual([]);
+/** Opens every closed toggle on the page, so the text behind it is checked too. */
+async function openAllDetails(page: Page) {
+  await page
+    .locator("details:not([open]) > summary")
+    .evaluateAll((summaries) => summaries.forEach((summary) => (summary as HTMLElement).click()));
+  await expect(page.locator("details:not([open])")).toHaveCount(0);
 }
 
 for (const example of [
@@ -38,6 +27,16 @@ for (const example of [
     glossary: "Glossary",
     feedback: "Feedback",
     explain: "What this means",
+    solarReturn: "Your solar return",
+    moment: "Moment of the return",
+    changePlace: "Change place",
+    against: "Against my birth chart",
+    compareTitle: "The year against the birth chart",
+    synastry: "Synastry",
+    second: "Second person",
+    name: "Name (optional)",
+    useDetails: "Use these details",
+    comparison: "Ana and Leo",
   },
   {
     language: "es",
@@ -53,6 +52,16 @@ for (const example of [
     glossary: "Glosario",
     feedback: "Comentarios",
     explain: "Qué significa esto",
+    solarReturn: "Tu revolución solar",
+    moment: "Momento del retorno",
+    changePlace: "Cambiar lugar",
+    against: "Frente a mi carta natal",
+    compareTitle: "El año frente a la carta natal",
+    synastry: "Sinastría",
+    second: "Segunda persona",
+    name: "Nombre (opcional)",
+    useDetails: "Usar estos datos",
+    comparison: "Ana y Leo",
   },
 ] as const) {
   test.describe(`Accessibility (${example.language})`, () => {
@@ -117,5 +126,54 @@ for (const example of [
         await expectNoSeriousViolations(page, testInfo, `/${view} results without a birth time (${example.language})`);
       });
     }
+
+    test("/solar-return form, results and comparison have no serious axe violations", async ({ page }, testInfo) => {
+      const response = await page.goto(localizedHref("/solar-return", example.language));
+      expect(response?.ok()).toBe(true);
+      await expect(page.locator("html")).toHaveAttribute("lang", example.language);
+      const readings = new ReadingsPage(page, example.language);
+      await readings.waitForHydration();
+      await expectNoSeriousViolations(page, testInfo, `/solar-return form (${example.language})`);
+
+      await readings.fillBirthDetails();
+      await readings.submit("solarReturn");
+      await expect(page.getByRole("heading", { level: 1, name: example.solarReturn })).toBeVisible();
+      await expect(page.getByText(example.moment, { exact: true })).toBeVisible();
+      // With the place field open, so its search box is checked too.
+      await page.getByRole("button", { name: example.changePlace }).click();
+      await expectNoSeriousViolations(page, testInfo, `/solar-return results (${example.language})`);
+
+      // The year against the birth chart, with every toggle open: the full list of aspects and each meaning.
+      await page.getByRole("button", { name: example.against, exact: true }).click();
+      const compare = page.getByRole("region", { name: example.compareTitle });
+      await expect(compare.getByRole("img").first()).toBeVisible();
+      await openAllDetails(page);
+      await expectNoSeriousViolations(page, testInfo, `/solar-return comparison (${example.language})`);
+    });
+
+    test("/synastry steps and comparison have no serious axe violations", async ({ page }, testInfo) => {
+      const response = await page.goto(localizedHref("/synastry", example.language));
+      expect(response?.ok()).toBe(true);
+      await expect(page.locator("html")).toHaveAttribute("lang", example.language);
+      await expect(page.getByRole("heading", { level: 1, name: example.synastry })).toBeVisible();
+      const readings = new ReadingsPage(page, example.language);
+      await readings.waitForHydration();
+      await expectNoSeriousViolations(page, testInfo, `/synastry first person (${example.language})`);
+
+      await page.getByLabel(example.name).fill("Ana");
+      await readings.fillBirthDetails();
+      await page.getByRole("button", { name: example.useDetails, exact: true }).click();
+      await expect(page.getByRole("heading", { name: example.second })).toBeFocused();
+      await expectNoSeriousViolations(page, testInfo, `/synastry second person (${example.language})`);
+
+      await page.getByLabel(example.name).fill("Leo");
+      await readings.fillBirthDetails("1985-01-02", "");
+      await page.getByRole("button", { name: example.useDetails, exact: true }).click();
+      await expect(page.getByRole("heading", { level: 2, name: example.comparison })).toBeFocused();
+      await expectNoSeriousViolations(page, testInfo, `/synastry comparison (${example.language})`);
+
+      await openAllDetails(page);
+      await expectNoSeriousViolations(page, testInfo, `/synastry comparison with meanings open (${example.language})`);
+    });
   });
 }
