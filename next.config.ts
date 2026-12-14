@@ -11,6 +11,8 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   // geo-tz reads its data files relative to __dirname, which breaks when bundled.
   serverExternalPackages: ["geo-tz"],
+  // The chart image's fonts, read from disk by lib/chart-image.tsx.
+  outputFileTracingIncludes: { "/api/chart/image": ["./assets/fonts/**"] },
   poweredByHeader: false,
   async headers() {
     // Pages get a per-request Content-Security-Policy with a nonce from proxy.ts (lib/security-headers.ts).

@@ -10,11 +10,11 @@ export const PADDING = 16; // room for the AC/MC labels outside the outer ring
 export const C = SIZE / 2;
 export const R_OUTER = 192;
 export const R_SIGNS = 162; // inner edge of the zodiac ring
-const R_PLANETS = 138;
-const R_DEGREES = 120; // each glyph's degree in its sign, just inside it
-const R_HOUSE_NUMBERS = 102;
-const R_INNER = 92; // aspect lines live inside this circle
-const GLYPH_SEPARATION = 9; // degrees between planet glyphs
+export const R_PLANETS = 138;
+export const R_DEGREES = 120; // each glyph's degree in its sign, just inside it
+export const R_HOUSE_NUMBERS = 102;
+export const R_INNER = 92; // aspect lines live inside this circle
+export const GLYPH_SEPARATION = 9; // degrees between planet glyphs
 
 /** Element colours for the sign glyphs: fire, earth, air, water. */
 const ELEMENT_CLASSES = [
