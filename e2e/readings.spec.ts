@@ -1,3 +1,4 @@
+import { chartPairText } from "@/lib/interpretations/chart-pairs";
 import { localizedHref } from "@/lib/localized-href";
 import { READING_REQUEST_TIMEOUT_MS } from "../lib/reading-request";
 import { expect, placeQuery, test } from "./fixtures/providers";
@@ -30,6 +31,9 @@ for (const example of [
     allAspects: "All aspects",
     grandTrine: /^Grand trine/,
     grandTrineLine: "The Moon, Jupiter and Pluto trine one another in water signs.",
+    keyFraming: /^In your chart, [a-z]/,
+    moonTrineJupiter: /^Moon .*trine Jupiter/,
+    meaningToggle: "What this can mean",
     place: "Birth place",
     placeName: "Paris, Île-de-France, France",
     earlyDateError: "The birth date must be January 1, 1800 or later.",
@@ -70,6 +74,9 @@ for (const example of [
     allAspects: "Todos los aspectos",
     grandTrine: /^Gran trígono/,
     grandTrineLine: "La Luna, Júpiter y Plutón forman trígonos entre sí en signos de agua.",
+    keyFraming: /^En tu carta, [a-zá-ú]/,
+    moonTrineJupiter: /^Luna .*trígono Júpiter/,
+    meaningToggle: "Qué puede significar",
     place: "Lugar de nacimiento",
     placeName: "París, Isla de Francia, Francia",
     earlyDateError: "La fecha de nacimiento debe ser el 1 de enero de 1800 o posterior.",
@@ -266,7 +273,7 @@ for (const example of [
       // The five strongest, each with what it can mean.
       const key = listAfter(example.keyAspects);
       await expect(key).toHaveCount(5);
-      for (const item of await key.all()) await expect(item.locator("p")).not.toBeEmpty();
+      for (const item of await key.all()) await expect(item.locator("p")).toHaveText(example.keyFraming);
 
       const patterns = listAfter(example.patterns);
       const grandTrine = patterns.filter({ has: page.getByRole("link", { name: example.grandTrine }) });
@@ -275,6 +282,13 @@ for (const example of [
       await expect(grandTrine.getByRole("link")).toHaveAttribute("href", /\/glossary#grand-trine$/);
 
       await expect(listAfter(example.allAspects).first()).toBeVisible();
+      // In the full list, what each aspect can mean is behind a toggle (#209).
+      const moonJupiter = listAfter(example.allAspects).filter({ hasText: example.moonTrineJupiter });
+      await expect(moonJupiter).toHaveCount(1);
+      const meaning = chartPairText("Moon", "Jupiter", "trine", "birth", example.language, true)!;
+      await expect(moonJupiter.getByText(meaning)).toBeHidden();
+      await moonJupiter.getByText(example.meaningToggle).click();
+      await expect(moonJupiter.getByText(meaning)).toBeVisible();
     });
 
     test("explains a missing birth time on Transits and adds one in place", async ({ page }) => {
