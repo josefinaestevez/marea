@@ -8,7 +8,7 @@ const baseURL = `http://127.0.0.1:${port}`;
 // Not required just to list tests (e.g. editor test discovery); globalSetup stops a run without it.
 const supabase = localSupabaseIfRunning();
 // As in playwright.config.ts: a production build in CI (or with E2E_PRODUCTION=1), with parallel workers.
-const production = Boolean(process.env.CI) || process.env.E2E_PRODUCTION === "1";
+const production = process.env.CI === "true" || process.env.E2E_PRODUCTION === "1";
 
 export default defineConfig({
   testDir: "./e2e",

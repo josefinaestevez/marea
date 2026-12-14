@@ -428,8 +428,12 @@ function SavedReading({ owner, id, heading }: { owner: string; id: string; headi
       )}
       {snapshot && snapshot !== "error" && (
         // Worded "your" only for the reader's own readings; unlinked ones aren't known to be theirs, and
-        // a synastry doesn't keep whether its first person was the reader.
-        <ForSelfContext.Provider value={snapshot.kind === "synastry" ? false : (snapshot.person?.is_self ?? false)}>
+        // a synastry keeps whether its first person was the reader (older ones don't).
+        <ForSelfContext.Provider
+          value={
+            snapshot.kind === "synastry" ? (snapshot.reading.forSelf ?? false) : (snapshot.person?.is_self ?? false)
+          }
+        >
           <div>
             <h2 className="mb-6 font-display text-2xl text-text">
               {snapshot.kind === "synastry"

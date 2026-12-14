@@ -4,6 +4,7 @@ import { createContext, useContext, useMemo } from "react";
 import { Button, Disclosure, cardVariants } from "@josefinaestevez/ui";
 import ApproximateMark from "@/components/ApproximateMark";
 import AtAGlance from "@/components/readings/AtAGlance";
+import StartHere, { GoDeeper } from "@/components/readings/StartHere";
 import ChartWheel from "@/components/ChartWheel";
 import ExplainThis from "@/components/ExplainThis";
 import KeyAspects, { AspectRow } from "@/components/readings/KeyAspects";
@@ -67,6 +68,8 @@ export default function NatalChartView({
     <div className="space-y-10">
       <p className="font-text text-sm leading-relaxed text-text-secondary">{t.intro}</p>
 
+      <StartHere chart={chart} kind="chart" />
+
       <AtAGlance chart={chart} />
 
       <div>
@@ -87,9 +90,11 @@ export default function NatalChartView({
         </div>
       </div>
 
-      <Planets chart={chart} placements />
-      {chart.angles && chart.houses && <AnglesAndHouses chart={chart} />}
-      <Aspects chart={chart} />
+      <GoDeeper houses={Boolean(chart.angles && chart.houses)}>
+        <Planets chart={chart} placements />
+        {chart.angles && chart.houses && <AnglesAndHouses chart={chart} />}
+        <Aspects chart={chart} />
+      </GoDeeper>
       <Terms />
     </div>
   );

@@ -158,6 +158,11 @@ export const synastrySnapshotSchema = z.object({
   a: chartSchema,
   b: chartSchema,
   aspects: z.array(synastryAspectSchema).check(z.maxLength(100)),
+  /**
+   * Whether the first person is the reader, so it reopens worded for them. Absent in comparisons saved
+   * before 2026-12-15, whose flag went with the AI summaries (#234): those reopen worded for others.
+   */
+  forSelf: z.optional(z.boolean()),
 });
 
 export type SynastrySnapshot = z.infer<typeof synastrySnapshotSchema>;
@@ -168,7 +173,10 @@ export type SavedSnapshot = ReadingSnapshot | SolarReturnSnapshot | SynastrySnap
 /** The snapshot of a synastry as shown: the names and the charts, no raw birth details. */
 export function synastrySnapshot(
   reading: SynastryReading,
-  people: [{ name: string; birthData: BirthData }, { name: string; birthData: BirthData }]
+  people: [
+    { name: string; birthData: BirthData; isSelf?: boolean },
+    { name: string; birthData: BirthData; isSelf?: boolean },
+  ]
 ): SynastrySnapshot {
   return {
     version: 1,
@@ -178,6 +186,7 @@ export function synastrySnapshot(
     a: reading.a,
     b: reading.b,
     aspects: reading.aspects,
+    forSelf: people[0].isSelf ?? false,
   };
 }
 

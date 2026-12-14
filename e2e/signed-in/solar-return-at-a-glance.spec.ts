@@ -1,5 +1,6 @@
 import { expect, test } from "./fixtures";
 import { AccountMenu } from "../pages/account";
+import { ReadingsPage } from "../pages/readings";
 
 test.beforeEach(async ({ page, account }) => {
   await page.goto("/");
@@ -23,5 +24,7 @@ test("a saved solar return shows the year at a glance in the journal", async ({ 
   await expect(panel.getByRole("heading", { name: "Pisces rising this year" })).toBeVisible();
   await expect(panel).toContainText("Jupiter, ruler of Pisces rising, in Cancer in the year's 4th house");
   await expect(panel.getByRole("heading", { name: "The year's elements and modalities" })).toBeVisible();
+  // The planets are behind "Go deeper" on a saved return too.
+  await new ReadingsPage(page, "en").openGoDeeper();
   await expect(page.getByText(/^This year's Sun in Gemini in the 4th house: /)).toBeVisible();
 });

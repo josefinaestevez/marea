@@ -55,6 +55,8 @@ for (const example of [
       // The chart uses them, and the results bar says so.
       const settings = page.getByRole("button", { name: example.wholeSign, exact: true });
       await expect(settings).toBeVisible();
+      // The house system's note is with the houses, behind "Go deeper".
+      await readings.openGoDeeper();
       await expect(page.getByText(example.wholeSignNote)).toBeVisible();
 
       // Changed from the results bar: the dialog applies them at once.

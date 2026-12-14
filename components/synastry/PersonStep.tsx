@@ -20,6 +20,11 @@ export interface SynastryPerson {
   profileId?: string;
   /** Whether these are the reader's own saved details. */
   isSelf: boolean;
+  /**
+   * Typed in with a name (not the "Person 2" fallback) and not a saved person's details edited here:
+   * saving the comparison adds them to the saved people.
+   */
+  keepable?: boolean;
 }
 
 /** Why the server turned a person's details down: the field to fix (none if the check itself failed). */
@@ -169,7 +174,14 @@ function PersonChoice({
     setChecking(false);
     if (check.status === "invalid") return setInvalid(check);
     if (check.status === "failed") return setCheckFailed(true);
-    onChoose({ name: name.trim() || t.fallbackName(index), birthData: data, isSelf: false });
+    // A saved person's turned-down details, fixed here, stay out of the saved people (savedRejected says so).
+    const fromSaved = Boolean(rejection && person?.profileId);
+    onChoose({
+      name: name.trim() || t.fallbackName(index),
+      birthData: data,
+      isSelf: false,
+      keepable: Boolean(name.trim()) && !fromSaved,
+    });
   }
 
   if (loading) {

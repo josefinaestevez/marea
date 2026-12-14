@@ -34,6 +34,8 @@ test("switches person with Show, and Change details opens the person shown", asy
   await expect(page).toHaveURL("/transits");
   await expect(page.getByRole("heading", { level: 1, name: /^Transits for / })).toBeVisible();
   await expect(readings.person).toHaveValue(bea);
+  // The heading comes with the chart; wait for today's transits, which are what leaving would lose.
+  await expect(page.getByRole("button", { name: labels.saveReading, exact: true })).toBeVisible();
 
   await readings.changeDetails.click();
   // Today's transits for Bea aren't saved: leaving the results asks first.

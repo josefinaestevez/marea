@@ -25,7 +25,7 @@ export const journalCopy = {
       saved: "Comparison saved.",
       saveSignIn: "Sign in or create an account to save this comparison to your journal.",
       saveHelp:
-        "Saves this comparison to your journal, with today’s date: both names as shown here and both birth charts, which include when each person was born. Delete it if you no longer want it kept.",
+        "Saves this comparison to your journal, with today’s date: both names as shown here and both birth charts, which include when each person was born. Anyone you typed in with a name is also added to your saved people, with their birth details. Delete either if you no longer want it kept.",
       label: (a: string, b: string) => `Synastry: ${a} and ${b}`,
       // `label` is the comparison as the journal names it (people and date).
       deleteRow: (label: string) => `Delete ${label}`,
@@ -93,7 +93,7 @@ export const journalCopy = {
       saved: "Comparación guardada.",
       saveSignIn: "Inicia sesión o crea una cuenta para guardar esta comparación en tu diario.",
       saveHelp:
-        "Guarda esta comparación en tu diario, con la fecha de hoy: los dos nombres tal como aparecen aquí y las dos cartas natales, que incluyen cuándo nació cada persona. Bórrala si ya no quieres conservarla.",
+        "Guarda esta comparación en tu diario, con la fecha de hoy: los dos nombres tal como aparecen aquí y las dos cartas natales, que incluyen cuándo nació cada persona. Quien hayas escrito a mano con nombre también se añade a tus personas guardadas, con sus datos de nacimiento. Borra lo que ya no quieras conservar.",
       label: (a: string, b: string) => `Sinastría: ${a} y ${b}`,
       deleteRow: (label: string) => `Borrar ${label}`,
       confirmDeleteBody: (label: string) => `${label} se borrará de forma permanente. No se puede deshacer.`,

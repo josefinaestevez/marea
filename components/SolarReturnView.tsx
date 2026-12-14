@@ -10,6 +10,7 @@ import { AnglesAndHouses, Aspects, ChartExplainContext, Planets, Terms } from "@
 import PlaceSearch from "@/components/PlaceSearch";
 import AgainstBirthChart from "@/components/readings/AgainstBirthChart";
 import ReturnAtAGlance from "@/components/readings/ReturnAtAGlance";
+import StartHere, { GoDeeper } from "@/components/readings/StartHere";
 import { useReadingRequest } from "@/components/readings/useReadingRequest";
 import { birthDetailsKey } from "@/lib/journal";
 import { chartView } from "@/lib/natal/view";
@@ -341,6 +342,7 @@ export function SolarReturnChart({
           <AgainstBirthChart chart={chart} comparison={comparison} settings={settings} />
         ) : (
           <>
+            <StartHere chart={chart} kind="year" />
             <ReturnAtAGlance chart={chart} />
             <figure>
               <ChartWheel chart={chart} label={chart.houses ? t.wheelLabel : t.wheelLabelNoHouses} />
@@ -361,9 +363,11 @@ export function SolarReturnChart({
                 {t.noHouses}
               </p>
             )}
-            <Planets chart={chart} idPrefix="solar-return" placements="year" />
-            {chart.angles && chart.houses && <AnglesAndHouses chart={chart} idPrefix="solar-return" />}
-            <Aspects chart={chart} idPrefix="solar-return" context="year" />
+            <GoDeeper houses={Boolean(chart.angles && chart.houses)}>
+              <Planets chart={chart} idPrefix="solar-return" placements="year" />
+              {chart.angles && chart.houses && <AnglesAndHouses chart={chart} idPrefix="solar-return" />}
+              <Aspects chart={chart} idPrefix="solar-return" context="year" />
+            </GoDeeper>
           </>
         )}
         <Terms />

@@ -4,7 +4,7 @@ const port = 3100;
 const baseURL = `http://127.0.0.1:${port}`;
 // CI serves a production build (E2E_PRODUCTION=1 does locally): no route waits to compile, so the tests run in
 // parallel, and every page carries the Content-Security-Policy production serves. Otherwise `next dev`.
-const production = Boolean(process.env.CI) || process.env.E2E_PRODUCTION === "1";
+const production = process.env.CI === "true" || process.env.E2E_PRODUCTION === "1";
 
 export default defineConfig({
   testDir: "./e2e",
