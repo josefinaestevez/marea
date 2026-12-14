@@ -38,8 +38,8 @@ export default function GlossaryView() {
     <div className="flex-1">
       <SiteHeader active={null} />
       <main className="mx-auto max-w-2xl px-4 py-12">
-        <h1 className="font-serif text-3xl text-arcana-parchment">{copy.title}</h1>
-        <p className="mt-3 text-arcana-mist">{copy.intro}</p>
+        <h1 className="font-display text-3xl text-text">{copy.title}</h1>
+        <p className="mt-3 text-text-secondary">{copy.intro}</p>
 
         <div role="search" className="mt-8">
           <TextField
@@ -53,7 +53,7 @@ export default function GlossaryView() {
             spellCheck={false}
           />
           <div className="mt-3 flex min-h-11 flex-wrap items-center justify-between gap-3">
-            <p role="status" className="font-sans text-sm text-arcana-mist">
+            <p role="status" className="font-text text-sm text-text-secondary">
               {!searching
                 ? copy.total(GLOSSARY_TERMS.length)
                 : matches.size === 0
@@ -81,7 +81,7 @@ export default function GlossaryView() {
                 <li key={group}>
                   <a
                     href={`#${group}`}
-                    className="inline-flex min-h-11 items-center rounded-sm font-sans text-xs uppercase tracking-widest text-arcana-muted transition-colors hover:text-arcana-mist focus-ring"
+                    className="inline-flex min-h-11 items-center rounded-sm font-text text-xs uppercase tracking-widest text-text-muted transition-colors hover:text-text-secondary focus-ring"
                   >
                     {copy.groups[group]}
                   </a>
@@ -94,10 +94,10 @@ export default function GlossaryView() {
         <div className="mt-8 space-y-12">
           {groups.map(({ group, terms }) => (
             <section key={group} aria-labelledby={group}>
-              <h2 id={group} className="scroll-mt-6 font-serif text-2xl text-arcana-accent">
+              <h2 id={group} className="scroll-mt-6 font-display text-2xl text-accent">
                 {copy.groups[group]}
               </h2>
-              <div className="mt-4 divide-y divide-arcana-accent/10">
+              <div className="mt-4 divide-y divide-accent/10">
                 {terms.map((term) => {
                   const text = GLOSSARY[term][language];
                   const anchor = glossaryAnchor(term);
@@ -106,25 +106,25 @@ export default function GlossaryView() {
                       key={term}
                       id={anchor}
                       aria-labelledby={`${anchor}-name`}
-                      className="scroll-mt-6 rounded-lg py-5 target:bg-arcana-accent/5 target:px-4"
+                      className="scroll-mt-6 rounded-lg py-5 target:bg-accent/5 target:px-4"
                     >
-                      <h3 id={`${anchor}-name`} className="font-serif text-xl text-arcana-parchment">
+                      <h3 id={`${anchor}-name`} className="font-display text-xl text-text">
                         {SYMBOLS[term] && (
-                          <span className="mr-2 text-arcana-accent" aria-hidden>
+                          <span className="mr-2 text-accent" aria-hidden>
                             {SYMBOLS[term]}
                           </span>
                         )}
                         {text.name}
                       </h3>
-                      <p className="mt-2 font-sans text-arcana-parchment/90">{text.definition}</p>
-                      <dl className="mt-3 space-y-2 font-sans text-sm leading-relaxed">
+                      <p className="mt-2 font-text text-text/90">{text.definition}</p>
+                      <dl className="mt-3 space-y-2 font-text text-sm leading-relaxed">
                         <div>
-                          <dt className="font-medium text-arcana-mist">{copy.why}</dt>
-                          <dd className="text-arcana-mist">{text.why}</dd>
+                          <dt className="font-medium text-text-secondary">{copy.why}</dt>
+                          <dd className="text-text-secondary">{text.why}</dd>
                         </div>
                         <div>
-                          <dt className="font-medium text-arcana-mist">{copy.where}</dt>
-                          <dd className="text-arcana-mist">{text.where}</dd>
+                          <dt className="font-medium text-text-secondary">{copy.where}</dt>
+                          <dd className="text-text-secondary">{text.where}</dd>
                         </div>
                       </dl>
                     </article>

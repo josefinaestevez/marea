@@ -116,12 +116,12 @@ export default function LeaveDialog({
         {asksName && (
           <div className="mb-5 space-y-3">
             {details.canBeMe && (
-              <label className="flex min-h-11 items-center gap-2 text-sm text-arcana-parchment">
+              <label className="flex min-h-11 items-center gap-2 text-sm text-text">
                 <input
                   type="checkbox"
                   checked={isMe}
                   onChange={(event) => setIsMe(event.target.checked)}
-                  className="h-4 w-4 accent-arcana-accent"
+                  className="h-4 w-4 accent-accent"
                 />
                 {people.isMe}
               </label>
@@ -138,7 +138,7 @@ export default function LeaveDialog({
           </div>
         )}
         {(failed || kind === "chart") && error && (
-          <p role="alert" className="mb-4 text-sm text-arcana-danger">
+          <p role="alert" className="mb-4 text-sm text-danger">
             {error}
           </p>
         )}

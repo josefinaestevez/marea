@@ -134,7 +134,7 @@ export default function SaveReading({
   return (
     <>
       {state.status === "saved" ? (
-        <p role="status" className="text-sm text-arcana-mist">
+        <p role="status" className="text-sm text-text-secondary">
           {words.saved}
         </p>
       ) : (
@@ -151,7 +151,7 @@ export default function SaveReading({
             {words.save}
           </Button>
           {note(
-            <p id={helpId} className="text-xs text-arcana-mist">
+            <p id={helpId} className="text-xs text-text-secondary">
               {words.help}
             </p>
           )}
@@ -159,14 +159,14 @@ export default function SaveReading({
       )}
       {(state.status === "failed" || state.status === "full") &&
         note(
-          <p role="alert" className="text-sm text-arcana-danger">
+          <p role="alert" className="text-sm text-danger">
             {state.status === "full" ? copy.journalFull : copy.saveFailed}
           </p>
         )}
       {state.status === "saved" &&
         state.failedVersion === version &&
         note(
-          <p role="alert" className="text-sm text-arcana-danger">
+          <p role="alert" className="text-sm text-danger">
             {copy.syncFailed}
           </p>
         )}

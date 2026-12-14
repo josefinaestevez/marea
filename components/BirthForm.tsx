@@ -124,7 +124,7 @@ export default function BirthForm({
           type="time"
           label={
             <>
-              {copy.birthTime} <span className="text-arcana-muted">{copy.optional}</span>
+              {copy.birthTime} <span className="text-text-muted">{copy.optional}</span>
             </>
           }
           value={birthTime}
@@ -143,9 +143,9 @@ export default function BirthForm({
 
         {/* Birth place */}
         <div>
-          <label htmlFor="birthPlace" className="mb-1.5 block font-sans text-sm text-arcana-mist">
+          <label htmlFor="birthPlace" className="mb-1.5 block font-text text-sm text-text-secondary">
             {copy.birthPlace}
-            <span aria-hidden="true" className="ml-1 text-arcana-accent">
+            <span aria-hidden="true" className="ml-1 text-accent">
               *
             </span>
           </label>
@@ -165,11 +165,11 @@ export default function BirthForm({
             describedBy={invalidField === "birthPlace" ? descriptionId : undefined}
           />
           {invalidField === "birthPlace" && (
-            <p id={descriptionId} role="alert" className="mt-1.5 font-sans text-sm text-arcana-danger">
+            <p id={descriptionId} role="alert" className="mt-1.5 font-text text-sm text-danger">
               {errorMessage("birthPlace")}
             </p>
           )}
-          <p className="mt-1.5 font-sans text-xs text-arcana-muted">
+          <p className="mt-1.5 font-text text-xs text-text-muted">
             {copy.placeHint} {copy.placeCredit}{" "}
             <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" className="underline">
               Open-Meteo.com
@@ -181,7 +181,7 @@ export default function BirthForm({
         {children}
 
         {checkFailed && (
-          <p role="alert" className="text-sm text-arcana-danger">
+          <p role="alert" className="text-sm text-danger">
             {copy.birthDetailsCheckFailed}
           </p>
         )}

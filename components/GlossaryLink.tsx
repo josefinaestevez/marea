@@ -27,15 +27,15 @@ export default function GlossaryLink({
       target="_blank"
       rel="noopener"
       className={cn(
-        "group items-center rounded-sm transition-colors hover:text-arcana-parchment focus-ring",
+        "group items-center rounded-sm transition-colors hover:text-text focus-ring",
         inline ? "inline" : "inline-flex min-h-11",
         className
       )}
     >
-      <span className="underline decoration-arcana-accent/40 underline-offset-4 group-hover:decoration-arcana-accent">
+      <span className="underline decoration-accent/40 underline-offset-4 group-hover:decoration-accent">
         {children}
       </span>
-      <span aria-hidden className="ml-1 text-arcana-accent">
+      <span aria-hidden className="ml-1 text-accent">
         ↗
       </span>
       <span className="sr-only"> {glossaryCopy[language].newTab}</span>

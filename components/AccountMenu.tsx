@@ -69,9 +69,9 @@ function AccountControl() {
 }
 
 const TRIGGER_CLASS =
-  "min-h-11 cursor-pointer rounded-sm px-2 text-xs uppercase tracking-widest text-arcana-mist hover:text-arcana-parchment focus-ring disabled:cursor-default disabled:opacity-0";
+  "min-h-11 cursor-pointer rounded-sm px-2 text-xs uppercase tracking-widest text-text-secondary hover:text-text focus-ring disabled:cursor-default disabled:opacity-0";
 const ITEM_CLASS =
-  "flex min-h-11 w-full cursor-pointer items-center rounded-lg px-3 py-2 text-left text-sm text-arcana-parchment hover:bg-arcana-accent/10 focus-ring";
+  "flex min-h-11 w-full cursor-pointer items-center rounded-lg px-3 py-2 text-left text-sm text-text hover:bg-accent/10 focus-ring";
 
 function AccountDropdown({ user }: { user: User }) {
   const { language } = useLanguage();
@@ -141,9 +141,9 @@ function AccountDropdown({ user }: { user: User }) {
       {open && (
         <div
           id={menuId}
-          className="absolute right-0 top-full z-20 mt-1 w-60 space-y-1 rounded-xl border border-arcana-accent/20 bg-arcana-ink p-2 text-left shadow-2xl shadow-black/50"
+          className="absolute right-0 top-full z-20 mt-1 w-60 space-y-1 rounded-xl border border-accent/20 bg-surface p-2 text-left shadow-2xl shadow-black/50"
         >
-          {user.email && <p className="break-all px-3 py-2 text-xs text-arcana-mist">{user.email}</p>}
+          {user.email && <p className="break-all px-3 py-2 text-xs text-text-secondary">{user.email}</p>}
           <nav aria-label={copy.account} className="space-y-1">
             <Link href="/journal" className={ITEM_CLASS} onClick={() => setOpen(false)}>
               {journalCopy[language].title}
@@ -152,13 +152,13 @@ function AccountDropdown({ user }: { user: User }) {
               {profilesCopy[language].title}
             </Link>
           </nav>
-          <div className="border-t border-arcana-accent/15 pt-1">
+          <div className="border-t border-accent/15 pt-1">
             <button type="button" className={ITEM_CLASS} disabled={signOutState === "pending"} onClick={signOut}>
               {copy.signOut}
             </button>
           </div>
           {signOutState === "failed" && (
-            <p role="alert" className="px-3 py-1 text-xs text-arcana-danger">
+            <p role="alert" className="px-3 py-1 text-xs text-danger">
               {copy.signOutFailed}
             </p>
           )}

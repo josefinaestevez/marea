@@ -53,7 +53,7 @@ export default function SaveReadingGuest({
       </Button>
       {noteTarget &&
         createPortal(
-          <p id={helpId} className="text-xs text-arcana-mist">
+          <p id={helpId} className="text-xs text-text-secondary">
             {help}
           </p>,
           noteTarget

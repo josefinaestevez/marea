@@ -77,10 +77,10 @@ export default function ChartWheel({
       viewBox={`${-PADDING} ${-PADDING} ${SIZE + 2 * PADDING} ${SIZE + 2 * PADDING}`}
       role="img"
       aria-label={label}
-      className="mx-auto block h-auto w-full max-w-md select-none font-sans"
+      className="mx-auto block h-auto w-full max-w-md select-none font-text"
     >
       <ZodiacRing point={point} line={line} />
-      <circle cx={C} cy={C} r={R_INNER} className="fill-none stroke-arcana-accent/15" />
+      <circle cx={C} cy={C} r={R_INNER} className="fill-none stroke-accent/15" />
 
       {/* House cusps and numbers */}
       {cusps.map((cusp, i) => {
@@ -91,17 +91,14 @@ export default function ChartWheel({
         const angular = i % 3 === 0 && quadrant;
         return (
           <g key={i}>
-            <line
-              {...line(cusp, R_INNER, R_SIGNS)}
-              className={angular ? "stroke-arcana-parchment/40" : "stroke-arcana-accent/20"}
-            />
+            <line {...line(cusp, R_INNER, R_SIGNS)} className={angular ? "stroke-text/40" : "stroke-accent/20"} />
             <text
               x={number.x}
               y={number.y}
               textAnchor="middle"
               dominantBaseline="central"
               fontSize={10}
-              className="fill-arcana-mist/80"
+              className="fill-text-secondary/80"
             >
               {i + 1}
             </text>
@@ -111,9 +108,9 @@ export default function ChartWheel({
 
       {/* Ascendant and Midheaven axes */}
       {chart.angles && (
-        <g className="fill-arcana-parchment/80" fontSize={10}>
-          <line {...line(chart.angles.ascendant, R_INNER, R_OUTER)} className="stroke-arcana-parchment/70" />
-          <line {...line(chart.angles.midheaven, R_INNER, R_OUTER)} className="stroke-arcana-parchment/70" />
+        <g className="fill-text/80" fontSize={10}>
+          <line {...line(chart.angles.ascendant, R_INNER, R_OUTER)} className="stroke-text/70" />
+          <line {...line(chart.angles.midheaven, R_INNER, R_OUTER)} className="stroke-text/70" />
           <AxisLabel at={point(chart.angles.ascendant, R_OUTER + 2)} text="AC" />
           <AxisLabel at={point(chart.angles.midheaven, R_OUTER + 2)} text="MC" />
         </g>
@@ -142,22 +139,22 @@ export default function ChartWheel({
         const leader = { ...point(body.longitude, R_SIGNS - 6), to: point(glyphLongitudes[i], R_PLANETS + 11) };
         return (
           <g key={body.key}>
-            <line {...line(body.longitude, R_SIGNS - 6, R_SIGNS)} className="stroke-arcana-parchment/80" />
-            <line x1={leader.x} y1={leader.y} x2={leader.to.x} y2={leader.to.y} className="stroke-arcana-accent/20" />
+            <line {...line(body.longitude, R_SIGNS - 6, R_SIGNS)} className="stroke-text/80" />
+            <line x1={leader.x} y1={leader.y} x2={leader.to.x} y2={leader.to.y} className="stroke-accent/20" />
             {/* Backdrop so cusp and axis lines don't run through the glyph */}
-            <circle cx={glyph.x} cy={glyph.y} r={10} className="fill-arcana-ink" />
+            <circle cx={glyph.x} cy={glyph.y} r={10} className="fill-surface" />
             <text
               x={glyph.x}
               y={glyph.y}
               textAnchor="middle"
               dominantBaseline="central"
               fontSize={body.node ? 15 : 17}
-              className={body.node ? "fill-arcana-mist" : "fill-arcana-parchment"}
+              className={body.node ? "fill-text-secondary" : "fill-text"}
             >
               {body.symbol}
             </text>
             {body.retrograde && (
-              <text x={glyph.x + 9} y={glyph.y + 8} fontSize={8} textAnchor="middle" className="fill-arcana-mist/70">
+              <text x={glyph.x + 9} y={glyph.y + 8} fontSize={8} textAnchor="middle" className="fill-text-secondary/70">
                 ℞
               </text>
             )}
@@ -189,13 +186,13 @@ export function wheelProjection(left: number) {
 export function ZodiacRing({ point, line }: Projection) {
   return (
     <>
-      <circle cx={C} cy={C} r={R_OUTER} className="fill-arcana-accent/[0.03] stroke-arcana-accent/30" />
-      <circle cx={C} cy={C} r={R_SIGNS} className="fill-arcana-ink stroke-arcana-accent/30" />
+      <circle cx={C} cy={C} r={R_OUTER} className="fill-accent/[0.03] stroke-accent/30" />
+      <circle cx={C} cy={C} r={R_SIGNS} className="fill-surface stroke-accent/30" />
       {ZODIAC_SIGNS.map((sign: ZodiacSign, i) => {
         const glyph = point(i * 30 + 15, (R_OUTER + R_SIGNS) / 2);
         return (
           <g key={sign}>
-            <line {...line(i * 30, R_SIGNS, R_OUTER)} className="stroke-arcana-accent/25" />
+            <line {...line(i * 30, R_SIGNS, R_OUTER)} className="stroke-accent/25" />
             <text
               x={glyph.x}
               y={glyph.y}
@@ -211,7 +208,7 @@ export function ZodiacRing({ point, line }: Projection) {
       })}
       {/* Degree ticks every 10° */}
       {Array.from({ length: 36 }, (_, i) => (
-        <line key={i} {...line(i * 10, R_SIGNS, R_SIGNS + 4)} className="stroke-arcana-accent/25" />
+        <line key={i} {...line(i * 10, R_SIGNS, R_SIGNS + 4)} className="stroke-accent/25" />
       ))}
     </>
   );

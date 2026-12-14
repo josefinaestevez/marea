@@ -33,7 +33,7 @@ export default function ReturnSaveAction({
 
   if (saved) {
     return (
-      <p role="status" className="border-t border-arcana-accent/10 pt-4 font-sans text-sm text-arcana-mist">
+      <p role="status" className="border-t border-accent/10 pt-4 font-text text-sm text-text-secondary">
         {copy.solarReturn.savedFor(year, placeName)}
       </p>
     );
@@ -45,8 +45,8 @@ export default function ReturnSaveAction({
     setState(ok ? "idle" : (saveRef.current?.failure() ?? "idle"));
   }
   return (
-    <div className="flex flex-col items-start gap-2 border-t border-arcana-accent/10 pt-4">
-      <p id={helpId} className="font-sans text-sm text-arcana-mist">
+    <div className="flex flex-col items-start gap-2 border-t border-accent/10 pt-4">
+      <p id={helpId} className="font-text text-sm text-text-secondary">
         {copy.solarReturn.notSavedYet}
       </p>
       <Button
@@ -62,7 +62,7 @@ export default function ReturnSaveAction({
       </Button>
       {/* Not an alert: the results bar's Save already announces the same failure. */}
       {state !== "idle" && state !== "saving" && (
-        <p className="font-sans text-sm text-arcana-danger">{state === "full" ? copy.journalFull : copy.saveFailed}</p>
+        <p className="font-text text-sm text-danger">{state === "full" ? copy.journalFull : copy.saveFailed}</p>
       )}
     </div>
   );

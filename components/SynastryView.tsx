@@ -74,7 +74,7 @@ interface Rejection {
 }
 const NEW = "new";
 
-const sectionTitle = "mb-3 font-sans text-xs font-medium uppercase tracking-widest text-arcana-muted";
+const sectionTitle = "mb-3 font-text text-xs font-medium uppercase tracking-widest text-text-muted";
 const panel = cardVariants({ variant: "muted", className: "px-5 py-4 sm:px-5 sm:py-4" });
 
 /**
@@ -162,8 +162,8 @@ function Synastry({
       )}
       <div className="mx-auto max-w-2xl px-4 py-12">
         <div className="mb-8 text-center">
-          <h1 className="mb-2 font-serif font-light text-3xl text-arcana-parchment">{t.title}</h1>
-          <p className="font-sans text-arcana-mist">
+          <h1 className="mb-2 font-display font-light text-3xl text-text">{t.title}</h1>
+          <p className="font-text text-text-secondary">
             {GLOSSARY.synastry[language].definition} {t.intro}
           </p>
         </div>
@@ -189,7 +189,7 @@ function Synastry({
             ))}
           </div>
         )}
-        <p className="mt-4 text-center font-sans text-xs text-arcana-muted">{t.privacy}</p>
+        <p className="mt-4 text-center font-text text-xs text-text-muted">{t.privacy}</p>
 
         {comparing && (
           // Worded for the reader when the first person is them.
@@ -258,7 +258,7 @@ function PersonStep({
     <h2
       ref={headingRef}
       tabIndex={-1}
-      className="font-sans text-xs font-medium uppercase tracking-widest text-arcana-muted focus:outline-none"
+      className="font-text text-xs font-medium uppercase tracking-widest text-text-muted focus:outline-none"
     >
       {t.person(index)}
     </h2>
@@ -271,20 +271,20 @@ function PersonStep({
         {person ? (
           <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4">
             <div>
-              <p className="font-serif text-lg text-arcana-parchment">{person.name}</p>
-              <p className="font-sans text-xs text-arcana-mist">{detailsLine(person.birthData, locale)}</p>
+              <p className="font-display text-lg text-text">{person.name}</p>
+              <p className="font-text text-xs text-text-secondary">{detailsLine(person.birthData, locale)}</p>
             </div>
             <button
               type="button"
               aria-label={t.change(person.name)}
               onClick={onChange}
-              className="inline-flex min-h-11 cursor-pointer items-center rounded-sm font-sans text-sm text-arcana-accent underline-offset-4 hover:underline focus-ring"
+              className="inline-flex min-h-11 cursor-pointer items-center rounded-sm font-text text-sm text-accent underline-offset-4 hover:underline focus-ring"
             >
               {t.changeLabel}
             </button>
           </div>
         ) : (
-          <p className="mt-2 font-sans text-sm text-arcana-muted">{t.upNext}</p>
+          <p className="mt-2 font-text text-sm text-text-muted">{t.upNext}</p>
         )}
       </Card>
     );
@@ -360,7 +360,7 @@ function PersonChoice({
 
   if (loading) {
     return (
-      <p role="status" className="text-center text-sm text-arcana-mist">
+      <p role="status" className="text-center text-sm text-text-secondary">
         {profilesCopy[language].loading}
       </p>
     );
@@ -370,7 +370,7 @@ function PersonChoice({
     <div className="space-y-5">
       {saved.length > 0 && (
         <div className="flex flex-col gap-2">
-          <label htmlFor={selectId} className="font-sans text-sm text-arcana-mist">
+          <label htmlFor={selectId} className="font-text text-sm text-text-secondary">
             {t.whose}
           </label>
           <div className="relative">
@@ -391,7 +391,7 @@ function PersonChoice({
               aria-hidden="true"
               viewBox="0 0 16 16"
               fill="none"
-              className="pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2 stroke-current text-arcana-mist"
+              className="pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2 stroke-current text-text-secondary"
             >
               <path d="m4 6 4 4 4-4" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" />
             </svg>
@@ -400,13 +400,13 @@ function PersonChoice({
       )}
 
       {rejection && person?.profileId && choice === NEW && (
-        <p role="note" className="font-sans text-xs leading-relaxed text-arcana-mist">
+        <p role="note" className="font-text text-xs leading-relaxed text-text-secondary">
           {t.savedRejected(person.name)}
         </p>
       )}
       {profile ? (
         <>
-          <p className="font-sans text-sm text-arcana-mist">{detailsLine(profileBirthData(profile), locale)}</p>
+          <p className="font-text text-sm text-text-secondary">{detailsLine(profileBirthData(profile), locale)}</p>
           <Button
             shape="pill"
             className="w-full"
@@ -442,7 +442,7 @@ function PersonChoice({
               id="synastry-name"
               label={
                 <>
-                  {t.name} <span className="text-arcana-muted">{copy.optional}</span>
+                  {t.name} <span className="text-text-muted">{copy.optional}</span>
                 </>
               }
               value={name}
@@ -556,7 +556,7 @@ function SynastryResults({
           id="synastry-results"
           ref={headingRef}
           tabIndex={-1}
-          className="font-serif font-light text-2xl text-arcana-parchment focus:outline-none"
+          className="font-display font-light text-2xl text-text focus:outline-none"
         >
           {t.resultsTitle(a.name, b.name)}
         </h2>
@@ -587,7 +587,7 @@ function SynastryResults({
 
       {state === "error" && (
         <div className="text-center" role="alert">
-          <p className="mb-6 font-sans text-sm text-arcana-mist">{t.error}</p>
+          <p className="mb-6 font-text text-sm text-text-secondary">{t.error}</p>
           <Button variant="ghost" shape="pill" onClick={() => setAttempt((n) => n + 1)}>
             {t.retry}
           </Button>
@@ -596,7 +596,7 @@ function SynastryResults({
 
       {typeof state === "object" && "rejected" in state && (
         <div className="text-center" role="alert">
-          <p className="mb-6 font-sans text-sm text-arcana-mist">
+          <p className="mb-6 font-text text-sm text-text-secondary">
             {t.rejected(state.rejected === "a" ? a.name : b.name)}
           </p>
           <Button variant="ghost" shape="pill" onClick={() => onRejected(state.rejected, state.rejection)}>
@@ -636,20 +636,19 @@ function SynastryBar({
   const { language, locale } = useLanguage();
   const t = synastryCopy[language];
   return (
-    <div className="border-b border-arcana-accent/10 bg-arcana-ink/60">
-      <div className="mx-auto flex max-w-2xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 font-sans text-sm text-arcana-muted">
+    <div className="border-b border-accent/10 bg-surface/60">
+      <div className="mx-auto flex max-w-2xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 font-text text-sm text-text-muted">
         <ul aria-label={t.comparing} className="min-w-0 flex-1">
           {([0, 1] as const).map((index) => (
             <li key={index} className="flex flex-wrap items-center gap-x-3">
               <span className="min-w-0 wrap-anywhere">
-                <span className="text-arcana-parchment">{people[index].name}</span> ·{" "}
-                {detailsLine(people[index].birthData, locale)}
+                <span className="text-text">{people[index].name}</span> · {detailsLine(people[index].birthData, locale)}
               </span>
               <button
                 type="button"
                 aria-label={t.change(people[index].name)}
                 onClick={() => onChange(index)}
-                className="inline-flex min-h-11 cursor-pointer items-center rounded-sm text-arcana-accent underline-offset-4 hover:underline focus-ring"
+                className="inline-flex min-h-11 cursor-pointer items-center rounded-sm text-accent underline-offset-4 hover:underline focus-ring"
               >
                 {t.changeLabel}
               </button>
@@ -707,7 +706,7 @@ export function SynastryCharts({
                 showTheme
                 meanings="shown"
               />
-              <p className="mt-2 font-sans text-xs leading-relaxed text-arcana-muted">{t.keyContactsNote}</p>
+              <p className="mt-2 font-text text-xs leading-relaxed text-text-muted">{t.keyContactsNote}</p>
             </div>
           </section>
         )}
@@ -724,7 +723,7 @@ export function SynastryCharts({
             }))}
             label={t.wheelLabel(nameA, nameB)}
           />
-          <figcaption className="mt-3 text-center font-sans text-xs text-arcana-muted">
+          <figcaption className="mt-3 text-center font-text text-xs text-text-muted">
             {overlay.a.angles
               ? t.wheelLegend(nameA, nameB)
               : overlay.b.angles
@@ -762,21 +761,21 @@ export function SynastryCharts({
             {t.themesTitle}
           </h3>
           {overlay.aspects.length === 0 ? (
-            <p className={`${panel} font-sans text-sm text-arcana-mist`}>{t.noAspects}</p>
+            <p className={`${panel} font-text text-sm text-text-secondary`}>{t.noAspects}</p>
           ) : (
             <div className="space-y-4">
               {SYNASTRY_THEMES.map((theme) => {
                 const aspects = overlay.themes.find((group) => group.theme === theme)?.aspects ?? [];
                 return (
                   <section key={theme} aria-labelledby={`synastry-theme-${theme}`} className={panel}>
-                    <h4 id={`synastry-theme-${theme}`} className="font-serif text-lg text-arcana-parchment">
+                    <h4 id={`synastry-theme-${theme}`} className="font-display text-lg text-text">
                       {t.themes[theme].title}
                     </h4>
-                    <p className="mb-2 font-sans text-xs leading-relaxed text-arcana-muted">
+                    <p className="mb-2 font-text text-xs leading-relaxed text-text-muted">
                       {t.themes[theme].description}
                     </p>
                     {aspects.length === 0 ? (
-                      <p className="font-sans text-sm text-arcana-mist">{t.noneInTheme}</p>
+                      <p className="font-text text-sm text-text-secondary">{t.noneInTheme}</p>
                     ) : (
                       <AspectList
                         aspects={aspects}
@@ -790,7 +789,7 @@ export function SynastryCharts({
                   </section>
                 );
               })}
-              <p className="font-sans text-xs text-arcana-muted">{t.themesNote}</p>
+              <p className="font-text text-xs text-text-muted">{t.themesNote}</p>
             </div>
           )}
         </section>
@@ -800,7 +799,7 @@ export function SynastryCharts({
             {t.housesTitle}
           </h3>
           <div className={`${panel} space-y-5`}>
-            <p className="font-sans text-xs leading-relaxed text-arcana-muted">{t.housesNote}</p>
+            <p className="font-text text-xs leading-relaxed text-text-muted">{t.housesNote}</p>
             <HouseList from={a} fromChart={overlay.a} to={b} toChart={overlay.b} placed={overlay.aInB} />
             <HouseList from={b} fromChart={overlay.b} to={a} toChart={overlay.a} placed={overlay.bInA} />
             <AngleList from={a} to={b} contacts={overlay.aOnB} a={a} b={b} chartA={overlay.a} chartB={overlay.b} />
@@ -812,7 +811,7 @@ export function SynastryCharts({
 
         <Terms />
         {(!overlay.a.birthTimeKnown || !overlay.b.birthTimeKnown) && (
-          <p className="font-sans text-xs text-arcana-muted">
+          <p className="font-text text-xs text-text-muted">
             <span aria-hidden>≈</span> {t.approximate}
           </p>
         )}
@@ -850,17 +849,17 @@ function AspectList({
   const meaningOf = (contact: KeyContact) =>
     meanings && !isAngleContact(contact) ? synastryPairText(contact, a.name, b.name, language) : undefined;
   return (
-    <ul className="divide-y divide-arcana-accent/10">
+    <ul className="divide-y divide-accent/10">
       {aspects.map((contact) => (
-        <li key={contact.id} className="flex flex-wrap items-baseline justify-between gap-x-3 py-2 font-sans text-sm">
-          <span className="text-arcana-parchment/90">
+        <li key={contact.id} className="flex flex-wrap items-baseline justify-between gap-x-3 py-2 font-text text-sm">
+          <span className="text-text/90">
             {isAngleContact(contact) ? (
               <AngleContactText contact={contact} a={a} b={b} chartA={chartA} chartB={chartB} />
             ) : (
               <AspectText aspect={contact} a={a} b={b} chartA={chartA} chartB={chartB} />
             )}
           </span>
-          <span className="text-xs text-arcana-muted">
+          <span className="text-xs text-text-muted">
             {showTheme && `${isAngleContact(contact) ? t.angleTag : t.themes[contact.theme].title} · `}
             {contact.aspect.orb.toLocaleString(locale)}° {base.terms.orb}
           </span>
@@ -935,7 +934,7 @@ function AngleContactText({
     <>
       {t.planetOf(from.name, names(planet))} <AspectSign type={aspect.type} /> {t.angleOf(to.name, t.angles[angle])}
       {aspect.type === "opposition" && (
-        <span className="text-arcana-mist"> ({t.onOpposite(to.name, t.oppositeAngles[angle])})</span>
+        <span className="text-text-secondary"> ({t.onOpposite(to.name, t.oppositeAngles[angle])})</span>
       )}
       {chartApproximate(fromChart, planet) && (
         <>
@@ -970,11 +969,11 @@ function AngleList({
   if (!contacts) return null;
   return (
     <div>
-      <h4 className="mb-1 font-sans text-sm text-arcana-parchment">{t.onAnglesOf(from.name, to.name)}</h4>
+      <h4 className="mb-1 font-text text-sm text-text">{t.onAnglesOf(from.name, to.name)}</h4>
       {contacts.length > 0 ? (
         <AspectList aspects={contacts} a={a} b={b} chartA={chartA} chartB={chartB} />
       ) : (
-        <p className="font-sans text-sm text-arcana-mist">{t.noAngleContacts(from.name, to.name)}</p>
+        <p className="font-text text-sm text-text-secondary">{t.noAngleContacts(from.name, to.name)}</p>
       )}
     </div>
   );
@@ -982,7 +981,7 @@ function AngleList({
 
 function Tag({ children }: { children: ReactNode }) {
   return (
-    <span className="rounded-full border border-arcana-accent/30 px-2 py-0.5 font-sans text-[0.65rem] uppercase tracking-wider text-arcana-accent">
+    <span className="rounded-full border border-accent/30 px-2 py-0.5 font-text text-[0.65rem] uppercase tracking-wider text-accent">
       {children}
     </span>
   );
@@ -1017,13 +1016,13 @@ function HouseList({
   }, [placed]);
   return (
     <div>
-      <h4 className="mb-1 font-sans text-sm text-arcana-parchment">{t.inHousesOf(from.name, to.name)}</h4>
+      <h4 className="mb-1 font-text text-sm text-text">{t.inHousesOf(from.name, to.name)}</h4>
       {groups ? (
-        <ul className="divide-y divide-arcana-accent/10 font-sans text-sm">
+        <ul className="divide-y divide-accent/10 font-text text-sm">
           {groups.map(({ house, planets, focus, relationship }) => (
             <li key={house} className="py-2">
-              <span className="text-arcana-mist">{copy.houseLabel(ordinal(house, language))}</span>
-              <span className="text-xs text-arcana-muted"> · {houseTheme(house, language, false)}</span>
+              <span className="text-text-secondary">{copy.houseLabel(ordinal(house, language))}</span>
+              <span className="text-xs text-text-muted"> · {houseTheme(house, language, false)}</span>
               {(focus || relationship) && (
                 <span className="ml-2 inline-flex gap-1 align-middle">
                   {focus && <Tag>{t.focusTag}</Tag>}
@@ -1032,7 +1031,7 @@ function HouseList({
               )}
               <ul className="mt-1 space-y-0.5">
                 {planets.map((planet) => (
-                  <li key={planet} className="text-arcana-parchment/90">
+                  <li key={planet} className="text-text/90">
                     {names(planet)}
                     {chartApproximate(fromChart, planet) && (
                       <>
@@ -1040,7 +1039,7 @@ function HouseList({
                         <ApproximateMark />
                       </>
                     )}
-                    <span className="text-xs text-arcana-muted">: {PLANET_ROLES[planet][language]}</span>
+                    <span className="text-xs text-text-muted">: {PLANET_ROLES[planet][language]}</span>
                   </li>
                 ))}
               </ul>
@@ -1048,7 +1047,7 @@ function HouseList({
           ))}
         </ul>
       ) : (
-        <p role="note" className="font-sans text-sm text-arcana-mist">
+        <p role="note" className="font-text text-sm text-text-secondary">
           {t.noHouses(to.name, toChart.birthTimeKnown)}
         </p>
       )}

@@ -568,25 +568,25 @@ function Readings() {
           {pageState === "loading" && !showResults && (
             <div className="text-center">
               <LoadingSpinner label={resultsText.copy.calculating} />
-              <p className="font-sans text-sm text-arcana-muted">{resultsText.copy.computing}</p>
+              <p className="font-text text-sm text-text-muted">{resultsText.copy.computing}</p>
             </div>
           )}
 
           {/* ERROR */}
           {pageState === "error" && !showResults && (
             <div className="text-center">
-              <div className="mx-auto mb-6 flex h-12 w-12 items-center justify-center rounded-full border border-arcana-danger/40 bg-arcana-danger/10">
-                <span className="text-arcana-danger">!</span>
+              <div className="mx-auto mb-6 flex h-12 w-12 items-center justify-center rounded-full border border-danger/40 bg-danger/10">
+                <span className="text-danger">!</span>
               </div>
               {/* The page's only heading in this state, so it's the h1. */}
               <h1
                 ref={focus.refs.error}
                 tabIndex={-1}
-                className="mb-2 font-serif font-light text-xl text-arcana-parchment focus:outline-none"
+                className="mb-2 font-display font-light text-xl text-text focus:outline-none"
               >
                 {copy.errorTitle}
               </h1>
-              <p className="mb-6 font-sans text-sm text-arcana-mist">{resultsText.copy.transitError}</p>
+              <p className="mb-6 font-text text-sm text-text-secondary">{resultsText.copy.transitError}</p>
               <ErrorActions onRetry={() => retryTransits("page")} onChangeDetails={changeDetails} />
             </div>
           )}
@@ -599,7 +599,7 @@ function Readings() {
                   <h1
                     ref={focus.refs.results}
                     tabIndex={-1}
-                    className="mb-1 font-serif font-light text-2xl text-arcana-parchment focus:outline-none"
+                    className="mb-1 font-display font-light text-2xl text-text focus:outline-none"
                   >
                     {view === "chart"
                       ? resultsText.t.chart.title
@@ -640,7 +640,7 @@ function Readings() {
                   {!result &&
                     (transits.failed || pageState === "error" ? (
                       <div className="text-center">
-                        <p className="mb-6 font-sans text-sm text-arcana-mist">{resultsText.copy.transitError}</p>
+                        <p className="mb-6 font-text text-sm text-text-secondary">{resultsText.copy.transitError}</p>
                         <ErrorActions
                           // Rejected details fail the same way every time: only changing them helps.
                           onRetry={transits.failed !== "invalid" ? () => retryTransits("section") : undefined}

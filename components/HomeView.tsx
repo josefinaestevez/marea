@@ -33,14 +33,14 @@ export default function HomeView() {
         </div>
 
         {/* Headline */}
-        <h1 className="mb-5 font-serif font-light text-5xl sm:text-6xl leading-tight text-arcana-parchment">
+        <h1 className="mb-5 font-display font-light text-5xl sm:text-6xl leading-tight text-text">
           {copy.heroStart}
           <br />
-          <span className="italic text-arcana-accent">{copy.heroEnd}</span>
+          <span className="italic text-accent">{copy.heroEnd}</span>
         </h1>
 
         {/* Subtitle */}
-        <p className="mx-auto mb-10 max-w-lg font-sans text-lg text-arcana-mist leading-relaxed">{copy.heroIntro}</p>
+        <p className="mx-auto mb-10 max-w-lg font-text text-lg text-text-secondary leading-relaxed">{copy.heroIntro}</p>
 
         {/* The readings: each card is one link, named by its title. role="list" keeps the list in Safari, which drops
             it from lists styled without bullets. */}
@@ -60,15 +60,15 @@ export default function HomeView() {
             decides on each visit: the client router would keep a guest's redirect to the sign-in page for /journal,
             and send the reader back there after signing in. */}
         {supabaseConfig && (
-          <p className="mx-auto mt-8 max-w-md font-sans text-sm text-arcana-mist">
+          <p className="mx-auto mt-8 max-w-md font-text text-sm text-text-secondary">
             {copy.journalNote} {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- see above */}
-            <a href="/journal" className="focus-ring rounded-sm text-arcana-accent underline-offset-4 hover:underline">
+            <a href="/journal" className="focus-ring rounded-sm text-accent underline-offset-4 hover:underline">
               {copy.journalLink}
             </a>
           </p>
         )}
 
-        <p className="mx-auto mt-6 max-w-lg font-sans text-xs text-arcana-mist">{copy.privacy}</p>
+        <p className="mx-auto mt-6 max-w-lg font-text text-xs text-text-secondary">{copy.privacy}</p>
       </div>
     </main>
   );
@@ -99,16 +99,16 @@ function ReadingCard({
       className={cardVariants({
         variant: featured ? "accent" : "default",
         className:
-          "group relative flex flex-col transition-colors hover:border-arcana-accent/45 hover:bg-arcana-accent/10 has-focus-visible:ring-2 has-focus-visible:ring-arcana-accent has-focus-visible:ring-offset-2 has-focus-visible:ring-offset-arcana-ink",
+          "group relative flex flex-col transition-colors hover:border-accent/45 hover:bg-accent/10 has-focus-visible:ring-2 has-focus-visible:ring-accent has-focus-visible:ring-offset-2 has-focus-visible:ring-offset-surface",
       })}
     >
       <p className="mb-3 flex items-center justify-between">
         <span className="arcana-eyebrow">{eyebrow}</span>
-        <span aria-hidden className="font-serif text-xl text-arcana-accent/70">
+        <span aria-hidden className="font-display text-xl text-accent/70">
           {glyph}
         </span>
       </p>
-      <h2 className="mb-2 font-serif text-2xl text-arcana-parchment">
+      <h2 className="mb-2 font-display text-2xl text-text">
         <Link
           href={href}
           aria-describedby={descriptionId}
@@ -117,13 +117,10 @@ function ReadingCard({
           {title}
         </Link>
       </h2>
-      <p id={descriptionId} className="font-sans text-sm leading-relaxed text-arcana-mist">
+      <p id={descriptionId} className="font-text text-sm leading-relaxed text-text-secondary">
         {description}
       </p>
-      <span
-        aria-hidden
-        className="mt-4 font-sans text-sm text-arcana-accent transition-transform group-hover:translate-x-1"
-      >
+      <span aria-hidden className="mt-4 font-text text-sm text-accent transition-transform group-hover:translate-x-1">
         →
       </span>
     </li>

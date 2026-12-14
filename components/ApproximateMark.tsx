@@ -13,7 +13,7 @@ export default function ApproximateMark({ badge = false }: { badge?: boolean }) 
   const copy = birthTimeCopy[language];
   if (badge) {
     return (
-      <span className="inline-flex items-baseline gap-1 rounded-full border border-dashed border-arcana-mist/40 px-2 font-sans text-xs text-arcana-mist">
+      <span className="inline-flex items-baseline gap-1 rounded-full border border-dashed border-text-secondary/40 px-2 font-text text-xs text-text-secondary">
         <span aria-hidden>≈</span>
         {copy.approximate}
         <span className="sr-only"> ({copy.dependsOnTime})</span>
@@ -21,7 +21,7 @@ export default function ApproximateMark({ badge = false }: { badge?: boolean }) 
     );
   }
   return (
-    <span className="font-sans text-arcana-mist">
+    <span className="font-text text-text-secondary">
       <span aria-hidden>≈</span>
       <span className="sr-only"> ({copy.approximateMark})</span>
     </span>

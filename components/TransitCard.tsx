@@ -16,9 +16,9 @@ interface TransitCardProps {
 }
 
 const INTENSITY_BADGES: Record<TransitIntensity, string> = {
-  strong: "bg-arcana-accent/10 text-arcana-accent border border-arcana-accent/30",
-  moderate: "bg-arcana-mist/10 text-arcana-mist border border-arcana-mist/20",
-  mild: "text-arcana-mist border border-arcana-mist/10",
+  strong: "bg-accent/10 text-accent border border-accent/30",
+  moderate: "bg-text-secondary/10 text-text-secondary border border-text-secondary/20",
+  mild: "text-text-secondary border border-text-secondary/10",
 };
 
 export default function TransitCard({ transit, approximate = false }: TransitCardProps) {
@@ -40,8 +40,8 @@ export default function TransitCard({ transit, approximate = false }: TransitCar
       {/* Header row */}
       <div className="mb-3 flex items-start justify-between gap-3">
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="flex items-center gap-1.5 font-sans font-medium text-arcana-parchment">
-            <span className="text-arcana-accent" aria-hidden>
+          <span className="flex items-center gap-1.5 font-text font-medium text-text">
+            <span className="text-accent" aria-hidden>
               {PLANET_SYMBOLS[transitPlanet]}
             </span>
             {names(transitPlanet)}
@@ -49,24 +49,24 @@ export default function TransitCard({ transit, approximate = false }: TransitCar
           <span className={`text-base ${aspectColor}`} aria-hidden>
             {ASPECT_SYMBOLS[aspect.type]}
           </span>
-          <span className="flex items-center gap-1.5 font-sans text-arcana-mist">
+          <span className="flex items-center gap-1.5 font-text text-text-secondary">
             <span aria-hidden>{PLANET_SYMBOLS[natalPlanet]}</span>
             {t.transitCard.natalPlanet(natalPlanet)}
           </span>
         </div>
         <div className="flex shrink-0 flex-wrap justify-end gap-1.5">
           {approximate && <ApproximateMark badge />}
-          <span className={`rounded-full px-2.5 py-0.5 font-sans text-xs ${INTENSITY_BADGES[intensity]}`}>
+          <span className={`rounded-full px-2.5 py-0.5 font-text text-xs ${INTENSITY_BADGES[intensity]}`}>
             {t.transitCard.intensity[intensity]}
           </span>
         </div>
       </div>
 
       {/* Label */}
-      <h3 className="mb-2 font-serif text-base font-medium text-arcana-parchment">{label}</h3>
+      <h3 className="mb-2 font-display text-base font-medium text-text">{label}</h3>
 
       {/* Description */}
-      <p className="font-sans text-sm leading-relaxed text-arcana-mist">{description}</p>
+      <p className="font-text text-sm leading-relaxed text-text-secondary">{description}</p>
 
       <ExplainThis
         className="mt-3"
@@ -84,22 +84,22 @@ export default function TransitCard({ transit, approximate = false }: TransitCar
           </>
         }
       >
-        <dl className="space-y-2 border-l border-arcana-accent/15 pl-3 text-xs">
+        <dl className="space-y-2 border-l border-accent/15 pl-3 text-xs">
           {[...terms].map(([term, name]) => (
             <div key={term}>
-              <dt className="font-medium capitalize text-arcana-parchment/80">
+              <dt className="font-medium capitalize text-text/80">
                 <GlossaryLink term={term} inline>
                   {name}
                 </GlossaryLink>
               </dt>
-              <dd className="leading-relaxed text-arcana-mist">{define(term, language)}</dd>
+              <dd className="leading-relaxed text-text-secondary">{define(term, language)}</dd>
             </div>
           ))}
         </dl>
       </Disclosure>
 
       {/* Footer metadata */}
-      <div className="mt-4 flex flex-wrap items-baseline gap-x-4 gap-y-1.5 font-sans text-xs text-arcana-mist">
+      <div className="mt-4 flex flex-wrap items-baseline gap-x-4 gap-y-1.5 font-text text-xs text-text-secondary">
         <span className="inline-flex items-baseline gap-2">
           <span className={`capitalize font-medium ${aspectColor}`}>{names(aspect.type)}</span>
           <span aria-hidden>·</span>

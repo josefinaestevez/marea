@@ -89,11 +89,11 @@ export default function BiWheel({
       viewBox={`${-PADDING} ${-PADDING} ${SIZE + 2 * PADDING} ${SIZE + 2 * PADDING}`}
       role="img"
       aria-label={label}
-      className="mx-auto block h-auto w-full max-w-md select-none font-sans"
+      className="mx-auto block h-auto w-full max-w-md select-none font-text"
     >
       <ZodiacRing point={point} line={line} />
-      <circle cx={C} cy={C} r={R_MID} className="fill-none stroke-arcana-accent/30" />
-      <circle cx={C} cy={C} r={R_INNER} className="fill-arcana-ink stroke-arcana-accent/15" />
+      <circle cx={C} cy={C} r={R_MID} className="fill-none stroke-accent/30" />
+      <circle cx={C} cy={C} r={R_INNER} className="fill-surface stroke-accent/15" />
 
       {/* The inner chart's house cusps run through both rings, so the outer chart's planets can be read in them. */}
       {cusps.map((cusp, i) => {
@@ -102,17 +102,14 @@ export default function BiWheel({
         const angular = i % 3 === 0 && quadrant;
         return (
           <g key={i}>
-            <line
-              {...line(cusp, R_INNER, R_SIGNS)}
-              className={angular ? "stroke-arcana-parchment/40" : "stroke-arcana-accent/20"}
-            />
+            <line {...line(cusp, R_INNER, R_SIGNS)} className={angular ? "stroke-text/40" : "stroke-accent/20"} />
             <text
               x={number.x}
               y={number.y}
               textAnchor="middle"
               dominantBaseline="central"
               fontSize={9}
-              className="fill-arcana-mist/80"
+              className="fill-text-secondary/80"
             >
               {i + 1}
             </text>
@@ -122,9 +119,9 @@ export default function BiWheel({
 
       {/* Inner chart's Ascendant and Midheaven, labelled outside as in the single wheel */}
       {inner.angles && (
-        <g className="fill-arcana-parchment/80" fontSize={10}>
-          <line {...line(inner.angles.ascendant, R_INNER, R_OUTER)} className="stroke-arcana-parchment/70" />
-          <line {...line(inner.angles.midheaven, R_INNER, R_OUTER)} className="stroke-arcana-parchment/70" />
+        <g className="fill-text/80" fontSize={10}>
+          <line {...line(inner.angles.ascendant, R_INNER, R_OUTER)} className="stroke-text/70" />
+          <line {...line(inner.angles.midheaven, R_INNER, R_OUTER)} className="stroke-text/70" />
           <AxisLabel at={point(inner.angles.ascendant, R_OUTER + 2)} text="AC" />
           <AxisLabel at={point(inner.angles.midheaven, R_OUTER + 2)} text="MC" />
         </g>
@@ -133,12 +130,7 @@ export default function BiWheel({
       {/* Outer chart's Ascendant and Midheaven, dashed across the outer ring */}
       {outer.angles &&
         [outer.angles.ascendant, outer.angles.midheaven].map((longitude, i) => (
-          <line
-            key={i}
-            {...line(longitude, R_MID, R_SIGNS)}
-            strokeDasharray="3 3"
-            className="stroke-arcana-accent/80"
-          />
+          <line key={i} {...line(longitude, R_MID, R_SIGNS)} strokeDasharray="3 3" className="stroke-accent/80" />
         ))}
 
       {/* Aspects between the outer chart's planets and the inner chart's */}
@@ -190,7 +182,7 @@ function Ring({
   point: ReturnType<typeof wheelProjection>["point"];
   line: ReturnType<typeof wheelProjection>["line"];
 }) {
-  const fill = outer ? "fill-arcana-accent" : "fill-arcana-parchment";
+  const fill = outer ? "fill-accent" : "fill-text";
   return (
     <g>
       {bodies.map((body, i) => {
@@ -198,13 +190,10 @@ function Ring({
         const leader = { ...point(body.longitude, edge - 5), to: point(glyphs[i], radius + 10) };
         return (
           <g key={body.key}>
-            <line
-              {...line(body.longitude, edge - 5, edge)}
-              className={outer ? "stroke-arcana-accent" : "stroke-arcana-parchment/80"}
-            />
-            <line x1={leader.x} y1={leader.y} x2={leader.to.x} y2={leader.to.y} className="stroke-arcana-accent/20" />
+            <line {...line(body.longitude, edge - 5, edge)} className={outer ? "stroke-accent" : "stroke-text/80"} />
+            <line x1={leader.x} y1={leader.y} x2={leader.to.x} y2={leader.to.y} className="stroke-accent/20" />
             {/* Backdrop so cusp lines don't run through the glyph */}
-            <circle cx={glyph.x} cy={glyph.y} r={9} className="fill-arcana-ink" />
+            <circle cx={glyph.x} cy={glyph.y} r={9} className="fill-surface" />
             <text
               x={glyph.x}
               y={glyph.y}
@@ -216,7 +205,7 @@ function Ring({
               {body.symbol}
             </text>
             {body.retrograde && (
-              <text x={glyph.x + 8} y={glyph.y + 7} fontSize={7} textAnchor="middle" className="fill-arcana-mist/70">
+              <text x={glyph.x + 8} y={glyph.y + 7} fontSize={7} textAnchor="middle" className="fill-text-secondary/70">
                 ℞
               </text>
             )}

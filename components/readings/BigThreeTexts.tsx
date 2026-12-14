@@ -9,7 +9,7 @@ import { bigThreeCopy } from "@/lib/big-three-copy";
 import type { BigThree } from "@/lib/natal/overview";
 import type { ChartView } from "@/types";
 
-const heading = "font-sans text-xs font-medium text-arcana-mist";
+const heading = "font-text text-xs font-medium text-text-secondary";
 
 /**
  * A short text for each of the Big Three (#206), under the signs in "At a glance". The Sun's is
@@ -57,7 +57,7 @@ function Text({ title, text, folds, note }: { title: string; text: string; folds
               aria-expanded={open}
               aria-controls={id}
               onClick={() => setOpen(!open)}
-              className="inline-flex min-h-11 cursor-pointer items-center rounded-sm text-arcana-accent focus-ring sm:hidden"
+              className="inline-flex min-h-11 cursor-pointer items-center rounded-sm text-accent focus-ring sm:hidden"
             >
               <span
                 aria-hidden
@@ -78,8 +78,8 @@ function Text({ title, text, folds, note }: { title: string; text: string; folds
         {note && <ApproximateMark badge />}
       </h4>
       <div id={id} className={cn("mt-1", folds && !open && "hidden sm:block")}>
-        <p className="leading-relaxed text-arcana-parchment/90">{text}</p>
-        {note && <p className="mt-1 text-xs leading-relaxed text-arcana-mist">{note}</p>}
+        <p className="leading-relaxed text-text/90">{text}</p>
+        {note && <p className="mt-1 text-xs leading-relaxed text-text-secondary">{note}</p>}
       </div>
     </div>
   );

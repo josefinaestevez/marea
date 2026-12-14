@@ -32,7 +32,7 @@ export default async function NotFound() {
           homeLabel={copy.backHome}
           linkComponent={Link}
         >
-          <Link href={localizedHref("/transits", language)} className="text-arcana-accent underline underline-offset-4">
+          <Link href={localizedHref("/transits", language)} className="text-accent underline underline-offset-4">
             {copy.transits}
           </Link>
         </NotFoundContent>

@@ -72,19 +72,19 @@ export default function BirthTimeNotice({
   return (
     <section
       aria-labelledby={headingId}
-      className="mb-8 rounded-lg border border-arcana-accent/20 bg-arcana-accent/5 px-5 py-4 font-sans text-sm leading-relaxed text-arcana-parchment/90"
+      className="mb-8 rounded-lg border border-accent/20 bg-accent/5 px-5 py-4 font-text text-sm leading-relaxed text-text/90"
     >
-      <h2 id={headingId} className="mb-2 font-serif text-lg font-light text-arcana-parchment">
+      <h2 id={headingId} className="mb-2 font-display text-lg font-light text-text">
         {copy.title}
       </h2>
-      <p className="text-arcana-mist">{marked ? copy.intro : copy.introUnmarked}</p>
-      <ul className="mt-2 list-disc space-y-1 pl-5 text-arcana-parchment/80">
+      <p className="text-text-secondary">{marked ? copy.intro : copy.introUnmarked}</p>
+      <ul className="mt-2 list-disc space-y-1 pl-5 text-text/80">
         {lessAccurate(language, view).map((item) => (
           <li key={item}>{item}</li>
         ))}
       </ul>
       <Disclosure className="mt-3" summary={copy.more}>
-        <div className="space-y-2 border-l border-arcana-accent/15 pl-3 text-arcana-mist">
+        <div className="space-y-2 border-l border-accent/15 pl-3 text-text-secondary">
           <p>{copy.why}</p>
           <p>{copy.where}</p>
         </div>
@@ -115,17 +115,17 @@ export default function BirthTimeNotice({
             error={invalid ? <span role="alert">{page.fieldError.birthTime}</span> : undefined}
           />
           {saveTarget && (
-            <label className="flex min-h-11 items-center gap-2 text-arcana-parchment">
+            <label className="flex min-h-11 items-center gap-2 text-text">
               <input
                 type="checkbox"
                 checked={saveToPerson}
                 onChange={(event) => setSaveToPerson(event.target.checked)}
-                className="h-4 w-4 accent-arcana-accent"
+                className="h-4 w-4 accent-accent"
               />
               {saveTarget.is_self ? people.updateMine : people.update(profileLabel(saveTarget, language))}
             </label>
           )}
-          {signedIn && <p className="text-xs text-arcana-muted">{copy.newReading}</p>}
+          {signedIn && <p className="text-xs text-text-muted">{copy.newReading}</p>}
           <div className="flex flex-wrap gap-2">
             <Button type="submit" size="sm" shape="pill" className="min-h-11" isLoading={busy}>
               {copy.recalculate}

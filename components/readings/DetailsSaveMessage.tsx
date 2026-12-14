@@ -19,7 +19,7 @@ export default function DetailsSaveMessage({ status }: { status?: DetailsSaveSta
   return (
     <p
       role={status === "saved" ? "status" : "alert"}
-      className={`mb-6 text-center text-sm ${status === "saved" ? "text-arcana-mist" : "text-arcana-danger"}`}
+      className={`mb-6 text-center text-sm ${status === "saved" ? "text-text-secondary" : "text-danger"}`}
     >
       {text}
     </p>

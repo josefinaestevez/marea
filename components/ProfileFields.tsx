@@ -36,7 +36,7 @@ export function ProfilePicker({
 
   return (
     <div className="mb-5">
-      <label htmlFor={id} className="mb-1.5 block font-sans text-sm text-arcana-mist">
+      <label htmlFor={id} className="mb-1.5 block font-text text-sm text-text-secondary">
         {label ?? copy.whose}
       </label>
       <div className="relative">
@@ -58,7 +58,7 @@ export function ProfilePicker({
           aria-hidden="true"
           viewBox="0 0 16 16"
           fill="none"
-          className="pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2 stroke-current text-arcana-mist"
+          className="pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2 stroke-current text-text-secondary"
         >
           <path d="m4 6 4 4 4-4" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" />
         </svg>
@@ -124,7 +124,7 @@ export function PersonSwitcher({
           aria-hidden="true"
           viewBox="0 0 16 16"
           fill="none"
-          className="pointer-events-none absolute right-2 top-1/2 size-3.5 -translate-y-1/2 stroke-current text-arcana-mist"
+          className="pointer-events-none absolute right-2 top-1/2 size-3.5 -translate-y-1/2 stroke-current text-text-secondary"
         >
           <path d="m4 6 4 4 4-4" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" />
         </svg>
@@ -185,15 +185,15 @@ export function KeepDetailsFields({
     choice: value,
     defaultIsMe,
   });
-  const checkbox = "h-4 w-4 accent-arcana-accent";
-  const row = "flex min-h-11 items-center gap-2 font-sans text-sm text-arcana-parchment";
+  const checkbox = "h-4 w-4 accent-accent";
+  const row = "flex min-h-11 items-center gap-2 font-text text-sm text-text";
 
   return (
     <div className="space-y-3">
       {/* Asked only until the reader's own details are saved; after that, new details are someone else's. */}
       {!self && (
         <fieldset aria-labelledby={whoseId}>
-          <p id={whoseId} className="mb-1.5 font-sans text-sm text-arcana-mist">
+          <p id={whoseId} className="mb-1.5 font-text text-sm text-text-secondary">
             {copy.whose}
           </p>
           <div className="flex flex-wrap gap-x-5">
@@ -238,7 +238,7 @@ export function KeepDetailsFields({
               {!nameRequired && (
                 <>
                   {" "}
-                  <span className="text-arcana-muted">{page.optional}</span>
+                  <span className="text-text-muted">{page.optional}</span>
                 </>
               )}
             </>
@@ -273,7 +273,7 @@ export function KeepDetailsFields({
         </label>
       )}
       {(value.keep || alwaysKept) && (
-        <p id={noteId} className="font-sans text-xs text-arcana-muted">
+        <p id={noteId} className="font-text text-xs text-text-muted">
           {alwaysKept && <>{copy.mineSaved} </>}
           {copy.storedNote}
         </p>

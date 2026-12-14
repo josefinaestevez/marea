@@ -30,7 +30,7 @@ export default function ExplainThis({
 
   return (
     <details className={cn("group", className)}>
-      <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-sm font-sans text-sm text-arcana-accent hover:text-arcana-parchment focus-ring [&::-webkit-details-marker]:hidden">
+      <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-sm font-text text-sm text-accent hover:text-text focus-ring [&::-webkit-details-marker]:hidden">
         <span
           aria-hidden
           className="inline-block transition-transform group-open:rotate-90 motion-reduce:transition-none"
@@ -40,7 +40,7 @@ export default function ExplainThis({
         {copy.toggle}
         <span className="sr-only"> ({context})</span>
       </summary>
-      <div className="mt-1 space-y-2 border-l border-arcana-accent/15 pl-3 font-sans text-xs leading-relaxed text-arcana-mist">
+      <div className="mt-1 space-y-2 border-l border-accent/15 pl-3 font-text text-xs leading-relaxed text-text-secondary">
         <p>
           <Label>{copy.what}</Label>
           <Rich text={explanation.what} />
@@ -50,7 +50,7 @@ export default function ExplainThis({
           <Rich text={explanation.how} />
         </p>
         {explanation.points.length > 0 && (
-          <ul className="list-disc space-y-1 pl-4 marker:text-arcana-accent/60">
+          <ul className="list-disc space-y-1 pl-4 marker:text-accent/60">
             {explanation.points.map((text, i) => (
               <li key={i}>
                 <Rich text={text} />
@@ -73,7 +73,7 @@ export default function ExplainThis({
 }
 
 function Label({ children }: { children: string }) {
-  return <span className="font-medium text-arcana-parchment/80">{children}. </span>;
+  return <span className="font-medium text-text/80">{children}. </span>;
 }
 
 function Rich({ text }: { text: RichText }) {

@@ -56,7 +56,7 @@ export default function ReadingForm({
         <h1
           ref={headingRef}
           tabIndex={-1}
-          className="mb-2 font-serif font-light text-3xl text-arcana-parchment focus:outline-none"
+          className="mb-2 font-display font-light text-3xl text-text focus:outline-none"
         >
           {view === "chart"
             ? t.chart.title
@@ -64,13 +64,13 @@ export default function ReadingForm({
               ? solarReturnCopy[language].title(forSelf)
               : copy.title}
         </h1>
-        <p className="font-sans text-arcana-mist">
+        <p className="font-text text-text-secondary">
           {view === "chart" ? copy.chartIntro : view === "solar-return" ? copy.solarReturnIntro : copy.intro}
         </p>
       </div>
       <Card className="p-6 sm:p-8">
         {!ready && (
-          <p role="status" className="text-center text-sm text-arcana-mist">
+          <p role="status" className="text-center text-sm text-text-secondary">
             {profilesCopy[language].loading}
           </p>
         )}
@@ -88,7 +88,7 @@ export default function ReadingForm({
           </div>
         )}
         {ready && retried && peopleLoading && (
-          <p role="status" className="mb-5 text-sm text-arcana-mist">
+          <p role="status" className="mb-5 text-sm text-text-secondary">
             {profilesCopy[language].loading}
           </p>
         )}

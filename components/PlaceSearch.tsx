@@ -240,7 +240,7 @@ export default function PlaceSearch({
             // aria-required, not required: the form checks that a place was chosen (not just
             // typed) and shows its own translated error instead of the browser's.
             aria-required={required || undefined}
-            className={inputVariants({ className: isConfirmed ? "pr-10 border-arcana-accent" : "pr-10" })}
+            className={inputVariants({ className: isConfirmed ? "pr-10 border-accent" : "pr-10" })}
             role="combobox"
             aria-expanded={isOpen}
             aria-controls={listboxId}
@@ -251,13 +251,13 @@ export default function PlaceSearch({
           />
 
           <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm">
-            {isSearching && <Spinner size={16} aria-hidden="true" className="text-arcana-accent" />}
-            {!isSearching && isConfirmed && <span className="text-arcana-accent">✓</span>}
+            {isSearching && <Spinner size={16} aria-hidden="true" className="text-accent" />}
+            {!isSearching && isConfirmed && <span className="text-accent">✓</span>}
           </div>
         </div>
       </div>
 
-      <p role="status" className={isSearching ? "sr-only" : "empty:hidden mt-1.5 font-sans text-xs text-arcana-muted"}>
+      <p role="status" className={isSearching ? "sr-only" : "empty:hidden mt-1.5 font-text text-xs text-text-muted"}>
         {isSearching ? copy.searching : searchLanguage === language && statusText}
       </p>
 
@@ -269,7 +269,7 @@ export default function PlaceSearch({
         // Keeps focus in the field when the list's padding, borders or scrollbar are pressed,
         // so the blur handler above doesn't close it.
         onMouseDown={(event) => event.preventDefault()}
-        className="absolute z-20 mt-1 w-full overflow-hidden rounded-lg border border-arcana-accent/20 bg-arcana-ink shadow-xl"
+        className="absolute z-20 mt-1 w-full overflow-hidden rounded-lg border border-accent/20 bg-surface shadow-xl"
       >
         {suggestions.map((result, index) => {
           const { primary, secondary } = splitDisplayName(result.displayName);
@@ -282,11 +282,11 @@ export default function PlaceSearch({
               onMouseDown={() => handleSelect(result)}
               onMouseEnter={() => setActiveIndex(index)}
               className={`cursor-pointer px-4 py-3 ${
-                index === activeIndex ? "bg-arcana-accent/10" : "hover:bg-arcana-accent/5"
-              } ${index > 0 ? "border-t border-arcana-accent/10" : ""}`}
+                index === activeIndex ? "bg-accent/10" : "hover:bg-accent/5"
+              } ${index > 0 ? "border-t border-accent/10" : ""}`}
             >
-              <span className="block font-sans text-sm text-arcana-parchment">{primary}</span>
-              {secondary && <span className="block font-sans text-xs text-arcana-muted truncate">{secondary}</span>}
+              <span className="block font-text text-sm text-text">{primary}</span>
+              {secondary && <span className="block font-text text-xs text-text-muted truncate">{secondary}</span>}
             </li>
           );
         })}

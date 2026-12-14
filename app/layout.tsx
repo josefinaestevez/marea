@@ -36,7 +36,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const { language, hasPreference } = await getRequestLanguage();
   return (
     <html lang={language} className={`${newsreader.variable} ${inter.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col font-sans">
+      <body className="flex min-h-full flex-col font-text">
         <LanguageProvider language={language} hasPreference={hasPreference}>
           {children}
           <AppFooter />
