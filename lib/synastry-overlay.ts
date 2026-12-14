@@ -2,8 +2,7 @@
  * Synastry as shown for the reader's settings: both charts for the same house system, each person's
  * planets placed in the other's houses (when that chart has houses), the aspects grouped by theme and the
  * strongest of them, with the planets on the other's angles, ranked as key contacts (#197, #198).
- * Dependency-free, like lib/natal/view.ts, so it runs in the browser (settings switch instantly) and
- * on the server (the summary prompt).
+ * Dependency-free, like lib/natal/view.ts, so it runs in the browser (settings switch instantly).
  */
 import type {
   ChartSettings,

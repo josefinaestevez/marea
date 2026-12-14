@@ -3,8 +3,7 @@
  * angles and planets fall in the birth chart's houses, which of the return's own houses holds its Sun,
  * the strongest contacts between the two charts (the year's planets on the birth angles among them)
  * and the areas of life the year comes back to more than once (#208). Dependency-free, like
- * lib/natal/view.ts, so it runs in the browser (settings switch instantly, saved returns get it too)
- * and on the server (the summary prompt).
+ * lib/natal/view.ts, so it runs in the browser (settings switch instantly, saved returns get it too).
  */
 import type { ChartSettings, ChartView, CrossAspect, Planet, SolarReturnComparison } from "@/types";
 import { angleContactOrb, findAngleContacts, type AngleContact } from "@/lib/natal/angle-contacts";
