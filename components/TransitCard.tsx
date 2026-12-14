@@ -3,7 +3,10 @@ import type { Planet, Transit, TransitIntensity, TransitTiming } from "@/types";
 import type { Translations } from "@/lib/translations";
 import { define, type GlossaryTerm } from "@/lib/glossary";
 import GlossaryLink from "@/components/GlossaryLink";
+import { useContext } from "react";
 import { useLanguage } from "@/components/LanguageProvider";
+import { ForSelfContext } from "@/components/ForSelf";
+import { transitReading } from "@/lib/transit-reading-copy";
 import { formatTransitDegree } from "@/lib/transits/format";
 import ApproximateMark from "@/components/ApproximateMark";
 import ExplainThis from "@/components/ExplainThis";
@@ -29,6 +32,8 @@ export default function TransitCard({ transit, approximate = false, calculatedFo
   const { transitPlanet, natalPlanet, aspect, intensity } = transit;
   const label = t.transitCard.label(transit);
   const description = t.transitCard.description(transit);
+  const forSelf = useContext(ForSelfContext);
+  const reading = transitReading(transitPlanet, aspect.type, natalPlanet, language, forSelf);
   const aspectColor = ASPECT_COLORS[aspect.type];
   const terms = new Map<GlossaryTerm, string>([
     [transitPlanet, names(transitPlanet)],
@@ -76,6 +81,8 @@ export default function TransitCard({ transit, approximate = false, calculatedFo
 
       {/* Description */}
       <p className="font-text text-sm leading-relaxed text-text-secondary">{description}</p>
+
+      {reading && <p className="mt-3 font-text text-sm leading-relaxed text-text/85">{reading}</p>}
 
       {transit.timing && (
         <TimingLine
