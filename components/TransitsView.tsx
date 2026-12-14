@@ -17,7 +17,6 @@ import ErrorActions from "@/components/readings/ErrorActions";
 import LeaveDialog from "@/components/readings/LeaveDialog";
 import ReadingAbout from "@/components/readings/ReadingAbout";
 import ReadingForm from "@/components/readings/ReadingForm";
-import type { ReturnChoice } from "@/components/readings/ReturnFields";
 import { Button } from "@josefinaestevez/ui";
 import ResultsBar from "@/components/readings/ResultsBar";
 import { ChartSettingsButton } from "@/components/readings/ChartSettings";
@@ -47,6 +46,7 @@ import {
 import { profilesCopy } from "@/lib/profiles-copy";
 import { addedTimePlan, addedTimeToKeep, addingTimeAsks, withBirthTime } from "@/lib/readings/birth-time";
 import { formatDate } from "@/lib/readings/format";
+import { returnYears, type ReturnChoice } from "@/lib/readings/solar-return";
 import { linkedPersonId, matchingPerson, typedName } from "@/lib/readings/people";
 import { checkBirthDetails } from "@/lib/readings/requests";
 import { detailsToKeep, type DetailsChoice } from "@/lib/readings/save";
@@ -243,6 +243,12 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
   const [returnChoice, setReturnChoice] = useState<ReturnChoice>({});
   // The place the form's person keeps for their solar return, which the form starts on.
   const formPerson = form.activeProfile;
+  // Another person picked on the form starts on their own year and place, not the last person's.
+  const [draftFor, setDraftFor] = useState(formPerson?.id);
+  if (draftFor !== formPerson?.id) {
+    setDraftFor(formPerson?.id);
+    setReturnDraft({});
+  }
   const formKeptPlace = formPerson
     ? formPerson.id in pickedPlaces
       ? pickedPlaces[formPerson.id]
@@ -391,8 +397,14 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
     if (refocus) focus.move("results");
     setSubmittedData(data);
     // The year and place go with the details from the form; other ways in start on the defaults.
-    if (fromForm) setReturnChoice(returnDraft);
-    else if (!same) setReturnChoice({});
+    if (fromForm && submittedView === "solar-return") {
+      // A year these details rule out (born that year or later) isn't sent: the current one is cast.
+      const { year, place } = returnDraft;
+      setReturnChoice({
+        year: year !== undefined && returnYears(data.birthDate).includes(year) ? year : undefined,
+        place,
+      });
+    } else if (!same) setReturnChoice({});
     setOpened(openOnly(submittedView));
     transits.startOver();
     form.setInvalidField(null);
@@ -492,6 +504,7 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
         forSelf: submittedForSelf,
         submittedProfile,
         resultProfile,
+        returnChoice,
         transits: result ? { result, saveAttempt: transits.saveAttempt } : undefined,
       },
     };
@@ -508,6 +521,7 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
     submittedProfile,
     resultProfile,
     result,
+    returnChoice,
     transits.saveAttempt,
   ]);
 
@@ -528,7 +542,8 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
       submittedData &&
       JSON.stringify(submittedData) === JSON.stringify(reading.birthData) &&
       submittedName === reading.name &&
-      submittedProfile?.id === reading.submittedProfile?.id
+      submittedProfile?.id === reading.submittedProfile?.id &&
+      JSON.stringify(returnChoice) === JSON.stringify(reading.returnChoice ?? {})
     ) {
       return;
     }
@@ -546,6 +561,7 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
     setSubmittedForSelf(reading.forSelf);
     setSubmittedProfile(reading.submittedProfile);
     setResultProfile(reading.resultProfile);
+    setReturnChoice(reading.returnChoice ?? {});
     setOpened(openOnly(view));
     const picked = reading.submittedProfile;
     form.choose(picked?.id ?? NEW_PROFILE);

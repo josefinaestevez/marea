@@ -111,9 +111,10 @@ export default function SolarReturnView({
   const keep = useEffectEvent((picked: ReturnPlace | null) => {
     if (placeKnown && !samePlace(picked, keptPlace ?? null)) onPlaceChange?.(picked);
   });
+  // Again once the person is linked (a new person's details save after the return is cast).
   useEffect(() => {
     if (chosenPlace !== undefined) keep(chosenPlace);
-  }, [chosenPlace, placeKnown]);
+  }, [chosenPlace, placeKnown, keptPlace]);
 
   // Apart from the calculation, so signing in with a return on screen only asks the journal.
   useEffect(() => {

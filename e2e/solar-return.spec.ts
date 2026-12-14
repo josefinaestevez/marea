@@ -98,6 +98,12 @@ for (const example of [
       // 15 June 1990 at 14:30 in Paris: the return falls on or next to the birthday.
       await expect(page.getByText(example.returnDate)).toBeVisible();
       await expect(page.getByText(example.yearShown)).toBeVisible();
+
+      // Back to the first results (through the form): the year they were cast for, not the last one picked.
+      await page.goBack();
+      await page.goBack();
+      await expect(page.getByText(example.moment, { exact: true })).toBeVisible();
+      await expect(page.getByText(example.yearShown)).toBeHidden();
     });
 
     test("casts the return for another place, and back to the birthplace", async ({ page }) => {
