@@ -16,6 +16,7 @@ const formLabels = {
     year: "Year",
     returnPlace: "Place of the solar return",
     showReturn: /^Show (my )?solar return$/,
+    dontSave: "Don’t save",
   },
   es: {
     date: "Fecha de nacimiento",
@@ -29,6 +30,7 @@ const formLabels = {
     year: "Año",
     returnPlace: "Lugar de la revolución solar",
     showReturn: /^Mostrar (mi )?revolución solar$/,
+    dontSave: "No guardar",
   },
 } as const;
 
@@ -108,7 +110,12 @@ export class ReadingsPage {
   async changeReturn({ year, place }: { year?: string; place?: string | null }) {
     const labels = formLabels[this.language];
     await this.page.getByRole("button", { name: labels.changeDetails, exact: true }).click();
-    if (year) await this.page.getByLabel(labels.year, { exact: true }).selectOption(year);
+    // Signed in, an unsaved return asks to be saved first; these changes replace it.
+    const yearField = this.page.getByLabel(labels.year, { exact: true });
+    const dontSave = this.page.getByRole("button", { name: labels.dontSave, exact: true });
+    await expect(yearField.or(dontSave)).toBeVisible();
+    if (await dontSave.isVisible()) await dontSave.click();
+    if (year) await yearField.selectOption(year);
     const returnPlace = this.page.getByRole("combobox", { name: labels.returnPlace });
     if (place === null) await returnPlace.fill("");
     else if (place) {
