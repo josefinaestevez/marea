@@ -2,9 +2,13 @@ import { NextResponse } from "next/server";
 import { computeNatalChart } from "@/lib/natal/chart";
 import { validateTransitRequest, validationErrorBody } from "@/lib/validation";
 import type { ChartResponse } from "@/types";
+import { calculationLimit } from "@/lib/calculation-limit";
 
 /** POST /api/chart — the natal chart for the same birth details as /api/transits. */
 export async function POST(request: Request) {
+  const limited = await calculationLimit(request);
+  if (limited) return limited;
+
   const validation = validateTransitRequest(await request.json().catch(() => undefined));
   if (!validation.ok) {
     return NextResponse.json<ChartResponse>(validationErrorBody(validation), { status: 400 });

@@ -36,6 +36,8 @@ export default defineConfig({
     timeout: 90_000,
     env: {
       NEXT_TELEMETRY_DISABLED: "1",
+      // Every test calls from 127.0.0.1, so the calculation routes' per-client limit would trip (#247).
+      CALCULATION_LIMIT_PER_MINUTE: "10000",
       NEXT_PUBLIC_SUPABASE_URL: supabase?.url ?? "",
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: supabase?.publishableKey ?? "",
       // The local stack's secret key, so My data can delete accounts (app/api/account).

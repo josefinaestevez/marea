@@ -1,6 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { ChartResponse } from "@/types";
 import { POST } from "./route";
+
+// The shared limit is tested in app/api/error-format.test.ts; here every call goes through.
+vi.mock("@/lib/calculation-limit", () => ({ calculationLimit: async () => null }));
 
 function post(body: unknown) {
   return POST(

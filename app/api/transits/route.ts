@@ -2,8 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { fetchTransits } from "@/lib/transits";
 import { validateTransitRequest, validationErrorBody } from "@/lib/validation";
 import type { TransitResponse } from "@/types";
+import { calculationLimit } from "@/lib/calculation-limit";
 
 export async function POST(req: NextRequest) {
+  const limited = await calculationLimit(req);
+  if (limited) return limited;
+
   let body: unknown;
 
   try {

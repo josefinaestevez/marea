@@ -6,6 +6,7 @@ import { readSolarReturnExtras } from "@/lib/solar-return-request";
 import { requestLanguage } from "@/lib/language";
 import { validateTransitRequest, validationErrorBody } from "@/lib/validation";
 import type { TransitInputField } from "@/types";
+import { calculationLimit } from "@/lib/calculation-limit";
 
 export interface SolarReturnResponse {
   data?: SolarReturnReading;
@@ -19,6 +20,9 @@ export interface SolarReturnResponse {
  * The answer includes the birth chart and the return's aspects to it, to read the two together (#22).
  */
 export async function POST(request: Request) {
+  const limited = await calculationLimit(request);
+  if (limited) return limited;
+
   const body: unknown = await request.json().catch(() => undefined);
   const validation = validateTransitRequest(body);
   if (!validation.ok) {
