@@ -12,6 +12,8 @@ for (const example of [
   {
     language: "en",
     locale: "en-US",
+    mainThemes: "Main themes",
+    timing: /^(Building|Fading)\b/,
     transits: "Transits",
     chart: "Birth chart",
     natalPositions: "Your natal positions",
@@ -55,6 +57,8 @@ for (const example of [
   {
     language: "es",
     locale: "es-AR",
+    mainThemes: "Lo principal",
+    timing: /^(Se acerca|Se aleja)\b/,
     transits: "Tránsitos",
     chart: "Carta natal",
     natalPositions: "Tus posiciones natales",
@@ -114,8 +118,21 @@ for (const example of [
       const response = await calculation;
 
       expect(response.status()).toBe(200);
-      expect(await response.json()).toMatchObject({ data: { transits: expect.any(Array) } });
+      const body = await response.json();
+      expect(body).toMatchObject({ data: { transits: expect.any(Array) } });
       await expect(page.getByRole("heading", { name: example.natalPositions, exact: true })).toBeVisible();
+
+      // Past three, the main themes lead and the rest wait behind one toggle; each card says when it peaks.
+      const count = body.data.transits.length;
+      if (count > 4) {
+        await expect(page.getByRole("heading", { name: example.mainThemes, exact: true })).toBeVisible();
+        await expect(page.getByRole("article")).toHaveCount(3);
+        expect(await readings.showAllTransits()).toBe(true);
+      }
+      await expect(page.getByRole("article")).toHaveCount(count);
+      for (const card of await page.getByRole("article").all()) {
+        await expect(card.getByText(example.timing)).toBeVisible();
+      }
     });
 
     test("calculates the chart first, keeps it after a transits failure, and retries", async ({ page }) => {

@@ -1,4 +1,4 @@
-import type { HouseSystem, NodeType, Planet, Transit, TransitIntensity } from "@/types";
+import type { HouseSystem, NodeType, Planet, Transit, TransitIntensity, TransitTiming } from "@/types";
 
 import type { Language } from "./language";
 import { names } from "./page-copy";
@@ -27,6 +27,18 @@ export interface Translations {
     description: (transit: Transit) => string;
     natalPlanet: (planet: Planet) => string;
     intensity: Record<TransitIntensity, string>;
+    /** "Building", "Fading". */
+    motion: Record<TransitTiming["motion"], string>;
+    /** When it's exact; `when` is a date ("Dec 18") or, today, a time ("today at 3:40 PM"). */
+    exact: (when: string, past: boolean) => string;
+    /** When it came closest, for a pass that turns back before exact. */
+    closest: (when: string, past: boolean) => string;
+    until: (date: string) => string;
+    today: (time: string) => string;
+    on: (date: string) => string;
+    station: (planet: Planet, direction: NonNullable<TransitTiming["station"]>) => string;
+    /** Screen-reader text for the ℞ beside a retrograde transiting planet. */
+    retrograde: string;
   };
   /** Visually hidden heading above the transit cards. */
   transitList: { title: string };
@@ -79,7 +91,8 @@ export const translations: Record<Language, Translations> = {
         "Each card is a transit: a planet in today's sky forming an angle to a planet in your birth (natal) chart. Each planet stands for an area of life, and the angle describes how the two interact.",
       aspects: "The angles, called aspects:",
       orb: "The orb is how close the angle is to exact. Smaller orbs are felt more strongly.",
-      intensity: "Strong, moderate and mild reflect the orb. Treat them as cues for what to notice, not as forecasts.",
+      intensity:
+        "Strong, moderate and mild reflect the orb. The main themes come first: slower planets touching the more central parts of the chart, close to exact. Each card says whether it's building or fading, and when it's exact. Treat them as cues for what to notice, not as forecasts.",
     },
     terms: {
       toggle: "Words used here",
@@ -93,6 +106,15 @@ export const translations: Record<Language, Translations> = {
         generateTransitDescription(transitPlanet, natalPlanet, aspect.type),
       natalPlanet: (planet) => `natal ${planet}`,
       intensity: { strong: "Strong", moderate: "Moderate", mild: "Mild" },
+      motion: { applying: "Building", separating: "Fading" },
+      exact: (when, past) => `${past ? "was exact" : "exact"} ${when}`,
+      closest: (when, past) => `${past ? "came closest" : "comes closest"} ${when}, without quite reaching exact`,
+      until: (date) => `Lasts until ${date}`,
+      today: (time) => `today at ${time}`,
+      on: (date) => `on ${date}`,
+      station: (planet, direction) =>
+        `${planet} is turning ${direction === "direct" ? "direct" : "retrograde"} about now, so this transit lingers.`,
+      retrograde: "retrograde",
     },
     transitList: { title: "Active transits" },
     chart: {
@@ -180,7 +202,7 @@ export const translations: Record<Language, Translations> = {
       aspects: "Estos ángulos se llaman aspectos:",
       orb: "El orbe indica cuánto le falta al ángulo para ser exacto. Los orbes más pequeños suelen sentirse con más fuerza.",
       intensity:
-        "Fuerte, moderado y leve describen el orbe. Tómalos como pistas para reflexionar, no como pronósticos.",
+        "Fuerte, moderado y leve describen el orbe. Lo principal va primero: planetas más lentos que tocan las partes más centrales de la carta, cerca de ser exactos. Cada tarjeta dice si el tránsito se acerca o se aleja, y cuándo es exacto. Tómalos como pistas para reflexionar, no como pronósticos.",
     },
     terms: { toggle: "Palabras de esta lectura", natal: "natal", orb: "orbe" },
     transitCard: {
@@ -190,6 +212,15 @@ export const translations: Record<Language, Translations> = {
         spanishTransitDescription(transitPlanet, aspect.type, natalPlanet),
       natalPlanet: (planet) => `${names.es(planet)} natal`,
       intensity: { strong: names.es("strong"), moderate: names.es("moderate"), mild: names.es("mild") },
+      motion: { applying: "Se acerca", separating: "Se aleja" },
+      exact: (when, past) => `${past ? "fue exacto" : "exacto"} ${when}`,
+      closest: (when, past) => `${past ? "estuvo más cerca" : "estará más cerca"} ${when}, sin llegar a ser exacto`,
+      until: (date) => `Dura hasta el ${date}`,
+      today: (time) => `hoy a las ${time}`,
+      on: (date) => `el ${date}`,
+      station: (planet, direction) =>
+        `${names.es(planet)} ${direction === "direct" ? "está por retomar su marcha directa" : "está por volverse retrógrado"}, así que este tránsito se prolonga.`,
+      retrograde: "retrógrado",
     },
     transitList: { title: "Tránsitos activos" },
     chart: {

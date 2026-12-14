@@ -81,7 +81,10 @@ const en = {
   datedTitle: (date: string) => `Your transits for ${date}`,
   noTransits: "A quiet sky. Nothing is pressing on this chart.",
   transitCount: (count: string, single: boolean) => `${count} active transit${single ? "" : "s"}`,
-  sort: "Sorted by intensity",
+  sort: "Most important first",
+  mainThemes: "Main themes",
+  moreTransits: (count: string, single: boolean) => `${count} more transit${single ? "" : "s"}`,
+  moreTitle: "More transits",
   natalPositions: "Your natal positions",
   precise: "Calculated using real ephemeris data. All positions are precise.",
   approximate:
@@ -226,7 +229,10 @@ export const pageCopy: Record<Language, typeof en> = {
     datedTitle: (date: string) => `Tus tránsitos del ${date}`,
     noTransits: "Cielo en calma. Nada aprieta en esta carta.",
     transitCount: (count: string, single: boolean) => `${count} ${single ? "tránsito activo" : "tránsitos activos"}`,
-    sort: "Ordenados por intensidad",
+    sort: "Lo más importante primero",
+    mainThemes: "Lo principal",
+    moreTransits: (count: string, single: boolean) => `${count} ${single ? "tránsito más" : "tránsitos más"}`,
+    moreTitle: "Más tránsitos",
     natalPositions: "Tus posiciones natales",
     precise: "Calculado con datos reales de efemérides. Todas las posiciones son precisas.",
     approximate:

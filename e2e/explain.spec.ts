@@ -68,6 +68,7 @@ for (const example of [
       await expect(text).toBeHidden();
 
       // Every card has its own, named for screen readers after the transit.
+      await new ReadingsPage(page, example.language).showAllTransits();
       const cards = await page.getByRole("article").count();
       await expect(page.locator("article summary").filter({ hasText: example.explain })).toHaveCount(cards);
 

@@ -104,9 +104,10 @@ for (const example of [
         await expectNoSeriousViolations(page, testInfo, `/${view} results (${example.language})`);
 
         // With every "What this means" open, so its text and glossary links are checked too.
+        const shown = view === "transits" && (await readings.showAllTransits()) ? 1 : 0;
         const toggles = page.locator("summary").filter({ hasText: example.explain });
         for (const toggle of await toggles.all()) await toggle.click();
-        await expect(page.locator("details[open]")).toHaveCount(await toggles.count());
+        await expect(page.locator("details[open]")).toHaveCount((await toggles.count()) + shown);
         await expectNoSeriousViolations(
           page,
           testInfo,

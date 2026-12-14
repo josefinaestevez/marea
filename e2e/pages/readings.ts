@@ -67,6 +67,14 @@ export class ReadingsPage {
     await this.placeOption.click();
   }
 
+  /** Opens "N more transits", when the reading has more than its main themes; returns whether it did. */
+  async showAllTransits() {
+    const more = this.page.locator("summary").filter({ hasText: /\d+ (more transits?|tránsitos? más)$/ });
+    if ((await more.count()) === 0) return false;
+    await more.click();
+    return true;
+  }
+
   async submit(view: "transits" | "chart" | "solarReturn") {
     await this.page.getByRole("button", { name: formLabels[this.language][view], exact: true }).click();
   }

@@ -1,5 +1,6 @@
 import { Card, Disclosure } from "@josefinaestevez/ui";
-import type { Transit, TransitIntensity } from "@/types";
+import type { Planet, Transit, TransitIntensity, TransitTiming } from "@/types";
+import type { Translations } from "@/lib/translations";
 import { define, type GlossaryTerm } from "@/lib/glossary";
 import GlossaryLink from "@/components/GlossaryLink";
 import { useLanguage } from "@/components/LanguageProvider";
@@ -45,6 +46,12 @@ export default function TransitCard({ transit, approximate = false }: TransitCar
               {PLANET_SYMBOLS[transitPlanet]}
             </span>
             {names(transitPlanet)}
+            {transit.timing?.retrograde && (
+              <span className="text-xs text-text-muted">
+                <span aria-hidden>℞</span>
+                <span className="sr-only"> ({t.transitCard.retrograde})</span>
+              </span>
+            )}
           </span>
           <span className={`text-base ${aspectColor}`} aria-hidden>
             {ASPECT_SYMBOLS[aspect.type]}
@@ -67,6 +74,10 @@ export default function TransitCard({ transit, approximate = false }: TransitCar
 
       {/* Description */}
       <p className="font-text text-sm leading-relaxed text-text-secondary">{description}</p>
+
+      {transit.timing && (
+        <TimingLine timing={transit.timing} planet={transitPlanet} t={t.transitCard} locale={locale} />
+      )}
 
       <ExplainThis
         className="mt-3"
@@ -114,5 +125,53 @@ export default function TransitCard({ transit, approximate = false }: TransitCar
         </span>
       </div>
     </Card>
+  );
+}
+
+const DAY = 86_400_000;
+
+/** "Building: exact on Dec 18 · Lasts until Jan 3", and a note when the planet is turning around. */
+function TimingLine({
+  timing,
+  planet,
+  t,
+  locale,
+}: {
+  timing: TransitTiming;
+  planet: Planet;
+  t: Translations["transitCard"];
+  locale: string;
+}) {
+  const now = new Date();
+  const sameDay = (date: Date) => date.toDateString() === now.toDateString();
+  const day = (date: Date) =>
+    date.toLocaleDateString(locale, {
+      month: "short",
+      day: "numeric",
+      ...(date.getFullYear() !== now.getFullYear() && { year: "numeric" }),
+    });
+  const time = (date: Date) => date.toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" });
+  const when = (date: Date) => (sameDay(date) ? t.today(time(date)) : t.on(day(date)));
+
+  const peak = timing.exact ?? timing.closest;
+  const peakDate = peak ? new Date(peak) : undefined;
+  const past = peakDate ? peakDate.getTime() < now.getTime() : false;
+  const end = timing.end ? new Date(timing.end) : undefined;
+  const parts = [
+    peakDate
+      ? `${t.motion[timing.motion]}: ${(timing.exact ? t.exact : t.closest)(when(peakDate), past)}`
+      : t.motion[timing.motion],
+    // A short transit (the Moon's) ends within hours, so its end gets a time too.
+    end &&
+      t.until(
+        sameDay(end) ? time(end) : end.getTime() - now.getTime() < 2 * DAY ? `${day(end)}, ${time(end)}` : day(end)
+      ),
+  ].filter(Boolean);
+
+  return (
+    <div className="mt-2 font-text text-xs leading-relaxed text-text-muted">
+      <p>{parts.join(" · ")}</p>
+      {timing.station && <p>{t.station(planet, timing.station)}</p>}
+    </div>
   );
 }
