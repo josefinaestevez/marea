@@ -11,8 +11,7 @@ const en = {
     "Read today’s transits, your birth chart, your solar return and how two charts meet, explained in plain language.",
   heroStart: "What's moving",
   heroEnd: "in your sky",
-  heroIntro:
-    "Today's transits, your birth chart, the year ahead and how two charts meet, explained clearly, without the jargon.",
+  heroIntro: "Today's sky, read against the moment you were born.",
   readingsLabel: "Readings",
   readings: {
     transits: {
@@ -23,7 +22,7 @@ const en = {
     chart: {
       eyebrow: "Who you are",
       title: "Your birth chart",
-      description: "Every planet, sign and house at the moment you were born, in plain words.",
+      description: "The sky the moment you were born, planet by planet.",
     },
     solarReturn: {
       eyebrow: "Your year",
@@ -44,21 +43,20 @@ const en = {
   chartIntro: "Enter your birth details to cast your birth chart: where every planet was when you were born.",
   solarReturnIntro:
     "Enter your birth details to cast your solar return: the chart for the moment the Sun comes back to where it was when you were born.",
-  privacy:
-    "No sign-up required. If you sign in, we store your email. Birth details and readings are saved only if you choose to save them; a saved person's birth chart summary is kept with their details.",
+  privacy: "No account needed. If you sign in, we keep your email. Nothing else is saved unless you save it.",
   title: "Your transits for today",
   intro: "Enter your birth details to see what's active in your sky right now.",
   calculating: "Calculating your planetary transits…",
   computing: "Computing positions for today and your birth date.",
   errorTitle: "Something went wrong",
-  transitError: "We couldn't calculate your transits. Please try again.",
+  transitError: "We couldn't read your sky just now. Try again.",
   notFoundTitle: "Page not found",
   notFoundBody: "This page may have moved, or the link may be incorrect.",
   backHome: "Back to home",
   pageError: "We couldn’t load this page. Please try again.",
   retryPage: "Try again",
   datedTitle: (date: string) => `Your transits for ${date}`,
-  noTransits: "No significant transits found for today. Check back soon.",
+  noTransits: "A quiet sky today. Nothing is pressing on your chart.",
   transitCount: (count: string, single: boolean) => `${count} active transit${single ? "" : "s"}`,
   sort: "Sorted by intensity",
   natalPositions: "Your natal positions",
@@ -134,8 +132,7 @@ export const pageCopy: Record<Language, typeof en> = {
       "Lee los tránsitos de hoy, tu carta natal, tu revolución solar y cómo se cruzan dos cartas, con explicaciones claras.",
     heroStart: "Qué se mueve",
     heroEnd: "en tu cielo",
-    heroIntro:
-      "Los tránsitos de hoy, tu carta natal, el año que empieza y cómo se cruzan dos cartas, explicados con claridad y sin tecnicismos.",
+    heroIntro: "El cielo de hoy, leído junto al momento en que naciste.",
     readingsLabel: "Lecturas",
     readings: {
       transits: {
@@ -146,7 +143,7 @@ export const pageCopy: Record<Language, typeof en> = {
       chart: {
         eyebrow: "Quién eres",
         title: "Tu carta natal",
-        description: "Cada planeta, signo y casa en el momento en que naciste, en palabras sencillas.",
+        description: "El cielo del momento en que naciste, planeta a planeta.",
       },
       solarReturn: {
         eyebrow: "Tu año",
@@ -168,21 +165,20 @@ export const pageCopy: Record<Language, typeof en> = {
       "Introduce tus datos de nacimiento para calcular tu revolución solar: la carta del momento en que el Sol vuelve a donde estaba cuando naciste.",
     chartIntro:
       "Introduce tus datos de nacimiento para calcular tu carta natal: dónde estaba cada planeta cuando naciste.",
-    privacy:
-      "No hace falta registrarte. Si inicias sesión, guardamos tu correo electrónico. Los datos de nacimiento y las lecturas se guardan solo si tú lo eliges; el resumen de la carta natal de una persona guardada se conserva junto a sus datos.",
+    privacy: "No necesitas cuenta. Si inicias sesión, guardamos tu correo. Lo demás solo se guarda si tú lo guardas.",
     title: "Tus tránsitos de hoy",
     intro: "Introduce tus datos de nacimiento para ver qué está pasando en tu cielo ahora.",
     calculating: "Calculando tus tránsitos planetarios…",
     computing: "Calculando las posiciones de hoy y las de tu fecha de nacimiento.",
     errorTitle: "Se ha producido un error",
-    transitError: "No hemos podido calcular tus tránsitos. Inténtalo de nuevo.",
+    transitError: "No hemos podido leer tu cielo ahora. Vuelve a intentarlo.",
     notFoundTitle: "Página no encontrada",
     notFoundBody: "Es posible que la página se haya movido o que el enlace no sea correcto.",
     backHome: "Volver al inicio",
     pageError: "No hemos podido cargar esta página. Inténtalo de nuevo.",
     retryPage: "Volver a intentar",
     datedTitle: (date: string) => `Tus tránsitos del ${date}`,
-    noTransits: "No hemos encontrado tránsitos significativos para hoy. Vuelve pronto.",
+    noTransits: "Cielo en calma hoy. Nada aprieta en tu carta.",
     transitCount: (count: string, single: boolean) => `${count} ${single ? "tránsito activo" : "tránsitos activos"}`,
     sort: "Ordenados por intensidad",
     natalPositions: "Tus posiciones natales",

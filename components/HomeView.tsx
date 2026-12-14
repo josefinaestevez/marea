@@ -4,8 +4,8 @@ import { cardVariants } from "@josefinaestevez/ui";
 import Link from "next/link";
 import { useId } from "react";
 import AccountMenu from "@/components/AccountMenu";
-import { APP_NAME } from "@/lib/brand";
 import { useLanguage } from "@/components/LanguageProvider";
+import Wordmark from "@/components/Wordmark";
 import { supabaseConfig } from "@/lib/supabase/config";
 import { ASPECT_SYMBOLS, PLANET_SYMBOLS } from "@/lib/symbols";
 
@@ -26,25 +26,17 @@ export default function HomeView() {
       <div className="absolute right-4 top-2 z-10">
         <AccountMenu />
       </div>
-      {/* Subtle radial glow behind content */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(ellipse 60% 50% at 50% 30%, color-mix(in srgb, var(--color-arcana-accent) 7%, transparent) 0%, transparent 70%)",
-        }}
-      />
-
       <div className="relative w-full max-w-3xl">
-        {/* Wordmark */}
-        <div className="mb-4 font-serif text-arcana-accent tracking-[0.35em] uppercase text-sm">{APP_NAME}</div>
+        {/* Wordmark: the moon mark and the name, set lowercase */}
+        <div className="mb-6 flex justify-center">
+          <Wordmark size="lg" />
+        </div>
 
         {/* Headline */}
         <h1 className="mb-5 font-serif font-light text-5xl sm:text-6xl leading-tight text-arcana-parchment">
           {copy.heroStart}
           <br />
-          <span className="text-arcana-accent">{copy.heroEnd}</span>
+          <span className="italic text-arcana-accent">{copy.heroEnd}</span>
         </h1>
 
         {/* Subtitle */}
