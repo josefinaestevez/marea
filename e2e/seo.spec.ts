@@ -69,31 +69,33 @@ for (const { language, locale, alt } of [
       }
     });
 
-    test("reading pages have their own description, address, structured data and intro", async ({ page }) => {
-      const descriptions = new Set<string>();
-      for (const [key, path] of Object.entries(READING_PAGES) as [ReadingPage, string][]) {
-        const address = localizedHref(path, language);
-        // Without JavaScript, as a crawler that doesn't run it reads the page.
-        await page.context().clearCookies();
-        const response = await page.request.get(address);
-        const html = await response.text();
-        await page.setContent(html.replace(/<script(?![^>]*application\/ld\+json)[\s\S]*?<\/script>/g, ""));
+    // Without JavaScript, as a crawler that doesn't run it reads the page.
+    test.describe(() => {
+      test.use({ javaScriptEnabled: false });
 
-        const description = await page.locator('meta[name="description"]').getAttribute("content");
-        expect(description, address).toBe(pageCopy[language].meta[key].description);
-        descriptions.add(description!);
-        await expect(page.locator('meta[property="og:description"]')).toHaveAttribute("content", description!);
-        expect(new URL((await page.locator('meta[property="og:url"]').getAttribute("content"))!).pathname).toBe(
-          address
-        );
-        const data = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
-        expect(data, address).toMatchObject({ "@type": "WebApplication", inLanguage: language });
-        expect(new URL(data.url).pathname).toBe(address);
-        await expect(
-          page.getByRole("heading", { level: 2, name: readingAboutCopy[language][key].title })
-        ).toBeVisible();
-      }
-      expect(descriptions.size).toBe(Object.keys(READING_PAGES).length);
+      test("reading pages have their own description, address, structured data and intro", async ({ page }) => {
+        const descriptions = new Set<string>();
+        for (const [key, path] of Object.entries(READING_PAGES) as [ReadingPage, string][]) {
+          const address = localizedHref(path, language);
+          await page.context().clearCookies();
+          await page.goto(address);
+
+          const description = await page.locator('meta[name="description"]').getAttribute("content");
+          expect(description, address).toBe(pageCopy[language].meta[key].description);
+          descriptions.add(description!);
+          await expect(page.locator('meta[property="og:description"]')).toHaveAttribute("content", description!);
+          expect(new URL((await page.locator('meta[property="og:url"]').getAttribute("content"))!).pathname).toBe(
+            address
+          );
+          const data = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
+          expect(data, address).toMatchObject({ "@type": "WebApplication", inLanguage: language });
+          expect(new URL(data.url).pathname).toBe(address);
+          await expect(
+            page.getByRole("heading", { level: 2, name: readingAboutCopy[language][key].title })
+          ).toBeVisible();
+        }
+        expect(descriptions.size).toBe(Object.keys(READING_PAGES).length);
+      });
     });
   });
 }
