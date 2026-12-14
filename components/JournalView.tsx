@@ -10,6 +10,7 @@ import SiteHeader from "@/components/SiteHeader";
 import { SolarReturnChart } from "@/components/SolarReturnView";
 import SynastryCharts from "@/components/synastry/SynastryCharts";
 import TransitReading from "@/components/TransitReading";
+import ReflectionPrompt from "@/components/readings/ReflectionPrompt";
 import { useAuthUser, useSignInWhenSignedOut } from "@/components/useAuthUser";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import LoadFailed from "@/components/LoadFailed";
@@ -445,7 +446,16 @@ function SavedReading({ owner, id, heading }: { owner: string; id: string; headi
             ) : snapshot.kind === "solar-return" ? (
               <SavedSolarReturn snapshot={snapshot.reading} />
             ) : (
-              <TransitReading {...snapshot.reading} />
+              <>
+                {/* The same question the transits page asked that day: it follows from the saved transits. As
+                    there, only for the reader's own reading. */}
+                {snapshot.person?.is_self && (
+                  <Card className="mb-6">
+                    <ReflectionPrompt transits={snapshot.reading.transits} />
+                  </Card>
+                )}
+                <TransitReading {...snapshot.reading} />
+              </>
             )}
             <div className="mt-8 space-y-2">
               <Button

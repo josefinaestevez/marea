@@ -27,6 +27,16 @@ test("saves new details as Mine, then opens them on arrival", async ({ page, db 
   await expect(page.getByRole("heading", { level: 1, name: "Your birth chart" })).toBeVisible();
   await expect.poll(() => readings.shownPerson()).toBe("Ada (you)");
   await expect(readings.resultsDetails).toHaveText(longDate("1990-06-15"));
+
+  // Nor is the guest form shown first, while the page finds out who is signed in.
+  await page.addInitScript(() => {
+    new MutationObserver(() => {
+      if (document.body?.textContent?.includes("About transits")) Object.assign(window, { sawForm: true });
+    }).observe(document, { childList: true, subtree: true });
+  });
+  await page.goto("/transits");
+  await expect(page.getByRole("heading", { level: 1, name: /^Your transits for / })).toBeVisible();
+  expect(await page.evaluate(() => "sawForm" in window)).toBe(false);
 });
 
 test("keeps someone else's details only when asked", async ({ page, db }) => {

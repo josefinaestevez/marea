@@ -30,6 +30,7 @@ import { useTransits } from "@/components/readings/useTransits";
 import { useAuthUser } from "@/components/useAuthUser";
 import { useProfiles } from "@/components/useProfiles";
 import { readingSnapshot, solarReturnSnapshot } from "@/lib/journal";
+import { journalCopy } from "@/lib/journal-copy";
 import { DEFAULT_SETTINGS } from "@/lib/natal/view";
 import { NEW_PROFILE, profileBirthData, sameBirthDetails, type Profile, type ReturnPlace } from "@/lib/profiles";
 import { profilesCopy } from "@/lib/profiles-copy";
@@ -61,7 +62,7 @@ const openOnly = (page: ReadingsView): Record<ReadingsView, boolean> => ({
  * The view comes from the path: /transits, /chart or /solar-return. These pages share this component through
  * their layout, so moving between them keeps the results on screen.
  */
-export default function TransitsView() {
+export default function TransitsView({ sessionCookie }: { sessionCookie: boolean }) {
   const user = useAuthUser();
   const id = user === undefined ? undefined : (user?.id ?? null);
   const [session, setSession] = useState<{ id: string | null | undefined; generation: number }>({ id, generation: 0 });
@@ -72,14 +73,14 @@ export default function TransitsView() {
     const wasSignedIn = typeof session.id === "string";
     setSession({ id, generation: wasSignedIn ? session.generation + 1 : session.generation });
   }
-  return <Readings key={session.generation} />;
+  return <Readings key={session.generation} sessionCookie={sessionCookie} />;
 }
 
 /**
  * Composes the readings pages: the birth form, then the results. Each concern has its own hook in
  * components/readings/; this component decides what happens on submit, reset and switching person.
  */
-function Readings() {
+function Readings({ sessionCookie }: { sessionCookie: boolean }) {
   // The same view at either language's address: /chart and /es/chart.
   const pathname = pathWithoutLanguage(usePathname());
   // Written out, not through pageOf: the React Compiler can't tell a call's result from shared state.
@@ -402,8 +403,11 @@ function Readings() {
   // Opens the arrival person's results once. Deferred so it starts outside the effect body; the
   // cleanup cancels a run that's superseded (e.g. React's development double-run).
   const autoRan = useRef(false);
+  // While the arrival person's details are checked, before their results take over.
+  const [autoOpening, setAutoOpening] = useState(false);
   const openSaved = useEffectEvent((profile: Profile) => {
-    void handleFormSubmit(profileBirthData(profile), profile);
+    setAutoOpening(true);
+    void handleFormSubmit(profileBirthData(profile), profile).finally(() => setAutoOpening(false));
   });
   useEffect(() => {
     if (autoRan.current || typeof arrival !== "object") return;
@@ -415,6 +419,11 @@ function Readings() {
     });
     return () => clearTimeout(timer);
   }, [arrival, setArrival]);
+
+  // A reader who is probably signed in sees a spinner, not the guest form, until it's known whether their own
+  // results open; one opening them never sees the form at all.
+  const awaitingArrival =
+    pageState === "form" && ((sessionCookie && arrival === "pending") || typeof arrival === "object" || autoOpening);
 
   // Transits for details submitted on the chart page: calculated the first time Transits is opened.
   const startTransits = useEffectEvent(() => {
@@ -547,8 +556,9 @@ function Readings() {
 
         <div className="mx-auto max-w-2xl px-4 py-12">
           {/* FORM */}
+          {awaitingArrival && <LoadingSpinner label={profilesCopy[language].loading} />}
           {(pageState === "form" || pageState === "loading") && (
-            <div hidden={pageState === "loading"}>
+            <div hidden={pageState === "loading" || awaitingArrival}>
               <ReadingForm
                 form={form}
                 view={view}
@@ -566,7 +576,9 @@ function Readings() {
           )}
 
           {/* What the reading is, under the form only (#249). */}
-          {pageState === "form" && <ReadingAbout page={view === "solar-return" ? "solarReturn" : view} />}
+          {pageState === "form" && !awaitingArrival && (
+            <ReadingAbout page={view === "solar-return" ? "solarReturn" : view} />
+          )}
 
           {/* LOADING */}
           {pageState === "loading" && !showResults && (
@@ -613,6 +625,10 @@ function Readings() {
                           ? resultsText.copy.datedTitle(formatDate(new Date(result.calculatedFor), locale))
                           : resultsText.copy.title}
                   </h1>
+                  {/* Under the date it's about: today's reading, reopened from the journal. */}
+                  {view === "transits" && result && savedToday && (
+                    <p className="font-text text-sm text-text-secondary">{journalCopy[language].savedToday}</p>
+                  )}
                 </div>
 
                 <DetailsSaveMessage
@@ -665,7 +681,6 @@ function Readings() {
                     <TransitsResults
                       result={result}
                       birthData={submittedData}
-                      savedToday={Boolean(savedToday)}
                       timeNoticeShown={birthTimeMissing}
                       onOpenChart={() =>
                         leave.afterConfirm(() => {
