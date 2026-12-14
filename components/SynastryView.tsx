@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { Button, Card, TextField, cardVariants, inputVariants } from "@josefinaestevez/ui";
-import type { SynastryResponse } from "@/app/api/synastry/route";
 import ApproximateMark from "@/components/ApproximateMark";
 import BiWheel from "@/components/BiWheel";
 import BirthForm from "@/components/BirthForm";
@@ -18,6 +17,7 @@ import BalanceTable from "@/components/synastry/BalanceTable";
 import CompositeChart from "@/components/synastry/CompositeChart";
 import Meaning from "@/components/readings/Meaning";
 import ReadingAbout from "@/components/readings/ReadingAbout";
+import { useReadingRequest } from "@/components/readings/useReadingRequest";
 import { useAuthUser } from "@/components/useAuthUser";
 import { useProfiles } from "@/components/useProfiles";
 import { balanceCopy } from "@/lib/balance-copy";
@@ -29,8 +29,8 @@ import { houseTheme, ordinal } from "@/lib/natal/interpretations";
 import { DEFAULT_SETTINGS } from "@/lib/natal/view";
 import { profileBirthData, type Profile } from "@/lib/profiles";
 import { profilesCopy } from "@/lib/profiles-copy";
-import { READING_REQUEST_TIMEOUT_MS } from "@/lib/reading-request";
 import { formatDate, formatTime, parseIsoDate } from "@/lib/readings/format";
+import { isSynastryReading, isSynastryRejection } from "@/lib/readings/replies";
 import { checkBirthDetails } from "@/lib/readings/requests";
 import { ASPECT_COLORS, ASPECT_SYMBOLS } from "@/lib/symbols";
 import { synastryPairText } from "@/lib/interpretations/synastry-pairs";
@@ -490,52 +490,25 @@ function SynastryResults({
 }) {
   const { language } = usePersonLanguage();
   const t = synastryCopy[language];
-  type State = SynastryReading | "loading" | "error" | { rejected: "a" | "b"; rejection: Rejection };
-  const [state, setState] = useState<State>("loading");
-  const [attempt, setAttempt] = useState(0);
   const [castAt, setCastAt] = useState("");
   // Comparisons saved from this page, by journal row, so coming back to one shows it as saved.
   const [savedIds, setSavedIds] = useState<string[]>([]);
-  const [castFor, setCastFor] = useState({ a, b, attempt });
-  if (castFor.a !== a || castFor.b !== b || castFor.attempt !== attempt) {
-    setCastFor({ a, b, attempt });
-    setState("loading");
-  }
-
-  useEffect(() => {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), READING_REQUEST_TIMEOUT_MS);
-    let active = true;
-    fetch("/api/synastry", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ a: a.birthData, b: b.birthData, language }),
-      signal: controller.signal,
-    })
-      .then(async (res) => {
-        const json = (await res.json().catch(() => null)) as SynastryResponse | null;
-        if (!active) return;
-        if (res.status === 400 && json?.person) {
-          const { field, birthDateError, birthPlaceError } = json;
-          return setState({ rejected: json.person, rejection: { field, birthDateError, birthPlaceError } });
-        }
-        if (!res.ok || !json?.data) throw new Error(json?.error);
-        setState(json.data);
-        // The journal dates a saved comparison by when it was cast.
-        setCastAt(new Date().toISOString());
-      })
-      .catch(() => {
-        if (active) setState("error");
-      })
-      .finally(() => clearTimeout(timer));
-    return () => {
-      active = false;
-      clearTimeout(timer);
-      controller.abort();
-    };
-    // Language only words the errors, so switching it doesn't cast again.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [a, b, attempt]);
+  // Language only words the errors, so switching it doesn't cast again.
+  const { state, retry } = useReadingRequest(
+    "/api/synastry",
+    { a: a.birthData, b: b.birthData, language },
+    [a, b],
+    isSynastryReading,
+    {
+      rejection: ({ status, body }) => {
+        if (status !== 400 || !isSynastryRejection(body)) return undefined;
+        const { person, field, birthDateError, birthPlaceError } = body;
+        return { rejected: person, rejection: { field, birthDateError, birthPlaceError } };
+      },
+      // The journal dates a saved comparison by when it was cast.
+      onData: () => setCastAt(new Date().toISOString()),
+    }
+  );
 
   const reading = typeof state === "object" && !("rejected" in state) ? state : null;
   const snapshot = useMemo(() => reading && synastrySnapshot(reading, [a, b]), [reading, a, b]);
@@ -591,7 +564,7 @@ function SynastryResults({
       {state === "error" && (
         <div className="text-center" role="alert">
           <p className="mb-6 font-text text-sm text-text-secondary">{t.error}</p>
-          <Button variant="ghost" shape="pill" onClick={() => setAttempt((n) => n + 1)}>
+          <Button variant="ghost" shape="pill" onClick={retry}>
             {t.retry}
           </Button>
         </div>

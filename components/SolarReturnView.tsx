@@ -1,10 +1,9 @@
 "use client";
 
-import { useCallback, useContext, useEffect, useId, useMemo, useState, type ReactNode } from "react";
+import { useContext, useEffect, useId, useMemo, useState, type ReactNode } from "react";
 import { Button, Card, Disclosure, cardVariants, inputVariants } from "@josefinaestevez/ui";
 import ApproximateMark from "@/components/ApproximateMark";
 import BiWheel from "@/components/BiWheel";
-import type { SolarReturnResponse } from "@/app/api/solar-return/route";
 import ChartWheel from "@/components/ChartWheel";
 import { ForSelfContext, usePersonLanguage } from "@/components/ForSelf";
 import LoadingSpinner from "@/components/LoadingSpinner";
@@ -19,6 +18,7 @@ import {
 import PlaceSearch from "@/components/PlaceSearch";
 import Meaning from "@/components/readings/Meaning";
 import ReturnAtAGlance from "@/components/readings/ReturnAtAGlance";
+import { useReadingRequest } from "@/components/readings/useReadingRequest";
 import { birthDetailsKey } from "@/lib/journal";
 import { chartApproximate } from "@/lib/explain-sections";
 import { ANGLE_ROLES, PLANET_ROLES } from "@/lib/glossary";
@@ -28,7 +28,7 @@ import { houseTheme, ordinal } from "@/lib/natal/interpretations";
 import { chartView } from "@/lib/natal/view";
 import type { ReturnPlace } from "@/lib/profiles";
 import { ASPECT_COLORS, ASPECT_SYMBOLS, PLANET_SYMBOLS } from "@/lib/symbols";
-import { READING_REQUEST_TIMEOUT_MS } from "@/lib/reading-request";
+import { isSolarReturnReading } from "@/lib/readings/replies";
 import { findSavedReturn, type SavedReturn } from "@/lib/readings/requests";
 import { formatReturnMoment, returnYears, solarReturnRequest } from "@/lib/readings/solar-return";
 import { solarReturnCopy } from "@/lib/solar-return-copy";
@@ -99,8 +99,6 @@ export default function SolarReturnView({
   const forSelf = useContext(ForSelfContext);
   const t = solarReturnCopy[language];
   const yearId = useId();
-  const [state, setState] = useState<SolarReturnReading | "loading" | "error">("loading");
-  const [attempt, setAttempt] = useState(0);
   // What the journal holds for a return, and for which account and return that was asked.
   const [lookup, setLookup] = useState<{
     owner: string;
@@ -113,11 +111,17 @@ export default function SolarReturnView({
   const [chosen, setChosen] = useState<ReturnPlace | null>();
   const wanted = chosen !== undefined ? chosen : (keptPlace ?? null);
   const [place, setPlace] = useState<ReturnPlace | null>(wanted);
+  // Other details, year or place cast again, showing the spinner from the render they change in.
+  const { state, retry } = useReadingRequest(
+    "/api/solar-return",
+    solarReturnRequest(birthData, year, place),
+    [birthData, year, place],
+    isSolarReturnReading
+  );
   // Another place to cast for: picked, or kept on the person once they're known (by value, so loading
   // the people again doesn't cast it twice).
   if (!samePlace(place, wanted)) {
     setPlace(wanted);
-    setState("loading");
   } else if (chosen === undefined && placeKnown && typeof state === "object") {
     // Once a return is on screen with the kept place settled, it stays: signing in or out, or the
     // people loading again, never swaps it for another place. New details follow
@@ -129,37 +133,10 @@ export default function SolarReturnView({
   const [returnFor, setReturnFor] = useState(birthData);
   if (returnFor !== birthData) {
     setReturnFor(birthData);
-    setState("loading");
     setYear(undefined);
     setChosen(undefined);
     setChangingPlace(false);
   }
-
-  useEffect(() => {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), READING_REQUEST_TIMEOUT_MS);
-    let active = true;
-    fetch("/api/solar-return", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(solarReturnRequest(birthData, year, place)),
-      signal: controller.signal,
-    })
-      .then(async (res) => {
-        const json = (await res.json().catch(() => null)) as SolarReturnResponse | null;
-        if (!res.ok || !json?.data) throw new Error(json?.error);
-        if (active) setState(json.data);
-      })
-      .catch(() => {
-        if (active) setState("error");
-      })
-      .finally(() => clearTimeout(timer));
-    return () => {
-      active = false;
-      clearTimeout(timer);
-      controller.abort();
-    };
-  }, [birthData, year, place, attempt]);
 
   // Apart from the calculation, so signing in with a return on screen only asks the journal.
   useEffect(() => {
@@ -186,12 +163,7 @@ export default function SolarReturnView({
   const shown = pending && typeof state === "object" && guestReturn !== state ? "loading" : state;
   const saved = looked?.entry ?? null;
 
-  const retry = useCallback(() => {
-    setState("loading");
-    setAttempt((n) => n + 1);
-  }, []);
   const chooseYear = (next: number) => {
-    setState("loading");
     setYear(next);
     onPick?.();
   };
