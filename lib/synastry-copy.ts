@@ -22,7 +22,7 @@ export const synastryCopy = {
     intro:
       "Here it shows where things may flow, where they may rub and what the two might talk about: dynamics to explore, never a verdict on the relationship.",
     privacy:
-      "The birth details are used only to calculate this comparison. Nothing is saved unless you save it to your journal, and nothing is shared with the other person.",
+      "The birth details are used only to calculate this comparison. Nothing is saved unless you save it to your journal, which also adds anyone you named and typed in to your saved people. Nothing is shared with the other person.",
     person: (index: number) => (index === 0 ? "First person" : "Second person"),
     fallbackName: (index: number) => (index === 0 ? "Person 1" : "Person 2"),
     whose: "Whose chart?",
@@ -117,7 +117,7 @@ export const synastryCopy = {
     intro:
       "Aquí muestra dónde puede fluir, dónde puede haber roces y de qué podrían hablar las dos personas: dinámicas que explorar, nunca un veredicto sobre la relación.",
     privacy:
-      "Los datos de nacimiento solo se usan para calcular esta comparación. No se guarda nada salvo que la guardes en tu diario, y nada se comparte con la otra persona.",
+      "Los datos de nacimiento solo se usan para calcular esta comparación. No se guarda nada salvo que la guardes en tu diario, lo que también añade a tus personas guardadas a quien hayas escrito a mano con nombre. Nada se comparte con la otra persona.",
     person: (index: number) => (index === 0 ? "Primera persona" : "Segunda persona"),
     fallbackName: (index: number) => (index === 0 ? "Persona 1" : "Persona 2"),
     whose: "¿De quién es la carta?",

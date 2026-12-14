@@ -160,7 +160,7 @@ export const synastrySnapshotSchema = z.object({
   aspects: z.array(synastryAspectSchema).check(z.maxLength(100)),
   /**
    * Whether the first person is the reader, so it reopens worded for them. Absent in comparisons saved
-   * before 2026-12-15, whose flag went with the AI summaries (#238): those reopen worded for others.
+   * before 2026-12-15, whose flag went with the AI summaries (#234): those reopen worded for others.
    */
   forSelf: z.optional(z.boolean()),
 });

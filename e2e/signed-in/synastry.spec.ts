@@ -106,3 +106,21 @@ test("saving a comparison adds the person typed in to the saved people", async (
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   await expect(page.getByLabel("Whose chart?").getByRole("option", { name: "Sam" })).toBeAttached();
 });
+
+test("saving a comparison leaves out someone typed in without a name", async ({ page, db }) => {
+  await db.addProfile({ name: "Ada", is_self: true, birth_date: "1990-06-15" });
+
+  await page.goto("/synastry");
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Second person" })).toBeFocused();
+  await new ReadingsPage(page, "en").fillBirthDetails("1985-01-02", "");
+  await page.getByRole("button", { name: "Use these details", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 2, name: "Ada and Person 2" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Save comparison", exact: true }).click();
+  await expect(page.getByText("Comparison saved.")).toBeVisible();
+  expect(await db.readings()).toHaveLength(1);
+  // No "Person 2" among the saved people, and nothing said about adding anyone.
+  expect((await db.profiles()).map((p) => p.name)).toEqual(["Ada"]);
+  await expect(page.getByText(/added to your saved people/)).toBeHidden();
+});

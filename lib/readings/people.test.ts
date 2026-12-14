@@ -86,22 +86,33 @@ describe("whose results", () => {
 });
 
 describe("people to keep from a saved comparison", () => {
-  const typed = (name: string, birthData = newDetails) => ({ name, birthData, isSelf: false });
+  const typed = (name: string, birthData = newDetails, keepable = true) => ({
+    name,
+    birthData,
+    isSelf: false,
+    keepable,
+  });
 
-  it("keeps the people typed in, not the ones picked from the saved people", () => {
+  it("keeps the people typed in with a name, not the ones picked from the saved people", () => {
     const sam = typed("Sam");
     const picked = { name: "Alex", birthData: alexDetails, profileId: alex.id, isSelf: false };
     expect(typedInToKeep([picked, sam], [alex, me])).toEqual([sam]);
     expect(typedInToKeep([sam, typed("Lu", myDetails)], [])).toHaveLength(2);
   });
 
-  it("skips someone already saved with the same details and name, whatever the case or spaces", () => {
+  it("leaves out people with no name typed, and saved people's details edited for this comparison", () => {
+    // Unnamed ("Person 2") or a turned-down saved person fixed here: `keepable` is false.
+    expect(typedInToKeep([typed("Person 2", newDetails, false)], [])).toEqual([]);
+  });
+
+  it("skips someone already saved, or added from this page, with the same details and name", () => {
     expect(typedInToKeep([typed(" alex ", alexDetails)], [alex])).toEqual([]);
+    expect(typedInToKeep([typed("Sam")], [], [{ name: "sam", birthData: newDetails }])).toEqual([]);
     // The same name with other details is someone else: the save then reports the name as taken.
     expect(typedInToKeep([typed("Alex")], [alex])).toHaveLength(1);
   });
 
-  it("keeps one person per name", () => {
-    expect(typedInToKeep([typed("Sam"), typed("sam", myDetails)], [])).toEqual([typed("Sam")]);
+  it("returns both people with the same name, so the second is reported as a duplicate", () => {
+    expect(typedInToKeep([typed("Sam"), typed("sam", myDetails)], [])).toHaveLength(2);
   });
 });
