@@ -7,6 +7,7 @@ import { personLanguage } from "@/components/ForSelf";
 import { useLanguage } from "@/components/LanguageProvider";
 import LoadFailed from "@/components/LoadFailed";
 import { KeepDetailsFields } from "@/components/ProfileFields";
+import { ChartSettingsLine } from "@/components/readings/ChartSettings";
 import { profileBirthData, type Profile } from "@/lib/profiles";
 import { profilesCopy } from "@/lib/profiles-copy";
 import { ownDetails } from "@/lib/readings/people";
@@ -109,7 +110,7 @@ export default function ReadingForm({
             onEdit={form.edit}
             onInvalid={form.reject}
           >
-            {/* Who the details are for, and whether to keep them: last, as the least essential. */}
+            {/* Who the details are for, and whether to keep them. */}
             {signedIn && (
               <KeepDetailsFields
                 self={ownDetails(savedPeople)}
@@ -121,6 +122,8 @@ export default function ReadingForm({
                 onChange={form.setKeepChoice}
               />
             )}
+            {/* The charts' settings, in one line; transits don't depend on them. */}
+            {view !== "transits" && <ChartSettingsLine />}
           </BirthForm>
         )}
       </Card>

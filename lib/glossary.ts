@@ -563,14 +563,14 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
       definition:
         "Different methods for dividing the sky into the twelve houses, so a planet may land in a different house.",
       why: `Placidus, ${APP_NAME}’s default, is the most common today and Whole Sign the oldest; Koch, Equal, Porphyry and Regiomontanus are the other options. They mostly matter for planets near the edge of a house.`,
-      where: `Under Chart settings in your birth chart; near the poles, where some systems can’t be calculated, ${APP_NAME} uses Whole Sign houses.`,
+      where: `Under Chart settings, on the birth chart form or at the top of your chart; near the poles, where some systems can’t be calculated, ${APP_NAME} uses Whole Sign houses.`,
     },
     es: {
       name: "Sistemas de casas",
       definition:
         "Distintos métodos para dividir el cielo en las doce casas; según cuál uses, un planeta puede caer en otra casa.",
       why: `Placidus, el predeterminado de ${APP_NAME}, es el más usado hoy y signos enteros, el más antiguo; Koch, casas iguales, Porfirio y Regiomontano son las otras opciones. Importan sobre todo para los planetas que están cerca del límite de una casa.`,
-      where: `En «Configuración de la carta», dentro de tu carta natal. Cerca de los polos, donde algunos sistemas no se pueden calcular, ${APP_NAME} usa signos enteros.`,
+      where: `En «Configuración de la carta», en el formulario de la carta natal o arriba de tu carta. Cerca de los polos, donde algunos sistemas no se pueden calcular, ${APP_NAME} usa signos enteros.`,
     },
   },
   "house-1": house(1, {
@@ -854,13 +854,14 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
       name: "True node",
       definition: `The node's exact position at your birth, which wobbles a little; ${APP_NAME} uses it by default.`,
       why: "It differs from the mean node by less than 2°, which only matters for close aspects.",
-      where: "Under Chart settings in your birth chart, where it’s the default.",
+      where: "Under Chart settings, on the birth chart form or at the top of your chart, where it’s the default.",
     },
     es: {
       name: "Nodo verdadero",
       definition: `La posición exacta del nodo al nacer, que oscila un poco. ${APP_NAME} la usa de forma predeterminada.`,
       why: "Difiere del nodo medio en menos de 2°, algo que solo importa en aspectos muy cerrados.",
-      where: "En «Configuración de la carta», dentro de tu carta natal, como opción predeterminada.",
+      where:
+        "En «Configuración de la carta», en el formulario de la carta natal o arriba de tu carta, como opción predeterminada.",
     },
   },
   "mean node": {
@@ -869,13 +870,13 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
       name: "Mean node",
       definition: "An averaged, steadily moving node that smooths out the wobble; some astrologers prefer it.",
       why: "It’s the traditional choice in older texts and some software; the difference from the true node is small.",
-      where: "Under Chart settings in your birth chart.",
+      where: "Under Chart settings, on the birth chart form or at the top of your chart.",
     },
     es: {
       name: "Nodo medio",
       definition: "La posición promedio del nodo, que suaviza su oscilación. Algunas personas la prefieren.",
       why: "Es la opción tradicional en textos antiguos y en algunos programas; la diferencia con el nodo verdadero es pequeña.",
-      where: "En «Configuración de la carta», dentro de tu carta natal.",
+      where: "En «Configuración de la carta», en el formulario de la carta natal o arriba de tu carta.",
     },
   },
   // The birth chart's "At a glance" (#203)

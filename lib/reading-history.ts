@@ -1,4 +1,4 @@
-import type { BirthData, ChartSettings, TransitResult } from "@/types";
+import type { BirthData, TransitResult } from "@/types";
 import type { ReadingSaveAttempt } from "./journal";
 import type { Profile } from "./profiles";
 import { randomUuid } from "./uuid";
@@ -10,7 +10,6 @@ type ReadingDraft = {
   forSelf: boolean;
   submittedProfile: Profile | null;
   resultProfile?: string;
-  chartSettings: ChartSettings;
   transits?: {
     result: TransitResult;
     saveAttempt: ReadingSaveAttempt;

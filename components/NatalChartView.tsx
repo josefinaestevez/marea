@@ -20,7 +20,7 @@ import { dignities } from "@/lib/natal/dignity";
 import { dignityLabel, placementCopy, placementLine } from "@/lib/placement-copy";
 import { isNatalChart } from "@/lib/readings/replies";
 import { ASPECT_COLORS, ASPECT_SYMBOLS, NODE_SYMBOLS, PLANET_SYMBOLS, SIGN_SYMBOLS } from "@/lib/symbols";
-import { chartView, DEFAULT_SETTINGS, HOUSE_SYSTEM_IDS, NODE_TYPES } from "@/lib/natal/view";
+import { chartView } from "@/lib/natal/view";
 import type { Translations } from "@/lib/translations";
 import { ForSelfContext, usePersonLanguage } from "@/components/ForSelf";
 import type { BirthData, ChartSettings, ChartView } from "@/types";
@@ -29,15 +29,7 @@ const sectionTitle = "mb-3 font-text text-xs font-medium uppercase tracking-wide
 const panel = cardVariants({ variant: "muted", className: "px-5 py-4 sm:px-5 sm:py-4" });
 
 /** The birth chart for the submitted birth data. Fetched once, when the tab is first opened. */
-export default function NatalChartView({
-  birthData,
-  settings,
-  onSettingsChange,
-}: {
-  birthData: BirthData;
-  settings: ChartSettings;
-  onSettingsChange: (settings: ChartSettings) => void;
-}) {
+export default function NatalChartView({ birthData, settings }: { birthData: BirthData; settings: ChartSettings }) {
   const {
     language,
     t: { chart: t },
@@ -82,7 +74,6 @@ export default function NatalChartView({
         />
       </div>
 
-      <ChartSettingsPanel settings={settings} onChange={onSettingsChange} hasHouses={Boolean(chart.houses)} />
       <Planets chart={chart} placements />
       {chart.angles && chart.houses && <AnglesAndHouses chart={chart} />}
       <Aspects chart={chart} />
@@ -97,91 +88,6 @@ function houseSystemNote(chart: ChartView, t: Translations["chart"]): string {
   const { label } = t.houseSystems[houses.requested];
   if (houses.fallback) return t.fallbackNote.replace("{system}", label);
   return t.houseNote.replace("{system}", label).replace("{description}", t.houseSystems[houses.system].description);
-}
-
-/**
- * Expert options, collapsed by default so they don't get in a beginner's way.
- * Every option is already in the /api/chart response, so switching is instant.
- */
-export function ChartSettingsPanel({
-  settings,
-  onChange,
-  hasHouses,
-  idPrefix = "chart",
-  nodes = true,
-}: {
-  settings: ChartSettings;
-  onChange: (settings: ChartSettings) => void;
-  hasHouses: boolean;
-  /** Offers the node type; off where the page shows no nodes (synastry). */
-  nodes?: boolean;
-  /** Keeps ids and radio names apart when two charts are mounted at once (the birth chart and the solar return). */
-  idPrefix?: string;
-}) {
-  const {
-    t: { chart: t },
-  } = usePersonLanguage();
-  const option =
-    "flex min-h-11 cursor-pointer items-start gap-2 rounded-lg px-2 py-2.5 hover:bg-accent/5 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent";
-  return (
-    <Disclosure variant="card" summary={t.settings.title}>
-      <p className="text-xs leading-relaxed text-text-muted">{t.settings.hint}</p>
-      <div className="mt-4 grid gap-5 sm:grid-cols-2">
-        <fieldset disabled={!hasHouses} aria-describedby={hasHouses ? undefined : `${idPrefix}-house-system-hint`}>
-          <legend className="mb-2 text-xs font-medium uppercase tracking-widest text-text-muted">
-            {t.settings.houseSystem}
-          </legend>
-          {!hasHouses && (
-            <p id={`${idPrefix}-house-system-hint`} className="mb-2 text-xs text-text-secondary">
-              {t.settings.needsBirthTime}
-            </p>
-          )}
-          {HOUSE_SYSTEM_IDS.map((id) => (
-            // Only the unavailable options are dimmed; the hint above stays at full contrast.
-            <label key={id} className={hasHouses ? option : `${option} cursor-not-allowed opacity-60`}>
-              <input
-                type="radio"
-                name={`${idPrefix}-house-system`}
-                value={id}
-                checked={settings.houseSystem === id}
-                onChange={() => onChange({ ...settings, houseSystem: id })}
-                className="mt-1 accent-accent"
-              />
-              <span className="text-text/90">
-                {t.houseSystems[id].label}
-                {id === DEFAULT_SETTINGS.houseSystem && (
-                  <span className="text-xs text-text-muted"> {t.settings.defaultOption}</span>
-                )}
-              </span>
-            </label>
-          ))}
-        </fieldset>
-        {nodes && (
-          <fieldset>
-            <legend className="mb-2 text-xs font-medium uppercase tracking-widest text-text-muted">
-              {t.settings.node}
-            </legend>
-            {NODE_TYPES.map((id) => (
-              <label key={id} className={option}>
-                <input
-                  type="radio"
-                  name={`${idPrefix}-node-type`}
-                  value={id}
-                  checked={settings.nodeType === id}
-                  onChange={() => onChange({ ...settings, nodeType: id })}
-                  className="mt-1 accent-accent"
-                />
-                <span className="text-text/90">
-                  {t.nodeTypes[id].label}
-                  <span className="block text-xs text-text-muted">{t.nodeTypes[id].description}</span>
-                </span>
-              </label>
-            ))}
-          </fieldset>
-        )}
-      </div>
-    </Disclosure>
-  );
 }
 
 /** Whether the chart's sections offer "Explain this": off for charts other than the birth chart (the solar return). */

@@ -28,7 +28,8 @@ import {
   type SynastrySnapshot,
 } from "@/lib/journal";
 import { journalCopy } from "@/lib/journal-copy";
-import { DEFAULT_SETTINGS } from "@/lib/natal/view";
+import { ChartSettingsButton } from "@/components/readings/ChartSettings";
+import { useChartSettings } from "@/components/readings/useChartSettings";
 import { formatReturnDate } from "@/lib/readings/solar-return";
 import { solarReturnCopy } from "@/lib/solar-return-copy";
 import type { Language } from "@/lib/language";
@@ -537,13 +538,16 @@ function SavedReading({ owner, id, heading }: { owner: string; id: string; headi
 function SavedSolarReturn({ snapshot }: { snapshot: SolarReturnSnapshot }) {
   const { language } = useLanguage();
   const t = solarReturnCopy[language];
-  const [settings, setSettings] = useState(DEFAULT_SETTINGS);
+  const [settings] = useChartSettings();
   return (
     <>
-      <p className="-mt-2 mb-6 font-text text-sm text-text-secondary">
-        {t.place}: {snapshot.placeName ?? t.birthplace}
-      </p>
-      <SolarReturnChart solarReturn={snapshot} settings={settings} onSettingsChange={setSettings} />
+      <div className="-mt-2 mb-6 flex flex-wrap items-center justify-between gap-x-4 font-text text-sm text-text-secondary">
+        <p>
+          {t.place}: {snapshot.placeName ?? t.birthplace}
+        </p>
+        <ChartSettingsButton hasHouses={Boolean(snapshot.chart.houses)} idPrefix="journal-solar-return" />
+      </div>
+      <SolarReturnChart solarReturn={snapshot} settings={settings} />
     </>
   );
 }
@@ -551,15 +555,22 @@ function SavedSolarReturn({ snapshot }: { snapshot: SolarReturnSnapshot }) {
 /** A saved synastry, as it was when saved: both charts, with no calculation. */
 function SavedSynastry({ snapshot, calculatedFor }: { snapshot: SynastrySnapshot; calculatedFor: string }) {
   const { locale } = useLanguage();
-  const [settings, setSettings] = useState(DEFAULT_SETTINGS);
+  const [settings] = useChartSettings();
   return (
     <>
-      <p className="-mt-2 mb-6 font-text text-sm text-text-secondary">
-        <time dateTime={calculatedFor}>
-          {new Date(calculatedFor).toLocaleDateString(locale, { dateStyle: "long" })}
-        </time>
-      </p>
-      <SynastryCharts names={snapshot.names} reading={snapshot} settings={settings} onSettingsChange={setSettings} />
+      <div className="-mt-2 mb-6 flex flex-wrap items-center justify-between gap-x-4 font-text text-sm text-text-secondary">
+        <p>
+          <time dateTime={calculatedFor}>
+            {new Date(calculatedFor).toLocaleDateString(locale, { dateStyle: "long" })}
+          </time>
+        </p>
+        <ChartSettingsButton
+          hasHouses={Boolean(snapshot.a.houses || snapshot.b.houses)}
+          nodes={false}
+          idPrefix="journal-synastry"
+        />
+      </div>
+      <SynastryCharts names={snapshot.names} reading={snapshot} settings={settings} />
     </>
   );
 }
