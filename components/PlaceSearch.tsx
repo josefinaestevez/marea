@@ -4,7 +4,7 @@ import { useState, useEffect, useRef, useId } from "react";
 import { Spinner, inputVariants } from "@josefinaestevez/ui";
 import type { GeocodeResult } from "@/app/api/geocode/route";
 import type { Language } from "@/lib/language";
-import { geocodeResponseSchema } from "@/lib/schemas";
+import { geocodeResponseSchema } from "@/lib/geocode";
 import { useLanguage } from "./LanguageProvider";
 
 interface PlaceSearchProps {

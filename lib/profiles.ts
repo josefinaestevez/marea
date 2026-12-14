@@ -1,4 +1,4 @@
-import { z } from "@/lib/zod";
+import * as z from "@/lib/zod";
 import { EARLIEST_BIRTH_DATE } from "@/lib/birth-date";
 import type { BirthData } from "@/types";
 import type { Language } from "@/lib/language";
@@ -10,32 +10,29 @@ export const PROFILE_COLUMNS =
 
 /** Where a solar return is cast when it isn't the birthplace: the place picked, by name and coordinates. */
 export const returnPlaceSchema = z.object({
-  displayName: z.string().min(1).max(300),
-  lat: z.number().min(-90).max(90),
-  lon: z.number().min(-180).max(180),
+  displayName: z.string().check(z.minLength(1), z.maxLength(300)),
+  lat: z.number().check(z.gte(-90), z.lte(90)),
+  lon: z.number().check(z.gte(-180), z.lte(180)),
 });
 export type ReturnPlace = z.infer<typeof returnPlaceSchema>;
 
 /** A row of phase_profiles as the client reads it. */
 export const profileRowSchema = z.object({
   id: z.uuid(),
-  name: z.string().min(1).max(80),
+  name: z.string().check(z.minLength(1), z.maxLength(80)),
   is_self: z.boolean(),
   birth_date: z.iso.date(),
   // Postgres returns `time` as HH:MM:SS.
-  birth_time: z
-    .string()
-    .regex(/^\d{2}:\d{2}(:\d{2})?$/)
-    .nullable(),
-  birth_place: z.string().min(1).max(1000),
-  lat: z.number().min(-90).max(90),
-  lon: z.number().min(-180).max(180),
+  birth_time: z.nullable(z.string().check(z.regex(/^\d{2}:\d{2}(:\d{2})?$/))),
+  birth_place: z.string().check(z.minLength(1), z.maxLength(1000)),
+  lat: z.number().check(z.gte(-90), z.lte(90)),
+  lon: z.number().check(z.gte(-180), z.lte(180)),
   updated_at: z.string(),
   /**
    * The place their solar return was last cast for (#184), where the Solar return page opens; null
    * for the birthplace. Absent before that column existed; anything malformed counts as the birthplace.
    */
-  solar_return_place: returnPlaceSchema.nullable().optional().catch(null),
+  solar_return_place: z.catch(z.optional(z.nullable(returnPlaceSchema)), null),
 });
 
 export type Profile = z.infer<typeof profileRowSchema>;
