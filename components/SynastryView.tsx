@@ -911,8 +911,12 @@ function AspectList({
   /** What each aspect can mean (lib/interpretations): shown, or behind a toggle; none for angle contacts. */
   meanings?: "shown" | "toggle";
 }) {
-  const { language, locale, t: base } = usePersonLanguage();
+  const { language, locale, names, t: base } = usePersonLanguage();
   const t = synastryCopy[language];
+  const aboutOf = (contact: KeyContact) =>
+    isAngleContact(contact)
+      ? ""
+      : `${t.planetOf(a.name, names(contact.planetA))} ${names(contact.aspect.type)} ${t.planetOf(b.name, names(contact.planetB))}`;
   const meaningOf = (contact: KeyContact) =>
     meanings && !isAngleContact(contact) ? synastryPairText(contact, a.name, b.name, language) : undefined;
   return (
@@ -930,7 +934,12 @@ function AspectList({
             {showTheme && `${isAngleContact(contact) ? t.angleTag : t.themes[contact.theme].title} · `}
             {contact.aspect.orb.toLocaleString(locale)}° {base.terms.orb}
           </span>
-          <Meaning text={meaningOf(contact)} toggle={meanings === "toggle"} label={t.meaningToggle} />
+          <Meaning
+            text={meaningOf(contact)}
+            toggle={meanings === "toggle"}
+            label={t.meaningToggle}
+            context={aboutOf(contact)}
+          />
         </li>
       ))}
     </ul>

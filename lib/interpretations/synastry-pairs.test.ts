@@ -1,15 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { pairKey, type PairTone } from "./planet-pairs";
 import { PAIR_CORE } from "./planet-pairs-core";
-import { PERSONAL_PLANETS, SYNASTRY_PAIRS, synastryPairText, synastryTone } from "./synastry-pairs";
-import type { AspectType, Planet, SynastryAspect, SynastryTheme } from "@/types";
+import { PERSONAL_PLANETS, SYNASTRY_PAIRS, synastryPairText } from "./synastry-pairs";
+import type { AspectType, Planet } from "@/types";
 
 const LANGUAGES = ["en", "es"] as const;
 const TONES: PairTone[] = ["flowing", "tense"];
 const SECOND_PERSON = { en: /\byou(r|rs|rself)?\b/i, es: /(?<!\p{L})(tú|tu|tus|te|ti|usted|ustedes)(?!\p{L})/iu };
 
-const contact = (planetA: Planet, planetB: Planet, type: AspectType, theme: SynastryTheme = "support") =>
-  ({ planetA, planetB, aspect: { type, orb: 1 }, theme }) satisfies Omit<SynastryAspect, "id">;
+const contact = (planetA: Planet, planetB: Planet, type: AspectType) => ({
+  planetA,
+  planetB,
+  aspect: { type, orb: 1 },
+});
 
 describe("personal synastry texts", () => {
   it.each(LANGUAGES)("cover the 15 pairs among the personal planets in %s, naming both people", (language) => {
@@ -37,17 +40,17 @@ describe("personal synastry texts", () => {
     );
   });
 
-  it("reads a conjunction by its theme: an attraction is flowing, a friction tense", () => {
-    expect(synastryTone(contact("Venus", "Mars", "conjunction", "attraction"))).toBe("flowing");
-    expect(synastryTone(contact("Moon", "Saturn", "conjunction", "friction"))).toBe("tense");
-    expect(synastryTone(contact("Venus", "Mars", "square", "attraction"))).toBe("tense");
+  it("reads a heavy conjunction as tense, Mercury's too", () => {
+    expect(synastryPairText(contact("Mercury", "Saturn", "conjunction"), "Ana", "Leo", "en")).toBe(
+      PAIR_CORE["Mercury-Saturn"]!.en.tense
+    );
   });
 
   it("falls back to the shared core, and to the generational line, where there is no personal text", () => {
     expect(synastryPairText(contact("Venus", "Saturn", "trine"), "Ana", "Leo", "es")).toBe(
       PAIR_CORE["Venus-Saturn"]!.es.flowing
     );
-    expect(synastryPairText(contact("Saturn", "Moon", "conjunction", "friction"), "Ana", "Leo", "en")).toBe(
+    expect(synastryPairText(contact("Saturn", "Moon", "conjunction"), "Ana", "Leo", "en")).toBe(
       PAIR_CORE["Moon-Saturn"]!.en.tense
     );
     expect(synastryPairText(contact("Neptune", "Pluto", "trine"), "Ana", "Leo", "en")).toMatch(/generation/);

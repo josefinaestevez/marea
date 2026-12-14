@@ -5,7 +5,7 @@
  */
 import type { Language } from "@/lib/language";
 import type { Planet, SynastryAspect } from "@/types";
-import { orderedPair, pairCoreText, pairKey, type PairKey, type PairTexts, type PairTone } from "./planet-pairs";
+import { orderedPair, pairCoreText, pairKey, pairTone, type PairKey, type PairTexts } from "./planet-pairs";
 
 /**
  * A text for two people: `low` owns the pair's first planet in PAIR_PLANETS order and `high` the second
@@ -230,27 +230,17 @@ export const SYNASTRY_PAIRS: Partial<Record<PairKey, Record<Language, PairTexts<
 };
 
 /**
- * The tone of a contact between two people: by the aspect, and for a conjunction by its synastry theme
- * (a Venus-Mars meeting is attraction, so flowing; a meeting the page reads as friction is tense).
- */
-export function synastryTone({ aspect, theme }: Pick<SynastryAspect, "aspect" | "theme">): PairTone {
-  if (aspect.type === "trine" || aspect.type === "sextile") return "flowing";
-  if (aspect.type === "square" || aspect.type === "opposition") return "tense";
-  return theme === "friction" ? "tense" : "flowing";
-}
-
-/**
  * What a contact between two people can mean: the personal text for its pair when there is one, worded
  * with their names, otherwise the shared core text (the aspect line above it already names both).
  */
 export function synastryPairText(
-  contact: Pick<SynastryAspect, "planetA" | "planetB" | "aspect" | "theme">,
+  contact: Pick<SynastryAspect, "planetA" | "planetB" | "aspect">,
   nameA: string,
   nameB: string,
   language: Language
 ): string | undefined {
-  const { planetA, planetB } = contact;
-  const tone = synastryTone(contact);
+  const { planetA, planetB, aspect } = contact;
+  const tone = pairTone(aspect.type, planetA, planetB);
   const personal = SYNASTRY_PAIRS[pairKey(planetA, planetB)]?.[language][tone];
   if (personal) {
     // The first person's planet is the pair's first one, or the pair is one planet twice.

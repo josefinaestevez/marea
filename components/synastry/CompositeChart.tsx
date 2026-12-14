@@ -109,6 +109,7 @@ export default function CompositeChart({ composite }: { composite: ChartView }) 
                     text={pairCoreText(planetA, planetB, pairTone(aspect.type, planetA, planetB), language)}
                     toggle
                     label={synastryCopy[language].meaningToggle}
+                    context={`${names(planetA)} ${names(aspect.type)} ${names(planetB)}`}
                   />
                 </li>
               ))}

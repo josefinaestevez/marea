@@ -46,6 +46,11 @@ describe("planet pairs", () => {
     expect(pairTone("opposition", "Venus", "Jupiter")).toBe("tense");
     expect(pairTone("conjunction", "Venus", "Jupiter")).toBe("flowing");
     expect(pairTone("conjunction", "Moon", "Saturn")).toBe("tense");
+    expect(pairTone("conjunction", "Mercury", "Pluto")).toBe("tense");
+    // Mars meeting Venus, the Sun or the Moon is attraction; a hard aspect between them is still tense.
+    expect(pairTone("conjunction", "Mars", "Venus")).toBe("flowing");
+    expect(pairTone("conjunction", "Moon", "Mars")).toBe("flowing");
+    expect(pairTone("square", "Venus", "Mars")).toBe("tense");
   });
 
   it("gives outer planets with each other the one generational line", () => {

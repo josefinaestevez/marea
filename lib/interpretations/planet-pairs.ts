@@ -5,7 +5,7 @@
  * (lib/interpretations/synastry-pairs.ts), shown instead of the core when they exist. Browser-safe.
  */
 import type { Language } from "@/lib/language";
-import { isGenerational } from "@/lib/natal/aspect-weight";
+import { HEAVY, isGenerational } from "@/lib/natal/aspect-weight";
 import type { AspectType, Planet } from "@/types";
 import { PAIR_CORE } from "./planet-pairs-core";
 
@@ -54,12 +54,19 @@ export const PAIR_KEYS: readonly PairKey[] = PAIR_PLANETS.flatMap((a, i) =>
   return !isGenerational(a, b);
 });
 
-/** Planets whose meeting is usually read as weight or intensity rather than ease (as in lib/synastry.ts). */
-const HEAVY: readonly Planet[] = ["Mars", "Saturn", "Uranus", "Pluto"];
+/** Mars with Venus, the Sun or the Moon: a meeting read as attraction, so flowing although Mars is heavy. */
+const ATTRACTION: readonly Planet[] = ["Venus", "Sun", "Moon"];
 
+/**
+ * The tone of an aspect between two planets, in any reading: trines and sextiles flow, squares and
+ * oppositions are tense, and a conjunction is tense when Mars, Saturn, Uranus or Pluto is in it,
+ * except Mars meeting Venus, the Sun or the Moon, which reads as attraction.
+ */
 export function pairTone(type: AspectType, a: Planet, b: Planet): PairTone {
   if (type === "trine" || type === "sextile") return "flowing";
   if (type === "square" || type === "opposition") return "tense";
+  const mars = a === "Mars" ? b : b === "Mars" ? a : undefined;
+  if (mars && ATTRACTION.includes(mars)) return "flowing";
   return HEAVY.includes(a) || HEAVY.includes(b) ? "tense" : "flowing";
 }
 

@@ -39,6 +39,9 @@ export const MAX_ASPECT_WEIGHT = 2 * PLANET_WEIGHTS.Sun;
 
 const OUTER: readonly Planet[] = ["Uranus", "Neptune", "Pluto"];
 
+/** Planets whose conjunctions are usually read as weight or intensity rather than ease. */
+export const HEAVY: readonly Planet[] = ["Mars", "Saturn", "Uranus", "Pluto"];
+
 /**
  * Whether an aspect is between two outer planets. They move so slowly that people born a few years
  * apart share them, so they describe a generation rather than a person or a bond.
