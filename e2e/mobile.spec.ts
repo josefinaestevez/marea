@@ -35,6 +35,7 @@ for (const example of [
     results: / and Ana$/,
     keyContacts: "Key contacts",
     nav: "Main",
+    menu: "Menu",
     last: "Synastry",
   },
   {
@@ -44,6 +45,7 @@ for (const example of [
     results: / y Ana$/,
     keyContacts: "Contactos clave",
     nav: "Principal",
+    menu: "Menú",
     last: "Sinastría",
   },
 ] as const) {
@@ -70,15 +72,19 @@ for (const example of [
       expect(await pageWidth(page)).toBe(375);
     });
 
-    test("the header nav fades its right edge until it's scrolled to the end", async ({ page }) => {
+    test("the header's links open from a menu button", async ({ page }) => {
       await page.goto(localizedHref("/transits", example.language));
-      const nav = page.getByRole("navigation", { name: example.nav, exact: true });
-      const fade = () => nav.evaluate((el) => getComputedStyle(el).getPropertyValue("--nav-fade"));
-      await expect.poll(fade).not.toBe("0px");
-      await nav.evaluate((el) => el.scrollTo({ left: el.scrollWidth, behavior: "instant" }));
-      await expect.poll(fade).toBe("0px");
-      // scrollLeft is whole pixels, so the last link can stay a fraction of a pixel past the edge.
-      await expect(nav.getByRole("link", { name: example.last })).toBeInViewport({ ratio: 0.99 });
+      const menu = page.getByRole("button", { name: example.menu, exact: true });
+      const last = page.getByRole("link", { name: example.last });
+      await expect(menu).toHaveAttribute("aria-expanded", "false");
+      await expect(last).toBeHidden();
+      await menu.click();
+      await expect(menu).toHaveAttribute("aria-expanded", "true");
+      await expect(page.getByRole("navigation", { name: example.nav, exact: true })).toBeVisible();
+      await expect(last).toBeInViewport();
+      expect(await pageWidth(page)).toBe(375);
+      await last.click();
+      await expect(page).toHaveURL(new RegExp(`${localizedHref("/synastry", example.language)}$`));
     });
   });
 }
