@@ -6,7 +6,6 @@ import {
   readRememberedReading,
   rememberReading,
 } from "./reading-history";
-import { DEFAULT_SETTINGS } from "@/lib/natal/view";
 
 /** A browser-like history with one entry per key, so tests can move between entries. */
 function fakeHistory() {
@@ -31,7 +30,6 @@ const draft = (owner: string, birthDate = "1990-06-15") => ({
   birthData: { birthDate, birthPlace: "Paris" },
   forSelf: true,
   submittedProfile: null,
-  chartSettings: DEFAULT_SETTINGS,
 });
 
 beforeEach(() => {
