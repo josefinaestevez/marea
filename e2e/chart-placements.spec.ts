@@ -31,7 +31,7 @@ for (const example of [
         const planets = page.locator('section[aria-labelledby="chart-planets"]');
         const venus = planets.getByRole("listitem").filter({ hasText: time ? example.line : example.lineNoTime });
         await expect(venus).toHaveCount(1);
-        await expect(venus.getByText(example.dignity)).toBeVisible();
+        await expect(venus.getByRole("link", { name: example.dignity })).toHaveAttribute("href", /\/glossary#dignity$/);
         if (!time) await expect(planets).not.toContainText(example.line);
       });
     }

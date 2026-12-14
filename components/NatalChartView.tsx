@@ -425,15 +425,19 @@ export function Planets({
                     {t.retrograde}
                   </span>
                 )}
+                {/* Without a birth time the Moon's sign may be off, so its dignity isn't shown. */}
                 {placements &&
+                  !approximate(chart, planet.planet) &&
                   dignities(planet.planet, position.sign).map((dignity) => (
-                    <span
+                    <GlossaryLink
                       key={dignity.kind}
+                      term="dignity"
+                      inline
                       className="rounded-full border border-arcana-accent/30 px-2 text-xs text-arcana-accent"
                     >
                       <span className="sr-only">{placementCopy[language].dignityLabel}: </span>
                       {dignityLabel(dignity, language)}
-                    </span>
+                    </GlossaryLink>
                   ))}
                 {approximate(chart, planet.planet) && <ApproximateMark badge />}
               </div>
@@ -444,7 +448,7 @@ export function Planets({
                   <>
                     {define(planet.planet, language)}
                     {planet.house &&
-                      ` ${copy.inHouse(ordinal(planet.house, language), houseTheme(planet.house, language))}`}
+                      ` ${copy.inHouse(ordinal(planet.house, language), houseTheme(planet.house, language, forSelf))}`}
                   </>
                 )}
               </p>

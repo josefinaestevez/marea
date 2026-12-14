@@ -42,7 +42,8 @@ export const placementCopy = {
 
 /**
  * One line for a placement: planet, sign and, with a birth time, house. `forSelf` false words the
- * house's area of life for someone else's chart (no "you"/tú). Reused by the solar return and synastry.
+ * house's area of life for someone else's chart (no "you"/tú). Written so the solar return (#207) and
+ * synastry overlays can reuse it.
  */
 export function placementLine({ planet, sign, house }: Placement, language: Language, forSelf = true): string {
   const name = names[language];
