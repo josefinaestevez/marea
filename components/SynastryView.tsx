@@ -550,7 +550,8 @@ function SynastryResults({
   );
 
   return (
-    <section aria-labelledby="synastry-results" className="mt-12 space-y-10">
+    // Names are free text: one long word wraps instead of widening the page on a phone (#253).
+    <section aria-labelledby="synastry-results" className="mt-12 space-y-10 [overflow-wrap:anywhere]">
       <div className="text-center">
         <h2
           id="synastry-results"

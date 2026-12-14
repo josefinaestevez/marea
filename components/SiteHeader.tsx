@@ -24,6 +24,8 @@ export default function SiteHeader({ active }: { active: Section }) {
         { href: href("/synastry"), label: copy.synastry, active: active === "synastry" },
       ]}
       actions={<AccountMenu />}
+      // Hooks the phone nav's scroll fade in app/globals.css.
+      className="site-header"
     />
   );
 }
