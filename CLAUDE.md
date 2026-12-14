@@ -32,7 +32,7 @@ supabase db start  # local Postgres (Docker) with supabase/migrations applied; s
 npm run test:db    # supabase test db: pgTAP tests in supabase/tests/; supabase stop when done
 ```
 
-CI (`.github/workflows/ci.yml`) runs lint, type check, Vitest with coverage (summary table in the job summary, fails if `lib/` line coverage drops below the minimum) and build, plus Playwright in a separate job (the CSP spec again against a production build) with traces uploaded on failure, the pgTAP database tests in another (`supabase db start`, then `npm run test:db`), and the signed-in Playwright tests in another (`npm run supabase:start`, then `npm run test:e2e:auth`). Env vars are all optional and listed in `.env.example`. DB migrations live in `supabase/migrations/` and are applied by `.github/workflows/db-migrate.yml` when they merge to `main`, never by the SQL Editor; a migration ships in its own PR, before the code that needs it (README, "Database migrations").
+CI (`.github/workflows/ci.yml`) runs lint, type check, Vitest with coverage (summary table in the job summary, fails if `lib/` line coverage drops below the minimum) and build, plus Playwright in a separate job (the CSP spec again against a production build) with traces and screenshots uploaded on failure, the pgTAP database tests in another (`supabase db start`, then `npm run test:db`), and the signed-in Playwright tests in another (`npm run supabase:start`, then `npm run test:e2e:auth`). Env vars are all optional and listed in `.env.example`. DB migrations live in `supabase/migrations/` and are applied by `.github/workflows/db-migrate.yml` when they merge to `main`, never by the SQL Editor; a migration ships in its own PR, before the code that needs it (README, "Database migrations").
 
 ## Structure
 
@@ -74,3 +74,4 @@ Claude Code commands live in `.claude/commands/`, except `/code-review`, which i
 - `/code-review high <PR>`: run after opening a PR, and fix what it finds before calling the PR ready
 - Reports are saved in `docs/codebase-audit.md`, `docs/seo-audit.md` and `docs/qa/`
 - Findings we keep from the other commands become GitHub issues labelled `P0` (exploitable now or breaks the app), `P1` or `P2`; fixes close them (`Closes #N`). `/code-review` findings are fixed in the PR itself, not filed as issues
+- When you start work on an issue, assign it to the person who asked, before the first commit (`gh api -X POST repos/{owner}/{repo}/issues/{n}/assignees -f 'assignees[]=<login>'`), and put `Closes #N` in the PR body. `.github/workflows/project-status.yml` then moves the issue to In progress on the project board, and the board moves it to Done when the PR merges. Don't try to set the board's Status yourself: Claude sessions can't reach GitHub Projects

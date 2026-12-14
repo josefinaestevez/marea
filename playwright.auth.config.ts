@@ -18,6 +18,7 @@ export default defineConfig({
     baseURL,
     locale: "en-US",
     trace: "retain-on-failure",
+    screenshot: "only-on-failure",
   },
   projects: [
     { name: "warmup", testMatch: "warmup.setup.ts" },
