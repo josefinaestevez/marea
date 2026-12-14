@@ -4,8 +4,9 @@ import { expect, test } from "./fixtures/providers";
 import { ReadingsPage } from "./pages/readings";
 
 // The nonce-based Content-Security-Policy from proxy.ts (#162): every page gets a fresh nonce, and nothing the app
-// loads or runs is blocked by it. `npm run test:e2e` runs it against `next dev`, whose policy also allows eval and
-// inline styles; `npm run test:e2e:csp` runs it again against a production build, with the policy production serves.
+// loads or runs is blocked by it. Locally, `npm run test:e2e` runs it against `next dev`, whose policy also allows eval
+// and inline styles, and `npm run test:e2e:csp` against a production build, with the policy production serves. CI
+// runs the whole suite against a production build.
 
 /** Records every CSP violation in the page, from before its first script runs. */
 async function watchViolations(page: Page) {
