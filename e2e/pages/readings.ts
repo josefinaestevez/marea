@@ -113,7 +113,8 @@ export class ReadingsPage {
     if (place === null) await returnPlace.fill("");
     else if (place) {
       await returnPlace.fill(place);
-      await this.page.getByRole("option").first().click();
+      // The place search's suggestions (the year list has options too).
+      await this.page.getByRole("listbox").getByRole("option").first().click();
     }
     await this.page.getByRole("button", { name: labels.showReturn }).click();
   }
