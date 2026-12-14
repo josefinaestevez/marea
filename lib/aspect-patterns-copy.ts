@@ -33,15 +33,10 @@ const MODALITY: Record<Language, Record<Modality, string>> = {
   es: { cardinal: "signos cardinales", fixed: "signos fijos", mutable: "signos mutables" },
 };
 
-/** " in water signs", " in Gemini"; empty when the planets share nothing. */
+/** " in water signs"; empty when the planets share nothing. */
 function where(shared: PatternShared | undefined, language: Language): string {
   if (!shared) return "";
-  const place =
-    shared.kind === "sign"
-      ? names[language](shared.sign)
-      : shared.kind === "element"
-        ? ELEMENT[language][shared.element]
-        : MODALITY[language][shared.modality];
+  const place = shared.kind === "element" ? ELEMENT[language][shared.element] : MODALITY[language][shared.modality];
   return ` ${language === "en" ? "in" : "en"} ${place}`;
 }
 
@@ -69,10 +64,6 @@ function line(pattern: AspectPattern, language: Language): string {
       return en
         ? `${capitalize(a)} opposes ${b} and ${c} opposes ${d}, and each squares the other pair${shared && `, all${shared}`}.`
         : `${capitalize(a)} está en oposición con ${b} y ${c} con ${d}, y cada uno en cuadratura con la otra pareja${shared && `, todos${shared}`}.`;
-    }
-    case "stellium": {
-      const list = join(pattern.planets.map(p), en ? "and" : "y");
-      return en ? `${capitalize(list)} meet${shared}.` : `${capitalize(list)} se reúnen${shared}.`;
     }
   }
 }

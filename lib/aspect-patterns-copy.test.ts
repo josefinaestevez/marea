@@ -12,12 +12,11 @@ const PATTERNS: AspectPattern[] = [
       ["Mars", "Pluto"],
     ],
   },
-  { type: "stellium", planets: ["Mercury", "Venus", "Mars"], shared: { kind: "sign", sign: "Gemini" } },
 ];
 
 describe("aspectPatternsCopy", () => {
   it("names the planets and what they share", () => {
-    const [tSquare, trine, cross, stellium] = PATTERNS;
+    const [tSquare, trine, cross] = PATTERNS;
     expect(aspectPatternsCopy.en.line(tSquare)).toMatch(
       /^The Sun and Saturn oppose each other and both square Mars, all in cardinal signs, with Mars as the focal point\.$/
     );
@@ -34,7 +33,6 @@ describe("aspectPatternsCopy", () => {
     expect(aspectPatternsCopy.en.line(cross)).toMatch(
       /^The Sun opposes Saturn and Mars opposes Pluto, and each squares the other pair\.$/
     );
-    expect(aspectPatternsCopy.es.line(stellium)).toMatch(/^Mercurio, Venus y Marte se reúnen en Géminis\.$/);
   });
 
   it.each(["en", "es"] as const)("uses the glossary's names and never addresses the reader in %s", (language) => {

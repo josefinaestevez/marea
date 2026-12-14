@@ -118,19 +118,8 @@ describe("aspectPatterns", () => {
     ]);
   });
 
-  it("reads three or more planets all conjunct as one stellium, with its sign", () => {
-    // Mercury, Venus and Mars in Gemini, each within 8° of the others.
-    const patterns = aspectPatterns(chart({ Sun: 300, Mercury: 64, Venus: 70, Mars: 71 }));
-    expect(patterns).toEqual([
-      { type: "stellium", planets: ["Mercury", "Venus", "Mars"], shared: { kind: "sign", sign: "Gemini" } },
-    ]);
-    // Across a sign's edge it names no sign.
-    expect(aspectPatterns(chart({ Mercury: 87, Venus: 92, Mars: 94 }))[0].shared).toBeUndefined();
-  });
-
-  it("doesn't call a chain of conjunctions a stellium when its ends aren't conjunct", () => {
-    // Moon–Sun 10° and Sun–Venus 8° are conjunctions, but Moon and Venus are 18° apart.
-    expect(aspectPatterns(chart({ Moon: 0, Sun: 10, Venus: 18 }))).toEqual([]);
+  it("leaves stelliums to At a glance", () => {
+    expect(aspectPatterns(chart({ Mercury: 64, Venus: 70, Mars: 71 }))).toEqual([]);
   });
 
   it("lists a shape once when one corner holds two conjunct planets, keeping the tighter", () => {
@@ -163,8 +152,6 @@ describe("aspectPatterns", () => {
     expect(aspectPatterns(chart({ Sun: 5, Saturn: 187, Mars: 286 }))).toEqual([]);
     // Venus is 9° from trine Jupiter, past the 8° orb, so there's no grand trine.
     expect(aspectPatterns(chart({ Moon: 100, Venus: 229, Jupiter: 340 }))).toEqual([]);
-    // Two conjunctions don't make a stellium: Mars is too far from Venus and Mercury.
-    expect(aspectPatterns(chart({ Mercury: 64, Venus: 70, Mars: 80 }))).toEqual([]);
     // A cross whose Venus is 9° from square Mars and Pluto is only the T-square of the other three.
     expect(aspectPatterns(chart({ Venus: 32, Mars: 131, Saturn: 220, Pluto: 311 }))).toEqual([
       {

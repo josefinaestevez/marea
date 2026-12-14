@@ -4,7 +4,7 @@
  * shapes several aspects make together. Dependency-free, so it runs in the browser from a ChartView, and
  * a solar return's own chart gets the same.
  */
-import type { AspectType, ChartView, NatalAspect, Planet, ZodiacSign } from "@/types";
+import type { AspectType, ChartView, NatalAspect, Planet } from "@/types";
 import { aspectWeight, isGenerational } from "./aspect-weight";
 import { signElement, signModality, type Element, type Modality } from "./balance";
 import { toZodiacDegree } from "./format";
@@ -40,8 +40,7 @@ export function keyAspects(chart: Pick<ChartView, "aspects" | "birthTimeKnown">,
 }
 
 /** What the pattern's planets have in common, when they all share it. */
-export type PatternShared =
-  { kind: "sign"; sign: ZodiacSign } | { kind: "element"; element: Element } | { kind: "modality"; modality: Modality };
+export type PatternShared = { kind: "element"; element: Element } | { kind: "modality"; modality: Modality };
 
 export type AspectPattern =
   /** Two planets in opposition, both square a third: the apex, where the tension looks for an outlet. */
@@ -49,9 +48,7 @@ export type AspectPattern =
   /** Three planets, each trine the other two. */
   | { type: "grand trine"; planets: [Planet, Planet, Planet]; shared?: PatternShared }
   /** Two oppositions whose four planets are each square the two of the other opposition. */
-  | { type: "grand cross"; oppositions: [[Planet, Planet], [Planet, Planet]]; shared?: PatternShared }
-  /** Three or more planets joined by conjunctions, read as one group. */
-  | { type: "stellium"; planets: Planet[]; shared?: PatternShared };
+  | { type: "grand cross"; oppositions: [[Planet, Planet], [Planet, Planet]]; shared?: PatternShared };
 
 export type AspectPatternType = AspectPattern["type"];
 
@@ -62,7 +59,7 @@ export function patternPlanets(pattern: AspectPattern): Planet[] {
       return [...pattern.opposition, pattern.apex];
     case "grand cross":
       return pattern.oppositions.flat();
-    default:
+    case "grand trine":
       return pattern.planets;
   }
 }
@@ -77,9 +74,11 @@ function same<T>(values: T[]): T | undefined {
 }
 
 /**
- * Finds the patterns the chart's own aspects make, in this order: grand crosses, T-squares, grand trines,
- * stelliums. A T-square inside a grand cross isn't listed again. Each pattern says what its planets share: the element
- * for a grand trine, the modality for a T-square or grand cross, the sign for a stellium. A pattern whose planets sit in signs that don't match (near a sign's edge) shares nothing.
+ * Finds the patterns the chart's own aspects make, in this order: grand crosses, T-squares, grand trines.
+ * A T-square inside a grand cross isn't listed again. Each pattern says what its planets share: the
+ * element for a grand trine, the modality for a T-square or grand cross. A pattern whose planets sit in
+ * signs that don't match (near a sign's edge) shares nothing. Stelliums are At a glance's
+ * (lib/natal/overview.ts), by sign and house, not repeated here.
  */
 export function aspectPatterns(chart: Pick<ChartView, "planets" | "aspects">): AspectPattern[] {
   const planets = chart.planets.map(({ planet }) => planet);
@@ -97,10 +96,6 @@ export function aspectPatterns(chart: Pick<ChartView, "planets" | "aspects">): A
   const byModality = (group: Planet[]): PatternShared | undefined => {
     const modality = same(signsOf(group).map(signModality));
     return modality && { kind: "modality", modality };
-  };
-  const bySign = (group: Planet[]): PatternShared | undefined => {
-    const sign = same(signsOf(group));
-    return sign && { kind: "sign", sign };
   };
 
   const patterns: AspectPattern[] = [];
@@ -149,29 +144,6 @@ export function aspectPatterns(chart: Pick<ChartView, "planets" | "aspects">): A
           patterns.push({ type: "grand trine", planets: group, shared: byElement(group) });
         }
       }
-    }
-  }
-
-  // Stelliums: three or more planets, each conjunct all the others (a chain whose ends are too far apart
-  // to be conjunct isn't one), in chart order.
-  const seen = new Set<Planet>();
-  for (const start of planets) {
-    if (seen.has(start)) continue;
-    const group = new Set<Planet>([start]);
-    const queue = [start];
-    while (queue.length) {
-      const current = queue.shift()!;
-      for (const other of planets) {
-        if (!group.has(other) && is(current, other, "conjunction")) {
-          group.add(other);
-          queue.push(other);
-        }
-      }
-    }
-    for (const planet of group) seen.add(planet);
-    const members = planets.filter((planet) => group.has(planet));
-    if (members.length >= 3 && members.every((a, i) => members.slice(i + 1).every((b) => is(a, b, "conjunction")))) {
-      patterns.push({ type: "stellium", planets: members, shared: bySign(members) });
     }
   }
 
