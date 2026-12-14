@@ -21,13 +21,23 @@ describe("findAspect", () => {
 
   it("detects aspects within orb and reports the orb", () => {
     expect(findAspect(0, 93)).toEqual({ type: "square", orb: 3 });
-    expect(findAspect(10, 245)).toEqual({ type: "trine", orb: 5 });
-    expect(findAspect(0, 184.5)).toEqual({ type: "opposition", orb: 4.5 });
+    expect(findAspect(10, 247)).toEqual({ type: "trine", orb: 3 });
+    expect(findAspect(0, 182.5)).toEqual({ type: "opposition", orb: 2.5 });
+  });
+
+  it("leaves out aspects wider than 3°", () => {
+    expect(findAspect(0, 94)).toBeNull();
+    expect(findAspect(10, 245)).toBeNull();
   });
 
   it("uses the tighter sextile orb", () => {
-    expect(findAspect(0, 66)).toEqual({ type: "sextile", orb: 6 });
-    expect(findAspect(0, 67)).toBeNull();
+    expect(findAspect(0, 62)).toEqual({ type: "sextile", orb: 2 });
+    expect(findAspect(0, 63)).toBeNull();
+  });
+
+  it("caps the orb when asked, as for the outer planets", () => {
+    expect(findAspect(0, 92, 2)).toEqual({ type: "square", orb: 2 });
+    expect(findAspect(0, 92.5, 2)).toBeNull();
   });
 
   it("returns null when no aspect is in orb", () => {

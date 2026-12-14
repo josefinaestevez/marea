@@ -29,9 +29,19 @@ describe("aspectPatternsCopy", () => {
     expect(aspectPatternsCopy.es.line(trine)).toMatch(
       /^La Luna, Venus y Júpiter forman trígonos entre sí en signos de agua\.$/
     );
-    // Nothing shared: no "in … signs".
+    // Nothing shared: no "in … signs", and the shape is called out of sign.
     expect(aspectPatternsCopy.en.line(cross)).toMatch(
-      /^The Sun opposite Saturn and Mars opposite Pluto, each squares the other pair\.$/
+      /^The Sun opposite Saturn and Mars opposite Pluto, each squares the other pair, out of sign \(not all in signs of one modality\)\.$/
+    );
+  });
+
+  it("calls a grand trine across elements out of sign", () => {
+    const trine: AspectPattern = { type: "grand trine", planets: ["Sun", "Moon", "Saturn"] };
+    expect(aspectPatternsCopy.en.line(trine)).toBe(
+      "The Sun, the Moon and Saturn trine one another, out of sign (not all in signs of one element)."
+    );
+    expect(aspectPatternsCopy.es.line(trine)).toBe(
+      "El Sol, la Luna y Saturno forman trígonos entre sí, fuera de signo (no todos en signos de un mismo elemento)."
     );
   });
 

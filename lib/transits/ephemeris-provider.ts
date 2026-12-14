@@ -45,14 +45,20 @@ export const TRANSIT_PLANETS: Planet[] = [
   "Pluto",
 ];
 
-// Aspect definitions: angle in degrees and maximum orb
+// Aspect definitions: angle in degrees and maximum orb for a transit (Uranus, Neptune and Pluto get
+// OUTER_PLANET_ORB instead). Transits use much tighter orbs than a birth chart: a transit is felt around
+// the days it's exact, and wide orbs would list most of the sky.
 export const ASPECTS: { type: AspectType; angle: number; orb: number }[] = [
-  { type: "conjunction", angle: 0, orb: 8 },
-  { type: "sextile", angle: 60, orb: 6 },
-  { type: "square", angle: 90, orb: 8 },
-  { type: "trine", angle: 120, orb: 8 },
-  { type: "opposition", angle: 180, orb: 8 },
+  { type: "conjunction", angle: 0, orb: 3 },
+  { type: "sextile", angle: 60, orb: 2 },
+  { type: "square", angle: 90, orb: 3 },
+  { type: "trine", angle: 120, orb: 3 },
+  { type: "opposition", angle: 180, orb: 3 },
 ];
+
+/** The slow outer planets stay near a point for months, so their transits count only within 2°. */
+export const OUTER_PLANET_ORB = 2;
+const OUTER_PLANETS: Planet[] = ["Uranus", "Neptune", "Pluto"];
 
 /** Apparent geocentric ecliptic longitude, relative to the true equinox of date. */
 export function getEclipticLongitude(body: Astronomy.Body, date: Date): number {
@@ -77,11 +83,12 @@ export function getAngularDifference(lon1: number, lon2: number): number {
   return diff;
 }
 
-export function findAspect(lon1: number, lon2: number) {
+/** The transit's aspect, if any; `maxOrb` caps every aspect's orb (the outer planets'). */
+export function findAspect(lon1: number, lon2: number, maxOrb = Infinity) {
   const diff = getAngularDifference(lon1, lon2);
   for (const aspect of ASPECTS) {
     const orb = Math.abs(diff - aspect.angle);
-    if (orb <= aspect.orb) {
+    if (orb <= Math.min(aspect.orb, maxOrb)) {
       return { type: aspect.type, orb: Math.round(orb * 10) / 10 };
     }
   }
@@ -117,7 +124,8 @@ export async function getTransits(birthData: BirthData, today: Date = new Date()
 
   for (const current of currentPositions) {
     for (const natal of natalPositions) {
-      const aspect = findAspect(current.longitude, natal.longitude);
+      const maxOrb = OUTER_PLANETS.includes(current.planet) ? OUTER_PLANET_ORB : Infinity;
+      const aspect = findAspect(current.longitude, natal.longitude, maxOrb);
       if (!aspect) continue;
 
       const id = `${current.planet}-${aspect.type}-${natal.planet}`;
