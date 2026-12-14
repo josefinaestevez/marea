@@ -3,6 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { POST } from "./route";
 import type { TransitResponse } from "@/types";
 
+// The shared limit is tested in app/api/error-format.test.ts; here every call goes through.
+vi.mock("@/lib/calculation-limit", () => ({ calculationLimit: async () => null }));
+
 it.each([
   [{ birthDate: "0099-01-01" }, "birthDate"],
   [{ birthTime: "24:00" }, "birthTime"],

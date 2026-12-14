@@ -2,6 +2,9 @@ import { find } from "geo-tz";
 import { afterEach, expect, it, vi } from "vitest";
 import { POST } from "./route";
 
+// The shared limit is tested in app/api/error-format.test.ts; here every call goes through.
+vi.mock("@/lib/calculation-limit", () => ({ calculationLimit: async () => null }));
+
 // The real lookup, except where a test gives it a zone the runtime doesn't know.
 vi.mock("geo-tz", async (importOriginal) => {
   const actual = await importOriginal<typeof import("geo-tz")>();
