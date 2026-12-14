@@ -22,6 +22,7 @@ import SummaryOnRequest from "@/components/SummaryOnRequest";
 import { birthDetailsKey, summaryFor, type SolarReturnSnapshot } from "@/lib/journal";
 import type { Language } from "@/lib/language";
 import { chartApproximate } from "@/lib/explain-sections";
+import { ANGLE_ROLES, PLANET_ROLES } from "@/lib/glossary";
 import { houseTheme, ordinal } from "@/lib/natal/interpretations";
 import { chartView } from "@/lib/natal/view";
 import type { ReturnPlace } from "@/lib/profiles";
@@ -32,8 +33,13 @@ import { formatReturnMoment, returnYears, solarReturnRequest } from "@/lib/readi
 import { solarReturnCopy } from "@/lib/solar-return-copy";
 import type { SummaryResponse } from "@/lib/schemas";
 import type { SolarReturn, SolarReturnReading } from "@/lib/solar-return";
-import { returnOverlay } from "@/lib/solar-return-overlay";
-import type { BirthData, ChartSettings, ChartView, CrossAspect, SolarReturnComparison } from "@/types";
+import {
+  isReturnAngleContact,
+  returnOverlay,
+  type ReturnAngleContact,
+  type ReturnKeyContact,
+} from "@/lib/solar-return-overlay";
+import type { AspectType, BirthData, ChartSettings, ChartView, SolarReturnComparison } from "@/types";
 
 /**
  * The solar return on screen, with the place it was cast for (null: the birthplace) and the summary
@@ -497,13 +503,11 @@ export function SolarReturnChart({
   );
 }
 
-/** How many of the tightest aspects the highlights show; the rest are folded below. */
-const HIGHLIGHT_ASPECTS = 3;
-
 /**
- * The return read against the birth chart (#22): the two-chart wheel, then the highlights (the
- * year's focus, where its Ascendant falls and the tightest aspects), the year grouped by birth
- * house, and every aspect folded away.
+ * The return read against the birth chart (#22, #208): the two-chart wheel, then the highlights (the
+ * year's focus, where its Ascendant falls, the themes that repeat and the key contacts), the year's
+ * planets on the birth angles, the year grouped by birth house with what each placement brings, and
+ * every aspect folded away.
  */
 function AgainstBirthChart({
   chart,
@@ -520,19 +524,35 @@ function AgainstBirthChart({
   const overlay = useMemo(() => returnOverlay(chart, comparison, settings), [chart, comparison, settings]);
   const { natal } = overlay;
   const theme = (n: number) => houseTheme(n, language, forSelf);
+  const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
-  // The year's angles and planets by the birth house they fall in, in house order.
+  // The year's angles and planets by the birth house they fall in, in house order, each with what it brings.
   const byHouse = useMemo(() => {
     if (!overlay.planetsInNatal) return null;
-    const groups = new Map<number, string[]>();
-    const add = (house: number, label: string) => groups.set(house, [...(groups.get(house) ?? []), label]);
+    const groups = new Map<number, { key: string; label: string; role: string; approximate: boolean }[]>();
+    const add = (house: number, entry: { key: string; label: string; role: string; approximate: boolean }) =>
+      groups.set(house, [...(groups.get(house) ?? []), entry]);
     if (overlay.anglesInNatal) {
-      add(overlay.anglesInNatal.ascendant, t.ascendant);
-      add(overlay.anglesInNatal.midheaven, t.midheaven);
+      for (const angle of ["ascendant", "midheaven"] as const) {
+        add(overlay.anglesInNatal[angle], {
+          key: angle,
+          label: t.returnPlanet(t[angle]),
+          role: ANGLE_ROLES[angle][language],
+          approximate: false,
+        });
+      }
     }
-    for (const { planet, house } of overlay.planetsInNatal) add(house, names(planet));
+    for (const { planet, house } of overlay.planetsInNatal) {
+      add(house, {
+        key: planet,
+        label: t.returnPlanet(names(planet)),
+        role: PLANET_ROLES[planet][language],
+        approximate: chartApproximate(chart, planet),
+      });
+    }
     return [...groups.entries()].sort(([a], [b]) => a - b);
-  }, [overlay, names, t]);
+  }, [overlay, names, t, language, chart]);
+  const emphasized = new Set(overlay.emphasizedHouses);
 
   return (
     <section aria-labelledby="solar-return-compare" className="space-y-8">
@@ -591,16 +611,64 @@ function AgainstBirthChart({
               )}
             </p>
           )}
-          <div>
-            <h4 className="mb-1 text-xs text-arcana-muted">{t.tightest}</h4>
-            {overlay.aspects.length === 0 ? (
+          {overlay.ruler && (
+            <section aria-labelledby="solar-return-themes">
+              <h4 id="solar-return-themes" className="mb-1 text-xs text-arcana-muted">
+                {t.themes}
+              </h4>
+              {overlay.repeatedThemes.length > 0 ? (
+                <ul className="space-y-1">
+                  {overlay.repeatedThemes.map(({ house, sources }) => (
+                    <li key={house}>
+                      {t.themeLine(
+                        capitalize(copy.houseLabel(ordinal(house, language))),
+                        theme(house),
+                        sources.map((source) =>
+                          source === "ruler"
+                            ? t.themeSources.ruler(names(overlay.ruler!.planet))
+                            : t.themeSources[source]
+                        )
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-arcana-mist">{t.noThemes}</p>
+              )}
+              <p className="mt-1 text-xs text-arcana-muted">{t.themesNote}</p>
+            </section>
+          )}
+          <section aria-labelledby="solar-return-key-contacts">
+            <h4 id="solar-return-key-contacts" className="mb-1 text-xs text-arcana-muted">
+              {t.keyContacts}
+            </h4>
+            {overlay.keyContacts.length === 0 ? (
               <p className="text-arcana-mist">{t.noAspects}</p>
             ) : (
-              <CrossAspectList aspects={overlay.aspects.slice(0, HIGHLIGHT_ASPECTS)} natal={natal} />
+              <>
+                <ContactList contacts={overlay.keyContacts} chart={chart} natal={natal} showAngleTag />
+                <p className="mt-1 text-xs text-arcana-muted">{t.keyContactsNote}</p>
+              </>
             )}
-          </div>
+          </section>
         </div>
       </section>
+
+      {overlay.angleContacts && (
+        <section aria-labelledby="solar-return-birth-angles">
+          <h3 id="solar-return-birth-angles" className={sectionTitle}>
+            {t.onAngles}
+          </h3>
+          <div className={panel}>
+            <p className="mb-2 font-sans text-xs leading-relaxed text-arcana-muted">{t.onAnglesNote}</p>
+            {overlay.angleContacts.length > 0 ? (
+              <ContactList contacts={overlay.angleContacts} chart={chart} natal={natal} />
+            ) : (
+              <p className="font-sans text-sm text-arcana-mist">{t.noAngleContacts}</p>
+            )}
+          </div>
+        </section>
+      )}
 
       <section aria-labelledby="solar-return-natal-houses">
         <h3 id="solar-return-natal-houses" className={sectionTitle}>
@@ -618,8 +686,26 @@ function AgainstBirthChart({
                 {byHouse.map(([house, bodies]) => (
                   <li key={house} className="py-2">
                     <span className="text-arcana-mist">{copy.houseLabel(ordinal(house, language))}</span>
-                    <span className="text-arcana-parchment/90"> · {bodies.join(", ")}</span>
-                    <span className="block text-xs text-arcana-muted">{theme(house)}</span>
+                    <span className="text-xs text-arcana-muted"> · {theme(house)}</span>
+                    {emphasized.has(house) && (
+                      <span className="ml-2 inline-flex align-middle">
+                        <Tag>{t.emphasisTag}</Tag>
+                      </span>
+                    )}
+                    <ul className="mt-1 space-y-0.5">
+                      {bodies.map(({ key, label: body, role, approximate }) => (
+                        <li key={key} className="text-arcana-parchment/90">
+                          {body}
+                          {approximate && (
+                            <>
+                              {" "}
+                              <ApproximateMark />
+                            </>
+                          )}
+                          <span className="text-xs text-arcana-muted">: {role}</span>
+                        </li>
+                      ))}
+                    </ul>
                   </li>
                 ))}
               </ul>
@@ -634,7 +720,7 @@ function AgainstBirthChart({
 
       {overlay.aspects.length > 0 && (
         <Disclosure variant="card" summary={t.allAspects(overlay.aspects.length)}>
-          <CrossAspectList aspects={overlay.aspects} natal={natal} />
+          <ContactList contacts={overlay.aspects} chart={chart} natal={natal} />
           <p className="mt-3 font-sans text-xs text-arcana-muted">{t.aspectsNote}</p>
         </Disclosure>
       )}
@@ -642,22 +728,70 @@ function AgainstBirthChart({
   );
 }
 
-/** Aspects from the year's planets to the birth planets, with their orbs. */
-function CrossAspectList({ aspects, natal }: { aspects: CrossAspect[]; natal: ChartView }) {
+function Tag({ children }: { children: ReactNode }) {
+  return (
+    <span className="rounded-full border border-arcana-accent/30 px-2 py-0.5 font-sans text-[0.65rem] uppercase tracking-wider text-arcana-accent">
+      {children}
+    </span>
+  );
+}
+
+function AspectSign({ type }: { type: AspectType }) {
+  const { names } = usePersonLanguage();
+  return (
+    <span className={ASPECT_COLORS[type]}>
+      <span aria-hidden>{ASPECT_SYMBOLS[type]} </span>
+      {names(type)}
+    </span>
+  );
+}
+
+/** "Year's Venus ☍ opposition birth Ascendant (on the birth Descendant)". */
+function AngleContactText({ contact: { planet, angle, aspect } }: { contact: ReturnAngleContact }) {
+  const { language, names } = usePersonLanguage();
+  const t = solarReturnCopy[language].compare;
+  return (
+    <>
+      {t.returnPlanet(names(planet))} <AspectSign type={aspect.type} /> {t.birthAngles[angle]}
+      {aspect.type === "opposition" && (
+        <span className="text-arcana-mist"> ({t.onOpposite(t.oppositeAngles[angle])})</span>
+      )}
+    </>
+  );
+}
+
+/** Contacts from the year's planets to the birth planets and angles, with their orbs. */
+function ContactList({
+  contacts,
+  chart,
+  natal,
+  showAngleTag = false,
+}: {
+  contacts: ReturnKeyContact[];
+  /** The return chart: without a birth time its Moon is approximate. */
+  chart: ChartView;
+  natal: ChartView;
+  /** Marks the contacts to an angle, where the list mixes them with aspects. */
+  showAngleTag?: boolean;
+}) {
   const { language, locale, names, t: base } = usePersonLanguage();
   const t = solarReturnCopy[language].compare;
   return (
     <ul className="divide-y divide-arcana-accent/10">
-      {aspects.map(({ id, returnPlanet, natalPlanet, aspect }) => (
-        <li key={id} className="flex flex-wrap items-baseline justify-between gap-x-3 py-2 font-sans text-sm">
+      {contacts.map((contact) => (
+        <li key={contact.id} className="flex flex-wrap items-baseline justify-between gap-x-3 py-2 font-sans text-sm">
           <span className="text-arcana-parchment/90">
-            {t.returnPlanet(names(returnPlanet))}{" "}
-            <span className={ASPECT_COLORS[aspect.type]}>
-              <span aria-hidden>{ASPECT_SYMBOLS[aspect.type]} </span>
-              {names(aspect.type)}
-            </span>{" "}
-            {t.natalPlanet(names(natalPlanet))}
-            {chartApproximate(natal, returnPlanet, natalPlanet) && (
+            {isReturnAngleContact(contact) ? (
+              <AngleContactText contact={contact} />
+            ) : (
+              <>
+                {t.returnPlanet(names(contact.returnPlanet))} <AspectSign type={contact.aspect.type} />{" "}
+                {t.natalPlanet(names(contact.natalPlanet))}
+              </>
+            )}
+            {(isReturnAngleContact(contact)
+              ? chartApproximate(chart, contact.planet)
+              : chartApproximate(chart, contact.returnPlanet) || chartApproximate(natal, contact.natalPlanet)) && (
               <>
                 {" "}
                 <ApproximateMark />
@@ -665,7 +799,8 @@ function CrossAspectList({ aspects, natal }: { aspects: CrossAspect[]; natal: Ch
             )}
           </span>
           <span className="text-xs text-arcana-muted">
-            {aspect.orb.toLocaleString(locale)}° {base.terms.orb}
+            {showAngleTag && isReturnAngleContact(contact) && `${t.angleTag} · `}
+            {contact.aspect.orb.toLocaleString(locale)}° {base.terms.orb}
           </span>
         </li>
       ))}

@@ -31,6 +31,15 @@ for (const example of [
     allAspects: /^All \d+ aspects to the birth chart$/,
     crossAspect: /Year's \w+ .+ birth \w+/,
     noNatalHouses: "The birth chart's houses need a birth time",
+    themes: "Themes that repeat",
+    themeLines: [
+      /^4th house \(.+\): the year's focus \(the Sun's house in the year's chart\) and where the year's chart ruler, Jupiter, falls in the year's chart\.$/,
+    ],
+    keyContacts: "Key contacts",
+    firstContact: /^Year's Saturn .*opposition birth Ascendant \(on the birth Descendant\)Angle · 1\.2° orb$/,
+    onAngles: "On the birth chart's angles",
+    emphasisedHouse:
+      /^6th house · .*Emphasised.*Year's Ascendant: meeting the world.*Year's Saturn: structure, commitment and responsibility/,
   },
   {
     language: "es",
@@ -60,6 +69,15 @@ for (const example of [
     allAspects: /^Los \d+ aspectos con la carta natal$/,
     crossAspect: /\S+ del año .+ \S+ natal/,
     noNatalHouses: "Las casas de la carta natal requieren una hora",
+    themes: "Temas que se repiten",
+    themeLines: [
+      /^Casa 4\.ª \(.+\): el foco del año \(la casa del Sol en la carta del año\) y donde cae el regente de la carta del año, Júpiter, en la carta del año\.$/,
+    ],
+    keyContacts: "Contactos clave",
+    firstContact: /^Saturno del año .*oposición Ascendente natal \(en el Descendente natal\)Ángulo · 1,2° orbe$/,
+    onAngles: "En los ángulos de la carta natal",
+    emphasisedHouse:
+      /^Casa 6\.ª · .*Destacada.*Ascendente del año: la forma de presentarse al mundo.*Saturno del año: estructura, compromiso y responsabilidad/,
   },
 ] as const) {
   test.describe(`Solar return (${example.language})`, () => {
@@ -140,6 +158,9 @@ for (const example of [
       await page.goto("/solar-return");
       await readings.fillBirthDetails();
       await readings.submit("solarReturn");
+      // 2025 at the birthplace (Paris, 15 June 1990 at 14:30): a fixed return whose contacts the test can name.
+      await page.getByLabel(example.year, { exact: true }).selectOption("2025");
+      await expect(page.getByText(example.returnDate)).toBeVisible();
 
       // The year's own chart first; the comparison is a switch away.
       const thisYear = page.getByRole("button", { name: example.thisYear, exact: true });
@@ -158,21 +179,33 @@ for (const example of [
       const highlights = compare.getByRole("region", { name: example.highlights });
       await expect(highlights).toContainText(example.focusText);
       await expect(highlights).toContainText(example.ascendantIn);
-      await expect(highlights.getByRole("listitem")).toHaveCount(3);
-      await expect(highlights.getByRole("listitem").first()).toContainText(example.crossAspect);
+      const themes = highlights.getByRole("region", { name: example.themes });
+      await expect(themes.getByRole("listitem")).toHaveText([...example.themeLines]);
+      const keyContacts = highlights.getByRole("region", { name: example.keyContacts });
+      await expect(keyContacts.getByRole("listitem")).toHaveCount(5);
+      await expect(keyContacts.getByRole("listitem").first()).toHaveText(example.firstContact);
+
+      // Neptune and Saturn opposite the birth Ascendant, Jupiter on the birth Midheaven.
+      const onAngles = compare.getByRole("region", { name: example.onAngles });
+      await expect(onAngles.getByRole("listitem")).toHaveCount(3);
+
       const houses = compare.getByRole("region", { name: example.inNatalHouses });
       await expect(houses.getByRole("listitem").filter({ hasText: example.house })).toHaveCount(1);
+      await expect(houses.getByRole("listitem").filter({ hasText: example.emphasisedHouse })).toHaveCount(1);
 
       const all = compare.getByText(example.allAspects);
       await expect(all).toBeVisible();
       await all.click();
-      expect(await compare.locator("details li").count()).toBeGreaterThan(3);
+      expect(await compare.locator("details li").count()).toBeGreaterThan(5);
+      await expect(compare.locator("details li").first()).toContainText(example.crossAspect);
 
       await thisYear.click();
       await expect(page.getByRole("heading", { name: example.planets })).toBeVisible();
     });
 
-    test("explains that the birth chart's houses need a birth time", async ({ page }) => {
+    test("explains that the birth chart's houses need a birth time, and still ranks the key contacts", async ({
+      page,
+    }) => {
       const readings = new ReadingsPage(page, example.language);
       await page.goto("/solar-return");
       await readings.fillBirthDetails("1990-06-15", "");
@@ -182,6 +215,10 @@ for (const example of [
       const compare = page.getByRole("region", { name: example.compareTitle });
       await expect(compare.getByRole("img", { name: example.biWheel })).toBeVisible();
       await expect(compare.getByRole("note")).toContainText(example.noNatalHouses);
+      await expect(compare.getByRole("region", { name: example.keyContacts }).getByRole("listitem")).toHaveCount(5);
+      // Without a birth time there are no birth angles, and the return's own houses are too uncertain to repeat.
+      await expect(compare.getByRole("region", { name: example.onAngles })).toHaveCount(0);
+      await expect(compare.getByRole("region", { name: example.themes })).toHaveCount(0);
     });
 
     test("keeps the details when moving to the birth chart tab", async ({ page }) => {

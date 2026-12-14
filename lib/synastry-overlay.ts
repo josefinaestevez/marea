@@ -15,7 +15,7 @@ import type {
   SynastryTheme,
 } from "@/types";
 import { compositeChart } from "@/lib/composite";
-import { findAngleContacts } from "@/lib/natal/angle-contacts";
+import { angleContactOrb as angleOrb, findAngleContacts } from "@/lib/natal/angle-contacts";
 import { chartBalance, combineBalances, type Balance } from "@/lib/natal/balance";
 import { houseOf } from "@/lib/natal/angles";
 import { angleContactWeight, aspectWeight, isGenerational } from "@/lib/natal/aspect-weight";
@@ -33,9 +33,6 @@ export const KEY_CONTACTS = 5;
 export type KeyContact = SynastryAspect | SynastryAngleContact;
 
 export const isAngleContact = (contact: KeyContact): contact is SynastryAngleContact => "angle" in contact;
-
-/** Orb for a planet on an angle: as for a conjunction between two charts. */
-const angleOrb = (planet: Planet) => comparisonOrb("conjunction", planet, planet);
 
 /** The houses a planet of the other person's in is read as touching the bond most directly. */
 export const RELATIONSHIP_HOUSES: readonly number[] = [1, 5, 7, 8];

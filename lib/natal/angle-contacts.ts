@@ -6,6 +6,7 @@
  * gives the angles of the chart the planets are read against, which only a chart with a birth time has.
  */
 import type { NatalAngles, Planet } from "@/types";
+import { comparisonOrb } from "@/lib/natal/orbs";
 
 export type ChartAngle = keyof NatalAngles;
 
@@ -21,6 +22,9 @@ export interface AngleContact {
   angle: ChartAngle;
   aspect: { type: AngleAspectType; orb: number };
 }
+
+/** Orb for a planet on another chart's angle: as for a conjunction between two charts. */
+export const angleContactOrb = (planet: Planet) => comparisonOrb("conjunction", planet, planet);
 
 /** The angle between two longitudes, 0–180. */
 function separation(a: number, b: number) {
