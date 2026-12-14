@@ -8,7 +8,7 @@ import { authCopy } from "@/lib/auth-copy";
 import SignInForm, { signInHeading, type SignInMode } from "./SignInForm";
 import { signOutAndReload } from "./signOut";
 
-/** The sign-in window: Google, email and password, or a password reset; signed in, the account. */
+/** The sign-in window: Google, Apple, email and password, or a password reset; signed in, the account. */
 export default function SignInDialog({
   user,
   callbackFailed,

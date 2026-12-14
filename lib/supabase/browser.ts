@@ -6,7 +6,7 @@ export function createAuthBrowserClient() {
   if (!supabaseConfig) return null;
 
   return createBrowserClient(supabaseConfig.url, supabaseConfig.publishableKey, {
-    // Both Google and email confirmation finish in the server callback.
+    // Google, Apple and email confirmation all finish in the server callback.
     auth: { detectSessionInUrl: false },
     cookieOptions: authCookieOptions(window.location),
   });

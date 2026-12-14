@@ -30,11 +30,16 @@ export type GlossaryTerm =
   | ZodiacSign
   | HouseTerm
   | "retrograde"
+  | "dignity"
   | "elements"
   | "modalities"
   | "house"
   | "house systems"
   | "aspect"
+  | "aspect pattern"
+  | "T-square"
+  | "grand trine"
+  | "grand cross"
   | "orb"
   | "ascendant"
   | "midheaven"
@@ -78,6 +83,11 @@ const SIGN_WHERE = {
 const ASPECT_WHERE = {
   en: "In transit cards, in “How to read this” and in your birth chart’s list of aspects.",
   es: "En las tarjetas de tránsito, en «Cómo leer esto» y en la lista de aspectos de tu carta natal.",
+};
+
+const PATTERN_WHERE = {
+  en: "In the Aspects section of your birth chart and of your solar return, under Aspect patterns, when the chart has one.",
+  es: "En la sección de aspectos de tu carta natal y de tu revolución solar, en «Patrones de aspectos», cuando la carta tiene alguno.",
 };
 
 const HOUSE_WHERE = {
@@ -291,6 +301,24 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
         "Desde la Tierra, el planeta parecía retroceder. Se suele interpretar como un giro de sus temas hacia el interior.",
       why: "Es un efecto óptico, no un retroceso real, y el Sol y la Luna nunca lo están. Muchas personas lo leen como un momento para revisar o rehacer los temas de ese planeta.",
       where: "Se marca con ℞ en la lista de planetas de tu carta natal y en la rueda.",
+    },
+  },
+
+  dignity: {
+    group: "planets",
+    en: {
+      name: "Dignity",
+      definition: "How a planet’s nature fits the sign it’s in: domicile, exaltation, detriment or fall.",
+      why: `It’s a traditional way to read how a planet works in a sign, not a verdict: in its domicile or exaltation it acts in a familiar style; in detriment or fall it works in a less familiar one, often with more effort and more to learn. ${APP_NAME} uses the traditional table and notes the modern rulers of Scorpio (Pluto), Aquarius (Uranus) and Pisces (Neptune).`,
+      where: "In your birth chart’s list of planets, as a small tag next to a planet in one of these signs.",
+    },
+    es: {
+      name: "Dignidad",
+      definition:
+        "Cómo encaja la naturaleza de un planeta con el signo en el que está: domicilio, exaltación, exilio o caída.",
+      why: `Es una forma tradicional de leer cómo actúa un planeta en un signo, no un veredicto: en su domicilio o en exaltación actúa con un estilo que le resulta propio; en exilio o en caída, con uno menos habitual, a menudo con más esfuerzo y más aprendizaje. ${APP_NAME} usa la tabla tradicional e indica los regentes modernos de Escorpio (Plutón), Acuario (Urano) y Piscis (Neptuno).`,
+      where:
+        "En la lista de planetas de tu carta natal, como una pequeña etiqueta junto al planeta que esté en uno de esos signos.",
     },
   },
 
@@ -683,6 +711,70 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
       where: ASPECT_WHERE.es,
     },
   },
+  "aspect pattern": {
+    group: "aspects",
+    en: {
+      name: "Aspect pattern",
+      definition: "A shape that three or more planets make together through their aspects, read as one unit.",
+      why: "A pattern ties several themes into one story, so it often says more about a chart than any single aspect in it.",
+      where: PATTERN_WHERE.en,
+    },
+    es: {
+      name: "Patrón de aspectos",
+      definition: "Una figura que forman tres o más planetas con sus aspectos, y que se lee como una unidad.",
+      why: "Un patrón une varios temas en una sola historia, así que suele decir más de una carta que cualquiera de sus aspectos por separado.",
+      where: PATTERN_WHERE.es,
+    },
+  },
+  "T-square": {
+    group: "aspects",
+    en: {
+      name: "T-square",
+      definition: "Two planets in opposition, both square a third one, which becomes the focal point of the tension.",
+      why: "It’s one of the most driven patterns: the pull between the opposition tends to look for an outlet through the focal planet.",
+      where: PATTERN_WHERE.en,
+    },
+    es: {
+      name: "Cuadratura en T",
+      definition:
+        "Dos planetas en oposición y en cuadratura con un tercero, que se vuelve el punto focal de la tensión.",
+      why: "Es uno de los patrones con más impulso: el tira y afloja de la oposición suele buscar una salida a través del planeta focal.",
+      where: PATTERN_WHERE.es,
+    },
+  },
+  "grand trine": {
+    group: "aspects",
+    en: {
+      name: "Grand trine",
+      definition: "Three planets, each trine the other two, forming a triangle usually in signs of one element.",
+      why: "It reads as a natural talent or ease in that element’s themes, which can flow so easily that it goes unused.",
+      where: PATTERN_WHERE.en,
+    },
+    es: {
+      name: "Gran trígono",
+      definition:
+        "Tres planetas en trígono entre sí, que forman un triángulo, normalmente en signos de un mismo elemento.",
+      why: "Se lee como un talento natural o una facilidad en los temas de ese elemento, que puede fluir tanto que quede sin usar.",
+      where: PATTERN_WHERE.es,
+    },
+  },
+  "grand cross": {
+    group: "aspects",
+    en: {
+      name: "Grand cross",
+      definition:
+        "Two oppositions whose four planets each square the other pair, forming a cross, usually in signs of one modality.",
+      why: "Four pulls hold one another in check: demanding, and also a source of steadiness and stamina once balanced.",
+      where: PATTERN_WHERE.en,
+    },
+    es: {
+      name: "Gran cruz",
+      definition:
+        "Dos oposiciones cuyos cuatro planetas están en cuadratura con los dos de la otra, formando una cruz, normalmente en signos de una misma modalidad.",
+      why: "Cuatro fuerzas se contienen entre sí: es exigente, y también una fuente de firmeza y resistencia cuando se equilibra.",
+      where: PATTERN_WHERE.es,
+    },
+  },
   orb: {
     group: "aspects",
     en: {
@@ -990,6 +1082,26 @@ export const PLANET_ROLES: Record<Planet, Record<Language, string>> = {
   Uranus: { en: "change, surprise and freedom", es: "cambio, sorpresa y libertad" },
   Neptune: { en: "dreams, empathy and idealism", es: "sueños, empatía e idealismo" },
   Pluto: { en: "depth, intensity and transformation", es: "profundidad, intensidad y transformación" },
+};
+
+/**
+ * How each sign colours what a planet brings, for the placement line in the birth chart's list of
+ * planets (#204): in English an adverbial phrase after "expressed", in Spanish the adjectives after
+ * "con un estilo". No "you", so it reads the same for someone else's chart.
+ */
+export const SIGN_STYLES: Record<ZodiacSign, Record<Language, string>> = {
+  Aries: { en: "directly and boldly", es: "directo y audaz" },
+  Taurus: { en: "steadily and sensually", es: "constante y sensorial" },
+  Gemini: { en: "with curiosity and a light touch", es: "curioso y versátil" },
+  Cancer: { en: "protectively and with feeling", es: "protector y sensible" },
+  Leo: { en: "warmly and generously", es: "cálido y generoso" },
+  Virgo: { en: "carefully and precisely", es: "cuidadoso y preciso" },
+  Libra: { en: "gracefully and with an eye for balance", es: "amable y equilibrado" },
+  Scorpio: { en: "intensely and privately", es: "intenso y reservado" },
+  Sagittarius: { en: "openly and with enthusiasm", es: "abierto y entusiasta" },
+  Capricorn: { en: "patiently and with ambition", es: "paciente y ambicioso" },
+  Aquarius: { en: "independently and inventively", es: "independiente y original" },
+  Pisces: { en: "gently and imaginatively", es: "delicado e imaginativo" },
 };
 
 /**

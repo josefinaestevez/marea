@@ -7,6 +7,7 @@ import AtAGlance from "@/components/readings/AtAGlance";
 import ChartWheel from "@/components/ChartWheel";
 import ExplainSection from "@/components/ExplainSection";
 import ExplanationsProvider from "@/components/ExplanationsProvider";
+import KeyAspects, { AspectRow } from "@/components/readings/KeyAspects";
 import { chartApproximate as approximate, chartSection } from "@/lib/explain-sections";
 import { withExplanation, type ExplainTarget, type Explanations } from "@/lib/explanations";
 import { explainCopy } from "@/lib/explain-copy";
@@ -16,6 +17,8 @@ import { define, type GlossaryTerm } from "@/lib/glossary";
 import GlossaryLink from "@/components/GlossaryLink";
 import { formatDegree, toZodiacDegree } from "@/lib/natal/format";
 import { houseTheme, ordinal } from "@/lib/natal/interpretations";
+import { dignities } from "@/lib/natal/dignity";
+import { dignityLabel, placementCopy, placementLine } from "@/lib/placement-copy";
 import { birthDetailsKey, summaryFor, type SavedChartSummary } from "@/lib/journal";
 import { findSavedChartSummary } from "@/lib/readings/requests";
 import { saveChartSummary } from "@/lib/supabase/profiles";
@@ -211,7 +214,7 @@ export default function NatalChartView({
         </div>
 
         <ChartSettingsPanel settings={settings} onChange={onSettingsChange} hasHouses={Boolean(chart.houses)} />
-        <Planets chart={chart} />
+        <Planets chart={chart} placements />
         {chart.angles && chart.houses && <AnglesAndHouses chart={chart} />}
         <Aspects chart={chart} />
         <Terms />
@@ -369,13 +372,23 @@ function ChartExplain({
   return section ? <ExplainSection className={className} context={context} target={target} section={section} /> : null;
 }
 
-export function Planets({ chart, idPrefix = "chart" }: { chart: ChartView; idPrefix?: string }) {
+export function Planets({
+  chart,
+  idPrefix = "chart",
+  placements = false,
+}: {
+  chart: ChartView;
+  idPrefix?: string;
+  /** The birth chart's line for each placement and its dignities (#204), in place of the planet's definition. */
+  placements?: boolean;
+}) {
   const {
     copy,
     language,
     names,
     t: { chart: t },
   } = usePersonLanguage();
+  const forSelf = useContext(ForSelfContext);
   return (
     <section aria-labelledby={`${idPrefix}-planets`}>
       <h2 id={`${idPrefix}-planets`} className={sectionTitle}>
@@ -413,12 +426,32 @@ export function Planets({ chart, idPrefix = "chart" }: { chart: ChartView; idPre
                     {t.retrograde}
                   </span>
                 )}
+                {/* Without a birth time the Moon's sign may be off, so its dignity isn't shown. */}
+                {placements &&
+                  !approximate(chart, planet.planet) &&
+                  dignities(planet.planet, position.sign).map((dignity) => (
+                    <GlossaryLink
+                      key={dignity.kind}
+                      term="dignity"
+                      inline
+                      className="rounded-full border border-arcana-accent/30 px-2 text-xs text-arcana-accent"
+                    >
+                      <span className="sr-only">{placementCopy[language].dignityLabel}: </span>
+                      {dignityLabel(dignity, language)}
+                    </GlossaryLink>
+                  ))}
                 {approximate(chart, planet.planet) && <ApproximateMark badge />}
               </div>
               <p className="mt-1 font-sans text-xs leading-relaxed text-arcana-muted">
-                {define(planet.planet, language)}
-                {planet.house &&
-                  ` ${copy.inHouse(ordinal(planet.house, language), houseTheme(planet.house, language))}`}
+                {placements ? (
+                  placementLine({ planet: planet.planet, sign: position.sign, house: planet.house }, language, forSelf)
+                ) : (
+                  <>
+                    {define(planet.planet, language)}
+                    {planet.house &&
+                      ` ${copy.inHouse(ordinal(planet.house, language), houseTheme(planet.house, language, forSelf))}`}
+                  </>
+                )}
               </p>
               <ChartExplain
                 chart={chart}
@@ -564,50 +597,35 @@ export function Aspects({ chart, idPrefix = "chart" }: { chart: ChartView; idPre
         {chart.aspects.length === 0 && chart.nodes.contacts.length === 0 ? (
           <p className="font-sans text-sm text-arcana-mist">{t.noAspects}</p>
         ) : (
-          <ul className="divide-y divide-arcana-accent/10">
-            {chart.aspects.map(({ id, planetA, planetB, aspect }) => (
-              <li key={id} className="flex flex-wrap items-baseline justify-between gap-x-3 py-2 font-sans text-sm">
-                <span className="text-arcana-parchment/90">
-                  {names(planetA)}{" "}
-                  <span className={ASPECT_COLORS[aspect.type]}>
-                    <span aria-hidden>{ASPECT_SYMBOLS[aspect.type]} </span>
-                    {names(aspect.type)}
-                  </span>{" "}
-                  {names(planetB)}
-                  {approximate(chart, planetA, planetB) && (
-                    <>
-                      {" "}
-                      <ApproximateMark />
-                    </>
-                  )}
-                </span>
-                <span className="text-xs text-arcana-muted">
-                  {aspect.orb.toLocaleString(locale)}° {terms.orb}
-                </span>
-              </li>
-            ))}
-            {chart.nodes.contacts.map(({ id, planet, node, orb }) => (
-              <li key={id} className="flex flex-wrap items-baseline justify-between gap-x-3 py-2 font-sans text-sm">
-                <span className="text-arcana-parchment/90">
-                  {names(planet)}{" "}
-                  <span className={ASPECT_COLORS.conjunction}>
-                    <span aria-hidden>{ASPECT_SYMBOLS.conjunction} </span>
-                    {names("conjunction")}
-                  </span>{" "}
-                  {names(node)}
-                  {approximate(chart, planet) && (
-                    <>
-                      {" "}
-                      <ApproximateMark />
-                    </>
-                  )}
-                </span>
-                <span className="text-xs text-arcana-muted">
-                  {orb.toLocaleString(locale)}° {terms.orb}
-                </span>
-              </li>
-            ))}
-          </ul>
+          <>
+            <KeyAspects chart={chart} idPrefix={idPrefix} />
+            <ul className="divide-y divide-arcana-accent/10">
+              {chart.aspects.map((aspect) => (
+                <AspectRow key={aspect.id} chart={chart} aspect={aspect} />
+              ))}
+              {chart.nodes.contacts.map(({ id, planet, node, orb }) => (
+                <li key={id} className="flex flex-wrap items-baseline justify-between gap-x-3 py-2 font-sans text-sm">
+                  <span className="text-arcana-parchment/90">
+                    {names(planet)}{" "}
+                    <span className={ASPECT_COLORS.conjunction}>
+                      <span aria-hidden>{ASPECT_SYMBOLS.conjunction} </span>
+                      {names("conjunction")}
+                    </span>{" "}
+                    {names(node)}
+                    {approximate(chart, planet) && (
+                      <>
+                        {" "}
+                        <ApproximateMark />
+                      </>
+                    )}
+                  </span>
+                  <span className="text-xs text-arcana-muted">
+                    {orb.toLocaleString(locale)}° {terms.orb}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </>
         )}
         <p className="mt-3 font-sans text-xs text-arcana-muted">
           {t.orbsNote} {t.nodesNote.replace("{node}", t.nodeTypes[chart.nodeType].label.toLowerCase())}
