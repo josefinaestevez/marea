@@ -7,6 +7,7 @@ import AtAGlance from "@/components/readings/AtAGlance";
 import ChartWheel from "@/components/ChartWheel";
 import ExplainSection from "@/components/ExplainSection";
 import ExplanationsProvider from "@/components/ExplanationsProvider";
+import KeyAspects, { AspectRow } from "@/components/readings/KeyAspects";
 import { chartApproximate as approximate, chartSection } from "@/lib/explain-sections";
 import { withExplanation, type ExplainTarget, type Explanations } from "@/lib/explanations";
 import { explainCopy } from "@/lib/explain-copy";
@@ -596,50 +597,35 @@ export function Aspects({ chart, idPrefix = "chart" }: { chart: ChartView; idPre
         {chart.aspects.length === 0 && chart.nodes.contacts.length === 0 ? (
           <p className="font-sans text-sm text-arcana-mist">{t.noAspects}</p>
         ) : (
-          <ul className="divide-y divide-arcana-accent/10">
-            {chart.aspects.map(({ id, planetA, planetB, aspect }) => (
-              <li key={id} className="flex flex-wrap items-baseline justify-between gap-x-3 py-2 font-sans text-sm">
-                <span className="text-arcana-parchment/90">
-                  {names(planetA)}{" "}
-                  <span className={ASPECT_COLORS[aspect.type]}>
-                    <span aria-hidden>{ASPECT_SYMBOLS[aspect.type]} </span>
-                    {names(aspect.type)}
-                  </span>{" "}
-                  {names(planetB)}
-                  {approximate(chart, planetA, planetB) && (
-                    <>
-                      {" "}
-                      <ApproximateMark />
-                    </>
-                  )}
-                </span>
-                <span className="text-xs text-arcana-muted">
-                  {aspect.orb.toLocaleString(locale)}° {terms.orb}
-                </span>
-              </li>
-            ))}
-            {chart.nodes.contacts.map(({ id, planet, node, orb }) => (
-              <li key={id} className="flex flex-wrap items-baseline justify-between gap-x-3 py-2 font-sans text-sm">
-                <span className="text-arcana-parchment/90">
-                  {names(planet)}{" "}
-                  <span className={ASPECT_COLORS.conjunction}>
-                    <span aria-hidden>{ASPECT_SYMBOLS.conjunction} </span>
-                    {names("conjunction")}
-                  </span>{" "}
-                  {names(node)}
-                  {approximate(chart, planet) && (
-                    <>
-                      {" "}
-                      <ApproximateMark />
-                    </>
-                  )}
-                </span>
-                <span className="text-xs text-arcana-muted">
-                  {orb.toLocaleString(locale)}° {terms.orb}
-                </span>
-              </li>
-            ))}
-          </ul>
+          <>
+            <KeyAspects chart={chart} idPrefix={idPrefix} />
+            <ul className="divide-y divide-arcana-accent/10">
+              {chart.aspects.map((aspect) => (
+                <AspectRow key={aspect.id} chart={chart} aspect={aspect} />
+              ))}
+              {chart.nodes.contacts.map(({ id, planet, node, orb }) => (
+                <li key={id} className="flex flex-wrap items-baseline justify-between gap-x-3 py-2 font-sans text-sm">
+                  <span className="text-arcana-parchment/90">
+                    {names(planet)}{" "}
+                    <span className={ASPECT_COLORS.conjunction}>
+                      <span aria-hidden>{ASPECT_SYMBOLS.conjunction} </span>
+                      {names("conjunction")}
+                    </span>{" "}
+                    {names(node)}
+                    {approximate(chart, planet) && (
+                      <>
+                        {" "}
+                        <ApproximateMark />
+                      </>
+                    )}
+                  </span>
+                  <span className="text-xs text-arcana-muted">
+                    {orb.toLocaleString(locale)}° {terms.orb}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </>
         )}
         <p className="mt-3 font-sans text-xs text-arcana-muted">
           {t.orbsNote} {t.nodesNote.replace("{node}", t.nodeTypes[chart.nodeType].label.toLowerCase())}
