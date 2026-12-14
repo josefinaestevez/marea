@@ -16,6 +16,8 @@ export const placementCopy = {
     /** "Venus in Aries in the 5th house: affection, …, expressed directly and boldly, in the area of creativity, …" */
     line: (planet: string, sign: string, role: string, style: string, house?: { label: string; theme: string }) =>
       `${planet} in ${sign}${house ? ` in the ${house.label} house` : ""}: ${role}, expressed ${style}${house ? `, in the area of ${house.theme}` : ""}.`,
+    /** In a solar return (#207): "This year's Venus in Aries in the 5th house: …" */
+    yearPlanet: (planet: string) => `This year's ${planet}`,
     dignityLabel: "Dignity",
     dignities: {
       domicile: "Domicile",
@@ -29,6 +31,8 @@ export const placementCopy = {
     /** "Venus en Aries en la casa 5.ª: afecto, …, con un estilo directo y audaz, en el área de creatividad, …" */
     line: (planet: string, sign: string, role: string, style: string, house?: { label: string; theme: string }) =>
       `${planet} en ${sign}${house ? ` en la casa ${house.label}` : ""}: ${role}, con un estilo ${style}${house ? `, en el área de ${house.theme}` : ""}.`,
+    /** "Venus del año en Aries en la casa 5.ª: …" */
+    yearPlanet: (planet: string) => `${planet} del año`,
     dignityLabel: "Dignidad",
     dignities: {
       domicile: "Domicilio",
@@ -42,13 +46,19 @@ export const placementCopy = {
 
 /**
  * One line for a placement: planet, sign and, with a birth time, house. `forSelf` false words the
- * house's area of life for someone else's chart (no "you"/tú). Written so the solar return (#207) and
- * synastry overlays can reuse it.
+ * house's area of life for someone else's chart (no "you"/tú); `year` frames it as a solar return's
+ * (#207). Written so the synastry overlays can reuse it too.
  */
-export function placementLine({ planet, sign, house }: Placement, language: Language, forSelf = true): string {
+export function placementLine(
+  { planet, sign, house }: Placement,
+  language: Language,
+  forSelf = true,
+  year = false
+): string {
   const name = names[language];
-  return placementCopy[language].line(
-    name(planet),
+  const copy = placementCopy[language];
+  return copy.line(
+    year ? copy.yearPlanet(name(planet)) : name(planet),
     name(sign),
     PLANET_ROLES[planet][language],
     SIGN_STYLES[sign][language],
