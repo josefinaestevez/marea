@@ -38,18 +38,32 @@ export function useAuthUser() {
     });
 
     // Without a session cookie the visitor is a guest, and the client isn't downloaded for them (#250). If it fails
-    // to download, they're shown as signed out, and signing in tries again.
-    const load = hasAuthSessionCookie(document.cookie, supabaseConfig.url)
-      ? loadAuthBrowserClient()
-      : Promise.resolve(null);
-    void load.then((client) => {
-      if (!client && !stopped) setUser(null);
-    });
+    // to download, they're shown as signed out until a retry loads it.
+    const { url } = supabaseConfig;
+    function loadIfSignedIn() {
+      const load = hasAuthSessionCookie(document.cookie, url) ? loadAuthBrowserClient() : Promise.resolve(null);
+      void load.then((client) => {
+        if (!client && !stopped) setUser(null);
+      });
+    }
+    loadIfSignedIn();
+
+    // Back to this tab, or back online: a session cookie may have appeared (signed in in another tab), or a failed
+    // download can be tried again. A tab with the client follows the session itself.
+    function recheck() {
+      if (document.visibilityState === "visible" && !subscription) loadIfSignedIn();
+    }
+    document.addEventListener("visibilitychange", recheck);
+    window.addEventListener("focus", recheck);
+    window.addEventListener("online", recheck);
 
     return () => {
       stopped = true;
       stopWaiting();
       subscription?.unsubscribe();
+      document.removeEventListener("visibilitychange", recheck);
+      window.removeEventListener("focus", recheck);
+      window.removeEventListener("online", recheck);
     };
   }, []);
 

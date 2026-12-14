@@ -51,6 +51,15 @@ describe("loadAuthBrowserClient", () => {
     vi.doMock("@supabase/ssr", () => ({ createBrowserClient }));
     expect(await loadAuthBrowserClient()).not.toBeNull();
   });
+
+  it("is null when the client can't be created, and tries again next time", async () => {
+    const { loadAuthBrowserClient } = await loadModule();
+    createBrowserClient.mockImplementationOnce(() => {
+      throw new Error("bad URL");
+    });
+    expect(await loadAuthBrowserClient()).toBeNull();
+    expect(await loadAuthBrowserClient()).not.toBeNull();
+  });
 });
 
 describe("whenAuthBrowserClientLoads", () => {
@@ -71,6 +80,18 @@ describe("whenAuthBrowserClientLoads", () => {
     const client = await loadAuthBrowserClient();
     const listener = vi.fn();
     whenAuthBrowserClientLoads(listener);
+    expect(listener).toHaveBeenCalledExactlyOnceWith(client);
+  });
+
+  it("tells every listener, even after one throws", async () => {
+    const { loadAuthBrowserClient, whenAuthBrowserClientLoads } = await loadModule();
+    const listener = vi.fn();
+    whenAuthBrowserClientLoads(() => {
+      throw new Error("listener failed");
+    });
+    whenAuthBrowserClientLoads(listener);
+    const client = await loadAuthBrowserClient();
+    expect(client).not.toBeNull();
     expect(listener).toHaveBeenCalledExactlyOnceWith(client);
   });
 

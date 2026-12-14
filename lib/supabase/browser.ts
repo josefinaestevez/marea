@@ -14,23 +14,28 @@ const loadListeners = new Set<(client: SupabaseClient) => void>();
 export function loadAuthBrowserClient(): Promise<SupabaseClient | null> {
   if (!supabaseConfig) return Promise.resolve(null);
   const { url, publishableKey } = supabaseConfig;
-  clientPromise ??= import("@supabase/ssr").then(
-    ({ createBrowserClient }) => {
+  clientPromise ??= import("@supabase/ssr")
+    .then(({ createBrowserClient }) => {
       const client = createBrowserClient(url, publishableKey, {
         // Google, Apple and email confirmation all finish in the server callback.
         auth: { detectSessionInUrl: false },
         cookieOptions: authCookieOptions(window.location),
       });
       loadedClient = client;
-      for (const listener of loadListeners) listener(client);
+      for (const listener of loadListeners) {
+        try {
+          listener(client);
+        } catch {
+          // One listener's failure mustn't keep the client from the others.
+        }
+      }
       loadListeners.clear();
       return client;
-    },
-    () => {
+    })
+    .catch(() => {
       clientPromise = undefined;
       return null;
-    }
-  );
+    });
   return clientPromise;
 }
 
