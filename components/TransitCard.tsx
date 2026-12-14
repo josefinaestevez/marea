@@ -96,17 +96,6 @@ export default function TransitCard({ transit, approximate = false, calculatedFo
         />
       )}
 
-      {transit.timing && (
-        <TimingLine
-          timing={transit.timing}
-          planet={transitPlanet}
-          t={t.transitCard}
-          locale={locale}
-          approximate={approximate}
-          calculatedFor={calculatedFor}
-        />
-      )}
-
       <ExplainThis
         className="mt-3"
         context={label}
