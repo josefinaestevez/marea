@@ -34,7 +34,7 @@ describe("placementLine", () => {
 
   it("frames the line as the year's in a solar return", () => {
     expect(placementLine({ planet: "Saturn", sign: "Aries", house: 4 }, "en", true, true)).toMatch(
-      /^This year's Saturn in Aries in the 4th house: structure, commitment and responsibility, /
+      /^This year’s Saturn in Aries in the 4th house: structure, commitment and responsibility, /
     );
     expect(placementLine({ planet: "Moon", sign: "Pisces" }, "es", true, true)).toBe(
       "Luna del año en Piscis: emociones, necesidades y bienestar, con un estilo delicado e imaginativo."

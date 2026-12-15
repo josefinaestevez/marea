@@ -5,7 +5,7 @@ for (const example of [
   {
     language: "en",
     locale: "en-US",
-    hero: "What's moving in your sky",
+    hero: "What’s moving in your sky",
     readings: {
       "/transits": "Your transits",
       "/chart": "Your birth chart",
@@ -32,7 +32,7 @@ for (const example of [
     languageButton: "ES Español",
     otherLanguageButton: "EN English",
     otherLanguage: "en",
-    otherHero: "What's moving in your sky",
+    otherHero: "What’s moving in your sky",
   },
 ] as const) {
   test.describe(`Guest home (${example.language})`, () => {

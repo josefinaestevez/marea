@@ -1,6 +1,6 @@
-# Fonts for the chart image
+# Fonts for the chart image and the glyphs
 
-`lib/chart-image.tsx` draws the shareable birth chart image with these fonts (`next/og` needs TTF, OTF or WOFF files). They are subsets, made with `pyftsubset` from fontTools, so the server reads less:
+`lib/chart-image.tsx` draws the shareable birth chart image with these fonts (`next/og` needs TTF, OTF or WOFF files). The site also uses the two Noto Sans Symbols subsets for its planet, sign and aspect glyphs, through `next/font/local` in `app/layout.tsx` (#308). They are subsets, made with `pyftsubset` from fontTools, so the server reads less:
 
 | File                                    | Font                                            | Characters                                             |
 | --------------------------------------- | ----------------------------------------------- | ------------------------------------------------------ |

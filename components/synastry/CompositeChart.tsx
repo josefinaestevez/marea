@@ -10,7 +10,7 @@ import { compositeCopy } from "@/lib/composite-copy";
 import { chartApproximate } from "@/lib/explain-sections";
 import { define, PLANET_ROLES } from "@/lib/glossary";
 import { pairCoreText, pairTone } from "@/lib/interpretations/planet-pairs";
-import { formatDegree, toZodiacDegree } from "@/lib/natal/format";
+import { formatDegree, toZodiacDegree, formatOrb } from "@/lib/natal/format";
 import { houseTheme, ordinal } from "@/lib/natal/interpretations";
 import { synastryCopy } from "@/lib/synastry-copy";
 import { PLANET_SYMBOLS, SIGN_SYMBOLS } from "@/lib/symbols";
@@ -99,7 +99,7 @@ export default function CompositeChart({ composite }: { composite: ChartView }) 
                     )}
                   </span>
                   <span className="text-xs text-text-muted">
-                    {aspect.orb.toLocaleString(locale)}° {base.terms.orb}
+                    {formatOrb(aspect.orb, locale)}° {base.terms.orb}
                   </span>
                   <Meaning
                     text={pairCoreText(planetA, planetB, pairTone(aspect.type, planetA, planetB), language)}

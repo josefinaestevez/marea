@@ -28,7 +28,7 @@ export const PAIR_FRAMING = {
     year: () => "This year, ",
     /** "Between this year's Saturn and your Venus, ": the year's planet first, whatever the aspect. */
     contact: (year: Planet, natal: Planet, forSelf: boolean) =>
-      `Between this year's ${year} and ${forSelf ? "your" : "the birth"} ${names.en(natal)}, `,
+      `Between this year’s ${year} and ${forSelf ? "your" : "the birth"} ${names.en(natal)}, `,
     /** "Between transiting Saturn and your natal Venus, ", "Between the transiting Moon and …": on a transit card (#290). */
     transit: (moving: Planet, natal: Planet, forSelf: boolean) =>
       `Between ${moving === "Sun" || moving === "Moon" ? "the " : ""}transiting ${names.en(moving)} and ${forSelf ? "your" : "the"} natal ${names.en(natal)}, `,

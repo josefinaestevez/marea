@@ -22,3 +22,14 @@ export function birthDateRangeError(
   if (birthDate < EARLIEST_BIRTH_DATE) return "tooEarly";
   if (birthDate > todayInTimezone(now, timezone)) return "future";
 }
+
+/**
+ * A picked birth date ("1990-06-15") spelled out in the page's language: "June 15, 1990", "15 de junio de 1990".
+ * Undefined for an empty or partial value.
+ */
+export function spelledBirthDate(birthDate: string, locale: string): string | undefined {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(birthDate)) return undefined;
+  const date = new Date(`${birthDate}T12:00:00Z`);
+  if (Number.isNaN(date.getTime())) return undefined;
+  return new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" }).format(date);
+}

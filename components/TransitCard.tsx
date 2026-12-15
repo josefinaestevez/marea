@@ -1,4 +1,5 @@
 import { Card, Disclosure } from "@josefinaestevez/ui";
+import { formatOrb } from "@/lib/natal/format";
 import type { Planet, Transit, TransitIntensity, TransitTiming } from "@/types";
 import type { Translations } from "@/lib/translations";
 import { define, type GlossaryTerm } from "@/lib/glossary";
@@ -14,6 +15,7 @@ import ApproximateMark from "@/components/ApproximateMark";
 import ExplainThis from "@/components/ExplainThis";
 import { transitSection } from "@/lib/explain-sections";
 import { ASPECT_COLORS, ASPECT_SYMBOLS, PLANET_SYMBOLS } from "@/lib/symbols";
+import { transitIntensity } from "@/lib/transits/rank";
 
 interface TransitCardProps {
   transit: Transit;
@@ -33,7 +35,9 @@ const INTENSITY_BADGES: Record<TransitIntensity, string> = {
 
 export default function TransitCard({ transit, approximate = false, calculatedFor, cusps }: TransitCardProps) {
   const { t, language, locale, names } = useLanguage();
-  const { transitPlanet, natalPlanet, aspect, intensity } = transit;
+  const { transitPlanet, natalPlanet, aspect } = transit;
+  // From the score that orders the cards rather than the saved value, so the badges follow the order (#305).
+  const intensity = transitIntensity(transit, !approximate);
   const label = t.transitCard.label(transit);
   const description = t.transitCard.description(transit);
   const forSelf = useContext(ForSelfContext);
@@ -147,7 +151,7 @@ export default function TransitCard({ transit, approximate = false, calculatedFo
           <span className={`capitalize font-medium ${aspectColor}`}>{names(aspect.type)}</span>
           <span aria-hidden>·</span>
           <span>
-            {aspect.orb.toLocaleString(locale)}° {t.terms.orb}
+            {formatOrb(aspect.orb, locale)}° {t.terms.orb}
           </span>
         </span>
         <span>

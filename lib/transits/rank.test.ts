@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { AspectType, Planet } from "@/types";
-import { rankTransits, transitOrb } from "./rank";
+import { rankTransits, transitIntensity, transitOrb } from "./rank";
 
 const transit = (transitPlanet: Planet, type: AspectType, natalPlanet: Planet, orb: number) => ({
   id: `${transitPlanet}-${type}-${natalPlanet}`,
@@ -47,5 +47,38 @@ describe("transitOrb", () => {
     expect(transitOrb("Mars", "sextile")).toBe(2);
     expect(transitOrb("Pluto", "square")).toBe(2);
     expect(transitOrb("Pluto", "sextile")).toBe(2);
+  });
+});
+
+describe("transitIntensity", () => {
+  const transit = (transitPlanet: Planet, type: AspectType, natalPlanet: Planet, orb: number) => ({
+    transitPlanet,
+    natalPlanet,
+    aspect: { type, orb },
+  });
+
+  it("rates from the same score as the order, so the badges never contradict it (#305)", () => {
+    // Seen in the UX review: Mercury square natal Moon came first but read Moderate, under a Strong Mars.
+    const mercury = transit("Mercury", "square", "Moon", 1.3);
+    const mars = transit("Mars", "square", "Mercury", 1);
+    const sun = transit("Sun", "opposition", "Sun", 0.4);
+    const venus = transit("Venus", "trine", "Jupiter", 2);
+    const ranked = rankTransits([venus, mars, mercury, sun]);
+    expect(ranked).toEqual([sun, mercury, mars, venus]);
+    expect(ranked.map((t) => transitIntensity(t))).toEqual(["strong", "moderate", "moderate", "mild"]);
+
+    const levels = { strong: 2, moderate: 1, mild: 0 };
+    const planets: Planet[] = ["Moon", "Sun", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Pluto"];
+    const all = planets.flatMap((p) =>
+      planets.flatMap((n) => [0.2, 1, 1.9].map((orb) => transit(p, orb > 1 ? "sextile" : "square", n, orb)))
+    );
+    const order = rankTransits(all).map((t) => levels[transitIntensity(t)]);
+    expect(order).toEqual([...order].sort((a, b) => b - a));
+  });
+
+  it("halves a transit to the natal Moon without a birth time, as the order does", () => {
+    const moon = transit("Saturn", "conjunction", "Moon", 0.5);
+    expect(transitIntensity(moon)).toBe("strong");
+    expect(transitIntensity(moon, false)).toBe("moderate");
   });
 });

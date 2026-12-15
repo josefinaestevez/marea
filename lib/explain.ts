@@ -4,6 +4,7 @@
  * together from the data, the glossary's definitions (lib/glossary.ts, the single source of terms) and
  * the framing in lib/explain-copy.ts, so no definition is written twice.
  */
+import { formatOrb } from "@/lib/natal/format";
 import { GLOSSARY, define, whyItMatters, type GlossaryTerm, type HouseTerm } from "@/lib/glossary";
 import { explainCopy, type ExplanationText } from "@/lib/explain-copy";
 import type { Language } from "@/lib/language";
@@ -105,7 +106,7 @@ function texts(section: ExplainSection, { language, forSelf }: ExplainOptions): 
   switch (section.kind) {
     case "transit": {
       const { transitPlanet, natalPlanet, aspect, sign, house } = section;
-      const orb = section.orb.toLocaleString(language === "es" ? "es" : "en-US");
+      const orb = formatOrb(section.orb, language === "es" ? "es" : "en-US");
       return copy.transit(
         {
           theTransit: copy.thePlanet(transitPlanet, named(transitPlanet)),

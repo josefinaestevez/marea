@@ -5,7 +5,6 @@ import { houseTheme, ordinal } from "@/lib/natal/interpretations";
 import { pageCopy } from "@/lib/page-copy";
 
 import { APP_NAME } from "@/lib/brand";
-import { INTENSITY_ORBS } from "@/lib/transits/interpretations";
 /**
  * The astrology terms the app uses, in English and Spanish. The single source for the inline
  * definitions (transit cards, "What are transits?", the chart's terms) and the /glossary page.
@@ -783,7 +782,7 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
     en: {
       name: "Orb",
       definition: "How far, in degrees, the angle is from exact; the smaller it is, the stronger the influence.",
-      why: `It tells you how loud a transit is: ${APP_NAME} counts a transit within 3°, and calls it strong within ${INTENSITY_ORBS.strong}°, moderate within ${INTENSITY_ORBS.moderate}° and mild beyond that.`,
+      why: `It tells you how loud a transit is: ${APP_NAME} counts a transit within 3°, and the closer it is to exact, the stronger it reads. The orb is one part of the strong, moderate or mild on each card, with how slow the moving planet is, how central the natal planet is and the aspect.`,
       where:
         "Next to every aspect in transit cards and in your birth chart; the chart lists the orbs it allows below its aspects.",
     },
@@ -791,7 +790,7 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
       name: "Orbe",
       definition:
         "La distancia en grados respecto al ángulo exacto. Cuanto menor es, más fuerte se considera la influencia.",
-      why: `Indica con cuánta fuerza se siente un tránsito: ${APP_NAME} cuenta un tránsito hasta 3° y lo llama fuerte hasta ${INTENSITY_ORBS.strong}°, moderado hasta ${INTENSITY_ORBS.moderate}° y leve a partir de ahí.`,
+      why: `Indica con cuánta fuerza se siente un tránsito: ${APP_NAME} cuenta un tránsito hasta 3°, y cuanto más cerca está de ser exacto, más fuerte se considera. El orbe es una parte del fuerte, moderado o leve de cada tarjeta, junto con la lentitud del planeta en movimiento, la importancia del planeta natal y el aspecto.`,
       where:
         "Junto a cada aspecto, en las tarjetas de tránsito y en tu carta natal. Debajo de los aspectos de la carta se indican los orbes que se admiten.",
     },
@@ -834,7 +833,7 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
     en: {
       name: "Lunar nodes",
       definition:
-        "Where the Moon's path crosses the Sun's, often read as the North Node's growth and the South Node's habits.",
+        "Where the Moon’s path crosses the Sun’s, often read as the North Node’s growth and the South Node’s habits.",
       why: "They are points, not bodies, and always sit exactly opposite each other; many read them as a pull between what’s familiar and where you’re growing.",
       where:
         "In your birth chart’s list of planets and nodes (☊ North, ☋ South), with conjunctions to your planets among the aspects.",
@@ -852,7 +851,7 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
     group: "points",
     en: {
       name: "True node",
-      definition: `The node's exact position at your birth, which wobbles a little; ${APP_NAME} uses it by default.`,
+      definition: `The node’s exact position at your birth, which wobbles a little; ${APP_NAME} uses it by default.`,
       why: "It differs from the mean node by less than 2°, which only matters for close aspects.",
       where: "Under Chart settings, on the birth chart form or at the top of your chart, where it’s the default.",
     },
@@ -967,7 +966,7 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
     group: "techniques",
     en: {
       name: "Transit",
-      definition: "A planet in today's sky forming an angle to a planet in your birth chart.",
+      definition: "A planet in today’s sky forming an angle to a planet in your birth chart.",
       why: "Transits are about timing: what’s being stirred up in your life right now, and for how long.",
       where: "On the Transits page: one card for each transit active today, sorted by intensity.",
     },
@@ -1200,7 +1199,7 @@ export const MOON_NEED: Record<ZodiacSign, Record<Language, string>> = {
     es: "un plan, una meta y la sensación de llevar las riendas",
   },
   Aquarius: {
-    en: "space of one's own and friends who respect it",
+    en: "space of one’s own and friends who respect it",
     es: "un espacio propio y amistades que lo respeten",
   },
   Pisces: { en: "quiet, imagination and time to recharge", es: "calma, imaginación y tiempo para recargarse" },
@@ -1315,7 +1314,7 @@ const NEUTRAL: Partial<Record<GlossaryTerm, Record<Language, NeutralText>>> = {
     },
   },
   "true node": {
-    en: { definition: `The node's exact position at birth, which wobbles a little; ${APP_NAME} uses it by default.` },
+    en: { definition: `The node’s exact position at birth, which wobbles a little; ${APP_NAME} uses it by default.` },
     es: {},
   },
   transit: {

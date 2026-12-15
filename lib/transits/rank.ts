@@ -6,7 +6,7 @@
  */
 import { ASPECT_WEIGHTS, PLANET_WEIGHTS } from "@/lib/natal/aspect-weight";
 import { dependsOnBirthTime } from "@/lib/natal/time-sensitive";
-import type { AspectType, Planet, Transit } from "@/types";
+import type { AspectType, Planet, Transit, TransitIntensity } from "@/types";
 
 /** How long each transiting planet stays near a point: the Moon hours, the inner planets days, the outer ones months. */
 export const TRANSIT_PLANET_WEIGHTS: Record<Planet, number> = {
@@ -42,6 +42,25 @@ export function transitScore(
     ASPECT_WEIGHTS[aspect.type] *
     (0.5 + 0.5 * tightness);
   return !birthTimeKnown && dependsOnBirthTime(natalPlanet) ? weight / 2 : weight;
+}
+
+/**
+ * The scores at which a transit reads as strong or moderate; below them it is mild. The badge comes from the
+ * same score as the order, so a Moderate card never sits above a Strong one (#305). For a sense of scale: the
+ * Sun opposite the natal Sun at 0.4° scores about 5.9, Mars square natal Mercury at 1° about 4.3, and Venus
+ * trine natal Jupiter at 2° about 2.1.
+ */
+export const INTENSITY_SCORES = { strong: 5, moderate: 3 } as const;
+
+/** How strongly a transit reads, from its score: strong, moderate or mild. */
+export function transitIntensity(
+  transit: Pick<Transit, "transitPlanet" | "natalPlanet" | "aspect">,
+  birthTimeKnown = true
+): TransitIntensity {
+  const score = transitScore(transit, birthTimeKnown);
+  if (score >= INTENSITY_SCORES.strong) return "strong";
+  if (score >= INTENSITY_SCORES.moderate) return "moderate";
+  return "mild";
 }
 
 /** Most important first; on a tie, the tighter first, then the order given. */

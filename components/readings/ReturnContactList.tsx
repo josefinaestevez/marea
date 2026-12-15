@@ -1,5 +1,6 @@
 "use client";
 
+import { formatOrb } from "@/lib/natal/format";
 import { useContext } from "react";
 import ApproximateMark from "@/components/ApproximateMark";
 import { ForSelfContext, usePersonLanguage } from "@/components/ForSelf";
@@ -72,7 +73,7 @@ export default function ReturnContactList({
           </span>
           <span className="text-xs text-text-muted">
             {showAngleTag && isReturnAngleContact(contact) && `${t.angleTag} · `}
-            {contact.aspect.orb.toLocaleString(locale)}° {base.terms.orb}
+            {formatOrb(contact.aspect.orb, locale)}° {base.terms.orb}
           </span>
           {meanings && !isReturnAngleContact(contact) && (
             <Meaning

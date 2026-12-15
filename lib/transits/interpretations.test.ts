@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { names } from "@/lib/page-copy";
 import type { AspectType, Planet } from "@/types";
-import { generateTransitDescription, getIntensity } from "./interpretations";
+import { generateTransitDescription } from "./interpretations";
 import { spanishTransitDescription } from "./spanish";
 
 const PLANETS: Planet[] = [
@@ -25,7 +25,7 @@ const ALL = PLANETS.flatMap((transit) =>
 describe("transit descriptions", () => {
   it("uses the specific line for a high-impact transit", () => {
     expect(generateTransitDescription("Saturn", "Sun", "square")).toBe(
-      "Everything moves slower than you'd like. What will you commit to?"
+      "Everything moves slower than you’d like. What will you commit to?"
     );
     expect(spanishTransitDescription("Saturn", "square", "Sun")).toBe(
       "Todo va más lento de lo que quieres. ¿A qué sí te comprometes?"
@@ -66,15 +66,5 @@ describe("transit descriptions", () => {
         expect(line).toMatch(/[.?]$/);
       }
     }
-  });
-});
-
-describe("getIntensity", () => {
-  it("rates within 1° strong, within 2° moderate and wider mild", () => {
-    expect(getIntensity(0)).toBe("strong");
-    expect(getIntensity(1)).toBe("strong");
-    expect(getIntensity(1.5)).toBe("moderate");
-    expect(getIntensity(2)).toBe("moderate");
-    expect(getIntensity(2.6)).toBe("mild");
   });
 });

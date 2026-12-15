@@ -33,18 +33,18 @@ import type { AspectType, ChartView } from "@/types";
 
 export const CHART_IMAGE_SIZE = { width: 1080, height: 1920 };
 
-// The palette from app/globals.css: night, bone, ash and tide, and the Tailwind hues of the elements and aspects.
+// The palette from app/globals.css: night, bone, ash and tide, and the muted hues of the elements and aspects.
 const NIGHT = "#0a0a0b";
 const BONE = "#eeeae2";
 const ASH = "#9a968f";
 const TIDE = "#9fb7bc";
-const ELEMENT_COLORS = ["#fda4af", "#6ee7b7", "#7dd3fc", "#c4b5fd"]; // fire, earth, air, water (300)
+const ELEMENT_COLORS = ["#dda07f", "#b4c08e", "#c9d2dc", "#8eaac9"]; // fire, earth, air, water
 const ASPECT_COLORS: Record<AspectType, string> = {
   conjunction: TIDE,
-  sextile: "#34d399",
-  square: "#fb7185",
-  trine: "#38bdf8",
-  opposition: "#a78bfa",
+  sextile: "#aac79b",
+  square: "#d8b07f",
+  trine: "#94b0dc",
+  opposition: "#c3a3cc",
 };
 
 const WHEEL_WIDTH = 940;

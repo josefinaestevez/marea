@@ -16,7 +16,7 @@ for (const example of [
   {
     language: "en",
     locale: "en-US",
-    home: "What's moving in your sky",
+    home: "What’s moving in your sky",
     transits: "Your transits for today",
     chart: "Your birth chart",
     transitResults: "Your natal positions",

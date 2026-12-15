@@ -37,7 +37,7 @@ it("accepts today in Tokyo and rejects the same calendar date in Buenos Aires", 
 });
 
 it.each([
-  ["en", "We couldn't find this place's timezone."],
+  ["en", "We couldn’t find this place’s timezone."],
   ["es", "No hemos encontrado la zona horaria de este lugar."],
 ] as const)("rejects a birth time at a place with no usable timezone (%s)", async (language, message) => {
   vi.spyOn(console, "error").mockImplementationOnce(() => {});
@@ -67,5 +67,5 @@ it("asks to try again, not for another place, when the timezone lookup itself fa
   const place = { birthPlace: "Paris", lat: 48.85, lon: 2.35 };
   const res = await checkBirthDetails("1990-05-04", place, { birthTime: "10:30" });
   expect(res.status).toBe(400);
-  expect(await res.json()).toEqual({ error: "We couldn't check the birth details. Please try again." });
+  expect(await res.json()).toEqual({ error: "We couldn’t check the birth details. Please try again." });
 });

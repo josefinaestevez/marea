@@ -1,4 +1,4 @@
-import type { Planet, AspectType, TransitIntensity } from "@/types";
+import type { Planet, AspectType } from "@/types";
 
 // The card's label already names the planets and the aspect ("Saturn square natal Sun"), so the line
 // under it says what that feels like, in a few words, and asks rather than predicts.
@@ -37,20 +37,20 @@ const ASPECT_DESCRIPTIONS: Record<AspectType, { quality: string; feel: string }>
   sextile: { quality: "opens a door to", feel: "Notice it." },
   square: { quality: "presses on", feel: "What is it pointing at?" },
   trine: { quality: "moves easily with", feel: "Let it." },
-  opposition: { quality: "pulls against", feel: "Where's the balance?" },
+  opposition: { quality: "pulls against", feel: "Where’s the balance?" },
 };
 
 // Specific lines for high-impact transits
 type SpecificKey = `${Planet}|${AspectType}|${Planet}`;
 
 const SPECIFIC_DESCRIPTIONS: Partial<Record<SpecificKey, string>> = {
-  "Saturn|conjunction|Sun": "A reckoning with who you are. Is what you're building yours?",
-  "Saturn|square|Sun": "Everything moves slower than you'd like. What will you commit to?",
+  "Saturn|conjunction|Sun": "A reckoning with who you are. Is what you’re building yours?",
+  "Saturn|square|Sun": "Everything moves slower than you’d like. What will you commit to?",
   "Saturn|opposition|Sun": "What you want and what you owe pull apart. Which needs more room?",
   "Saturn|conjunction|Moon": "Feelings weigh more than usual. What would steady you?",
   "Saturn|square|Moon": "Comfort is hard to find. Which habits stopped helping?",
   "Jupiter|conjunction|Sun": "More room to be yourself. What do you want to grow?",
-  "Jupiter|trine|Sun": "Your direction feels clearer. What's worth committing to?",
+  "Jupiter|trine|Sun": "Your direction feels clearer. What’s worth committing to?",
   "Jupiter|conjunction|Moon": "A warmer, more open heart. Who could share it?",
   "Pluto|conjunction|Sun": "How you see yourself is being remade, slowly. What can you let go of?",
   "Pluto|square|Sun": "Pressure at the core. What do you truly stand for?",
@@ -83,13 +83,4 @@ export function generateTransitLabel(transitPlanet: Planet, aspectType: AspectTy
     opposition: "opposite",
   };
   return `${transitPlanet} ${aspectLabels[aspectType]} natal ${natalPlanet}`;
-}
-
-/** The widest orb, in degrees, rated strong and moderate; wider is mild (transit orbs go up to 3°). */
-export const INTENSITY_ORBS = { strong: 1, moderate: 2 } as const;
-
-export function getIntensity(orb: number): TransitIntensity {
-  if (orb <= INTENSITY_ORBS.strong) return "strong";
-  if (orb <= INTENSITY_ORBS.moderate) return "moderate";
-  return "mild";
 }

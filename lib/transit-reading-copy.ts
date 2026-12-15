@@ -68,38 +68,38 @@ const en: Pieces = {
   },
   natal: {
     self: {
-      Sun: "your sense of who you are and where you're heading",
+      Sun: "your sense of who you are and where you’re heading",
       Moon: "your feelings and what makes you feel safe",
       Mercury: "the way you think and speak",
       Venus: "the way you love and what you value",
       Mars: "the way you act and go after what you want",
-      Jupiter: "your sense of what's possible",
+      Jupiter: "your sense of what’s possible",
       Saturn: "your sense of duty and your limits",
     },
     other: {
-      Sun: "this person's sense of who they are and where they're heading",
-      Moon: "this person's feelings and what makes them feel safe",
+      Sun: "this person’s sense of who they are and where they’re heading",
+      Moon: "this person’s feelings and what makes them feel safe",
       Mercury: "the way this person thinks and speaks",
       Venus: "the way this person loves and what they value",
       Mars: "the way this person acts and goes after what they want",
-      Jupiter: "this person's sense of what's possible",
-      Saturn: "this person's sense of duty and their limits",
+      Jupiter: "this person’s sense of what’s possible",
+      Saturn: "this person’s sense of duty and their limits",
     },
   },
   where: {
     conjunction: (moving, natal, self) =>
-      `${moving} is sitting right on ${self ? "your" : "this person's"} natal ${natal}.`,
+      `${moving} is sitting right on ${self ? "your" : "this person’s"} natal ${natal}.`,
     sextile: (moving, natal, self) =>
-      `${moving} makes a light, friendly angle to ${self ? "your" : "this person's"} natal ${natal}.`,
+      `${moving} makes a light, friendly angle to ${self ? "your" : "this person’s"} natal ${natal}.`,
     trine: (moving, natal, self) =>
-      `${moving} makes an easy angle to ${self ? "your" : "this person's"} natal ${natal}.`,
+      `${moving} makes an easy angle to ${self ? "your" : "this person’s"} natal ${natal}.`,
     square: (moving, natal, self) =>
-      `${moving} makes a tense angle to ${self ? "your" : "this person's"} natal ${natal}.`,
-    opposition: (moving, natal, self) => `${moving} sits opposite ${self ? "your" : "this person's"} natal ${natal}.`,
+      `${moving} makes a tense angle to ${self ? "your" : "this person’s"} natal ${natal}.`,
+    opposition: (moving, natal, self) => `${moving} sits opposite ${self ? "your" : "this person’s"} natal ${natal}.`,
   },
   meets: {
     conjunction: (brings, natal) => `It brings ${brings} straight to ${natal}.`,
-    sextile: (brings, natal) => `It brings ${brings}, which can help ${natal} if it's met halfway.`,
+    sextile: (brings, natal) => `It brings ${brings}, which can help ${natal} if it’s met halfway.`,
     trine: (brings, natal) => `It brings ${brings}, which can flow easily into ${natal}.`,
     square: (brings, natal) => `It brings ${brings}, which can rub against ${natal}.`,
     opposition: (brings, natal) => `It brings ${brings}, which can pull against ${natal}, often through other people.`,
@@ -147,7 +147,7 @@ const en: Pieces = {
       tense: "Plans may get shaken up, and the urge to break free can feel strong.",
     },
     Neptune: {
-      meeting: "Edges may blur: more sensitive, more dreamy, sometimes less sure of what's real.",
+      meeting: "Edges may blur: more sensitive, more dreamy, sometimes less sure of what’s real.",
       easy: "Intuition and imagination may feel closer, and compassion comes more easily.",
       tense: "Confusion or disappointment can creep in, and it may be hard to see clearly for a while.",
     },
@@ -161,7 +161,7 @@ const en: Pieces = {
     Sun: {
       meeting: "You could choose one thing that feels truly yours and give it some time.",
       easy: "You could follow what gives you energy, even in a small way.",
-      tense: "You could ask what you're trying to prove, and to whom.",
+      tense: "You could ask what you’re trying to prove, and to whom.",
     },
     Moon: {
       meeting: "You could check in with how you feel before deciding anything.",
@@ -169,8 +169,8 @@ const en: Pieces = {
       tense: "You could name the feeling, without having to act on it.",
     },
     Mercury: {
-      meeting: "You could write down what's on your mind, to see it more clearly.",
-      easy: "You could have the conversation you've been putting off.",
+      meeting: "You could write down what’s on your mind, to see it more clearly.",
+      easy: "You could have the conversation you’ve been putting off.",
       tense: "You could listen once more before replying.",
     },
     Venus: {
@@ -180,13 +180,13 @@ const en: Pieces = {
     },
     Mars: {
       meeting: "You could put the energy into one clear task rather than many.",
-      easy: "You could start the thing you've been waiting to start.",
+      easy: "You could start the thing you’ve been waiting to start.",
       tense: "You could move your body before you answer anyone.",
     },
     Jupiter: {
       meeting: "You could say yes to one opportunity, and no to the rest.",
       easy: "You could share something hopeful with someone.",
-      tense: "You could check whether you're taking on more than you can carry.",
+      tense: "You could check whether you’re taking on more than you can carry.",
     },
     Saturn: {
       meeting: "You could pick one commitment and give it your full weight.",
@@ -217,17 +217,17 @@ const en: Pieces = {
     Mercury: "It lasts a few days.",
     Venus: "It lasts a few days.",
     Mars: "It can last a few weeks.",
-    Jupiter: "It's a theme for weeks or months.",
-    Saturn: "It's a theme for weeks or months.",
-    Uranus: "It's a long season, often over a year.",
-    Neptune: "It's a long season, often over a year.",
-    Pluto: "It's a long season, often over a year.",
+    Jupiter: "It’s a theme for weeks or months.",
+    Saturn: "It’s a theme for weeks or months.",
+    Uranus: "It’s a long season, often over a year.",
+    Neptune: "It’s a long season, often over a year.",
+    Pluto: "It’s a long season, often over a year.",
   },
   special: {
     "Saturn|conjunction|Saturn": {
-      self: "This is your Saturn return: Saturn is back where it was when you were born, about every 29 years. It's often a time of taking stock: what you've built, what you've outgrown, and what you're willing to commit to now. It can feel serious or heavy, and it tends to make things clearer. You could ask which parts of your life are truly yours, and which you took on because you were expected to. Saturn moves slowly, so this is a season of months, not a day.",
+      self: "This is your Saturn return: Saturn is back where it was when you were born, about every 29 years. It’s often a time of taking stock: what you’ve built, what you’ve outgrown, and what you’re willing to commit to now. It can feel serious or heavy, and it tends to make things clearer. You could ask which parts of your life are truly yours, and which you took on because you were expected to. Saturn moves slowly, so this is a season of months, not a day.",
       other:
-        "This is this person's Saturn return: Saturn is back where it was when they were born, about every 29 years. It's often a time of taking stock: what has been built, what has been outgrown, and what is worth committing to now. It can feel serious or heavy, and it tends to make things clearer. Saturn moves slowly, so this is a season of months, not a day.",
+        "This is this person’s Saturn return: Saturn is back where it was when they were born, about every 29 years. It’s often a time of taking stock: what has been built, what has been outgrown, and what is worth committing to now. It can feel serious or heavy, and it tends to make things clearer. Saturn moves slowly, so this is a season of months, not a day.",
     },
     "Saturn|opposition|Saturn": {
       self: "Saturn is halfway round from where it was when you were born, which happens in your mid-to-late teens, around 44 and around 73. It can bring a check-in on the commitments you made years ago: which still fit, and which have become a weight. You could notice what you keep doing out of habit alone. Saturn moves slowly, so this is a season of months.",
@@ -240,9 +240,9 @@ const en: Pieces = {
         "Saturn is a quarter of the way round from where it was when this person was born, which happens about every seven years. It can feel like a test of the structures in their life: work, routines, responsibilities. Something may need adjusting before it can hold. Saturn moves slowly, so this is a season of months.",
     },
     "Jupiter|conjunction|Jupiter": {
-      self: "This is your Jupiter return: Jupiter is back where it was when you were born, about every 12 years. It often brings a sense of new beginnings and more room to grow, and a good moment to ask what you want the next twelve years to be about. You could name one thing you'd like to learn or explore. Jupiter moves slowly, so this can be a theme for weeks, sometimes months.",
+      self: "This is your Jupiter return: Jupiter is back where it was when you were born, about every 12 years. It often brings a sense of new beginnings and more room to grow, and a good moment to ask what you want the next twelve years to be about. You could name one thing you’d like to learn or explore. Jupiter moves slowly, so this can be a theme for weeks, sometimes months.",
       other:
-        "This is this person's Jupiter return: Jupiter is back where it was when they were born, about every 12 years. It often brings a sense of new beginnings and more room to grow, and a good moment to ask what the next twelve years could be about. Jupiter moves slowly, so this can be a theme for weeks, sometimes months.",
+        "This is this person’s Jupiter return: Jupiter is back where it was when they were born, about every 12 years. It often brings a sense of new beginnings and more room to grow, and a good moment to ask what the next twelve years could be about. Jupiter moves slowly, so this can be a theme for weeks, sometimes months.",
     },
   },
 };
@@ -533,14 +533,14 @@ const placement = {
       `${moving} is in ${sign}, so what it brings comes through ${style}.`,
     /** "It's moving through your 10th house, so this may show up around career, reputation and direction." */
     house: (house: string, theme: string, self: boolean) =>
-      `It's moving through ${self ? "your" : "this person's"} ${house} house, so this may show up around ${theme}.`,
+      `It’s moving through ${self ? "your" : "this person’s"} ${house} house, so this may show up around ${theme}.`,
     /** "Your natal Sun sits in your 4th house, so it can also touch home, family and roots." */
     natalHouse: (natal: string, house: string, theme: string, self: boolean) =>
       self
         ? `Your natal ${natal} sits in your ${house} house, so it can also touch ${theme}.`
-        : `This person's natal ${natal} sits in their ${house} house, so it can also touch ${theme}.`,
+        : `This person’s natal ${natal} sits in their ${house} house, so it can also touch ${theme}.`,
     sameHouse: (natal: string, self: boolean) =>
-      `${self ? "Your" : "This person's"} natal ${natal} is in that same house.`,
+      `${self ? "Your" : "This person’s"} natal ${natal} is in that same house.`,
     /** For the card's footer: "10th house". */
     houseLabel: (house: string) => `${house} house`,
   },

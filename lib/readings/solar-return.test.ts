@@ -33,7 +33,9 @@ describe("formatReturnMoment", () => {
   it("shows the moment in the zone of the return place", () => {
     const text = formatReturnMoment("2026-06-15T12:30:00Z", "Asia/Tokyo", "en-US");
     expect(text).toContain("June 15, 2026");
-    expect(text).toContain("09:30 PM");
+    expect(text).toContain("9:30 PM");
+    expect(text).not.toContain("09:30");
+    expect(text).toContain("Japan Standard Time");
   });
 });
 

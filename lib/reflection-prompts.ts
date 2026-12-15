@@ -36,7 +36,7 @@ const en: PromptSet = {
   },
   Venus: {
     flowing: "Where could you let a little affection or ease in today?",
-    tense: "Where do your needs and someone else's pull in different directions, and what do you want?",
+    tense: "Where do your needs and someone else’s pull in different directions, and what do you want?",
     merging: "What and who do you value most right now, and how could you show it?",
   },
   Mars: {

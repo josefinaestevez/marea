@@ -34,15 +34,15 @@ const en = {
         "Compare two birth charts: the key contacts between them, where things flow and where they rub, and the composite chart. Free, in plain language.",
     },
   },
-  heroStart: "What's moving",
+  heroStart: "What’s moving",
   heroEnd: "in your sky",
-  heroIntro: "Today's sky, read against the moment you were born.",
+  heroIntro: "Today’s sky, read against the moment you were born.",
   readingsLabel: "Readings",
   readings: {
     transits: {
       eyebrow: "Today",
       title: "Your transits",
-      description: "What today's sky is stirring up in your birth chart, strongest first.",
+      description: "What today’s sky is stirring up in your birth chart, strongest first.",
     },
     chart: {
       eyebrow: "Who you are",
@@ -70,11 +70,11 @@ const en = {
     "Enter your birth details to cast your solar return: the chart for the moment the Sun comes back to where it was when you were born.",
   privacy: "No account needed. If you sign in, we keep your email. Readings are saved only if you save them.",
   title: "Your transits for today",
-  intro: "Enter your birth details to see what's active in your sky right now.",
+  intro: "Enter your birth details to see what’s active in your sky right now.",
   calculating: "Calculating your planetary transits…",
   computing: "Computing positions for today and your birth date.",
   errorTitle: "Something went wrong",
-  transitError: "We couldn't read your sky just now.",
+  transitError: "We couldn’t read your sky just now.",
   notFoundTitle: "Page not found",
   notFoundBody: "This page may have moved, or the link may be incorrect.",
   backHome: "Back to home",
@@ -116,17 +116,17 @@ const en = {
   },
   birthDateRange: {
     tooEarly: "The birth date must be January 1, 1800 or later.",
-    future: "The birth date can't be later than today at the birthplace.",
+    future: "The birth date can’t be later than today at the birthplace.",
   },
   birthPlaceError: {
-    noTimezone: "We couldn't find this place's timezone. Pick a nearby place, or leave the birth time blank.",
+    noTimezone: "We couldn’t find this place’s timezone. Pick a nearby place, or leave the birth time blank.",
   },
-  birthDetailsCheckFailed: "We couldn't check the birth details. Please try again.",
+  birthDetailsCheckFailed: "We couldn’t check the birth details. Please try again.",
   solarReturnErrors: {
     year: (birthYear: number, latestYear: number) =>
       `The year must be a whole year between ${birthYear + 1} and ${latestYear}.`,
     placePair: "Send both the latitude and the longitude of the return place.",
-    placeRange: "The return place's coordinates are not valid.",
+    placeRange: "The return place’s coordinates are not valid.",
   },
   areaOfLife: "Area of life",
   houseLabel: (house: string) => `${house} house`,
@@ -134,13 +134,13 @@ const en = {
   // For someone else's details: the same texts without "your"/"my".
   other: {
     title: "Transits for today",
-    intro: "Enter their birth details to see what's active in their sky right now.",
+    intro: "Enter their birth details to see what’s active in their sky right now.",
     chartIntro: "Enter their birth details to cast their birth chart: where every planet was when they were born.",
     solarReturnIntro:
       "Enter their birth details to cast their solar return: the chart for the moment the Sun comes back to where it was when they were born.",
     calculating: "Calculating planetary transits…",
     computing: "Computing positions for today and the birth date.",
-    transitError: "We couldn't read this sky just now.",
+    transitError: "We couldn’t read this sky just now.",
     datedTitle: (date: string) => `Transits for ${date}`,
     natalPositions: "Natal positions",
     showTransits: "Show transits",

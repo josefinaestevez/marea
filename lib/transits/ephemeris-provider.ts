@@ -10,10 +10,10 @@
  */
 import * as Astronomy from "astronomy-engine";
 import type { Planet, PlanetPosition, AspectType, Transit, TransitResult, BirthData } from "@/types";
-import { generateTransitDescription, generateTransitLabel, getIntensity } from "./interpretations";
+import { generateTransitDescription, generateTransitLabel } from "./interpretations";
 import { zonedTimeToUtc } from "@/lib/geo/timezone";
 import { ZODIAC_SIGNS } from "@/lib/zodiac";
-import { rankTransits, transitOrb } from "./rank";
+import { rankTransits, transitIntensity, transitOrb } from "./rank";
 import { transitTiming } from "./timing";
 import { computeAnglesAndHouses } from "@/lib/natal/houses";
 
@@ -132,7 +132,10 @@ export async function getTransits(birthData: BirthData, today: Date = new Date()
         transitPlanet: current.planet,
         natalPlanet: natal.planet,
         aspect,
-        intensity: getIntensity(aspect.orb),
+        intensity: transitIntensity(
+          { transitPlanet: current.planet, natalPlanet: natal.planet, aspect },
+          Boolean(birthData.birthTime)
+        ),
         label: generateTransitLabel(current.planet, aspect.type, natal.planet),
         description: generateTransitDescription(current.planet, natal.planet, aspect.type),
         transitPosition: current,

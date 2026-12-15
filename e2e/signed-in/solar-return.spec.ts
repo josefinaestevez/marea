@@ -103,10 +103,10 @@ test("a saved return, opened again, reads against the birth chart with its key c
   await page.getByRole("button", { name: "Against my birth chart", exact: true }).click();
   const compare = page.getByRole("region", { name: "The year against the birth chart" });
   await expect(compare.getByRole("region", { name: "Key contacts" }).getByRole("listitem").first()).toContainText(
-    "Year's Saturn"
+    "Year’s Saturn"
   );
   await expect(compare.getByRole("region", { name: "Themes that repeat" }).getByRole("listitem")).toHaveCount(1);
-  await expect(compare.getByRole("region", { name: "On the birth chart's angles" }).getByRole("listitem")).toHaveCount(
+  await expect(compare.getByRole("region", { name: "On the birth chart’s angles" }).getByRole("listitem")).toHaveCount(
     3
   );
   expect(await db.readings()).toHaveLength(1);

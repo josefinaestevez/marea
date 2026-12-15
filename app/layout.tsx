@@ -4,6 +4,7 @@ import { getRequestLanguage } from "@/lib/request-language";
 import { siteUrl } from "@/lib/site-url";
 import type { Metadata } from "next";
 import { Inter, Newsreader } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
 import { APP_FULL_NAME } from "@/lib/brand";
@@ -23,6 +24,29 @@ const inter = Inter({
   display: "swap",
 });
 
+/*
+ * The planet, sign, node and aspect glyphs, from the Noto Sans Symbols subsets the chart image uses. Inter and
+ * Newsreader lack most of them, so each browser fell back to a different font, often drawing the planets at
+ * about half the size of the signs (#308). unicode-range limits each to its glyphs, so the font stacks in
+ * app/globals.css can list them first; no fallback font, so other characters go straight on to Inter.
+ */
+const symbols = localFont({
+  src: "../assets/fonts/NotoSansSymbols-Astro.ttf",
+  variable: "--font-symbols",
+  declarations: [{ prop: "unicode-range", value: "U+260A-2653" }],
+  adjustFontFallback: false,
+  display: "swap",
+});
+
+// Noto Sans Symbols has no ☉, so the Sun comes from Noto Sans Symbols 2.
+const sunSymbol = localFont({
+  src: "../assets/fonts/NotoSansSymbols2-Sun.ttf",
+  variable: "--font-sun-symbol",
+  declarations: [{ prop: "unicode-range", value: "U+2609" }],
+  adjustFontFallback: false,
+  display: "swap",
+});
+
 export async function generateMetadata(): Promise<Metadata> {
   const { language } = await getRequestLanguage();
   return {
@@ -39,7 +63,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html
       lang={language}
       data-scroll-behavior="smooth"
-      className={`${newsreader.variable} ${inter.variable} h-full antialiased`}
+      className={`${newsreader.variable} ${inter.variable} ${symbols.variable} ${sunSymbol.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col font-text text-base">
         <LanguageProvider language={language} hasPreference={hasPreference}>

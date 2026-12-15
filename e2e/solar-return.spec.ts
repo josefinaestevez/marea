@@ -24,24 +24,24 @@ for (const example of [
     thisYear: "This year",
     against: "Against my birth chart",
     highlights: "Highlights",
-    focusText: /in the year's own chart the Sun is in the \d+(st|nd|rd|th) house/,
-    ascendantIn: /The year's Ascendant lands in the birth chart's \d+(st|nd|rd|th) house/,
+    focusText: /in the year’s own chart the Sun is in the \d+(st|nd|rd|th) house/,
+    ascendantIn: /The year’s Ascendant lands in the birth chart’s \d+(st|nd|rd|th) house/,
     inNatalHouses: "Where the year falls in the birth chart",
     house: /\d+(st|nd|rd|th) house · .*Ascendant/,
     allAspects: /^All \d+ aspects to the birth chart$/,
-    crossAspect: /Year's \w+ .+ birth \w+/,
-    keyContact: /^Year's Moon .*trine birth Mercury/,
+    crossAspect: /Year’s \w+ .+ birth \w+/,
+    keyContact: /^Year’s Moon .*trine birth Mercury/,
     meaningToggle: "What this can mean",
-    noNatalHouses: "The birth chart's houses need a birth time",
+    noNatalHouses: "The birth chart’s houses need a birth time",
     themes: "Themes that repeat",
     themeLines: [
-      /^4th house \(.+\): the Sun in the year's chart and the year's ruler \(Jupiter\) in the year's chart\.$/,
+      /^4th house \(.+\): the Sun in the year’s chart and the year’s ruler \(Jupiter\) in the year’s chart\.$/,
     ],
     keyContacts: "Key contacts",
-    firstContact: /^Year's Saturn .*opposition birth Ascendant \(on the birth Descendant\)Angle · 1\.2° orb$/,
-    onAngles: "On the birth chart's angles",
+    firstContact: /^Year’s Saturn .*opposition birth Ascendant \(on the birth Descendant\)Angle · 1\.2° orb$/,
+    onAngles: "On the birth chart’s angles",
     emphasisedHouse:
-      /^6th house · .*Emphasised.*Year's Ascendant: meeting the world.*Year's Saturn: structure, commitment and responsibility/,
+      /^6th house · .*Emphasised.*Year’s Ascendant: meeting the world.*Year’s Saturn: structure, commitment and responsibility/,
   },
   {
     language: "es",
@@ -234,7 +234,7 @@ test("shows a retry when the solar return fails", async ({ page }) => {
   await readings.fillBirthDetails();
   await readings.submit("solarReturn");
 
-  await expect(page.getByText("We couldn't calculate this solar return right now.")).toBeVisible();
+  await expect(page.getByText("We couldn’t calculate this solar return right now.")).toBeVisible();
   await page.unroute("**/api/solar-return");
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.getByText("Moment of the return", { exact: true })).toBeVisible();
