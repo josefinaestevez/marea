@@ -39,7 +39,9 @@ export default function TransitsAtAGlance({
   const glance = useMemo(() => dayGlance(ranked, birthTimeKnown, now), [ranked, birthTimeKnown, now]);
   const { lead, focus, tones, motion, pace, retrograde } = glance;
   const number = (n: number) => n.toLocaleString(locale);
-  const mostly = tones.easy > tones.tense ? "easy" : tones.tense > tones.easy ? "tense" : "even";
+  // Only conjunctions: nothing flows or rubs, so no line about the mix.
+  const mostly =
+    tones.easy > tones.tense ? "easy" : tones.tense > tones.easy ? "tense" : tones.easy > 0 ? "even" : null;
   const list = new Intl.ListFormat(locale, { type: "conjunction" });
 
   return (
@@ -89,7 +91,7 @@ export default function TransitsAtAGlance({
               {t.tones}
             </GlossaryLink>
           </h3>
-          <p className="text-text/90">{t.mostly[mostly]}</p>
+          {mostly && <p className="text-text/90">{t.mostly[mostly]}</p>}
           <ul className="mt-1 space-y-0.5 text-xs text-text-secondary">
             {tones.easy > 0 && <li>{t.easy(number(tones.easy), tones.easy)}</li>}
             {tones.tense > 0 && <li>{t.tense(number(tones.tense), tones.tense)}</li>}

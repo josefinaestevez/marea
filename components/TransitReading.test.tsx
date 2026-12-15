@@ -136,3 +136,28 @@ it("reads a saved reading's timing from the day it was calculated, and keeps onl
   expect(html).toContain("2 building, getting closer to exact");
   expect(html).toContain("Next to peak: Mars conjunct natal Sun, on Nov 2.");
 });
+
+it("says nothing about the mix of easy and tense angles when the day has only conjunctions", () => {
+  const sun = { planet: "Sun", longitude: 300, sign: "Aquarius", degreeInSign: 0 };
+  const reading = readingSnapshotSchema.parse({
+    version: 1,
+    transits: [
+      {
+        id: "Moon-conjunction-Sun",
+        transitPlanet: "Moon",
+        natalPlanet: "Sun",
+        aspect: { type: "conjunction", orb: 0 },
+        intensity: "strong",
+        label: "Moon conjunct natal Sun",
+        description: "",
+        transitPosition: { ...sun, planet: "Moon" },
+        natalPosition: sun,
+      },
+    ],
+    natalPositions: [sun],
+    birthTimeKnown: true,
+  });
+  const html = renderToStaticMarkup(<TransitReading {...reading} />);
+  expect(html).toContain("1 conjunction");
+  expect(html).not.toMatch(/even mix|Mostly/);
+});

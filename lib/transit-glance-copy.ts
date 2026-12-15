@@ -36,8 +36,7 @@ export const transitGlanceCopy = {
     easy: (count: string, n: number) => `${count} easy (${plural(n, "a trine or sextile", "trines and sextiles")})`,
     tense: (count: string, n: number) =>
       `${count} tense (${plural(n, "a square or opposition", "squares and oppositions")})`,
-    meeting: (count: string, n: number) =>
-      `${count} ${plural(n, "conjunction", "conjunctions")}, where two planets meet and their tone sets the feel`,
+    meeting: (count: string, n: number) => `${count} ${plural(n, "conjunction", "conjunctions")}`,
     motion: "Building and fading",
     building: (count: string) => `${count} building, getting closer to exact`,
     fading: (count: string) => `${count} fading, moving away from exact`,
@@ -74,8 +73,7 @@ export const transitGlanceCopy = {
       `${count} ${plural(n, "fluido (un trígono o un sextil)", "fluidos (trígonos y sextiles)")}`,
     tense: (count: string, n: number) =>
       `${count} ${plural(n, "tenso (una cuadratura o una oposición)", "tensos (cuadraturas y oposiciones)")}`,
-    meeting: (count: string, n: number) =>
-      `${count} ${plural(n, "conjunción", "conjunciones")}, donde dos planetas se encuentran y su tono marca cómo se siente`,
+    meeting: (count: string, n: number) => `${count} ${plural(n, "conjunción", "conjunciones")}`,
     motion: "Se acercan y se alejan",
     building: (count: string, n: number) =>
       `${count} ${plural(n, "se acerca a ser exacto", "se acercan a ser exactos")}`,
