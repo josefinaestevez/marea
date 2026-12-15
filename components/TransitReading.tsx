@@ -14,7 +14,8 @@ import { natalPositionsSection } from "@/lib/explain-sections";
 import { dependsOnBirthTime } from "@/lib/readings/birth-time";
 import { formatTransitDegree } from "@/lib/transits/format";
 import { MAIN_THEMES, rankTransits } from "@/lib/transits/rank";
-import type { PlanetPosition, Transit } from "@/types";
+import { useChartSettings } from "@/components/readings/useChartSettings";
+import type { HouseSystem, NatalHouses, PlanetPosition, Transit } from "@/types";
 
 /**
  * `birthTimeKnown`: false marks the results that depend on the missing time (the natal Moon) and,
@@ -28,6 +29,7 @@ export default function TransitReading({
   timeNoticeShown = false,
   onOpenChart,
   calculatedFor,
+  natalHouses,
 }: {
   transits: Transit[];
   natalPositions: PlanetPosition[];
@@ -36,9 +38,14 @@ export default function TransitReading({
   onOpenChart?: () => void;
   /** When the reading was calculated, which the cards' timing reads from. */
   calculatedFor?: string;
+  /** The birth houses, with a birth time: each card says which one its transit is in (#290). */
+  natalHouses?: Record<HouseSystem, NatalHouses>;
 }) {
   const { copy, t, locale, names } = usePersonLanguage();
   const approximate = birthTimeKnown === false;
+  // In the house system the reader picked for every chart, so the cards agree with the birth chart.
+  const [{ houseSystem }] = useChartSettings();
+  const cusps = natalHouses?.[houseSystem]?.cusps;
   // Most important first, also for readings saved before the server ranked them this way.
   const ranked = useMemo(() => rankTransits(transits, birthTimeKnown !== false), [transits, birthTimeKnown]);
   // The main themes lead; the rest wait behind one toggle, unless that would hide a single card.
@@ -51,6 +58,7 @@ export default function TransitReading({
       transit={transit}
       approximate={approximate && dependsOnBirthTime(transit.natalPlanet)}
       calculatedFor={calculatedFor}
+      cusps={cusps}
     />
   );
 

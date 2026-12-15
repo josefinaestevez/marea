@@ -1,6 +1,13 @@
 import { Body } from "astronomy-engine";
 import { describe, expect, it } from "vitest";
-import { buildBirthDate, findAspect, getAngularDifference, getEclipticLongitude } from "./ephemeris-provider";
+import { computeNatalChart } from "@/lib/natal/chart";
+import {
+  buildBirthDate,
+  findAspect,
+  getAngularDifference,
+  getEclipticLongitude,
+  getTransits,
+} from "./ephemeris-provider";
 
 describe("getAngularDifference", () => {
   it("returns the shortest arc between two longitudes", () => {
@@ -79,5 +86,31 @@ describe("getEclipticLongitude", () => {
   it("places the Sun at 90° at the June 2024 solstice", () => {
     const longitude = getEclipticLongitude(Body.Sun, new Date("2024-06-20T20:51:00Z"));
     expect(longitude).toBeCloseTo(90, 1);
+  });
+});
+
+describe("getTransits: the birth houses (#290)", () => {
+  const today = new Date("2026-12-14T12:00:00Z");
+  const timed = {
+    birthDate: "1990-06-15",
+    birthTime: "14:30",
+    birthPlace: "Buenos Aires, Argentina",
+    lat: -34.6,
+    lon: -58.38,
+    timezone: "America/Argentina/Buenos_Aires",
+  };
+
+  it("sends the birth chart's houses in every system with a birth time and place", async () => {
+    const result = await getTransits(timed, today);
+    const chart = computeNatalChart(timed);
+    expect(result.natalHouses).toEqual(chart.houses);
+    expect(Object.keys(result.natalHouses ?? {})).toHaveLength(6);
+  });
+
+  it("sends none without a birth time or without a place", async () => {
+    expect((await getTransits({ ...timed, birthTime: undefined }, today)).natalHouses).toBeUndefined();
+    expect(
+      (await getTransits({ ...timed, lat: undefined, lon: undefined, timezone: undefined }, today)).natalHouses
+    ).toBeUndefined();
   });
 });

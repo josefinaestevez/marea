@@ -7,7 +7,11 @@ describe("missing birth time notice", () => {
   });
 
   it("lists the Moon and transits to it on Transits", () => {
-    expect(lessAccurate("en", "transits")).toEqual([birthTimeCopy.en.moon, birthTimeCopy.en.moonTransits]);
+    expect(lessAccurate("en", "transits")).toEqual([
+      birthTimeCopy.en.moon,
+      birthTimeCopy.en.moonTransits,
+      birthTimeCopy.en.transitHouses,
+    ]);
     expect(lessAccurate("es", "transits")[0]).toContain("13°");
   });
 

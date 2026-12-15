@@ -54,6 +54,14 @@ export const transitSchema = z.object({
 export const readingDateSchema = z.iso.datetime({ offset: true });
 
 const houseSystem = z.enum(["placidus", "koch", "whole-sign", "equal", "porphyry", "regiomontanus"]);
+const houses = z.object({
+  requested: houseSystem,
+  system: houseSystem,
+  fallback: z.boolean(),
+  cusps: z.array(z.number()).check(z.length(12)),
+});
+/** A chart's houses in every system (NatalChart.houses, TransitResult.natalHouses). */
+export const housesSchema = z.record(houseSystem, houses);
 
 export const readingSnapshotSchema = z.object({
   version: z.literal(1),
@@ -62,6 +70,8 @@ export const readingSnapshotSchema = z.object({
   birthTimeKnown: z.boolean(),
   /** Fingerprint of the birth details it was calculated for (birthDetailsKey); absent in older readings. */
   detailsKey: z.optional(z.string().check(z.regex(/^[0-9a-f]{14}$/))),
+  /** The birth houses the transits are placed in (#290): with a birth time, in readings saved since. */
+  natalHouses: z.optional(housesSchema),
 });
 
 export type ReadingSnapshot = z.infer<typeof readingSnapshotSchema>;
@@ -76,12 +86,6 @@ const nodeLongitudes = z.object({
   north: z.number(),
   south: z.number(),
   contacts: z.array(nodeContact).check(z.maxLength(20)),
-});
-const houses = z.object({
-  requested: houseSystem,
-  system: houseSystem,
-  fallback: z.boolean(),
-  cusps: z.array(z.number()).check(z.length(12)),
 });
 
 /**
@@ -107,7 +111,7 @@ export const chartSchema = z.object({
     .check(z.maxLength(100)),
   nodes: z.object({ true: nodeLongitudes, mean: nodeLongitudes }),
   angles: z.optional(z.object({ ascendant: z.number(), midheaven: z.number() })),
-  houses: z.optional(z.record(houseSystem, houses)),
+  houses: z.optional(housesSchema),
   birthTimeKnown: z.boolean(),
   calculatedFor: z.string(),
 });
@@ -284,6 +288,7 @@ export function readingSnapshot(result: TransitResult, birthData: BirthData): Re
     natalPositions: result.natalPositions,
     birthTimeKnown: Boolean(birthData.birthTime),
     detailsKey: birthDetailsKey(birthData),
+    ...(result.natalHouses && { natalHouses: result.natalHouses }),
   };
 }
 

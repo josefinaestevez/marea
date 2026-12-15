@@ -33,6 +33,8 @@ export interface TransitVars {
   intensity: string;
   /** The glossary's why for transits, worded for whose details these are. */
   transitWhy: string;
+  /** Whether the card places the transit in a birth house (a birth time is known). */
+  hasHouse: boolean;
   points: string[];
 }
 
@@ -95,7 +97,7 @@ const en = {
 
   transit: (v: TransitVars, self: boolean): ExplanationText => ({
     what: `This card is a [transit](transit): ${v.theTransit} in today’s sky forms ${v.anAspect} with the spot where ${v.theNatal} was when ${self ? "you were" : "this person was"} born, ${self ? "your" : "their"} [natal](natal) ${v.natal}.`,
-    how: `Read it as two parts of life meeting: the moving planet is what’s active today, and the natal planet is the part of ${self ? "you" : "this person"} it touches. The aspect says how they meet. The orb is ${v.orb}°, so ${APP_NAME} rates it ${v.intensity}.`,
+    how: `Read it as two parts of life meeting: the moving planet is what’s active today, and the natal planet is the part of ${self ? "you" : "this person"} it touches. The aspect says how they meet${v.hasHouse ? `, and the [house](house) the moving planet is passing through in ${self ? "your" : "this person’s"} birth chart says where in life it’s likely to show up` : ""}. The orb is ${v.orb}°, so ${APP_NAME} rates it ${v.intensity}.`,
     points: v.points,
     why: `${v.transitWhy} Take this as a cue for what to notice, not as a forecast.`,
   }),
@@ -186,7 +188,7 @@ const es: ExplainCopy = {
 
   transit: (v, self) => ({
     what: `Esta tarjeta muestra un [tránsito](transit): ${v.theTransit} en el cielo de hoy forma ${v.anAspect} con el punto donde estaba ${v.theNatal} cuando ${self ? "naciste, es decir, tu" : "nació esta persona, es decir, su"} ${v.natal} [natal](natal).`,
-    how: `Léelo como dos áreas de la vida que se encuentran: el planeta en movimiento es lo que se activa hoy, y el planeta natal, la parte ${self ? "de ti" : "de esta persona"} que recibe el contacto. El aspecto indica cómo se encuentran. El orbe es de ${v.orb}°, así que ${APP_NAME} lo considera ${v.intensity}.`,
+    how: `Léelo como dos áreas de la vida que se encuentran: el planeta en movimiento es lo que se activa hoy, y el planeta natal, la parte ${self ? "de ti" : "de esta persona"} que recibe el contacto. El aspecto indica cómo se encuentran${v.hasHouse ? `, y la [casa](house) de ${self ? "tu" : "su"} carta natal por la que pasa el planeta en movimiento, en qué área de la vida es más probable que se note` : ""}. El orbe es de ${v.orb}°, así que ${APP_NAME} lo considera ${v.intensity}.`,
     points: v.points,
     why: `${v.transitWhy} Tómalo como una pista de qué observar, no como un pronóstico.`,
   }),

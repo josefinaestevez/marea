@@ -44,3 +44,20 @@ export function returnContactText(
   const core = pairCoreText(returnPlanet, natalPlanet, pairTone(type, returnPlanet, natalPlanet), language);
   return core && PAIR_FRAMING[language].contact(returnPlanet, natalPlanet, forSelf) + lower(core);
 }
+
+/**
+ * What a transit can mean (#290): the moving planet and the natal planet it aspects, in the shared pair text.
+ * None for a planet on its own natal place (a birthday, a Saturn return): the same-planet texts describe two
+ * people, and the card's reading already covers those transits.
+ */
+export function transitContactText(
+  transitPlanet: Planet,
+  natalPlanet: Planet,
+  type: AspectType,
+  language: Language,
+  forSelf: boolean
+): string | undefined {
+  if (transitPlanet === natalPlanet) return undefined;
+  const core = pairCoreText(transitPlanet, natalPlanet, pairTone(type, transitPlanet, natalPlanet), language);
+  return core && PAIR_FRAMING[language].transit(transitPlanet, natalPlanet, forSelf) + lower(core);
+}

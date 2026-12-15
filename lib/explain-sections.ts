@@ -8,7 +8,8 @@ import { dependsOnBirthTime } from "@/lib/readings/birth-time";
 import type { ChartView, Planet, PlanetPosition, Transit } from "@/types";
 
 /** A transit card's section. `birthTimeKnown` false marks transits to the time-sensitive bodies. */
-export function transitSection(transit: Transit, birthTimeKnown?: boolean): ExplainSection {
+/** `house`: the birth house the moving planet is passing through, when the houses are known (#290). */
+export function transitSection(transit: Transit, birthTimeKnown?: boolean, house?: number): ExplainSection {
   return {
     kind: "transit",
     transitPlanet: transit.transitPlanet,
@@ -17,6 +18,8 @@ export function transitSection(transit: Transit, birthTimeKnown?: boolean): Expl
     orb: transit.aspect.orb,
     intensity: transit.intensity,
     approximate: birthTimeKnown === false && dependsOnBirthTime(transit.natalPlanet),
+    sign: transit.transitPosition.sign,
+    ...(house !== undefined && { house }),
   };
 }
 

@@ -61,6 +61,14 @@ describe("saved transit readings", () => {
     ).toBe(false);
   });
 
+  it("keeps the birth houses with a birth time and place (#290)", async () => {
+    const timed = { ...birth, lat: -34.6, lon: -58.38, timezone: "America/Argentina/Buenos_Aires" };
+    const result = await getTransits(timed, day);
+    const saved = readingSnapshotSchema.parse(JSON.parse(JSON.stringify(readingSnapshot(result, timed))));
+    expect(saved.natalHouses).toEqual(result.natalHouses);
+    expect(saved.natalHouses?.placidus.cusps).toHaveLength(12);
+  });
+
   it("parses readings saved before the details fingerprint", async () => {
     const result = await getTransits(birth, day);
     const { detailsKey, ...older } = readingSnapshot(result, { ...birth, birthTime: undefined });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { AspectType, Planet } from "@/types";
-import { transitReading } from "./transit-reading-copy";
+import { transitHouseLabel, transitPlacement, transitReading } from "./transit-reading-copy";
 
 const MOVING: Planet[] = ["Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto"];
 const NATAL: Planet[] = ["Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn"];
@@ -59,5 +59,46 @@ describe("transitReading", () => {
     for (const [moving, aspect, natal] of every) {
       expect(transitReading(moving, aspect, natal, language, false)).not.toMatch(you);
     }
+  });
+});
+
+describe("transitPlacement (#290)", () => {
+  const saturn = { transitPlanet: "Saturn", sign: "Pisces", natalPlanet: "Sun" } as const;
+
+  it("says the moving planet's sign now and, with the houses, where it is moving and where the natal planet sits", () => {
+    expect(transitPlacement(saturn, "en")).toBe(
+      "Saturn is in Pisces, so what it brings comes through gently and imaginatively."
+    );
+    expect(transitPlacement({ ...saturn, transitHouse: 10, natalHouse: 4 }, "en")).toBe(
+      "Saturn is in Pisces, so what it brings comes through gently and imaginatively. It's moving through your 10th house, so this may show up around career, reputation and direction. Your natal Sun sits in your 4th house, so it can also touch home, family and roots."
+    );
+    expect(transitPlacement({ ...saturn, transitPlanet: "Moon", transitHouse: 10, natalHouse: 4 }, "es")).toBe(
+      "La Luna está en Piscis, así que lo que trae llega con un estilo delicado e imaginativo. Está pasando por tu casa 10.ª, así que puede notarse sobre todo en el área de carrera, reputación y rumbo. Tu Sol natal está en tu casa 4.ª, así que también puede tocar el área de hogar, familia y raíces."
+    );
+  });
+
+  it("says so when the natal planet is in the same house", () => {
+    expect(transitPlacement({ ...saturn, transitHouse: 7, natalHouse: 7 }, "en")).toMatch(
+      / Your natal Sun is in that same house\.$/
+    );
+    expect(transitPlacement({ ...saturn, transitHouse: 7, natalHouse: 7 }, "es", false)).toMatch(
+      / El Sol natal de esta persona está en esa misma casa\.$/
+    );
+  });
+
+  it("speaks about someone else without you or tú", () => {
+    const en = transitPlacement({ ...saturn, transitHouse: 1, natalHouse: 2 }, "en", false);
+    expect(en).toContain("this person's 1st house, so this may show up around self, body and first impressions");
+    expect(en).toContain("This person's natal Sun sits in their 2nd house");
+    expect(en).not.toMatch(/\byou/i);
+    const es = transitPlacement({ ...saturn, natalPlanet: "Moon", transitHouse: 1, natalHouse: 2 }, "es", false);
+    expect(es).toContain("Está pasando por la casa 1.ª de esta persona");
+    expect(es).toContain("La Luna natal de esta persona está en su casa 2.ª");
+    expect(es).not.toMatch(/(?<!\p{L})(tu|tú|te)(?!\p{L})/u);
+  });
+
+  it("labels a house for the card's footer", () => {
+    expect(transitHouseLabel(10, "en")).toBe("10th house");
+    expect(transitHouseLabel(3, "es")).toBe("casa 3.ª");
   });
 });
