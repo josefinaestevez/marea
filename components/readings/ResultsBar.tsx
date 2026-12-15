@@ -46,31 +46,37 @@ export default function ResultsBar({
   const [noteTarget, setNoteTarget] = useState<HTMLElement | null>(null);
   return (
     <div className="border-b border-accent/10 bg-surface/60">
-      <div className="mx-auto flex max-w-2xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 font-text text-sm text-text-muted">
-        {people.length > 0 ? (
-          <PersonSwitcher people={people} value={personId} unsavedLabel={name} onChange={onSwitch} />
-        ) : (
-          name && <p className="max-w-1/2 wrap-anywhere text-text">{name}</p>
-        )}
-        <p className="order-last min-w-0 basis-full wrap-anywhere">
-          <time dateTime={birthData.birthDate} className="whitespace-nowrap">
-            {formatDate(parseIsoDate(birthData.birthDate), locale)}
-          </time>
-          {birthData.birthTime && <> · {formatTime(birthData.birthTime, locale)}</>} · {birthData.birthPlace}
-        </p>
-        {/* One group, so Save and Change details wrap together rather than onto different rows. */}
-        <div className="ml-auto flex shrink-0 items-center gap-x-2">
-          {renderAction?.(noteTarget)}
-          <RoundButton label={profilesCopy[language].changeDetails} icon={<EditIcon />} onClick={onChangeDetails} />
-        </div>
-        {/* What sets up the chart, on a row of its own under the details: its settings, and what else the page adds. */}
-        {(settings || controlsRef) && (
-          <div className="order-last flex basis-full flex-wrap items-center gap-x-6 gap-y-1">
-            {settings}
-            {controlsRef && <div ref={controlsRef} className="contents" />}
+      <div className="mx-auto max-w-2xl px-4 py-3 font-text text-sm text-text-muted">
+        {/* One row on every reading (#310): whose details and the chart's settings on the left, the actions on the
+            right, level with the first line. */}
+        <div className="flex items-start gap-x-4">
+          <div className="flex min-w-0 flex-1 flex-col items-start gap-y-2">
+            {people.length > 0 ? (
+              <PersonSwitcher people={people} value={personId} unsavedLabel={name} onChange={onSwitch} />
+            ) : (
+              name && <p className="wrap-anywhere text-text">{name}</p>
+            )}
+            <p className="min-w-0 wrap-anywhere">
+              <time dateTime={birthData.birthDate} className="whitespace-nowrap">
+                {formatDate(parseIsoDate(birthData.birthDate), locale)}
+              </time>
+              {birthData.birthTime && <> · {formatTime(birthData.birthTime, locale)}</>} · {birthData.birthPlace}
+            </p>
+            {/* What sets up the chart: its settings, and what else the page adds. */}
+            {(settings || controlsRef) && (
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
+                {settings}
+                {controlsRef && <div ref={controlsRef} className="contents" />}
+              </div>
+            )}
           </div>
-        )}
-        <div ref={setNoteTarget} className="order-last basis-full space-y-1 empty:hidden" />
+          {/* One group, so Save and Change details stay together. */}
+          <div className="flex shrink-0 items-center gap-x-2">
+            {renderAction?.(noteTarget)}
+            <RoundButton label={profilesCopy[language].changeDetails} icon={<EditIcon />} onClick={onChangeDetails} />
+          </div>
+        </div>
+        <div ref={setNoteTarget} className="mt-2 space-y-1 empty:hidden" />
       </div>
     </div>
   );

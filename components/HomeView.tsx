@@ -3,9 +3,8 @@
 import { cardVariants } from "@josefinaestevez/ui";
 import Link from "next/link";
 import { useId } from "react";
-import AccountMenu from "@/components/AccountMenu";
 import { useLanguage } from "@/components/LanguageProvider";
-import Wordmark from "@/components/Wordmark";
+import SiteHeader from "@/components/SiteHeader";
 import { supabaseConfig } from "@/lib/supabase/config";
 import { ASPECT_SYMBOLS, PLANET_SYMBOLS } from "@/lib/symbols";
 
@@ -22,58 +21,48 @@ const READINGS: { key: ReadingKey; path: string; glyph: string }[] = [
 export default function HomeView() {
   const { copy, href } = useLanguage();
   return (
-    <main className="relative flex flex-1 flex-col items-center px-4 pb-8 pt-16 text-center sm:pt-12 lg:pt-10">
-      <div className="absolute right-4 top-2 z-10">
-        <AccountMenu />
-      </div>
-      <div className="relative w-full max-w-3xl">
-        {/* Wordmark: the moon mark and the name, set lowercase */}
-        <div className="mb-6 flex justify-center sm:mb-4">
-          <Wordmark size="lg" />
-        </div>
+    <>
+      {/* The same bar as every page (#311), without the readings' links: the cards below are them. */}
+      <SiteHeader active={null} home />
+      <main className="relative flex flex-1 flex-col items-center px-4 pb-8 pt-12 text-center sm:pt-10 lg:pt-8">
+        <div className="relative w-full max-w-3xl">
+          {/* Headline: two lines on phones and tablets, one on wider screens so the page fits a laptop screen */}
+          <h1 className="mb-5 font-display font-light text-5xl sm:text-6xl leading-tight text-text">
+            {copy.heroStart} <br className="lg:hidden" />
+            <span className="italic text-accent">{copy.heroEnd}</span>
+          </h1>
 
-        {/* Headline: two lines on phones and tablets, one on wider screens so the page fits a laptop screen */}
-        <h1 className="mb-5 font-display font-light text-5xl sm:text-6xl leading-tight text-text">
-          {copy.heroStart} <br className="lg:hidden" />
-          <span className="italic text-accent">{copy.heroEnd}</span>
-        </h1>
+          {/* Subtitle */}
+          <p className="mx-auto mb-10 max-w-lg font-text text-lg lg:mb-7 text-text-secondary leading-relaxed">
+            {copy.heroIntro}
+          </p>
 
-        {/* Subtitle */}
-        <p className="mx-auto mb-10 max-w-lg font-text text-lg lg:mb-7 text-text-secondary leading-relaxed">
-          {copy.heroIntro}
-        </p>
-
-        {/* The readings: each card is one link, named by its title. role="list" keeps the list in Safari, which drops
+          {/* The readings: each card is one link, named by its title. role="list" keeps the list in Safari, which drops
             it from lists styled without bullets. */}
-        <ul role="list" aria-label={copy.readingsLabel} className="grid gap-4 text-left sm:grid-cols-2">
-          {READINGS.map(({ key, path, glyph }) => (
-            <ReadingCard
-              key={key}
-              href={href(path)}
-              glyph={glyph}
-              featured={key === "transits"}
-              {...copy.readings[key]}
-            />
-          ))}
-        </ul>
+          <ul role="list" aria-label={copy.readingsLabel} className="grid gap-4 text-left sm:grid-cols-2">
+            {READINGS.map(({ key, path, glyph }) => (
+              <ReadingCard key={key} href={href(path)} glyph={glyph} {...copy.readings[key]} />
+            ))}
+          </ul>
 
-        {/* Accounts only: a guest's link goes through the sign-in page to the journal. A plain link, so proxy.ts
+          {/* Accounts only: a guest's link goes through the sign-in page to the journal. A plain link, so proxy.ts
             decides on each visit: the client router would keep a guest's redirect to the sign-in page for /journal,
             and send the reader back there after signing in. */}
-        {supabaseConfig && (
-          <p className="mx-auto mt-6 max-w-md font-text text-sm lg:max-w-3xl text-text-secondary">
-            {copy.journalNote} {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- see above */}
-            <a href="/journal" className="focus-ring rounded-sm text-accent underline-offset-4 hover:underline">
-              {copy.journalLink}
-            </a>
-          </p>
-        )}
+          {supabaseConfig && (
+            <p className="mx-auto mt-6 max-w-md font-text text-sm lg:max-w-3xl text-text-secondary">
+              {copy.journalNote} {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- see above */}
+              <a href="/journal" className="focus-ring rounded-sm text-accent underline-offset-4 hover:underline">
+                {copy.journalLink}
+              </a>
+            </p>
+          )}
 
-        <p className="mx-auto mt-4 max-w-lg font-text text-xs lg:mt-3 lg:max-w-3xl text-text-secondary">
-          {copy.privacy}
-        </p>
-      </div>
-    </main>
+          <p className="mx-auto mt-4 max-w-lg font-text text-xs lg:mt-3 lg:max-w-3xl text-text-secondary">
+            {copy.privacy}
+          </p>
+        </div>
+      </main>
+    </>
   );
 }
 
@@ -84,14 +73,12 @@ export default function HomeView() {
 function ReadingCard({
   href,
   glyph,
-  featured,
   eyebrow,
   title,
   description,
 }: {
   href: string;
   glyph: string;
-  featured: boolean;
   eyebrow: string;
   title: string;
   description: string;
@@ -100,14 +87,16 @@ function ReadingCard({
   return (
     <li
       className={cardVariants({
-        variant: featured ? "accent" : "default",
+        // All four alike (#311): no card looks picked before the reader picks one.
+        variant: "default",
         className:
           "group relative flex flex-col transition-colors hover:border-accent/45 hover:bg-accent/10 has-focus-visible:ring-2 has-focus-visible:ring-accent has-focus-visible:ring-offset-2 has-focus-visible:ring-offset-surface",
       })}
     >
       <p className="mb-2 flex items-center justify-between">
         <span className="arcana-eyebrow">{eyebrow}</span>
-        <span aria-hidden className="font-display text-xl text-accent/70">
+        {/* In the symbol font rather than the display face, whose ☌ reads like an "ó" at this size (#311). */}
+        <span aria-hidden className="font-text text-xl text-accent/70">
           {glyph}
         </span>
       </p>

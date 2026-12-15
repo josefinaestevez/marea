@@ -1,11 +1,11 @@
-import { Header, NotFound as NotFoundContent } from "@josefinaestevez/ui";
+import { NotFound as NotFoundContent } from "@josefinaestevez/ui";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { pageCopy } from "@/lib/page-copy";
 import { localizedHref } from "@/lib/localized-href";
 import { getRequestLanguage } from "@/lib/request-language";
 
-import Wordmark from "@/components/Wordmark";
+import SiteHeader from "@/components/SiteHeader";
 import { APP_FULL_NAME } from "@/lib/brand";
 export async function generateMetadata(): Promise<Metadata> {
   const { language } = await getRequestLanguage();
@@ -18,12 +18,7 @@ export default async function NotFound() {
 
   return (
     <>
-      <Header
-        brand={<Wordmark />}
-        brandHref={localizedHref("/", language)}
-        brandLabel={copy.home}
-        linkComponent={Link}
-      />
+      <SiteHeader active={null} />
       <main className="flex w-full flex-1 flex-col items-center justify-center">
         <NotFoundContent
           title={copy.notFoundTitle}

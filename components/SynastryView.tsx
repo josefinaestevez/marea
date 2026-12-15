@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { Button } from "@josefinaestevez/ui";
 import { ForSelfContext, usePersonLanguage } from "@/components/ForSelf";
@@ -22,6 +22,7 @@ import { useProfiles } from "@/components/useProfiles";
 import { GLOSSARY } from "@/lib/glossary";
 import { createReadingSaveAttempt, synastryId, synastrySnapshot } from "@/lib/journal";
 import type { Profile } from "@/lib/profiles";
+import { profilesCopy } from "@/lib/profiles-copy";
 import { isSynastryReading, isSynastryRejection } from "@/lib/readings/replies";
 import { synastryCopy } from "@/lib/synastry-copy";
 import type { ChartSettings } from "@/types";
@@ -382,8 +383,9 @@ function SynastryResults({
 }
 
 /**
- * The results bar, as on the other readings (components/readings/ResultsBar.tsx): the two people,
- * each with Change (a pencil), and Save (put here by the results) with its help or error on a row below.
+ * The results bar, laid out as on the other readings (components/readings/ResultsBar.tsx, #310): the two people and
+ * the settings on the left; on the right Save (put here by the results) and one Change details, which asks whose.
+ * Save's help or error goes on a row below.
  */
 function SynastryBar({
   people,
@@ -400,30 +402,94 @@ function SynastryBar({
   const t = synastryCopy[language];
   return (
     <div className="border-b border-accent/10 bg-surface/60">
-      <div className="mx-auto flex max-w-2xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 font-text text-sm text-text-muted">
-        <ul aria-label={t.comparing} className="min-w-0 flex-1">
+      <div className="mx-auto max-w-2xl px-4 py-3 font-text text-sm text-text-muted">
+        <div className="flex items-start gap-x-4">
+          <div className="flex min-w-0 flex-1 flex-col items-start gap-y-2">
+            <ul aria-label={t.comparing} className="space-y-1">
+              {([0, 1] as const).map((index) => (
+                <li key={index} className="wrap-anywhere">
+                  <span className="text-text">{people[index].name}</span> ·{" "}
+                  {detailsLine(people[index].birthData, locale)}
+                </li>
+              ))}
+            </ul>
+            <ChartSettingsButton
+              hasHouses={people.some((person) => Boolean(person.birthData.birthTime))}
+              nodes={false}
+              idPrefix="synastry"
+            />
+          </div>
+          <div className="flex shrink-0 items-center gap-x-2">
+            <div ref={saveSlotRef} className="flex items-center gap-x-2 empty:hidden" />
+            <ChangePersonMenu people={people} onChange={onChange} />
+          </div>
+        </div>
+        <div ref={noteSlotRef} className="mt-2 space-y-1 empty:hidden" />
+      </div>
+    </div>
+  );
+}
+
+/** Change details for a comparison: a pencil that opens a short list of the two people. */
+function ChangePersonMenu({
+  people,
+  onChange,
+}: {
+  people: [SynastryPerson, SynastryPerson];
+  onChange: (index: 0 | 1) => void;
+}) {
+  const { language } = useLanguage();
+  const t = synastryCopy[language];
+  const [open, setOpen] = useState(false);
+  const menuId = useId();
+  const containerRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onPointer = (event: PointerEvent) => {
+      if (!containerRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      containerRef.current?.querySelector<HTMLButtonElement>("button[aria-expanded]")?.focus();
+    };
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+  return (
+    <div ref={containerRef} className="relative">
+      <RoundButton
+        label={profilesCopy[language].changeDetails}
+        icon={<EditIcon />}
+        aria-expanded={open}
+        aria-controls={open ? menuId : undefined}
+        onClick={() => setOpen(!open)}
+      />
+      {open && (
+        <ul
+          id={menuId}
+          className="absolute right-0 top-full z-20 mt-1 w-56 space-y-1 rounded-xl border border-accent/20 bg-surface p-2 shadow-2xl shadow-black/50"
+        >
           {([0, 1] as const).map((index) => (
-            <li key={index} className="flex flex-wrap items-center gap-x-3">
-              <span className="min-w-0 wrap-anywhere">
-                <span className="text-text">{people[index].name}</span> · {detailsLine(people[index].birthData, locale)}
-              </span>
-              <RoundButton
-                label={t.change(people[index].name)}
-                icon={<EditIcon />}
-                tooltipAlign="start"
-                onClick={() => onChange(index)}
-              />
+            <li key={index}>
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(false);
+                  onChange(index);
+                }}
+                className="flex min-h-11 w-full cursor-pointer items-center rounded-lg px-3 text-left font-text text-sm text-text-secondary transition-colors hover:bg-accent/10 hover:text-text focus-ring"
+              >
+                {t.change(people[index].name)}
+              </button>
             </li>
           ))}
         </ul>
-        <ChartSettingsButton
-          hasHouses={people.some((person) => Boolean(person.birthData.birthTime))}
-          nodes={false}
-          idPrefix="synastry"
-        />
-        <div ref={saveSlotRef} className="ml-auto flex shrink-0 items-center gap-x-2 empty:hidden" />
-        <div ref={noteSlotRef} className="order-last basis-full space-y-1 empty:hidden" />
-      </div>
+      )}
     </div>
   );
 }

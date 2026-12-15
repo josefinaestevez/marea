@@ -55,7 +55,7 @@ export default function JournalView({ readingId }: { readingId?: string }) {
     <div className="flex-1">
       <SiteHeader active={null} />
       <main className="mx-auto max-w-2xl space-y-6 px-4 py-12">
-        <h1 ref={heading} tabIndex={-1} className="font-display text-3xl text-text focus:outline-none">
+        <h1 ref={heading} tabIndex={-1} className="text-center font-display text-3xl text-text focus:outline-none">
           {journal.title}
         </h1>
         {!supabaseConfig && <p className="text-text-secondary">{journal.unavailable}</p>}

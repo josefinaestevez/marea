@@ -68,8 +68,8 @@ export default function FeedbackView() {
           </div>
         ) : (
           <>
-            <h1 className="font-display text-3xl text-text">{copy.title}</h1>
-            <p className="mt-3 text-text-secondary">{copy.intro}</p>
+            <h1 className="text-center font-display text-3xl text-text">{copy.title}</h1>
+            <p className="mt-3 text-center text-text-secondary">{copy.intro}</p>
 
             <form onSubmit={submit} className="mt-8 space-y-6">
               <fieldset>

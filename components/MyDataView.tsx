@@ -31,7 +31,7 @@ export default function MyDataView({ accountDeletionEnabled }: { accountDeletion
     <div className="flex-1">
       <SiteHeader active={null} />
       <main className="mx-auto max-w-2xl space-y-8 px-4 py-12">
-        <h1 className="font-display text-3xl text-text">{data.title}</h1>
+        <h1 className="text-center font-display text-3xl text-text">{data.title}</h1>
         {!supabaseConfig && <p className="text-text-secondary">{journal.unavailable}</p>}
         {supabaseConfig && !user && (
           <p role="status" className="text-text-secondary">
