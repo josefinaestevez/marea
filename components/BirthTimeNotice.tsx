@@ -12,7 +12,7 @@ import { useLanguage } from "@/components/LanguageProvider";
 /**
  * Shown with results calculated without a birth time (#19): what that makes less accurate, why,
  * and where to find the time, with Add birth time to enter it in place and recalculate. For a saved
- * person, the reader can also save the time to their details ("Update … saved details", unticked).
+ * person, the time is saved to their details too.
  */
 export default function BirthTimeNotice({
   view,
@@ -28,9 +28,9 @@ export default function BirthTimeNotice({
   /** The details with the time are being checked before recalculating. */
   busy?: boolean;
   signedIn: boolean;
-  /** The saved person the time can be saved to, if any (see timeSaveTarget). */
+  /** The saved person the time is saved to, if any (see addedTimePlan). */
   saveTarget?: Profile;
-  onAdd: (time: string, saveToPerson: boolean) => void;
+  onAdd: (time: string) => void;
 }) {
   const { language, copy: page } = useLanguage();
   const copy = birthTimeCopy[language];
@@ -39,7 +39,6 @@ export default function BirthTimeNotice({
   const [open, setOpen] = useState(false);
   const [time, setTime] = useState("");
   const [invalid, setInvalid] = useState(false);
-  const [saveToPerson, setSaveToPerson] = useState(false);
   const timeInput = useRef<HTMLInputElement>(null);
   const addButton = useRef<HTMLButtonElement>(null);
   // Where focus goes after opening or closing the time field: into it, or back to Add birth time.
@@ -58,7 +57,7 @@ export default function BirthTimeNotice({
       timeInput.current?.focus();
       return;
     }
-    onAdd(time, Boolean(saveTarget) && saveToPerson);
+    onAdd(time);
   }
 
   function close() {
@@ -115,15 +114,9 @@ export default function BirthTimeNotice({
             error={invalid ? <span role="alert">{page.fieldError.birthTime}</span> : undefined}
           />
           {saveTarget && (
-            <label className="flex min-h-11 items-center gap-2 text-text">
-              <input
-                type="checkbox"
-                checked={saveToPerson}
-                onChange={(event) => setSaveToPerson(event.target.checked)}
-                className="h-4 w-4 accent-accent"
-              />
-              {saveTarget.is_self ? people.updateMine : people.update(profileLabel(saveTarget, language))}
-            </label>
+            <p className="wrap-anywhere text-xs text-text-muted">
+              {saveTarget.is_self ? people.timeUpdatesMine : people.timeUpdates(profileLabel(saveTarget, language))}
+            </p>
           )}
           {signedIn && <p className="text-xs text-text-muted">{copy.newReading}</p>}
           <div className="flex flex-wrap gap-2">

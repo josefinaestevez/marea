@@ -371,14 +371,18 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
     setFormFromResults(null);
 
     const name = same ? submittedName : typedName(active, form.keepChoice.name);
-    // Saved alongside the calculation: the reader's own new details always ("Mine"); someone
-    // else's, or changes to a saved person, only when ticked in the form.
+    // Link the reading to a person only if these are someone's saved details (the selected person
+    // first); a successful save links it too.
+    const matching = matchingPerson(savedPeople, data, active, name);
+    // Saved alongside the calculation: the reader's own new details and changes to a saved person
+    // always; someone else's new details only when ticked in the form.
     const keep = same
       ? same.keep
       : detailsToKeep({
           fromForm,
           signedIn: Boolean(user),
           picked: active,
+          pickedChanged: matching !== active,
           choice: form.keepChoice,
           isMe: form.keepIsMe,
           name,
@@ -389,9 +393,6 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
     details.setStatus(undefined);
     setSubmittedProfile(active);
     if (!same) setSubmittedForSelf(detailsForSelf(Boolean(user), active, form.keepIsMe));
-    // Link the reading to a person only if these are someone's saved details (the selected person
-    // first); a successful save links it too.
-    const matching = matchingPerson(savedPeople, data, active, name);
     setResultProfile(matching?.id);
     // Committed: the form gives way to the results, so focus follows once they show.
     if (refocus) focus.move("results");
@@ -602,12 +603,12 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
    * leave dialog offer to update them; the time is saved to them now only if the reader ticked it.
    * Today's unsaved transits are asked about first, even from Birth chart.
    */
-  function addBirthTime(time: string, saveToPerson: boolean) {
+  function addBirthTime(time: string) {
     const data = submittedData && withBirthTime(submittedData, time);
     if (!data) return;
     const recalculate = () =>
       void handleFormSubmit(data, timePlan.person, false, true, {
-        keep: addedTimeToKeep(timePlan.saveTarget, saveToPerson),
+        keep: addedTimeToKeep(timePlan.saveTarget),
       });
     if (timeQuestion) void leave.askToLeave(timeQuestion).then((ok) => ok && recalculate());
     else recalculate();

@@ -149,8 +149,8 @@ export function PersonSwitcher({
 
 /**
  * Inside the birth form, last: whose details these are, the optional name for someone new, and
- * whether to keep them. The reader's own new details are always kept; someone else's, or changes
- * to a saved person, only when ticked.
+ * whether to keep them. The reader's own new details, and changes to a saved person, are always
+ * kept; someone else's new details only when ticked.
  */
 export function KeepDetailsFields({
   self,
@@ -263,20 +263,20 @@ export function KeepDetailsFields({
             onChange={(event) => onChange({ ...value, keep: event.target.checked })}
             className={`${checkbox} shrink-0`}
           />
-          <span className="wrap-anywhere">
-            {selected
-              ? selected.is_self
-                ? copy.updateMine
-                : copy.update(profileLabel(selected, language))
-              : copy.offer}
-          </span>
+          <span className="wrap-anywhere">{copy.offer}</span>
         </label>
       )}
-      {(value.keep || alwaysKept) && (
-        <p id={noteId} className="font-text text-xs text-text-muted">
-          {alwaysKept && <>{copy.mineSaved} </>}
-          {copy.storedNote}
+      {selected ? (
+        <p className="wrap-anywhere font-text text-xs text-text-muted">
+          {selected.is_self ? copy.changesUpdateMine : copy.changesUpdate(profileLabel(selected, language))}
         </p>
+      ) : (
+        (value.keep || alwaysKept) && (
+          <p id={noteId} className="font-text text-xs text-text-muted">
+            {alwaysKept && <>{copy.mineSaved} </>}
+            {copy.storedNote}
+          </p>
+        )
       )}
     </div>
   );

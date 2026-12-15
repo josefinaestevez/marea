@@ -58,13 +58,13 @@ describe("saving the added time", () => {
     expect(addedTimePlan(true, null, undefined)).toEqual({ person: null, saveTarget: undefined });
   });
 
-  it("offers to update the same person it recalculates for (#81: picked Alex, edited to match Me, updated Alex as Me)", () => {
+  it("updates the same person it recalculates for (#81: picked Alex, edited to match Me, updated Alex as Me)", () => {
     const meWithoutTime = { ...me, birth_time: null };
     const plan = addedTimePlan(true, alex, meWithoutTime);
     expect(plan.person).toBe(alex);
     expect(plan.saveTarget).toBe(alex);
-    // The box names Alex, and ticking it updates Alex's row under Alex's name, not Me's.
-    expect(addedTimeToKeep(plan.saveTarget, true)).toEqual({ isSelf: false, name: "Alex" });
+    // The notice names Alex, and the time updates Alex's row under Alex's name, not Me's.
+    expect(addedTimeToKeep(plan.saveTarget)).toEqual({ isSelf: false, name: "Alex" });
   });
 
   it("offers no update to guests, who still recalculate for the person", () => {
@@ -72,11 +72,10 @@ describe("saving the added time", () => {
     expect(addedTimePlan(false, null, undefined)).toEqual({ person: null, saveTarget: undefined });
   });
 
-  it('updates the person only when ticked, under their saved name (like "Update … saved details")', () => {
-    expect(addedTimeToKeep(alex, true)).toEqual({ isSelf: false, name: "Alex" });
-    expect(addedTimeToKeep({ ...me, birth_time: null }, true)).toEqual({ isSelf: true, name: "Jo" });
-    expect(addedTimeToKeep(alex, false)).toBeNull();
-    expect(addedTimeToKeep(undefined, true)).toBeNull();
+  it("updates the person under their saved name, like changes to them in the form (#281)", () => {
+    expect(addedTimeToKeep(alex)).toEqual({ isSelf: false, name: "Alex" });
+    expect(addedTimeToKeep({ ...me, birth_time: null })).toEqual({ isSelf: true, name: "Jo" });
+    expect(addedTimeToKeep(undefined)).toBeNull();
   });
 });
 
