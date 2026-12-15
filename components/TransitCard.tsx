@@ -7,7 +7,7 @@ import { useContext } from "react";
 import { useLanguage } from "@/components/LanguageProvider";
 import { ForSelfContext } from "@/components/ForSelf";
 import { transitReading } from "@/lib/transit-reading-copy";
-import { formatTransitDegree } from "@/lib/transits/format";
+import { formatTransitDegree, transitDay, transitTime, transitWhen } from "@/lib/transits/format";
 import ApproximateMark from "@/components/ApproximateMark";
 import ExplainThis from "@/components/ExplainThis";
 import { transitSection } from "@/lib/explain-sections";
@@ -165,17 +165,9 @@ function TimingLine({
 }) {
   const now = calculatedFor ? new Date(calculatedFor) : new Date();
   const sameDay = (date: Date) => date.toDateString() === now.toDateString();
-  const day = (date: Date) =>
-    date.toLocaleDateString(locale, {
-      month: "short",
-      day: "numeric",
-      ...(date.getFullYear() !== now.getFullYear() && { year: "numeric" }),
-    });
-  const time = (date: Date) => date.toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" });
-  // "Today" only on a reading from today; a saved one names its day.
-  const readingIsToday = now.toDateString() === new Date().toDateString();
-  const when = (date: Date) =>
-    sameDay(date) ? (readingIsToday ? t.today(time(date)) : t.on(`${day(date)}, ${time(date)}`)) : t.on(day(date));
+  const day = (date: Date) => transitDay(date, now, locale);
+  const time = (date: Date) => transitTime(date, locale);
+  const when = (date: Date) => transitWhen(date, now, locale, t);
 
   const peak = timing.exact ?? timing.closest;
   const peakDate = peak ? new Date(peak) : undefined;

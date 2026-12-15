@@ -2,7 +2,7 @@ import type { Language } from "@/lib/language";
 import type { Element } from "@/lib/natal/balance";
 
 /**
- * Copy for "Start here", the plain-language opening of the birth chart and the solar return: two or
+ * Copy for "Start here", the plain-language opening of the birth chart, the solar return and the transits: two or
  * three takeaways and a question to reflect on, before the full chart (lib/start-here.ts picks them).
  * The sign phrases (SUN_GIST and MOON_NEED, in lib/glossary.ts) carry no "you"/tú, so the same tables serve the reader's chart and someone else's;
  * the sentences around them change with whose chart it is. Tendencies, never verdicts.
@@ -31,6 +31,7 @@ export const startHereCopy = {
     title: "Start here",
     chartIntro: "The heart of the chart in plain words. The details are further down.",
     returnIntro: "The heart of the year in plain words. The details are further down.",
+    dayIntro: "The day's main transits in plain words. The details are further down.",
     promptTitle: "A question to sit with",
     /** "At heart, you may be drawn to starting things and meeting a challenge head-on." */
     sun: (gist: string, forSelf: boolean) => `At heart, ${forSelf ? "you" : "they"} may be drawn to ${gist}.`,
@@ -63,6 +64,7 @@ export const startHereCopy = {
     title: "Para empezar",
     chartIntro: "Lo esencial de la carta, en palabras sencillas. Los detalles están más abajo.",
     returnIntro: "Lo esencial del año, en palabras sencillas. Los detalles están más abajo.",
+    dayIntro: "Los tránsitos principales del día, en palabras sencillas. Los detalles están más abajo.",
     promptTitle: "Una pregunta para pensar",
     sun: (gist: string, forSelf: boolean) => `En el fondo, quizá ${forSelf ? "te" : "le"} mueva ${gist}.`,
     moon: (need: string, forSelf: boolean) =>

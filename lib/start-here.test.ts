@@ -4,9 +4,11 @@ import { chartView, DEFAULT_SETTINGS } from "@/lib/natal/view";
 import { computeSolarReturn } from "@/lib/solar-return";
 import { MOON_NEED, SUN_GIST } from "@/lib/glossary";
 import { startHereCopy } from "@/lib/start-here-copy";
-import { chartStart, leaningElement, returnStart } from "@/lib/start-here";
+import { chartStart, leaningElement, returnStart, transitStart } from "@/lib/start-here";
+import { pickReflectionPrompt } from "@/lib/reflection-prompt";
+import { translations } from "@/lib/translations";
 import { ZODIAC_SIGNS } from "@/lib/zodiac";
-import type { BirthData } from "@/types";
+import type { AspectType, BirthData, Planet, Transit } from "@/types";
 
 const LANGUAGES = ["en", "es"] as const;
 
@@ -102,5 +104,60 @@ describe("returnStart", () => {
         for (const { text } of takeaways) expect(text).not.toMatch(ADDRESSES_READER[language]);
       }
     }
+  });
+});
+
+describe("transitStart", () => {
+  const position = { longitude: 0, sign: "Aries", degreeInSign: 0 } as const;
+  const transit = (transitPlanet: Planet, type: AspectType, natalPlanet: Planet): Transit => ({
+    id: `${transitPlanet}-${type}-${natalPlanet}`,
+    transitPlanet,
+    natalPlanet,
+    aspect: { type, orb: 1 },
+    intensity: "moderate",
+    label: `${transitPlanet} ${type} natal ${natalPlanet}`,
+    description: "",
+    transitPosition: { ...position, planet: transitPlanet },
+    natalPosition: { ...position, planet: natalPlanet },
+  });
+  const ranked = [
+    transit("Saturn", "square", "Sun"),
+    transit("Moon", "conjunction", "Moon"),
+    transit("Jupiter", "trine", "Venus"),
+    transit("Mars", "sextile", "Mercury"),
+  ];
+
+  it("reads the three main transits under their cards' labels, with the day's question", () => {
+    for (const language of LANGUAGES) {
+      const { takeaways, prompt } = transitStart(ranked, true, language, true);
+      expect(takeaways).toHaveLength(3);
+      expect(takeaways[0].label).toBe(translations[language].transitCard.label(ranked[0]));
+      expect(prompt).toBe(pickReflectionPrompt(ranked, language));
+    }
+    expect(transitStart(ranked, true, "en", true).takeaways.map(({ text }) => text)).toEqual([
+      "Limits, tests and a call to commit may rub against your sense of who you are and where you're heading. It's a theme for weeks or months.",
+      "A passing mood lands right on your feelings and what makes you feel safe. It passes within hours.",
+      "Growth, openings and optimism can support the way you love and what you value. It's a theme for weeks or months.",
+    ]);
+    expect(transitStart(ranked, true, "es", true).takeaways[1].text).toBe(
+      "Un estado de ánimo pasajero llega de lleno a lo que sientes y lo que te da seguridad. Pasa en unas horas."
+    );
+  });
+
+  it("marks transits to the natal Moon approximate without a birth time", () => {
+    const { takeaways } = transitStart(ranked, false, "en", true);
+    expect(takeaways.map(({ approximate }) => Boolean(approximate))).toEqual([false, true, false]);
+  });
+
+  it("speaks about someone else's reading without addressing the reader, and asks no question", () => {
+    for (const language of LANGUAGES) {
+      const { takeaways, prompt } = transitStart(ranked, true, language, false);
+      expect(prompt).toBeNull();
+      for (const { text } of takeaways) expect(text).not.toMatch(ADDRESSES_READER[language]);
+    }
+  });
+
+  it("still asks the day's question when there are no transits", () => {
+    expect(transitStart([], true, "en", true)).toEqual({ takeaways: [], prompt: pickReflectionPrompt([], "en") });
   });
 });

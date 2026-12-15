@@ -30,7 +30,7 @@ test("saves today's reading, then opens and deletes it in the journal", async ({
   const savedNote = page.getByText("You saved this reading today.");
   await expect(savedNote).toBeVisible();
   // Right under the dated title, above the day's question.
-  const question = page.getByRole("heading", { level: 2, name: "A question for today" });
+  const question = page.getByRole("heading", { level: 3, name: "A question for today" });
   expect((await savedNote.boundingBox())!.y).toBeLessThan((await question.boundingBox())!.y);
   const asked = await question.locator("xpath=following-sibling::p").textContent();
   await expect(page.getByRole("button", { name: labels.saveReading, exact: true })).toBeHidden();
@@ -48,7 +48,7 @@ test("saves today's reading, then opens and deletes it in the journal", async ({
   await expect(page.getByRole("heading", { level: 2, name: heading })).toBeVisible();
   await expect(page.getByText("Ada (you)", { exact: true })).toBeVisible();
   // The journal asks the same question as the transits page did.
-  await expect(page.getByRole("heading", { level: 2, name: "A question for today" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 3, name: "A question for today" })).toBeVisible();
   await expect(page.getByText(asked!, { exact: true })).toBeVisible();
 
   // Cancelling the confirmation keeps it.

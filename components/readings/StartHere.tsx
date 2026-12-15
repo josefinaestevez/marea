@@ -5,9 +5,10 @@ import { Card, Disclosure } from "@josefinaestevez/ui";
 import ApproximateMark from "@/components/ApproximateMark";
 import { sectionTitle } from "@/components/readings/styles";
 import { ForSelfContext, usePersonLanguage } from "@/components/ForSelf";
-import { chartStart, returnStart } from "@/lib/start-here";
+import { chartStart, returnStart, transitStart, type StartHere as StartHereContent } from "@/lib/start-here";
+import { reflectionPromptTitle } from "@/lib/reflection-prompts";
 import { startHereCopy } from "@/lib/start-here-copy";
-import type { ChartView } from "@/types";
+import type { ChartView, Transit } from "@/types";
 
 /**
  * The plain-language opening of the birth chart or the solar return: two or three takeaways, each under
@@ -17,11 +18,60 @@ export default function StartHere({ chart, kind }: { chart: ChartView; kind: "ch
   const { language } = usePersonLanguage();
   const forSelf = useContext(ForSelfContext);
   const t = startHereCopy[language];
-  const { takeaways, prompt } = useMemo(
+  const start = useMemo(
     () => (kind === "chart" ? chartStart : returnStart)(chart, language, forSelf),
     [chart, kind, language, forSelf]
   );
-  const id = `${kind === "chart" ? "chart" : "solar-return"}-start-here`;
+  return (
+    <StartHereBox
+      id={`${kind === "chart" ? "chart" : "solar-return"}-start-here`}
+      intro={kind === "chart" ? t.chartIntro : t.returnIntro}
+      start={start}
+      promptTitle={t.promptTitle}
+    />
+  );
+}
+
+/** Transits' opening (#290): the main transits in plain words, and on the reader's own the day's question. */
+export function TransitStartHere({
+  ranked,
+  birthTimeKnown,
+}: {
+  /** Most important first (rankTransits). */
+  ranked: readonly Transit[];
+  birthTimeKnown: boolean;
+}) {
+  const { language } = usePersonLanguage();
+  const forSelf = useContext(ForSelfContext);
+  const start = useMemo(
+    () => transitStart(ranked, birthTimeKnown, language, forSelf),
+    [ranked, birthTimeKnown, language, forSelf]
+  );
+  return (
+    <StartHereBox
+      id="transits-start-here"
+      intro={startHereCopy[language].dayIntro}
+      start={start}
+      // The day's question kept its own title when it moved in here.
+      promptTitle={reflectionPromptTitle[language]}
+    />
+  );
+}
+
+function StartHereBox({
+  id,
+  intro,
+  start: { takeaways, prompt },
+  promptTitle,
+}: {
+  id: string;
+  intro: string;
+  start: StartHereContent;
+  promptTitle: string;
+}) {
+  const { language } = usePersonLanguage();
+  const t = startHereCopy[language];
+  if (!takeaways.length && !prompt) return null;
 
   return (
     <section aria-labelledby={id}>
@@ -30,34 +80,37 @@ export default function StartHere({ chart, kind }: { chart: ChartView; kind: "ch
         {t.title}
       </h2>
       <Card className="space-y-6 p-5 sm:p-6">
-        <div>
-          <p className="mb-4 font-text text-xs leading-relaxed text-text-muted">
-            {kind === "chart" ? t.chartIntro : t.returnIntro}
-          </p>
-          <ul className="space-y-4 font-text">
-            {takeaways.map(({ label, text, approximate }) => (
-              <li key={label}>
-                <p className="text-xs font-medium text-text-secondary">
-                  {label}
-                  {approximate && (
-                    <>
-                      {" "}
-                      <ApproximateMark />
-                    </>
-                  )}
-                </p>
-                <p className="mt-0.5 text-base leading-relaxed text-text">{text}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
+        {takeaways.length > 0 && (
+          <div>
+            <p className="mb-4 font-text text-xs leading-relaxed text-text-muted">{intro}</p>
+            <ul className="space-y-4 font-text">
+              {takeaways.map(({ label, text, approximate }) => (
+                <li key={label}>
+                  <p className="text-xs font-medium text-text-secondary">
+                    {label}
+                    {approximate && (
+                      <>
+                        {" "}
+                        <ApproximateMark />
+                      </>
+                    )}
+                  </p>
+                  <p className="mt-0.5 text-base leading-relaxed text-text">{text}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         {prompt && (
-          <section aria-labelledby={`${id}-prompt`} className="border-t border-accent/10 pt-5">
+          <section
+            aria-labelledby={`${id}-prompt`}
+            className={takeaways.length > 0 ? "border-t border-accent/10 pt-5" : undefined}
+          >
             <h3
               id={`${id}-prompt`}
               className="mb-2 font-text text-xs font-medium uppercase tracking-widest text-text-muted"
             >
-              {t.promptTitle}
+              {promptTitle}
             </h3>
             <p lang={language} className="font-display text-xl font-light text-text">
               {prompt}

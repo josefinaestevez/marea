@@ -10,8 +10,6 @@ import SiteHeader from "@/components/SiteHeader";
 import { SolarReturnChart } from "@/components/SolarReturnView";
 import SynastryCharts from "@/components/synastry/SynastryCharts";
 import TransitReading from "@/components/TransitReading";
-import { rankTransits } from "@/lib/transits/rank";
-import ReflectionPrompt from "@/components/readings/ReflectionPrompt";
 import { useAuthUser, useSignInWhenSignedOut } from "@/components/useAuthUser";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import LoadFailed from "@/components/LoadFailed";
@@ -452,18 +450,8 @@ function SavedReading({ owner, id, heading }: { owner: string; id: string; headi
             ) : snapshot.kind === "solar-return" ? (
               <SavedSolarReturn snapshot={snapshot.reading} />
             ) : (
-              <>
-                {/* The same question the transits page asked that day: it follows from the saved transits, in the
-                    cards' order. As there, only for the reader's own reading. */}
-                {snapshot.person?.is_self && (
-                  <Card className="mb-6">
-                    <ReflectionPrompt
-                      transits={rankTransits(snapshot.reading.transits, snapshot.reading.birthTimeKnown)}
-                    />
-                  </Card>
-                )}
-                <TransitReading {...snapshot.reading} calculatedFor={snapshot.calculatedFor} />
-              </>
+              // The reading opens with the same question the transits page asked that day (on the reader's own).
+              <TransitReading {...snapshot.reading} calculatedFor={snapshot.calculatedFor} />
             )}
             <div className="mt-8 space-y-2">
               <Button

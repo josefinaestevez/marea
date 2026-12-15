@@ -16,7 +16,12 @@ import { names } from "@/lib/page-copy";
 import { solarReturnCopy } from "@/lib/solar-return-copy";
 import { returnGlance } from "@/lib/solar-return-glance";
 import { chartPrompt, startHereCopy } from "@/lib/start-here-copy";
-import type { ChartView } from "@/types";
+import { pickReflectionPrompt } from "@/lib/reflection-prompt";
+import { transitGist } from "@/lib/transit-reading-copy";
+import { translations } from "@/lib/translations";
+import { dependsOnBirthTime } from "@/lib/natal/time-sensitive";
+import { MAIN_THEMES } from "@/lib/transits/rank";
+import type { ChartView, Transit } from "@/types";
 
 export interface Takeaway {
   /** The placement it comes from, e.g. "Sun in Gemini", so the plain line teaches the term too. */
@@ -112,4 +117,25 @@ export function returnStart(chart: ChartView, language: Language, forSelf: boole
   const lean = leaningElement(chart);
   if (lean) takeaways.push(leanTakeaway(lean, language, true));
   return { takeaways, prompt: forSelf ? t.yearPromptNoHouses : null };
+}
+
+/**
+ * Transits (#290): the main themes, each under the card's own label, then roughly how long it lasts. `ranked` is
+ * most important first (rankTransits), so these are the cards the reading leads with. On the reader's own reading
+ * the question comes from the strongest transit, as the day's question always has.
+ */
+export function transitStart(
+  ranked: readonly Transit[],
+  birthTimeKnown: boolean,
+  language: Language,
+  forSelf: boolean
+): StartHere {
+  const label = translations[language].transitCard.label;
+  const takeaways = ranked.slice(0, MAIN_THEMES).flatMap((transit): Takeaway[] => {
+    const text = transitGist(transit.transitPlanet, transit.aspect.type, transit.natalPlanet, language, forSelf);
+    if (!text) return [];
+    const approximate = !birthTimeKnown && dependsOnBirthTime(transit.natalPlanet);
+    return [{ label: label(transit), text, ...(approximate && { approximate }) }];
+  });
+  return { takeaways, prompt: forSelf ? pickReflectionPrompt(ranked, language) : null };
 }

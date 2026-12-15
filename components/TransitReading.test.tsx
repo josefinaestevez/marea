@@ -86,8 +86,8 @@ it("marks the natal Moon and transits to it as approximate without a birth time,
   });
 
   const html = renderToStaticMarkup(<TransitReading {...reading} />);
-  // One badge on the transit to the Moon, one mark on the natal Moon; none for the Sun.
-  expect(html.match(/≈<\/span>/g)).toHaveLength(2);
+  // One badge on the transit to the Moon, one mark on it in Start here, one on the natal Moon; none for the Sun.
+  expect(html.match(/≈<\/span>/g)).toHaveLength(3);
   expect(html).toContain("Approximate");
   expect(html).toContain("approximate, depends on the birth time");
   expect(html).toContain("results marked ≈");
@@ -130,6 +130,34 @@ it("reads a saved reading's timing from the day it was calculated, and keeps onl
   expect(html).toContain("Building: exact on Nov 2 · Lasts until Nov 20");
   expect(html).not.toContain("today at");
   // The transit to the untimed natal Moon says only that it's building.
-  expect(html.match(/Building/g)).toHaveLength(2);
+  expect(html.match(/Building(?! and)/g)).toHaveLength(2);
   expect(html).toMatch(/>Building<\/p>/);
+  // The day at a glance counts both, and leaves the untimed Moon out of the next peak.
+  expect(html).toContain("2 building, getting closer to exact");
+  expect(html).toContain("Next to peak: Mars conjunct natal Sun, on Nov 2.");
+});
+
+it("says nothing about the mix of easy and tense angles when the day has only conjunctions", () => {
+  const sun = { planet: "Sun", longitude: 300, sign: "Aquarius", degreeInSign: 0 };
+  const reading = readingSnapshotSchema.parse({
+    version: 1,
+    transits: [
+      {
+        id: "Moon-conjunction-Sun",
+        transitPlanet: "Moon",
+        natalPlanet: "Sun",
+        aspect: { type: "conjunction", orb: 0 },
+        intensity: "strong",
+        label: "Moon conjunct natal Sun",
+        description: "",
+        transitPosition: { ...sun, planet: "Moon" },
+        natalPosition: sun,
+      },
+    ],
+    natalPositions: [sun],
+    birthTimeKnown: true,
+  });
+  const html = renderToStaticMarkup(<TransitReading {...reading} />);
+  expect(html).toContain("1 conjunction");
+  expect(html).not.toMatch(/even mix|Mostly/);
 });
