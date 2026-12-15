@@ -106,3 +106,45 @@ test("the home page's journal link opens the journal, in English and Spanish", a
   await expect(page).toHaveURL("/journal");
   await expect(page.getByRole("heading", { level: 1, name: "Mi diario" })).toBeVisible();
 });
+
+test("saved transits stay saved after Change details and back (#291)", async ({ page, db }) => {
+  await db.addProfile({ name: "Ada", is_self: true, birth_date: "1990-06-15" });
+  await page.goto("/transits");
+  const save = page.getByRole("button", { name: labels.saveReading, exact: true });
+  await save.click();
+  await expect(page.getByText(labels.readingSaved)).toBeVisible();
+  await expect.poll(() => db.readings().then((rows) => rows.length)).toBe(1);
+
+  const changeDetails = page.getByRole("button", { name: labels.changeDetails, exact: true });
+  const backWays = [
+    () => page.getByRole("button", { name: labels.cancel, exact: true }).click(),
+    () => page.getByRole("button", { name: "Back to the results", exact: true }).click(),
+    () => page.goBack(),
+  ];
+  for (const goBack of backWays) {
+    await changeDetails.click();
+    await expect(changeDetails).toBeHidden();
+    await goBack();
+    await expect(changeDetails).toBeVisible();
+    // Still saved: no Save button, and no second journal row.
+    await expect(page.getByText(labels.readingSaved)).toBeAttached();
+    await expect(save).toBeHidden();
+    await expectUnchanged(() => db.readings().then((rows) => rows.length), 1);
+  }
+
+  // Opened again as today's saved reading, it stays shown as saved after Change details and Back too.
+  const [saved] = await db.readings();
+  await page.clock.setFixedTime(new Date(saved.calculated_for));
+  await page.reload();
+  const savedNote = page.getByText("You saved this reading today.");
+  await expect(savedNote).toBeVisible();
+  await changeDetails.click();
+  await page.getByRole("button", { name: labels.cancel, exact: true }).click();
+  await expect(savedNote).toBeVisible();
+  await expect(save).toBeHidden();
+  await expectUnchanged(() => db.readings().then((rows) => rows.length), 1);
+
+  // Nothing unsaved, so leaving Transits doesn't ask.
+  await new AccountMenu(page).choose("My journal");
+  await expect(page).toHaveURL("/journal");
+});

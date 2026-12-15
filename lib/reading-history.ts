@@ -1,6 +1,6 @@
 import type { BirthData, TransitResult } from "@/types";
 import type { ReturnChoice } from "./readings/solar-return";
-import type { ReadingSaveAttempt } from "./journal";
+import type { ReadingSaveAttempt, ReadingSnapshot } from "./journal";
 import type { Profile } from "./profiles";
 import { randomUuid } from "./uuid";
 
@@ -16,6 +16,8 @@ export type ReadingDraft = {
   transits?: {
     result: TransitResult;
     saveAttempt: ReadingSaveAttempt;
+    /** Today's saved reading these transits were shown from, if they were. */
+    savedToday?: { id: string; reading: ReadingSnapshot };
   };
 };
 

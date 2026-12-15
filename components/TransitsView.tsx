@@ -218,6 +218,21 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
   );
   // Ask before anything replaces or leaves what this page shows and isn't saved (see unsavedOnPage).
   const [readingSaved, setReadingSaved] = useState(false);
+  // Which transit readings are in the journal (by their journal ID), so results brought back after
+  // Change details still show as saved (#291); saving again would update the same row anyway.
+  const [savedReadingIds, setSavedReadingIds] = useState<string[]>([]);
+  const readingAlreadySaved = savedReadingIds.includes(transits.saveAttempt.getId());
+  const saveAttemptNow = transits.saveAttempt;
+  const markReadingSaved = useCallback(
+    (saved: boolean) => {
+      const id = saveAttemptNow.getId();
+      setSavedReadingIds((ids) =>
+        saved ? (ids.includes(id) ? ids : [...ids, id]) : ids.filter((kept) => kept !== id)
+      );
+      setReadingSaved(saved);
+    },
+    [saveAttemptNow]
+  );
   const [journalFull, setJournalFull] = useState(false);
   const unsavedKind = unsavedOnPage(view, {
     hasReading: Boolean(snapshot),
@@ -265,7 +280,10 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
             forSelf: submittedForSelf,
             submittedProfile,
             resultProfile,
-            transits: unsavedKind === "transits" && result ? { result, saveAttempt: transits.saveAttempt } : undefined,
+            transits:
+              unsavedKind === "transits" && result
+                ? { result, saveAttempt: transits.saveAttempt, savedToday }
+                : undefined,
           }
         : null,
     [
@@ -278,6 +296,7 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
       resultProfile,
       result,
       transits.saveAttempt,
+      savedToday,
     ]
   );
   const draftCopy = useReadingDraft(keptDraft);
@@ -506,7 +525,7 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
         submittedProfile,
         resultProfile,
         returnChoice,
-        transits: result ? { result, saveAttempt: transits.saveAttempt } : undefined,
+        transits: result ? { result, saveAttempt: transits.saveAttempt, savedToday } : undefined,
       },
     };
   }, [
@@ -524,6 +543,7 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
     result,
     returnChoice,
     transits.saveAttempt,
+    savedToday,
   ]);
 
   /** Back or Forward reached another entry: show what it showed, as it was. */
@@ -663,9 +683,10 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
                     <SaveReading
                       noteTarget={view === "transits" ? noteTarget : null}
                       ref={saveReading}
-                      onSavedChange={setReadingSaved}
+                      onSavedChange={markReadingSaved}
                       onFullChange={setJournalFull}
                       key={user.id}
+                      alreadySaved={readingAlreadySaved}
                       owner={user.id}
                       calculatedFor={result.calculatedFor}
                       reading={snapshot}

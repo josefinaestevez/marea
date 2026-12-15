@@ -3,6 +3,7 @@
 import { useState, type RefObject } from "react";
 import { createReadingSaveAttempt, type ReadingSnapshot } from "@/lib/journal";
 import { findSavedToday, requestTransits } from "@/lib/readings/requests";
+import type { ReadingDraft } from "@/lib/reading-history";
 import type { BirthData, TransitInputField, TransitResult } from "@/types";
 
 /** Today's transits for the submitted details, or today's saved reading for them. */
@@ -80,9 +81,11 @@ export function useTransits({
   }
 
   /** Brings back results kept for a history entry. */
-  function restore(kept: { result: TransitResult; saveAttempt: ReturnType<typeof createReadingSaveAttempt> }) {
+  function restore(kept: NonNullable<ReadingDraft["transits"]>) {
     setResult(kept.result);
     setSaveAttempt(kept.saveAttempt);
+    // Still shown as today's saved reading, so it isn't offered to save as another.
+    setSavedToday(kept.savedToday);
   }
 
   return {
