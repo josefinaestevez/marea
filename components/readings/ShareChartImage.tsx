@@ -2,7 +2,9 @@
 
 import { useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
+import { DownloadIcon, ShareIcon } from "@/components/icons";
 import { useLanguage } from "@/components/LanguageProvider";
+import RoundButton from "@/components/readings/RoundButton";
 import { chartImageCopy, chartImageFileName } from "@/lib/chart-image-copy";
 import type { BirthData, ChartSettings } from "@/types";
 
@@ -95,44 +97,12 @@ export default function ShareChartImage({
   const message = busy ? copy.making : note === "ready" ? copy.ready : note === "failed" ? copy.failed : "";
   return (
     <>
-      <button
-        type="button"
-        aria-label={label}
-        title={label}
-        disabled={busy}
-        aria-busy={busy}
+      <RoundButton
+        label={label}
+        icon={shareable ? <ShareIcon /> : <DownloadIcon />}
+        isLoading={busy}
         onClick={() => void run()}
-        className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-accent hover:bg-accent/10 focus-ring disabled:cursor-wait disabled:opacity-60"
-      >
-        <svg
-          aria-hidden="true"
-          width="20"
-          height="20"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.75"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className={busy ? "animate-pulse" : undefined}
-        >
-          {shareable ? (
-            // Share: an arrow up out of a tray.
-            <>
-              <path d="M12 15V3" />
-              <path d="m7 8 5-5 5 5" />
-              <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" />
-            </>
-          ) : (
-            // Download: an arrow down into a tray.
-            <>
-              <path d="M12 3v12" />
-              <path d="m7 10 5 5 5-5" />
-              <path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" />
-            </>
-          )}
-        </svg>
-      </button>
+      />
       {noteTarget &&
         createPortal(
           <p

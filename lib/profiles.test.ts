@@ -4,12 +4,13 @@ import {
   UNSAVED_RESULTS,
   isDefaultMeName,
   parseProfiles,
-  personSwitcherState,
+  menuIndex,
   profileBirthData,
   profileEdit,
   profileFields,
   profileLabel,
   profileUpdateOutcome,
+  shownPerson,
   sameBirthDetails,
 } from "@/lib/profiles";
 import { validateTransitRequest } from "@/lib/validation";
@@ -98,51 +99,41 @@ describe("saved profiles", () => {
   });
 });
 
-describe("personSwitcherState", () => {
+describe("shownPerson", () => {
   const people = ["alex", "sam"];
 
-  it("shows the current person with nothing to apply until someone else is picked", () => {
-    expect(personSwitcherState(people, "alex")).toEqual({ current: "alex", selected: "alex", canShow: false });
-    expect(personSwitcherState(people, "alex", { on: "alex", id: "sam" })).toEqual({
-      current: "alex",
-      selected: "sam",
-      canShow: true,
-    });
-    expect(personSwitcherState(people, "alex", { on: "alex", id: NEW_PROFILE })).toMatchObject({
-      selected: NEW_PROFILE,
-      canShow: true,
-    });
-    // Picking the current person again (e.g. arrowing back) leaves nothing to apply.
-    expect(personSwitcherState(people, "alex", { on: "alex", id: "alex" })).toMatchObject({
-      selected: "alex",
-      canShow: false,
-    });
+  it("is the saved person the results belong to", () => {
+    expect(shownPerson(people, "sam")).toBe("sam");
   });
 
-  it("treats results for unsaved details as their own, unpickable option", () => {
-    expect(personSwitcherState(people, undefined)).toEqual({
-      current: UNSAVED_RESULTS,
-      selected: UNSAVED_RESULTS,
-      canShow: false,
-    });
-    expect(personSwitcherState(people, "deleted")).toMatchObject({ current: UNSAVED_RESULTS, canShow: false });
-    expect(personSwitcherState(people, undefined, { on: UNSAVED_RESULTS, id: "sam" })).toMatchObject({
-      selected: "sam",
-      canShow: true,
-    });
+  it("is UNSAVED_RESULTS for details that aren't saved, or a person deleted since", () => {
+    expect(shownPerson(people, undefined)).toBe(UNSAVED_RESULTS);
+    expect(shownPerson(people, "deleted")).toBe(UNSAVED_RESULTS);
+  });
+});
+
+describe("menuIndex", () => {
+  it("moves with the arrow keys, wrapping at either end", () => {
+    expect(menuIndex("ArrowDown", 0, 3)).toBe(1);
+    expect(menuIndex("ArrowDown", 2, 3)).toBe(0);
+    expect(menuIndex("ArrowUp", 0, 3)).toBe(2);
+    expect(menuIndex("ArrowUp", 2, 3)).toBe(1);
   });
 
-  it("drops a pick once the results change or the picked person is gone", () => {
-    // Switched to Sam: the pick made on Alex's results no longer applies.
-    expect(personSwitcherState(people, "sam", { on: "alex", id: NEW_PROFILE })).toEqual({
-      current: "sam",
-      selected: "sam",
-      canShow: false,
-    });
-    expect(personSwitcherState(["alex"], "alex", { on: "alex", id: "sam" })).toMatchObject({
-      selected: "alex",
-      canShow: false,
-    });
+  it("starts from the first or last item when none has focus", () => {
+    expect(menuIndex("ArrowDown", -1, 3)).toBe(0);
+    expect(menuIndex("ArrowUp", -1, 3)).toBe(2);
+  });
+
+  it("jumps to the ends with Home and End", () => {
+    expect(menuIndex("Home", 2, 3)).toBe(0);
+    expect(menuIndex("End", 0, 3)).toBe(2);
+  });
+
+  it("ignores other keys and empty menus", () => {
+    expect(menuIndex("Enter", 1, 3)).toBeUndefined();
+    expect(menuIndex("a", 1, 3)).toBeUndefined();
+    expect(menuIndex("ArrowDown", 0, 0)).toBeUndefined();
   });
 });
 

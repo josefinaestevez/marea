@@ -2,8 +2,9 @@
 
 import { useEffect, useId, useImperativeHandle, useMemo, useRef, useState, type ReactNode, type Ref } from "react";
 import { createPortal } from "react-dom";
-import { Button } from "@josefinaestevez/ui";
+import { SaveIcon } from "@/components/icons";
 import { useLanguage } from "@/components/LanguageProvider";
+import RoundButton from "@/components/readings/RoundButton";
 import { journalCopy } from "@/lib/journal-copy";
 import type { ReadingSaveAttempt, SavedSnapshot } from "@/lib/journal";
 import type { SavedReturn } from "@/lib/readings/requests";
@@ -141,17 +142,15 @@ export default function SaveReading({
         </p>
       ) : (
         <>
-          <Button
-            size="sm"
-            shape="rounded"
-            className="min-h-11"
+          <RoundButton
+            primary
+            label={words.save}
+            icon={<SaveIcon />}
             aria-describedby={helpId}
-            onClick={save}
+            onClick={() => void save()}
             disabled={disabled}
             isLoading={state.status === "saving"}
-          >
-            {words.save}
-          </Button>
+          />
           {note(
             <p id={helpId} className="text-xs text-text-secondary">
               {words.help}

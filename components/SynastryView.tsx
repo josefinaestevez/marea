@@ -4,12 +4,14 @@ import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } fro
 import { createPortal } from "react-dom";
 import { Button } from "@josefinaestevez/ui";
 import { ForSelfContext, usePersonLanguage } from "@/components/ForSelf";
+import { EditIcon } from "@/components/icons";
 import { useLanguage } from "@/components/LanguageProvider";
 import LoadingSpinner from "@/components/LoadingSpinner";
 import SiteHeader from "@/components/SiteHeader";
 import SaveReading from "@/components/SaveReading";
 import SaveReadingGuest from "@/components/SaveReadingGuest";
 import ReadingAbout from "@/components/readings/ReadingAbout";
+import RoundButton from "@/components/readings/RoundButton";
 import { useReadingRequest } from "@/components/readings/useReadingRequest";
 import PersonStep, { detailsLine, type Rejection, type SynastryPerson } from "@/components/synastry/PersonStep";
 import SynastryCharts from "@/components/synastry/SynastryCharts";
@@ -370,7 +372,7 @@ function SynastryResults({
 
 /**
  * The results bar, as on the other readings (components/readings/ResultsBar.tsx): the two people,
- * each with Change, and Save (put here by the results) with its help or error on a row below.
+ * each with Change (a pencil), and Save (put here by the results) with its help or error on a row below.
  */
 function SynastryBar({
   people,
@@ -394,14 +396,12 @@ function SynastryBar({
               <span className="min-w-0 wrap-anywhere">
                 <span className="text-text">{people[index].name}</span> · {detailsLine(people[index].birthData, locale)}
               </span>
-              <button
-                type="button"
-                aria-label={t.change(people[index].name)}
+              <RoundButton
+                label={t.change(people[index].name)}
+                icon={<EditIcon />}
+                tooltipAlign="start"
                 onClick={() => onChange(index)}
-                className="inline-flex min-h-11 cursor-pointer items-center rounded-sm text-accent underline-offset-4 hover:underline focus-ring"
-              >
-                {t.changeLabel}
-              </button>
+              />
             </li>
           ))}
         </ul>
@@ -410,7 +410,7 @@ function SynastryBar({
           nodes={false}
           idPrefix="synastry"
         />
-        <div ref={saveSlotRef} className="ml-auto flex shrink-0 items-center gap-x-4 empty:hidden" />
+        <div ref={saveSlotRef} className="ml-auto flex shrink-0 items-center gap-x-2 empty:hidden" />
         <div ref={noteSlotRef} className="order-last basis-full space-y-1 empty:hidden" />
       </div>
     </div>
