@@ -11,6 +11,9 @@ for (const example of [
     natalPositions: "Your natal positions",
     planets: "Planets and nodes",
     explain: "What this means",
+    wheel: "What is a chart wheel?",
+    intro: "What is a birth chart?",
+    introText: "Your birth (natal) chart is a map of the sky",
     what: "What it is.",
     why: "Why it matters.",
     // Explanations link terms to the glossary, so these stop short of the links.
@@ -26,6 +29,9 @@ for (const example of [
     natalPositions: "Tus posiciones natales",
     planets: "Planetas y nodos",
     explain: "Qué significa esto",
+    wheel: "¿Qué es la rueda de la carta?",
+    intro: "¿Qué es una carta natal?",
+    introText: "Tu carta natal es un mapa del cielo",
     what: "Qué es.",
     why: "Por qué importa.",
     transitText: "Esta tarjeta muestra un",
@@ -83,9 +89,16 @@ for (const example of [
     test("explains each part of the birth chart", async ({ page }) => {
       await showResults(page, "chart");
 
-      // Wheel, ten planets, the nodes, the angles, the houses and the aspects.
+      // What a birth chart is waits, closed, at the top (#293).
+      const intro = page.getByText(example.introText);
+      await expect(intro).toBeHidden();
+      await page.locator("summary").filter({ hasText: example.intro }).click();
+      await expect(intro).toBeVisible();
+
+      // The wheel's toggle asks what it is (#293); ten planets, the nodes, the angles, the houses and the aspects.
+      await expect(page.locator("summary").filter({ hasText: example.wheel })).toHaveCount(1);
       const toggles = page.locator("summary").filter({ hasText: example.explain });
-      await expect(toggles).toHaveCount(15);
+      await expect(toggles).toHaveCount(14);
 
       const planets = page
         .locator("section")

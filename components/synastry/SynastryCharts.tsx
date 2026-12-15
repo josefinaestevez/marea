@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { Button, cardVariants } from "@josefinaestevez/ui";
+import { Button } from "@josefinaestevez/ui";
 import BiWheel from "@/components/BiWheel";
 import { usePersonLanguage } from "@/components/ForSelf";
 import { ChartExplainContext, Terms } from "@/components/NatalChartView";
@@ -14,9 +14,7 @@ import { balanceCopy } from "@/lib/balance-copy";
 import { synastryCopy } from "@/lib/synastry-copy";
 import { SYNASTRY_THEMES, synastryOverlay } from "@/lib/synastry-overlay";
 import type { ChartSettings, SynastryReading } from "@/types";
-
-const sectionTitle = "mb-3 font-text text-xs font-medium uppercase tracking-widest text-text-muted";
-const panel = cardVariants({ variant: "muted", className: "px-5 py-4 sm:px-5 sm:py-4" });
+import { sectionTitle, panel } from "@/components/readings/styles";
 
 /**
  * Two charts compared, on screen or opened from the journal: the key contacts, the wheel, the aspects by

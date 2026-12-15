@@ -607,6 +607,17 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
   const resultsForSelf = ownResults(Boolean(user), linkedPerson, submittedForSelf);
   const resultsText = personLanguage(base, resultsForSelf);
 
+  // Opening the reader's own results is one wait for them, so it reads as their reading being calculated, not as
+  // saved people loading (#287); while it's still checked whether any open, a neutral label.
+  const arrivalLabel =
+    arrival === "pending" && !autoOpening
+      ? base.t.opening
+      : view === "chart"
+        ? base.t.chart.loading
+        : view === "solar-return"
+          ? solarReturnCopy[language].loading
+          : base.copy.calculating;
+
   // Results calculated without a birth time explain what that changes and offer to add one (#19).
   const birthTimeMissing = Boolean(submittedData) && !submittedData?.birthTime;
   // The person the time is added for is the one whose saved details get it.
@@ -747,7 +758,7 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
 
         <div className="mx-auto max-w-2xl px-4 py-12">
           {/* FORM */}
-          {awaitingArrival && <LoadingSpinner label={profilesCopy[language].loading} />}
+          {awaitingArrival && <LoadingSpinner label={arrivalLabel} />}
           {(pageState === "form" || pageState === "loading") && (
             <div hidden={pageState === "loading" || awaitingArrival}>
               <ReadingForm

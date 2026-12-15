@@ -13,16 +13,21 @@ import { explain, type ExplainSection, type RichText } from "@/lib/explain";
  * is, how to read it and why it matters, linked to the glossary. Worded for whoever the nearest
  * ForSelfContext says the reading is for.
  */
+/**
+ * What tells the toggles apart: `context` names the section for screen readers after "What this means" (the transit
+ * or planet), or `toggle` replaces "What this means" with words that name it on their own (the wheel's question).
+ */
+export type ExplainLabel = { context: string; toggle?: never } | { toggle: string; context?: never };
+
 export default function ExplainThis({
   section,
   context,
+  toggle,
   className,
 }: {
   section: ExplainSection;
-  /** Names the section for screen readers, e.g. the transit or planet, so each toggle is distinct. */
-  context: string;
   className?: string;
-}) {
+} & ExplainLabel) {
   const { language } = useLanguage();
   const forSelf = useContext(ForSelfContext);
   const copy = explainCopy[language];
@@ -37,10 +42,10 @@ export default function ExplainThis({
         >
           ›
         </span>
-        {copy.toggle}
-        <span className="sr-only"> ({context})</span>
+        {toggle ?? copy.toggle}
+        {context && <span className="sr-only"> ({context})</span>}
       </summary>
-      <div className="mt-1 space-y-2 border-l border-accent/15 pl-3 font-text text-xs leading-relaxed text-text-secondary">
+      <div className="mt-1 space-y-2 font-text text-xs leading-relaxed text-text-secondary">
         <p>
           <Label>{copy.what}</Label>
           <Rich text={explanation.what} />

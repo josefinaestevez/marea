@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chartImageText, imageText } from "@/lib/chart-image-copy";
+import { chartImageFileName, chartImageText, imageText } from "@/lib/chart-image-copy";
 import { computeNatalChart } from "@/lib/natal/chart";
 import { chartView, DEFAULT_SETTINGS } from "@/lib/natal/view";
 import type { BirthData } from "@/types";
@@ -9,6 +9,39 @@ import type { BirthData } from "@/types";
 const paris = { birthPlace: "Paris, France", lat: 48.8566, lon: 2.3522, timezone: "Europe/Paris" };
 const text = (data: BirthData, language: "en" | "es", name?: string) =>
   chartImageText(chartView(computeNatalChart(data), DEFAULT_SETTINGS), data, language, name);
+
+describe("chartImageFileName", () => {
+  it("adds whose chart it is, without accents or spaces", () => {
+    expect(chartImageFileName("birth-chart", "Lucía")).toBe("birth-chart-lucia.png");
+    expect(chartImageFileName("carta-natal", "  María José Fernández-Ortiz ")).toBe(
+      "carta-natal-maria-jose-fernandez-ortiz.png"
+    );
+    expect(chartImageFileName("birth-chart", "Ñoño O'Brien & Co.")).toBe("birth-chart-nono-o-brien-co.png");
+  });
+
+  it("spells letters without a separate accent in plain letters", () => {
+    expect(chartImageFileName("birth-chart", "Søren Łukasz Strauß")).toBe("birth-chart-soren-lukasz-strauss.png");
+  });
+
+  it("doesn't count leading spaces or punctuation towards the cap", () => {
+    expect(chartImageFileName("birth-chart", "  ¡¡" + "a".repeat(40))).toBe(`birth-chart-${"a".repeat(40)}.png`);
+  });
+
+  it("keeps the plain name without a name, or when nothing of it is left", () => {
+    expect(chartImageFileName("birth-chart")).toBe("birth-chart.png");
+    expect(chartImageFileName("birth-chart", "")).toBe("birth-chart.png");
+    expect(chartImageFileName("birth-chart", "🌙 東京")).toBe("birth-chart.png");
+  });
+
+  it("caps a long name", () => {
+    const file = chartImageFileName("birth-chart", "a".repeat(30) + " " + "b".repeat(30));
+    expect(file).toBe(`birth-chart-${"a".repeat(30)}-${"b".repeat(9)}.png`);
+  });
+
+  it("drops a hyphen left at the cut", () => {
+    expect(chartImageFileName("birth-chart", "a".repeat(39) + " b")).toBe(`birth-chart-${"a".repeat(39)}.png`);
+  });
+});
 
 describe("imageText", () => {
   it("keeps Latin text, accents and punctuation", () => {
