@@ -115,8 +115,9 @@ export default function BirthForm({
           type="date"
           label={copy.birthDate}
           // The field shows its date in the browser's order, which may not be the page's (mm/dd on /es in an
-          // English browser), so the date is also spelled out in the page's language once picked (#314).
-          hint={spelledBirthDate(birthDate, locale)}
+          // English browser), so the date is also spelled out in the page's language once picked (#314), except
+          // while an error for it shows.
+          hint={invalidField === "birthDate" ? undefined : spelledBirthDate(birthDate, locale)}
           required
           min={EARLIEST_BIRTH_DATE}
           value={birthDate}
