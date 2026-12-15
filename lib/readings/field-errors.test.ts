@@ -26,4 +26,10 @@ describe("afterEdit", () => {
   it("keeps a rejected place without a reason when the time changes", () => {
     expect(afterEdit({ invalidField: "birthPlace" }, "birthTime")).toEqual({ invalidField: "birthPlace" });
   });
+
+  it("keeps a place not picked from the list until the place changes", () => {
+    const notChosen = { invalidField: "birthPlace", birthPlaceError: "notChosen" } as const;
+    expect(afterEdit(notChosen, "birthTime")).toEqual(notChosen);
+    expect(afterEdit(notChosen, "birthPlace")).toEqual({ invalidField: null });
+  });
 });

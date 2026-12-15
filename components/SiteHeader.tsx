@@ -5,11 +5,18 @@ import Link from "next/link";
 import AccountMenu from "@/components/AccountMenu";
 import { useLanguage } from "@/components/LanguageProvider";
 import Wordmark from "@/components/Wordmark";
+import { feedbackCopy } from "@/lib/feedback-copy";
+import { glossaryCopy } from "@/lib/glossary-copy";
+
 export type Section = "transits" | "chart" | "solar-return" | "synastry" | null;
 
-/** The inner pages' header: the four calculators, and the account menu on the right. */
-export default function SiteHeader({ active }: { active: Section }) {
-  const { copy, href } = useLanguage();
+/**
+ * Every page's header (#311): the wordmark, the four readings and the account menu. On a phone the readings sit
+ * behind a menu button, with Glossary and Feedback (in the footer on wider screens). Home passes `home`: its cards
+ * already offer the readings, so its bar has only the wordmark and the account menu.
+ */
+export default function SiteHeader({ active, home = false }: { active: Section; home?: boolean }) {
+  const { copy, href, language } = useLanguage();
   return (
     <Header
       brand={<Wordmark />}
@@ -17,14 +24,19 @@ export default function SiteHeader({ active }: { active: Section }) {
       brandLabel={copy.home}
       linkComponent={Link}
       navLabel={copy.mainNav}
-      // On a phone the four links sit behind a menu button rather than a sideways-scrolling row.
       menuLabel={copy.menu}
-      items={[
-        { href: href("/transits"), label: copy.transits, active: active === "transits" },
-        { href: href("/chart"), label: copy.birthChart, active: active === "chart" },
-        { href: href("/solar-return"), label: copy.solarReturn, active: active === "solar-return" },
-        { href: href("/synastry"), label: copy.synastry, active: active === "synastry" },
-      ]}
+      items={
+        home
+          ? []
+          : [
+              { href: href("/transits"), label: copy.transits, active: active === "transits" },
+              { href: href("/chart"), label: copy.birthChart, active: active === "chart" },
+              { href: href("/solar-return"), label: copy.solarReturn, active: active === "solar-return" },
+              { href: href("/synastry"), label: copy.synastry, active: active === "synastry" },
+              { href: href("/glossary"), label: glossaryCopy[language].link, menuOnly: true },
+              { href: "/feedback", label: feedbackCopy[language].link, menuOnly: true },
+            ]
+      }
       actions={<AccountMenu />}
     />
   );

@@ -1,10 +1,10 @@
 import * as z from "@/lib/zod";
-import { FEEDBACK_TYPES, MAX_FEEDBACK_LENGTH } from "@/lib/feedback";
+import { FEEDBACK_TYPES, MAX_FEEDBACK_LENGTH, MIN_FEEDBACK_LENGTH } from "@/lib/feedback";
 
 /** What the feedback form posts (#76). */
 export const feedbackRequestSchema = z.object({
   type: z.enum(FEEDBACK_TYPES),
-  message: z.string().check(z.trim(), z.minLength(3), z.maxLength(MAX_FEEDBACK_LENGTH)),
+  message: z.string().check(z.trim(), z.minLength(MIN_FEEDBACK_LENGTH), z.maxLength(MAX_FEEDBACK_LENGTH)),
   // No format check: the browser's type="email" already validates, and z.email()
   // rejects addresses it accepts (me@localhost, josé@example.com). CR/LF are
   // stripped because the value ends up in email headers and body.

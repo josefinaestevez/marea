@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { Button } from "@josefinaestevez/ui";
+import { Button, Disclosure } from "@josefinaestevez/ui";
 import BiWheel from "@/components/BiWheel";
 import { usePersonLanguage } from "@/components/ForSelf";
 import { ChartExplainContext, Terms } from "@/components/NatalChartView";
@@ -61,18 +61,9 @@ export default function SynastryCharts({
                 meanings="shown"
               />
               <p className="mt-2 font-text text-xs leading-relaxed text-text-muted">{t.keyContactsNote}</p>
-              <details className="group">
-                <summary className="inline-flex min-h-11 cursor-pointer list-none items-center rounded-sm font-text text-xs text-accent focus-ring [&::-webkit-details-marker]:hidden">
-                  <span
-                    aria-hidden
-                    className="mr-1 inline-block transition-transform group-open:rotate-90 motion-reduce:transition-none"
-                  >
-                    ›
-                  </span>
-                  {t.keyContactsMethodToggle}
-                </summary>
-                <p className="font-text text-xs leading-relaxed text-text-muted">{t.keyContactsMethod}</p>
-              </details>
+              <Disclosure summary={t.keyContactsMethodToggle}>
+                <p className="text-xs text-text-muted">{t.keyContactsMethod}</p>
+              </Disclosure>
             </div>
           </section>
         )}
@@ -98,7 +89,7 @@ export default function SynastryCharts({
           </figcaption>
           {onSwap && (
             <div className="mt-2 text-center">
-              <Button variant="ghost" size="sm" shape="pill" className="min-h-11" onClick={onSwap}>
+              <Button variant="ghost" size="sm" className="min-h-11" onClick={onSwap}>
                 {t.swap}
               </Button>
             </div>

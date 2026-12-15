@@ -43,7 +43,7 @@ export default function ConfirmDialog({
           type="button"
           variant="ghost"
           size="sm"
-          shape="pill"
+
           className="min-h-11"
           disabled={busy}
           onClick={onCancel}
@@ -54,7 +54,7 @@ export default function ConfirmDialog({
           type="button"
           variant="danger"
           size="sm"
-          shape="pill"
+
           className="min-h-11"
           isLoading={busy}
           onClick={onConfirm}

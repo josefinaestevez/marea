@@ -16,11 +16,11 @@ export default function ErrorActions({
   return (
     <div className="flex flex-wrap justify-center gap-2">
       {onRetry && (
-        <Button variant="ghost" shape="pill" onClick={onRetry}>
+        <Button variant="ghost" onClick={onRetry}>
           {t.chart.retry}
         </Button>
       )}
-      <Button variant="ghost" shape="pill" onClick={onChangeDetails}>
+      <Button variant="ghost" onClick={onChangeDetails}>
         {profilesCopy[language].changeDetails}
       </Button>
     </div>

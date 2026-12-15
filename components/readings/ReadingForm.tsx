@@ -163,7 +163,7 @@ export default function ReadingForm({
           <Button
             type="button"
             variant="ghost"
-            shape="pill"
+
             className="mt-3 min-h-11 w-full"
             disabled={form.checking || loading}
             onClick={onCancel}

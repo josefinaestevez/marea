@@ -11,6 +11,9 @@
   --color-text-secondary: #9a968f; /* Ash: 6.7:1 on night */
   --color-text-muted: #86837d; /* A step quieter than ash, for asides: 5.2:1 on night */
   --color-accent: #9fb7bc; /* Tide: 9.4:1 on night */
+
+  /* Every button is a pill (#307), unless a button asks for another shape. */
+  --radius-button: 9999px;
 }
 
 /*

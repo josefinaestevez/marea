@@ -97,20 +97,17 @@ function StartHereBox({
                   </p>
                   <p className="mt-0.5 text-base leading-relaxed text-text">{text}</p>
                   {more && (
-                    <details className="group">
-                      <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-sm text-sm text-accent hover:text-text focus-ring [&::-webkit-details-marker]:hidden">
-                        <span
-                          aria-hidden
-                          className="inline-block transition-transform group-open:rotate-90 motion-reduce:transition-none"
-                        >
-                          ›
-                        </span>
-                        {t.readMore}
-                        <span className="sr-only"> ({label})</span>
-                      </summary>
-                      <p className="mt-1 text-sm leading-relaxed text-text/90">{more.text}</p>
-                      {more.note && <p className="mt-1 text-xs leading-relaxed text-text-secondary">{more.note}</p>}
-                    </details>
+                    <Disclosure
+                      summary={
+                        <>
+                          {t.readMore}
+                          <span className="sr-only"> ({label})</span>
+                        </>
+                      }
+                    >
+                      <p className="text-text/90">{more.text}</p>
+                      {more.note && <p className="mt-1 text-xs">{more.note}</p>}
+                    </Disclosure>
                   )}
                 </li>
               ))}

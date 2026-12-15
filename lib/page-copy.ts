@@ -120,6 +120,7 @@ const en = {
   },
   birthPlaceError: {
     noTimezone: "We couldn’t find this place’s timezone. Pick a nearby place, or leave the birth time blank.",
+    notChosen: "Type the birth place, then pick it from the list.",
   },
   birthDetailsCheckFailed: "We couldn’t check the birth details. Please try again.",
   solarReturnErrors: {
@@ -270,6 +271,7 @@ export const pageCopy: Record<Language, typeof en> = {
     birthPlaceError: {
       noTimezone:
         "No hemos encontrado la zona horaria de este lugar. Elige un lugar cercano o deja la hora de nacimiento en blanco.",
+      notChosen: "Escribe el lugar de nacimiento y elígelo de la lista.",
     },
     birthDetailsCheckFailed: "No hemos podido verificar los datos de nacimiento. Inténtalo de nuevo.",
     solarReturnErrors: {

@@ -42,7 +42,8 @@ export type ExplainSection =
     }
   | { kind: "natalPositions"; hasTransits: boolean; approximate: boolean }
   | { kind: "wheel"; hasHouses: boolean; approximate: boolean }
-  | { kind: "planet"; planet: Planet; sign: ZodiacSign; house?: number; retrograde: boolean; approximate: boolean }
+  /** The list of planets as a whole (#306): one explanation for the list, not one per row. */
+  | { kind: "planets"; hasHouses: boolean; retrograde: boolean; approximate: boolean }
   | {
       kind: "nodes";
       north: { sign: ZodiacSign; house?: number };
@@ -133,24 +134,14 @@ function texts(section: ExplainSection, { language, forSelf }: ExplainOptions): 
       return copy.natalPositions(forSelf, section.hasTransits);
     case "wheel":
       return copy.wheel(section.hasHouses, forSelf);
-    case "planet": {
-      const { planet, sign, house } = section;
-      return copy.planet(
+    case "planets":
+      return copy.planets(
         {
-          thePlanet: copy.thePlanet(planet, named(planet)),
-          sign: named(sign),
-          house: house ? houseLink(house) : undefined,
-          planetWhy: whyItMatters(planet, language, forSelf),
-          points: [
-            point(planet, name(planet), copy.roles.planet),
-            point(sign, name(sign), copy.roles.sign),
-            ...(house ? [point(houseTerm(house), copy.houseName(house), copy.roles.house)] : []),
-            ...(section.retrograde ? [point("retrograde", `${entryName("retrograde")} (℞)`)] : []),
-          ],
+          hasHouses: section.hasHouses,
+          points: section.retrograde ? [point("retrograde", `${entryName("retrograde")} (℞)`)] : [],
         },
         forSelf
       );
-    }
     case "nodes": {
       const { north, south } = section;
       const nodeTerm: GlossaryTerm = section.nodeType === "true" ? "true node" : "mean node";

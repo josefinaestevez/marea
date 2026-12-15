@@ -38,12 +38,9 @@ export interface TransitVars {
   points: string[];
 }
 
-export interface PlanetVars {
-  thePlanet: string;
-  sign: string;
-  /** The house, linked ("[7th house](house-7)"), when the houses are known. */
-  house?: string;
-  planetWhy: string;
+export interface PlanetsVars {
+  /** Whether the planets have houses (a birth time was given). */
+  hasHouses: boolean;
   points: string[];
 }
 
@@ -69,6 +66,8 @@ export interface HouseVars {
 
 const en = {
   toggle: "What this means",
+  /** The toggle for a list explained as a whole, such as the planets (#306). */
+  readList: "How to read this list",
   what: "What it is",
   how: "How to read it",
   why: "Why it matters",
@@ -126,11 +125,11 @@ const en = {
     why: `It’s ${self ? "your" : "the"} whole chart at a glance: clusters of planets show where energy gathers, and the lines show which parts of ${self ? "you" : "the chart"} talk to each other.`,
   }),
 
-  planet: (v: PlanetVars, self: boolean): ExplanationText => ({
-    what: `This line shows where ${v.thePlanet} was when ${self ? "you were" : "this person was"} born: in ${v.sign}${v.house ? `, in ${self ? "your" : "the"} ${v.house}` : ""}.`,
-    how: `Read it in layers: the planet says what part of life is involved, the sign how it’s expressed${v.house ? ", and the house where in life it tends to show up" : ""}.`,
+  planets: (v: PlanetsVars, self: boolean): ExplanationText => ({
+    what: `Each row shows where a planet was when ${self ? "you were" : "this person was"} born: its sign and degree${v.hasHouses ? ", and its house" : ""}. The line under it puts them into one sentence.`,
+    how: `Read each row in layers: the planet says what part of life is involved, the sign how it’s expressed${v.hasHouses ? ", and the house where in life it tends to show up" : ""}. Each planet and sign has its own entry in the glossary.`,
     points: v.points,
-    why: `${v.planetWhy} Together, planet, sign${v.house ? " and house" : ""} make one sentence about ${self ? "you" : "this person"}: a tendency to explore, not a rule about who ${self ? "you must" : "they must"} be.`,
+    why: `Together, planet, sign${v.hasHouses ? " and house" : ""} make one sentence about ${self ? "you" : "this person"}: a tendency to explore, not a rule about who ${self ? "you must" : "they must"} be.`,
   }),
 
   nodes: (v: NodeVars, self: boolean): ExplanationText => ({
@@ -165,6 +164,7 @@ type ExplainCopy = typeof en;
 
 const es: ExplainCopy = {
   toggle: "Qué significa esto",
+  readList: "Cómo leer esta lista",
   what: "Qué es",
   how: "Cómo leerlo",
   why: "Por qué importa",
@@ -217,11 +217,11 @@ const es: ExplainCopy = {
     why: `Es ${self ? "toda tu carta" : "toda la carta"} de un vistazo: los grupos de planetas muestran dónde se concentra la energía y las líneas, qué partes ${self ? "de ti" : "de la carta"} dialogan entre sí.`,
   }),
 
-  planet: (v, self) => ({
-    what: `Esta línea muestra dónde estaba ${v.thePlanet} cuando ${self ? "naciste" : "nació esta persona"}: en ${v.sign}${v.house ? `, en ${self ? "tu" : "la"} ${v.house}` : ""}.`,
-    how: `Léelo por capas: el planeta indica qué área de la vida entra en juego; el signo, cómo se expresa${v.house ? "; y la casa, en qué ámbito de la vida suele aparecer" : ""}.`,
+  planets: (v, self) => ({
+    what: `Cada fila muestra dónde estaba un planeta cuando ${self ? "naciste" : "nació esta persona"}: su signo y su grado${v.hasHouses ? ", y su casa" : ""}. La línea de debajo lo reúne en una sola frase.`,
+    how: `Léela por capas: el planeta indica qué área de la vida entra en juego; el signo, cómo se expresa${v.hasHouses ? "; y la casa, en qué ámbito de la vida suele aparecer" : ""}. Cada planeta y cada signo tiene su propia entrada en el glosario.`,
     points: v.points,
-    why: `${v.planetWhy} Juntos, el planeta${v.house ? ", el signo y la casa" : " y el signo"} forman una frase sobre ${self ? "ti" : "esta persona"}: una tendencia para explorar, no una regla sobre quién ${self ? "tienes" : "tiene"} que ser.`,
+    why: `Juntos, el planeta${v.hasHouses ? ", el signo y la casa" : " y el signo"} forman una frase sobre ${self ? "ti" : "esta persona"}: una tendencia para explorar, no una regla sobre quién ${self ? "tienes" : "tiene"} que ser.`,
   }),
 
   nodes: (v, self) => ({

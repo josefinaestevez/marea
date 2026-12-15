@@ -16,7 +16,7 @@ interface BirthFormProps {
   birthPlaceError?: BirthPlaceError;
   checkFailed: boolean;
   onEdit: (field: TransitInputField) => void;
-  onInvalid: (field: TransitInputField, dateError?: BirthDateRangeError) => void;
+  onInvalid: (field: TransitInputField, dateError?: BirthDateRangeError, placeError?: BirthPlaceError) => void;
   /** Prefilled details, e.g. a saved profile. Remount the form (change its key) to apply new ones. */
   initial?: BirthData;
   /** Label of the submit button; defaults to "Show my transits". */
@@ -92,7 +92,14 @@ export default function BirthForm({
 
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (isLoading || !details) return;
+    if (isLoading) return;
+    // The submit button stays enabled (#307): the browser checks the date and the other native fields first, and a
+    // place typed but not picked from the list is reported here, under its field.
+    if (!details) {
+      onInvalid("birthPlace", undefined, "notChosen");
+      document.getElementById(`${idPrefix}birthPlace`)?.focus();
+      return;
+    }
     onSubmit(details);
   }
 
@@ -199,7 +206,7 @@ export default function BirthForm({
             {copy.birthDetailsCheckFailed}
           </p>
         )}
-        <Button type="submit" disabled={isLoading || !birthDate || !place} shape="pill" className="w-full">
+        <Button type="submit" disabled={isLoading} className="w-full">
           {isLoading ? (loadingLabel ?? copy.shortCalculating) : (submitLabel ?? copy.showTransits)}
         </Button>
       </fieldset>

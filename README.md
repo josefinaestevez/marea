@@ -49,7 +49,7 @@ Transits are meant for reflection, not prediction.
 
 ## Built with my libraries
 
-- [`@josefinaestevez/ui`](https://github.com/josefinaestevez/ui) 0.8: the theme, with this app's night, bone and tide palette set on its colour roles in `app/globals.css` and Newsreader as the display face, and shared components (header with its phone menu, footer and language switcher, buttons, cards, dialogs, fields, disclosures, spinner, 404), shared with Veyra.
+- [`@josefinaestevez/ui`](https://github.com/josefinaestevez/ui) 0.9: the theme, with this app's night, bone and tide palette set on its colour roles in `app/globals.css` and Newsreader as the display face, and shared components (header with its phone menu, footer and language switcher, buttons, cards, dialogs, fields, disclosures, spinner, 404), shared with Veyra.
 
 ## Getting started
 

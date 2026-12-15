@@ -14,8 +14,9 @@ export const NO_FIELD_ERRORS: FieldErrors = { invalidField: null };
 export function afterEdit(errors: FieldErrors, field: TransitInputField): FieldErrors {
   // "Future" depends on the birthplace's today, so a new place can settle the date too.
   const changedDate = field === "birthDate" || (field === "birthPlace" && errors.birthDateError === "future");
-  // A missing timezone only matters with a birth time, so changing the time can settle the place too.
-  const changedPlace = field === "birthPlace" || (field === "birthTime" && errors.birthPlaceError !== undefined);
+  // A missing timezone only matters with a birth time, so changing the time can settle the place too (a place not
+  // picked from the list still needs one).
+  const changedPlace = field === "birthPlace" || (field === "birthTime" && errors.birthPlaceError === "noTimezone");
   const settled =
     errors.invalidField === field ||
     (changedDate && errors.invalidField === "birthDate") ||

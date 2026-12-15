@@ -14,7 +14,7 @@ export default function LoadFailed({ message, onRetry }: { message: string; onRe
       <p role="alert" className="text-sm text-danger">
         {message}
       </p>
-      <Button type="button" variant="ghost" size="sm" shape="pill" className="min-h-11" onClick={onRetry}>
+      <Button type="button" variant="ghost" size="sm" className="min-h-11" onClick={onRetry}>
         {t.chart.retry}
       </Button>
     </div>

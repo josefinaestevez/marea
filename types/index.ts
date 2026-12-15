@@ -112,7 +112,8 @@ export interface TransitResponse {
 export type TransitInputField = "birthDate" | "birthTime" | "birthPlace";
 
 /** Why a chosen birthplace can't be used: its timezone is needed to read the birth time. */
-export type BirthPlaceError = "noTimezone";
+/** Why a birth place was refused: no timezone found for it, or none picked from the list (#307). */
+export type BirthPlaceError = "noTimezone" | "notChosen";
 
 // ── Natal chart ──────────────────────────────────────────────────────────────
 

@@ -112,29 +112,14 @@ describe("chartSection", () => {
     expect(chartSection(wholeSign, { kind: "houses" })).toEqual({ kind: "houses", system: "whole-sign" });
   });
 
-  it("describes a planet with its sign, house and retrograde flag", () => {
-    const moon = withTime.planets.find((p) => p.planet === "Moon")!;
-    expect(chartSection(withTime, { kind: "planet", planet: "Moon" })).toEqual({
-      kind: "planet",
-      planet: "Moon",
-      sign: toZodiacDegree(moon.longitude).sign,
-      house: moon.house,
-      retrograde: moon.retrograde,
+  it("describes the list of planets: houses, retrograde planets and a missing birth time", () => {
+    expect(chartSection(withTime, { kind: "planets" })).toEqual({
+      kind: "planets",
+      hasHouses: true,
+      retrograde: withTime.planets.some((p) => p.retrograde),
       approximate: false,
     });
-    expect(moon.house).toBeGreaterThanOrEqual(1);
-  });
-
-  it("marks only the Moon approximate without a birth time, with no house", () => {
-    const moon = chartSection(withoutTime, { kind: "planet", planet: "Moon" });
-    const sun = chartSection(withoutTime, { kind: "planet", planet: "Sun" });
-    expect(moon).toMatchObject({ kind: "planet", approximate: true, house: undefined });
-    expect(sun).toMatchObject({ kind: "planet", approximate: false, house: undefined });
-  });
-
-  it("returns nothing for a planet the chart doesn't have", () => {
-    const noPluto: ChartView = { ...withTime, planets: withTime.planets.filter((p) => p.planet !== "Pluto") };
-    expect(chartSection(noPluto, { kind: "planet", planet: "Pluto" })).toBeUndefined();
+    expect(chartSection(withoutTime, { kind: "planets" })).toMatchObject({ hasHouses: false, approximate: true });
   });
 
   it("gives the node signs, houses and node type", () => {

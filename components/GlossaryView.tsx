@@ -38,8 +38,9 @@ export default function GlossaryView() {
     <div className="flex-1">
       <SiteHeader active={null} />
       <main className="mx-auto max-w-2xl px-4 py-12">
-        <h1 className="font-display text-3xl text-text">{copy.title}</h1>
-        <p className="mt-3 text-text-secondary">{copy.intro}</p>
+        {/* Page titles are centred, as on the readings (#311). */}
+        <h1 className="text-center font-display text-3xl text-text">{copy.title}</h1>
+        <p className="mt-3 text-center text-text-secondary">{copy.intro}</p>
 
         <div role="search" className="mt-8">
           <TextField
