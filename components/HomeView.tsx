@@ -95,8 +95,7 @@ function ReadingCard({
     >
       <p className="mb-2 flex items-center justify-between">
         <span className="arcana-eyebrow">{eyebrow}</span>
-        {/* In the symbol font rather than the display face, whose ☌ reads like an "ó" at this size (#311). */}
-        <span aria-hidden className="font-text text-xl text-accent/70">
+        <span aria-hidden className="font-display text-xl text-accent/70">
           {glyph}
         </span>
       </p>

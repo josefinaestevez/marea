@@ -18,7 +18,8 @@ for (const example of [
     why: "Why it matters.",
     // Explanations link terms to the glossary, so these stop short of the links.
     transitText: "This card is a",
-    planetText: "This line shows where the",
+    readList: "How to read this list",
+    planetText: "Each row shows where a planet was",
     born: "when you were born",
     housesText: "Each row shows a house, the sign and degree where it starts",
     approximate: /^Marked ≈: this involves the/,
@@ -35,7 +36,8 @@ for (const example of [
     what: "Qué es.",
     why: "Por qué importa.",
     transitText: "Esta tarjeta muestra un",
-    planetText: "Esta línea muestra dónde estaba",
+    readList: "Cómo leer esta lista",
+    planetText: "Cada fila muestra dónde estaba un planeta",
     born: "cuando naciste",
     housesText: "Cada fila muestra una casa, el signo y el grado donde empieza",
     approximate: /^Marcado con ≈: involucra la/,
@@ -95,18 +97,20 @@ for (const example of [
       await page.locator("summary").filter({ hasText: example.intro }).click();
       await expect(intro).toBeVisible();
 
-      // The wheel's toggle asks what it is (#293); ten planets, the nodes, the angles, the houses and the aspects.
+      // The wheel's toggle asks what it is (#293); the nodes, the angles, the houses and the aspects each have one.
       await expect(page.locator("summary").filter({ hasText: example.wheel })).toHaveCount(1);
       const toggles = page.locator("summary").filter({ hasText: example.explain });
-      await expect(toggles).toHaveCount(14);
+      await expect(toggles).toHaveCount(4);
 
+      // The planets are explained once, for the whole list, not once per planet (#306).
       const planets = page
         .locator("section")
         .filter({ has: page.getByRole("heading", { name: example.planets, exact: true }) });
-      const sun = planets.getByRole("listitem").first();
-      await sun.locator("summary").filter({ hasText: example.explain }).click();
-      await expect(sun.getByText(example.planetText)).toBeVisible();
-      await expect(sun.locator("details[open]")).toContainText(example.born);
+      const readList = planets.locator("summary").filter({ hasText: example.readList });
+      await expect(readList).toHaveCount(1);
+      await readList.click();
+      await expect(planets.getByText(example.planetText)).toBeVisible();
+      await expect(planets.locator("details[open]")).toContainText(example.born);
 
       const houses = page.getByText(example.housesText);
       await expect(houses).toBeHidden();
@@ -120,15 +124,9 @@ for (const example of [
       const planets = page
         .locator("section")
         .filter({ has: page.getByRole("heading", { name: example.planets, exact: true }) });
-      const moon = planets.getByRole("listitem").nth(1);
-      await moon.locator("summary").filter({ hasText: example.explain }).click();
-      await expect(moon.getByText(example.approximate)).toBeVisible();
-
-      // The Sun barely moves in half a day: no note.
-      const sun = planets.getByRole("listitem").first();
-      await sun.locator("summary").filter({ hasText: example.explain }).click();
-      await expect(sun.locator("details[open]")).toBeVisible();
-      await expect(sun.getByText(example.approximate)).toHaveCount(0);
+      // The Moon's row is approximate, so the list's explanation says so.
+      await planets.locator("summary").filter({ hasText: example.readList }).click();
+      await expect(planets.getByText(example.approximate)).toBeVisible();
     });
   });
 }

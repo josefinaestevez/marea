@@ -42,6 +42,7 @@ for (const example of [
     place: "Birth place",
     placeName: "Paris, Île-de-France, France",
     earlyDateError: "The birth date must be January 1, 1800 or later.",
+    placeNotChosen: "Type the birth place, then pick it from the list.",
     futureDateError: "The birth date can’t be later than today at the birthplace.",
     noTime: {
       title: "No birth time, so a few results are approximate",
@@ -90,6 +91,7 @@ for (const example of [
     place: "Lugar de nacimiento",
     placeName: "París, Isla de Francia, Francia",
     earlyDateError: "La fecha de nacimiento debe ser el 1 de enero de 1800 o posterior.",
+    placeNotChosen: "Escribe el lugar de nacimiento y elígelo de la lista.",
     futureDateError: "La fecha de nacimiento no puede ser posterior a hoy en el lugar de nacimiento.",
     noTime: {
       title: "Sin hora de nacimiento, algunos resultados son aproximados",
@@ -581,6 +583,28 @@ for (const example of [
       await readings.birthTime.fill("");
       await expect(readings.place).not.toHaveAttribute("aria-invalid", "true");
       await expect(page.getByRole("alert").filter({ hasText: message })).toHaveCount(0);
+    });
+
+    test("keeps Show enabled and asks for a place picked from the list", async ({ page }) => {
+      await page.goto(localizedHref("/transits", example.language));
+      const readings = new ReadingsPage(page, example.language);
+      await readings.waitForHydration();
+      await readings.birthDate.fill("1990-06-15");
+      // Typed, but not picked from the list (#307).
+      await readings.place.fill("Somewhere");
+      await readings.submit("transits");
+      await expect(readings.place).toBeFocused();
+      await expect(readings.place).toHaveAttribute("aria-invalid", "true");
+      await expect(page.getByRole("alert").filter({ hasText: example.placeNotChosen })).toBeVisible();
+
+      // The time doesn't settle it; picking a place does.
+      await readings.birthTime.fill("14:30");
+      await expect(page.getByRole("alert").filter({ hasText: example.placeNotChosen })).toBeVisible();
+      await readings.searchPlace();
+      await readings.placeOption.click();
+      await expect(page.getByRole("alert").filter({ hasText: example.placeNotChosen })).toHaveCount(0);
+      await readings.submit("transits");
+      await expect(page.getByRole("heading", { name: example.natalPositions, exact: true })).toBeVisible();
     });
 
     test("highlights out-of-range dates and clears the error on edit", async ({ page }) => {

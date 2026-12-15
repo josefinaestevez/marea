@@ -29,6 +29,7 @@ for (const example of [
     leoOnAna: "Leo’s planets on Ana’s Ascendant and Midheaven",
     anaOnLeo: "Ana’s planets on Leo’s Ascendant and Midheaven",
     swap: "Swap inside and outside",
+    changeDetails: "Change details",
     change: "Change Ana",
     composite: "The relationship as one chart",
     compositeSun: /Sun · .+ \d+°\d{2}′.*identity, vitality and purpose/,
@@ -61,6 +62,7 @@ for (const example of [
     leoOnAna: "Planetas de Leo en el Ascendente y el Medio Cielo de Ana",
     anaOnLeo: "Planetas de Ana en el Ascendente y el Medio Cielo de Leo",
     swap: "Intercambiar dentro y fuera",
+    changeDetails: "Cambiar datos",
     change: "Cambiar Ana",
     composite: "La relación como una sola carta",
     compositeSun: /Sol · .+ \d+°\d{2}′.*identidad, vitalidad y propósito/,
@@ -139,7 +141,8 @@ for (const example of [
       await page.getByRole("button", { name: example.swap }).click();
       await expect(page.getByRole("heading", { level: 2, name: example.swapped })).toBeVisible();
 
-      // Changing a person reopens their details as entered.
+      // Changing a person reopens their details as entered: one Change details in the bar asks whose (#310).
+      await page.getByRole("button", { name: example.changeDetails, exact: true }).click();
       await page.getByRole("button", { name: example.change }).click();
       await expect(page.getByRole("heading", { name: example.second })).toBeFocused();
       await expect(page.getByLabel(example.name)).toHaveValue("Ana");

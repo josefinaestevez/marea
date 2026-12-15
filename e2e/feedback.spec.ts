@@ -1,8 +1,17 @@
+import type { Page } from "@playwright/test";
 import { localizedHref } from "@/lib/localized-href";
 import { expect, test } from "./fixtures/providers";
 import { APP_FULL_NAME, APP_NAME } from "@/lib/brand";
 
 const API = "/api/feedback";
+
+/** Waits until React has hydrated the form, so a typed message isn't reset and Send runs the form's checks. */
+async function waitForHydration(page: Page) {
+  await page.waitForFunction(() => {
+    const input = document.querySelector("#feedback-message");
+    return Boolean(input && Object.keys(input).some((key) => key.startsWith("__reactProps")));
+  });
+}
 
 for (const example of [
   {
@@ -18,6 +27,7 @@ for (const example of [
     thanks: "Thank you",
     back: `Back to ${APP_NAME}`,
     error: /feedback wasn’t sent/,
+    tooShort: "Write at least 3 characters.",
   },
   {
     language: "es",
@@ -32,6 +42,7 @@ for (const example of [
     thanks: "Gracias",
     back: `Volver a ${APP_NAME}`,
     error: /no se han enviado tus comentarios/,
+    tooShort: "Escribe al menos 3 caracteres.",
   },
 ] as const) {
   test.describe(`Feedback (${example.language})`, () => {
@@ -55,7 +66,7 @@ for (const example of [
       await expect(page.getByRole("heading", { level: 1, name: example.title, exact: true })).toBeVisible();
 
       const submit = page.getByRole("button", { name: example.submit, exact: true });
-      await expect(submit).toBeDisabled();
+      await waitForHydration(page);
       for (const control of [
         page.getByRole("radio", { name: example.idea, exact: true }).locator(".."),
         page.getByLabel(example.message, { exact: true }),
@@ -65,10 +76,17 @@ for (const example of [
         expect((await control.boundingBox())?.height).toBeGreaterThanOrEqual(44);
       }
 
-      await expect(async () => {
-        await page.getByLabel(example.message, { exact: true }).fill("It would help to see the Moon phase.");
-        await expect(submit).toBeEnabled({ timeout: 1_000 });
-      }).toPass();
+      // Send stays enabled (#307): pressed too early, it says what's missing and sends nothing.
+      const message = page.getByLabel(example.message, { exact: true });
+      await message.fill("Hi");
+      await submit.click();
+      await expect(page.locator("main").getByRole("alert")).toHaveText(example.tooShort);
+      await expect(message).toBeFocused();
+      await expect(message).toHaveAttribute("aria-invalid", "true");
+      expect(bodies).toEqual([]);
+
+      await message.fill("It would help to see the Moon phase.");
+      await expect(page.locator("main").getByRole("alert")).toHaveCount(0);
       await page.getByText(example.idea, { exact: true }).click();
       await expect(page.getByRole("radio", { name: example.idea, exact: true })).toBeChecked();
       await page.getByLabel(example.email, { exact: true }).fill("reader@example.com");
@@ -89,10 +107,8 @@ for (const example of [
       );
       await page.goto("/feedback");
       const message = page.getByLabel(example.message, { exact: true });
-      await expect(async () => {
-        await message.fill("Please keep this text.");
-        await expect(page.getByRole("button", { name: example.submit, exact: true })).toBeEnabled({ timeout: 1_000 });
-      }).toPass();
+      await waitForHydration(page);
+      await message.fill("Please keep this text.");
       await page.getByRole("button", { name: example.submit, exact: true }).click();
 
       await expect(page.locator("main").getByRole("alert")).toHaveText(example.error);
