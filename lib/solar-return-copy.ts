@@ -33,10 +33,11 @@ export const solarReturnCopy = {
     birthplace: "birthplace",
     currentYear: "This year’s (default)",
     placeLabel: "Place of the solar return",
-    placeHelp:
-      "Where you are on your birthday. Search for a place and pick a result, or leave it empty for the birthplace.",
+    placeHelp: (forSelf: boolean) =>
+      `Where ${forSelf ? "you are on your" : "they are on their"} birthday. Search for a place and pick a result, or leave it empty for the birthplace.`,
     momentLabel: "Moment of the return",
-    noHouses: "The angles and houses need a place. Choose where you are on your birthday to see them.",
+    noHouses: (forSelf: boolean) =>
+      `The angles and houses need a place. Choose where ${forSelf ? "you are on your" : "they are on their"} birthday to see them.`,
     approximate:
       "Without a birth time the return moment is only close, so the angles and houses may be off by several hours of the day.",
     wheelLabel:
@@ -163,10 +164,11 @@ export const solarReturnCopy = {
     birthplace: "lugar de nacimiento",
     currentYear: "La de este año (predeterminada)",
     placeLabel: "Lugar de la revolución solar",
-    placeHelp:
-      "Dónde estás el día de tu cumpleaños. Busca un lugar y elige un resultado, o déjalo vacío para usar el lugar de nacimiento.",
+    placeHelp: (forSelf: boolean) =>
+      `Donde ${forSelf ? "estás el día de tu" : "está el día de su"} cumpleaños. Busca un lugar y elige un resultado, o déjalo vacío para usar el lugar de nacimiento.`,
     momentLabel: "Momento del retorno",
-    noHouses: "Los ángulos y las casas necesitan un lugar. Elige dónde estás el día de tu cumpleaños para verlos.",
+    noHouses: (forSelf: boolean) =>
+      `Los ángulos y las casas necesitan un lugar. Elige dónde ${forSelf ? "estás el día de tu" : "está el día de su"} cumpleaños para verlos.`,
     approximate:
       "Sin hora de nacimiento, el momento del retorno es solo aproximado, así que los ángulos y las casas pueden desviarse varias horas del día.",
     wheelLabel:

@@ -16,7 +16,7 @@ import { explainCopy } from "@/lib/explain-copy";
 import LoadingSpinner from "@/components/LoadingSpinner";
 import { define, type GlossaryTerm } from "@/lib/glossary";
 import GlossaryLink from "@/components/GlossaryLink";
-import { formatDegree, toZodiacDegree } from "@/lib/natal/format";
+import { formatDegree, formatOrb, toZodiacDegree } from "@/lib/natal/format";
 import { houseTheme, ordinal } from "@/lib/natal/interpretations";
 import { dignities } from "@/lib/natal/dignity";
 import { dignityLabel, placementCopy, placementLine } from "@/lib/placement-copy";
@@ -378,7 +378,7 @@ export function Aspects({
                     )}
                   </span>
                   <span className="text-xs text-text-muted">
-                    {orb.toLocaleString(locale)}° {terms.orb}
+                    {formatOrb(orb, locale)}° {terms.orb}
                   </span>
                 </li>
               ))}

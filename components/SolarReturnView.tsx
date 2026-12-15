@@ -280,7 +280,7 @@ export function SolarReturnChart({
                 role="note"
                 className="rounded-lg border border-accent/20 bg-accent/5 px-4 py-3 font-text text-xs leading-relaxed text-text/80"
               >
-                {t.noHouses}
+                {t.noHouses(forSelf)}
               </p>
             )}
             <GoDeeper houses={Boolean(chart.angles && chart.houses)}>

@@ -30,6 +30,8 @@ export function birthDateRangeError(
 export function spelledBirthDate(birthDate: string, locale: string): string | undefined {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(birthDate)) return undefined;
   const date = new Date(`${birthDate}T12:00:00Z`);
-  if (Number.isNaN(date.getTime())) return undefined;
+  // Date rolls an impossible day over ("1990-02-31" to March 3), so check it kept the parts.
+  const [year, month, day] = birthDate.split("-").map(Number);
+  if (date.getUTCFullYear() !== year || date.getUTCMonth() + 1 !== month || date.getUTCDate() !== day) return undefined;
   return new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" }).format(date);
 }

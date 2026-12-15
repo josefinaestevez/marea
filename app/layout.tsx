@@ -25,7 +25,7 @@ const inter = Inter({
 });
 
 /*
- * The planet, sign, node and aspect glyphs, from the Noto Sans Symbols subsets the chart image uses. Inter and
+ * The planet, sign and node glyphs and ☌ ☍, from the Noto Sans Symbols subsets the chart image uses. Inter and
  * Newsreader lack most of them, so each browser fell back to a different font, often drawing the planets at
  * about half the size of the signs (#308). unicode-range limits each to its glyphs, so the font stacks in
  * app/globals.css can list them first; no fallback font, so other characters go straight on to Inter.

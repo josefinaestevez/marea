@@ -14,5 +14,6 @@ describe("spelledBirthDate", () => {
   it("is undefined until a full date is picked", () => {
     expect(spelledBirthDate("", "en-US")).toBeUndefined();
     expect(spelledBirthDate("1990-13-45", "en-US")).toBeUndefined();
+    expect(spelledBirthDate("1990-02-31", "en-US")).toBeUndefined();
   });
 });
