@@ -233,13 +233,21 @@ export function solarReturnSnapshot(
 /**
  * Reuse the journal ID even if the save button unmounts while a request is in flight. With
  * `fixedId`, the reading always has that ID (a solar return: saving it again replaces its row).
+ * It also remembers whether the reading was saved, so results brought back (e.g. by Back) show as saved.
  */
 export function createReadingSaveAttempt(fixedId?: string) {
   let id: string | undefined;
+  let saved = false;
   return {
     getId: () => (id ??= fixedId ?? randomUuid()),
+    isSaved: () => saved,
+    markSaved: (value: boolean) => {
+      saved = value;
+    },
+    /** A new reading: a new ID (unless fixed), not saved. */
     reset: () => {
       id = undefined;
+      saved = false;
     },
   };
 }

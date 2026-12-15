@@ -93,6 +93,15 @@ describe("saved transit readings", () => {
     attempt.reset();
     expect(attempt.getId()).not.toBe(initialId);
   });
+
+  it("remembers whether the reading was saved until the save attempt is reset", () => {
+    const attempt = createReadingSaveAttempt();
+    expect(attempt.isSaved()).toBe(false);
+    attempt.markSaved(true);
+    expect(attempt.isSaved()).toBe(true);
+    attempt.reset();
+    expect(attempt.isSaved()).toBe(false);
+  });
 });
 
 describe("deleting a reading from the journal list", () => {

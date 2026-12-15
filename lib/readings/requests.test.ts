@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { birthDetailsKey, solarReturnId, solarReturnSnapshot } from "@/lib/journal";
 import { computeSolarReturn } from "@/lib/solar-return";
 import { getTransits } from "@/lib/transits/ephemeris-provider";
-import { checkBirthDetails, findSavedReturn, findSavedToday, requestTransits } from "./requests";
+import { checkBirthDetails, findSavedReturn, findSavedToday, isSavedToday, requestTransits } from "./requests";
 
 const latest = vi.hoisted(() => vi.fn());
 const reading = vi.hoisted(() => vi.fn());
@@ -66,6 +66,18 @@ describe("findSavedToday", () => {
     expect(await findSavedToday("u", "p", details)).toBeNull();
     latest.mockResolvedValue(null);
     expect(await findSavedToday("u", "p", details)).toBeNull();
+  });
+});
+
+describe("isSavedToday", () => {
+  it("is true only while the journal holds the reading, calculated today", async () => {
+    reading.mockResolvedValue({ calculatedFor: new Date().toISOString(), reading: {} });
+    expect(await isSavedToday("u", "r")).toBe(true);
+    expect(reading).toHaveBeenCalledWith("u", "r", expect.any(AbortSignal));
+    reading.mockResolvedValue({ calculatedFor: "2000-01-01T00:00:00Z", reading: {} });
+    expect(await isSavedToday("u", "r")).toBe(false);
+    reading.mockResolvedValue(null);
+    expect(await isSavedToday("u", "r")).toBe(false);
   });
 });
 
