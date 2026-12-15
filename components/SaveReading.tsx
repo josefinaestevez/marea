@@ -2,9 +2,9 @@
 
 import { useEffect, useId, useImperativeHandle, useMemo, useRef, useState, type ReactNode, type Ref } from "react";
 import { createPortal } from "react-dom";
-import Link from "next/link";
-import { CheckIcon, SaveIcon } from "@/components/icons";
+import { SaveIcon } from "@/components/icons";
 import { useLanguage } from "@/components/LanguageProvider";
+import { focusChangeDetails, resultsBarOf } from "@/components/readings/ResultsBar";
 import RoundButton from "@/components/readings/RoundButton";
 import { authCopy } from "@/lib/auth-copy";
 import { journalCopy } from "@/lib/journal-copy";
@@ -80,9 +80,9 @@ export default function SaveReading({
   // How the reading came to be saved here, for the confirmation: pressed, or finished after signing in from the
   // guest's Save (#320). Neither when it was already in the journal.
   const [savedHere, setSavedHere] = useState<"pressed" | "afterSignIn">();
-  // Focus goes to the Saved mark when the button it replaces had it (#302).
-  const focusMark = useRef(false);
-  const mark = useRef<HTMLAnchorElement>(null);
+  // Saved, the button goes (#324): when it had focus, focus moves on to the bar's Change details (#302). The bar, read
+  // when Save is pressed, while the button is still in it.
+  const focusAfterSave = useRef<Element | null>(null);
 
   const failure = useRef<"failed" | "full">(undefined);
   async function save(how: "pressed" | "afterSignIn" = "pressed") {
@@ -124,9 +124,9 @@ export default function SaveReading({
   }, [disabled]);
 
   useEffect(() => {
-    if (state.status !== "saved" || !focusMark.current) return;
-    focusMark.current = false;
-    mark.current?.focus();
+    if (state.status !== "saved" || !focusAfterSave.current) return;
+    focusChangeDetails(focusAfterSave.current);
+    focusAfterSave.current = null;
   }, [state.status]);
 
   const note = (node: ReactNode) => (noteTarget === undefined ? node : noteTarget && createPortal(node, noteTarget));
@@ -159,21 +159,19 @@ export default function SaveReading({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the update sends the same props `version` encodes.
   }, [state, version, disabled, saveAttempt]);
 
-  // Rendered into the results bar (a wrapping flex row): the button, or once saved a mark linking to the journal, sits
-  // beside Change details; the confirmation, help and error lines take a row of their own below.
+  // Rendered into the results bar (a wrapping flex row): the button sits beside Change details until the reading is
+  // saved; the help and error lines take a row of their own below, and the confirmation is announced only.
   return (
     <>
       {state.status === "saved" ? (
         <>
-          <SavedMark ref={mark} />
+          {/* Save going is the visible sign (#324): the confirmation is announced, not shown. */}
           {note(
-            <div role="status" className="space-y-1">
-              <p className="text-sm text-accent">
-                {savedHere === "afterSignIn" && <>{authCopy[language].signedIn} </>}
-                {words.saved}
-              </p>
-              {/* Saved straight after signing in, the reader hasn't seen what the journal keeps: say it now. */}
-              {savedHere === "afterSignIn" && <p className="text-xs text-text-secondary">{words.help}</p>}
+            <div role="status" className="sr-only">
+              {savedHere === "afterSignIn" && <>{authCopy[language].signedIn} </>}
+              {words.saved}
+              {/* Saved straight after signing in, the reader hasn't heard what the journal keeps: say it now. */}
+              {savedHere === "afterSignIn" && <> {words.help}</>}
             </div>
           )}
         </>
@@ -185,7 +183,8 @@ export default function SaveReading({
             icon={<SaveIcon />}
             aria-describedby={helpId}
             onClick={(event) => {
-              focusMark.current = event.currentTarget === document.activeElement;
+              focusAfterSave.current =
+                event.currentTarget === document.activeElement ? resultsBarOf(event.currentTarget) : null;
               void save();
             }}
             disabled={disabled}
@@ -212,33 +211,5 @@ export default function SaveReading({
           </p>
         )}
     </>
-  );
-}
-
-/**
- * Where Save was, once the reading is in the journal (#318): a round check mark shaped like the bar's buttons,
- * linking to the journal. Also shown for today's transits reopened from the journal.
- */
-export function SavedMark({ ref }: { ref?: Ref<HTMLAnchorElement> }) {
-  const { language } = useLanguage();
-  const label = journalCopy[language].inJournal;
-  return (
-    <span className="group relative inline-flex shrink-0">
-      <Link
-        ref={ref}
-        href="/journal"
-        aria-label={label}
-        className="inline-flex size-11 items-center justify-center rounded-full border border-accent/30 bg-accent/10 text-accent transition-colors hover:bg-accent/20 focus-ring"
-      >
-        <CheckIcon />
-      </Link>
-      {/* The tooltip, as on RoundButton: only the link's visible copy. */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute top-full right-0 z-20 mt-1.5 hidden w-max max-w-[min(20rem,calc(100vw-2rem))] rounded-md bg-text px-2 py-1 font-text text-xs text-surface group-hover:block group-has-focus-visible:block"
-      >
-        {label}
-      </span>
-    </span>
   );
 }

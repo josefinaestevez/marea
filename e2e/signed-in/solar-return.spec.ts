@@ -201,11 +201,14 @@ test.describe("the place picked for a solar return (#184)", () => {
 
     await page.goto("/solar-return");
     await expect(page.getByText("Moment of the return", { exact: true })).toBeVisible();
-    await save.click();
+    // From the keyboard: once saved, Save goes and focus moves on to Change details (#302, #324).
+    await save.focus();
+    await page.keyboard.press("Enter");
     await expect(saved).toBeVisible();
-    // Shown, not only announced: a Saved mark linking to the journal takes Save's place (#318).
-    await expect(saved).not.toHaveClass(/\bsr-only\b/);
-    await expect(page.getByRole("link", { name: "Saved in your journal" })).toBeFocused();
+    // Announced, not shown: Save going is the visible sign (#324).
+    await expect(saved).toHaveClass(/\bsr-only\b/);
+    await expect(save).toBeHidden();
+    await expect(page.getByRole("button", { name: "Change details", exact: true })).toBeFocused();
     expect(await db.readings()).toHaveLength(1);
 
     // Another place, picked on the same form as the details, is another return: Save offers it again.

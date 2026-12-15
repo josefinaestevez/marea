@@ -11,8 +11,22 @@ import { formatDate, formatTime, parseIsoDate } from "@/lib/readings/format";
 import type { BirthData } from "@/types";
 
 /**
+ * After a save from a results bar, where focus goes: the save control has gone (#302, #324), and the bar's
+ * Change details is the next control. `bar` is found with resultsBarOf before the save takes its control away.
+ */
+export function focusChangeDetails(bar: Element | null) {
+  bar?.querySelector<HTMLElement>("[data-change-details]")?.focus();
+}
+
+/** The results bar an element is in, for focusChangeDetails. */
+export function resultsBarOf(element: Element | null): Element | null {
+  return element?.closest("[data-results-bar]") ?? null;
+}
+
+/**
  * Whose readings these are, shared by Transits, Birth chart and Solar return: pick a saved person to show their
- * results; Change details goes back to the form with these details. The charts add their settings.
+ * results; Change details goes back to the form with these details, where the charts' settings are changed too. The
+ * charts add their settings, read-only, with the other details.
  */
 export default function ResultsBar({
   people,
@@ -37,7 +51,7 @@ export default function ResultsBar({
    * longer note (help, an error) goes to `noteTarget`, a full-width row below, with createPortal.
    */
   renderAction?: (noteTarget: HTMLElement | null) => ReactNode;
-  /** The chart settings in use (ChartSettingsButton), on the pages whose charts use them. */
+  /** The chart settings in use (ChartSettingsSummary), on the pages whose charts use them. */
   settings?: ReactNode;
   /** A full-width row under the details, where a page puts what else sets up its chart (the solar return's year and place). */
   controlsRef?: (node: HTMLElement | null) => void;
@@ -45,7 +59,7 @@ export default function ResultsBar({
   const { language, locale } = useLanguage();
   const [noteTarget, setNoteTarget] = useState<HTMLElement | null>(null);
   return (
-    <div className="border-b border-accent/10 bg-surface/60">
+    <div data-results-bar className="border-b border-accent/10 bg-surface/60">
       <div className="mx-auto max-w-2xl px-4 py-3 font-text text-sm text-text-muted">
         {/* One row on every reading (#310): whose details and the chart's settings on the left, the actions on the
             right, level with the first line. */}
@@ -73,7 +87,12 @@ export default function ResultsBar({
           {/* One group, so Save and Change details stay together. */}
           <div className="flex shrink-0 items-center gap-x-2">
             {renderAction?.(noteTarget)}
-            <RoundButton label={profilesCopy[language].changeDetails} icon={<EditIcon />} onClick={onChangeDetails} />
+            <RoundButton
+              data-change-details
+              label={profilesCopy[language].changeDetails}
+              icon={<EditIcon />}
+              onClick={onChangeDetails}
+            />
           </div>
         </div>
         <div ref={setNoteTarget} className="mt-2 space-y-1 empty:hidden" />

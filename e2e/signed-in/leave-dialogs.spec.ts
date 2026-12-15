@@ -132,6 +132,8 @@ test("Save details on Birth chart saves the details without leaving", async ({ p
 
   await expect(page).toHaveURL("/chart");
   await expect(page.getByRole("button", { name: labels.saveDetails, exact: true })).toBeHidden();
+  // The button it was opened from has gone, so focus moves on to Change details (#302).
+  await expect(readings.changeDetails).toBeFocused();
   expect(await db.profiles()).toEqual([
     expect.objectContaining({ name: "Ada", is_self: true }),
     expect.objectContaining({ name: "Cleo M.", is_self: false, birth_date: "1979-11-23" }),

@@ -8,6 +8,7 @@ import { useLanguage } from "@/components/LanguageProvider";
 import LoadFailed from "@/components/LoadFailed";
 import { KeepDetailsFields } from "@/components/ProfileFields";
 import { ChartSettingsLine } from "@/components/readings/ChartSettings";
+import { useChartSettings } from "@/components/readings/useChartSettings";
 import ReturnFields from "@/components/readings/ReturnFields";
 import { profileBirthData, type Profile } from "@/lib/profiles";
 import { profilesCopy } from "@/lib/profiles-copy";
@@ -15,7 +16,7 @@ import { ownDetails } from "@/lib/readings/people";
 import { solarReturnCopy } from "@/lib/solar-return-copy";
 import type { ReadingsView } from "@/lib/readings/unsaved";
 import { detailsForSelf } from "@/lib/readings/wording";
-import type { BirthData } from "@/types";
+import type { BirthData, ChartSettings } from "@/types";
 import type { useBirthFormState } from "./useBirthFormState";
 
 /** The readings pages' first screen: the birth form, with saved people for signed-in readers. */
@@ -59,13 +60,21 @@ export default function ReadingForm({
   // Worded by whose details are being entered.
   const forSelf = detailsForSelf(signedIn, form.activeProfile, form.keepIsMe);
   const { t, copy } = personLanguage(base, forSelf);
+  // The chart settings picked here, kept when the form is submitted: from results (Change details), Cancel leaves
+  // them as they were (#325). Unset until one is picked, so it follows the kept settings until then.
+  const [, keepSettings] = useChartSettings();
+  const [settingsDraft, setSettingsDraft] = useState<ChartSettings>();
+  function cancel() {
+    setSettingsDraft(undefined);
+    onCancel?.();
+  }
 
   return (
     <>
       {onCancel && (
         <button
           type="button"
-          onClick={onCancel}
+          onClick={cancel}
           disabled={form.checking || loading}
           aria-label={profilesCopy[language].backToResults}
           title={profilesCopy[language].backToResults}
@@ -131,7 +140,10 @@ export default function ReadingForm({
             submitLabel={
               view === "chart" ? copy.showChart : view === "solar-return" ? copy.showSolarReturn : copy.showTransits
             }
-            onSubmit={onSubmit}
+            onSubmit={(data) => {
+              if (settingsDraft) keepSettings(settingsDraft);
+              onSubmit(data);
+            }}
             isLoading={form.checking || loading}
             invalidField={form.invalidField}
             birthDateError={form.birthDateError}
@@ -155,8 +167,9 @@ export default function ReadingForm({
                 onChange={form.setKeepChoice}
               />
             )}
-            {/* The charts' settings, in one line; transits don't depend on them. */}
-            {view !== "transits" && <ChartSettingsLine />}
+            {/* The charts' settings, in one line, on every chart's form (#325). Transits use the house system only,
+                to place each transit in a birth house (#290), and show no nodes. */}
+            <ChartSettingsLine nodes={view !== "transits"} value={settingsDraft} onChange={setSettingsDraft} />
           </BirthForm>
         )}
         {ready && onCancel && (
@@ -166,7 +179,7 @@ export default function ReadingForm({
 
             className="mt-3 min-h-11 w-full"
             disabled={form.checking || loading}
-            onClick={onCancel}
+            onClick={cancel}
           >
             {profilesCopy[language].cancel}
           </Button>

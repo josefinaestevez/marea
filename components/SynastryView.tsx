@@ -27,7 +27,7 @@ import { isSynastryReading, isSynastryRejection } from "@/lib/readings/replies";
 import { updateProfile } from "@/lib/supabase/profiles";
 import { synastryCopy } from "@/lib/synastry-copy";
 import type { ChartSettings } from "@/types";
-import { ChartSettingsButton, ChartSettingsLine } from "@/components/readings/ChartSettings";
+import { ChartSettingsLine, ChartSettingsSummary } from "@/components/readings/ChartSettings";
 import { useChartSettings } from "@/components/readings/useChartSettings";
 
 type Pair = [SynastryPerson | null, SynastryPerson | null];
@@ -400,7 +400,7 @@ function SynastryResults({
 
 /**
  * The results bar, laid out as on the other readings (components/readings/ResultsBar.tsx, #310): the two people and
- * the settings on the left; on the right Save (put here by the results) and one Change details, which asks whose.
+ * the settings (read-only) on the left; on the right Save (put here by the results) and one Change details, which asks whose.
  * Save's help or error goes on a row below.
  */
 function SynastryBar({
@@ -417,7 +417,7 @@ function SynastryBar({
   const { language, locale } = useLanguage();
   const t = synastryCopy[language];
   return (
-    <div className="border-b border-accent/10 bg-surface/60">
+    <div data-results-bar className="border-b border-accent/10 bg-surface/60">
       <div className="mx-auto max-w-2xl px-4 py-3 font-text text-sm text-text-muted">
         <div className="flex items-start gap-x-4">
           <div className="flex min-w-0 flex-1 flex-col items-start gap-y-2">
@@ -429,10 +429,10 @@ function SynastryBar({
                 </li>
               ))}
             </ul>
-            <ChartSettingsButton
+            {/* Read-only, as on the other readings (#325): changed on the form, from Change details. */}
+            <ChartSettingsSummary
               hasHouses={people.some((person) => Boolean(person.birthData.birthTime))}
               nodes={false}
-              idPrefix="synastry"
             />
           </div>
           <div className="flex shrink-0 items-center gap-x-2">
@@ -479,6 +479,7 @@ function ChangePersonMenu({
   return (
     <div ref={containerRef} className="relative">
       <RoundButton
+        data-change-details
         label={profilesCopy[language].changeDetails}
         icon={<EditIcon />}
         aria-expanded={open}

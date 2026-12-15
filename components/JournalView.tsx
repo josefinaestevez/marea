@@ -26,7 +26,7 @@ import {
   type SynastrySnapshot,
 } from "@/lib/journal";
 import { journalCopy } from "@/lib/journal-copy";
-import { ChartSettingsButton } from "@/components/readings/ChartSettings";
+import { ChartSettingsSummary } from "@/components/readings/ChartSettings";
 import { useChartSettings } from "@/components/readings/useChartSettings";
 import { formatReturnDate } from "@/lib/readings/solar-return";
 import { solarReturnCopy } from "@/lib/solar-return-copy";
@@ -540,7 +540,7 @@ function SavedSolarReturn({ snapshot }: { snapshot: SolarReturnSnapshot }) {
         <p>
           {t.place}: {snapshot.placeName ?? t.birthplace}
         </p>
-        <ChartSettingsButton hasHouses={Boolean(snapshot.chart.houses)} idPrefix="journal-solar-return" />
+        <ChartSettingsSummary hasHouses={Boolean(snapshot.chart.houses)} />
       </div>
       <SolarReturnChart solarReturn={snapshot} settings={settings} />
     </>
@@ -564,11 +564,7 @@ function SavedSynastry({ snapshot, calculatedFor }: { snapshot: SynastrySnapshot
             {new Date(calculatedFor).toLocaleDateString(locale, { dateStyle: "long" })}
           </time>
         </p>
-        <ChartSettingsButton
-          hasHouses={Boolean(snapshot.a.houses || snapshot.b.houses)}
-          nodes={false}
-          idPrefix="journal-synastry"
-        />
+        <ChartSettingsSummary hasHouses={Boolean(snapshot.a.houses || snapshot.b.houses)} nodes={false} />
       </div>
       <SynastryCharts names={names} reading={snapshot} settings={settings} />
     </>
