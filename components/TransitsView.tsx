@@ -218,20 +218,15 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
   );
   // Ask before anything replaces or leaves what this page shows and isn't saved (see unsavedOnPage).
   const [readingSaved, setReadingSaved] = useState(false);
-  // Which transit readings are in the journal (by their journal ID), so results brought back after
-  // Change details still show as saved (#291); saving again would update the same row anyway.
-  const [savedReadingIds, setSavedReadingIds] = useState<string[]>([]);
-  const readingAlreadySaved = savedReadingIds.includes(transits.saveAttempt.getId());
-  const saveAttemptNow = transits.saveAttempt;
+  // Whether these transits are in the journal goes with their save attempt, which Back and Change
+  // details keep with the results, so results brought back still show as saved (#291).
+  const saveAttempt = transits.saveAttempt;
   const markReadingSaved = useCallback(
     (saved: boolean) => {
-      const id = saveAttemptNow.getId();
-      setSavedReadingIds((ids) =>
-        saved ? (ids.includes(id) ? ids : [...ids, id]) : ids.filter((kept) => kept !== id)
-      );
+      saveAttempt.markSaved(saved);
       setReadingSaved(saved);
     },
-    [saveAttemptNow]
+    [saveAttempt]
   );
   const [journalFull, setJournalFull] = useState(false);
   const unsavedKind = unsavedOnPage(view, {
@@ -685,8 +680,9 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
                       ref={saveReading}
                       onSavedChange={markReadingSaved}
                       onFullChange={setJournalFull}
-                      key={user.id}
-                      alreadySaved={readingAlreadySaved}
+                      // A new mount for each reading, so one reading's save never updates another's row.
+                      key={`${user.id}:${saveAttempt.getId()}`}
+                      alreadySaved={saveAttempt.isSaved()}
                       owner={user.id}
                       calculatedFor={result.calculatedFor}
                       reading={snapshot}

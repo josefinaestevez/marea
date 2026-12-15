@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, type RefObject } from "react";
+import { useEffect, useState, type RefObject } from "react";
 import { createReadingSaveAttempt, type ReadingSnapshot } from "@/lib/journal";
-import { findSavedToday, requestTransits } from "@/lib/readings/requests";
+import { findSavedToday, isSavedToday, requestTransits } from "@/lib/readings/requests";
 import type { ReadingDraft } from "@/lib/reading-history";
 import type { BirthData, TransitInputField, TransitResult } from "@/types";
 
@@ -54,6 +54,8 @@ export function useTransits({
     if (submission.current !== token) return;
     if (!saved) return fetchTransits(data, token);
     setSavedToday({ id: saved.id, reading: saved.reading });
+    // Its own journal ID: if it's ever offered to save again, that replaces the row instead of adding one.
+    setSaveAttempt(createReadingSaveAttempt(saved.id));
     setResult({
       transits: saved.reading.transits,
       natalPositions: saved.reading.natalPositions,
@@ -71,6 +73,7 @@ export function useTransits({
   function clear() {
     setResult(null);
     setSavedToday(undefined);
+    setRecheck(undefined);
     setFailed(false);
   }
 
@@ -84,9 +87,24 @@ export function useTransits({
   function restore(kept: NonNullable<ReadingDraft["transits"]>) {
     setResult(kept.result);
     setSaveAttempt(kept.saveAttempt);
-    // Still shown as today's saved reading, so it isn't offered to save as another.
+    // Still shown as today's saved reading, once the journal confirms it is (see below).
     setSavedToday(kept.savedToday);
+    setRecheck(kept.savedToday?.id);
   }
+
+  // Today's saved reading brought back from history may since have been deleted, or the day may have
+  // changed: then it's offered to save again (under the same ID, so never as a second row).
+  const [recheck, setRecheck] = useState<string>();
+  useEffect(() => {
+    if (!recheck || !owner) return;
+    let current = true;
+    void isSavedToday(owner, recheck).then((still) => {
+      if (current && !still) setSavedToday((shown) => (shown?.id === recheck ? undefined : shown));
+    });
+    return () => {
+      current = false;
+    };
+  }, [recheck, owner]);
 
   return {
     result,
