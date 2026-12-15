@@ -46,6 +46,7 @@ import {
 import { profilesCopy } from "@/lib/profiles-copy";
 import { addedTimePlan, addedTimeToKeep, addingTimeAsks, withBirthTime } from "@/lib/readings/birth-time";
 import { formatDate } from "@/lib/readings/format";
+import { returnYears, type ReturnChoice } from "@/lib/readings/solar-return";
 import { linkedPersonId, matchingPerson, typedName } from "@/lib/readings/people";
 import { checkBirthDetails } from "@/lib/readings/requests";
 import { detailsToKeep, type DetailsChoice } from "@/lib/readings/save";
@@ -236,15 +237,23 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
   const saveReturn = useRef<SaveReadingHandle>(null);
   // The results bar's row for the solar return's year and place.
   const [returnControls, setReturnControls] = useState<HTMLElement | null>(null);
-  // "Details saved." is about the form: once another year or place is picked, it would read as if
-  // that return were saved, so it goes (#184). A new details save shows its outcome again.
-  const [returnPicked, setReturnPicked] = useState(false);
-  const [pickedAfter, setPickedAfter] = useState(details.status);
-  if (pickedAfter !== details.status) {
-    setPickedAfter(details.status);
-    setReturnPicked(false);
+  // The solar return's year and place: as on the form (draft), and as submitted with the details. Undefined
+  // year: the current one; undefined place: the one kept on the person, or the birthplace.
+  const [returnDraft, setReturnDraft] = useState<ReturnChoice>({});
+  const [returnChoice, setReturnChoice] = useState<ReturnChoice>({});
+  // The place the form's person keeps for their solar return, which the form starts on.
+  const formPerson = form.activeProfile;
+  // Another person picked on the form starts on their own year and place, not the last person's.
+  const [draftFor, setDraftFor] = useState(formPerson?.id);
+  if (draftFor !== formPerson?.id) {
+    setDraftFor(formPerson?.id);
+    setReturnDraft({});
   }
-  const pickReturn = useCallback(() => setReturnPicked(true), []);
+  const formKeptPlace = formPerson
+    ? formPerson.id in pickedPlaces
+      ? pickedPlaces[formPerson.id]
+      : (formPerson.solar_return_place ?? null)
+    : null;
 
   const keptDraft = useMemo(
     () =>
@@ -387,6 +396,15 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
     // Committed: the form gives way to the results, so focus follows once they show.
     if (refocus) focus.move("results");
     setSubmittedData(data);
+    // The year and place go with the details from the form; other ways in start on the defaults.
+    if (fromForm && submittedView === "solar-return") {
+      // A year these details rule out (born that year or later) isn't sent: the current one is cast.
+      const { year, place } = returnDraft;
+      setReturnChoice({
+        year: year !== undefined && returnYears(data.birthDate).includes(year) ? year : undefined,
+        place,
+      });
+    } else if (!same) setReturnChoice({});
     setOpened(openOnly(submittedView));
     transits.startOver();
     form.setInvalidField(null);
@@ -418,6 +436,10 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
    */
   function changeDetails() {
     const fromResults = Boolean(submittedData);
+    // The form shows the solar return's year and place as they are on screen.
+    if (view === "solar-return" && shownReturn) {
+      setReturnDraft({ year: shownReturn.solarReturn.year, place: shownReturn.place });
+    }
     handleReset();
     if (fromResults) {
       screenHistory.push();
@@ -482,6 +504,7 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
         forSelf: submittedForSelf,
         submittedProfile,
         resultProfile,
+        returnChoice,
         transits: result ? { result, saveAttempt: transits.saveAttempt } : undefined,
       },
     };
@@ -498,6 +521,7 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
     submittedProfile,
     resultProfile,
     result,
+    returnChoice,
     transits.saveAttempt,
   ]);
 
@@ -518,7 +542,8 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
       submittedData &&
       JSON.stringify(submittedData) === JSON.stringify(reading.birthData) &&
       submittedName === reading.name &&
-      submittedProfile?.id === reading.submittedProfile?.id
+      submittedProfile?.id === reading.submittedProfile?.id &&
+      JSON.stringify(returnChoice) === JSON.stringify(reading.returnChoice ?? {})
     ) {
       return;
     }
@@ -536,6 +561,7 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
     setSubmittedForSelf(reading.forSelf);
     setSubmittedProfile(reading.submittedProfile);
     setResultProfile(reading.resultProfile);
+    setReturnChoice(reading.returnChoice ?? {});
     setOpened(openOnly(view));
     const picked = reading.submittedProfile;
     form.choose(picked?.id ?? NEW_PROFILE);
@@ -594,6 +620,7 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
     if (person) return void handleFormSubmit(profileBirthData(person), person, false, true, undefined, true);
     changeDetails();
     form.pick(NEW_PROFILE);
+    setReturnDraft({});
   }
 
   return (
@@ -718,6 +745,11 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
                 loading={pageState === "loading"}
                 onSubmit={(data) => void handleFormSubmit(data, form.activeProfile, true)}
                 onCancel={formFromResults === pathname ? screenHistory.back : undefined}
+                returnFields={
+                  view === "solar-return"
+                    ? { value: returnDraft, onChange: setReturnDraft, keptPlace: formKeptPlace }
+                    : undefined
+                }
               />
             </div>
           )}
@@ -778,11 +810,7 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
                   )}
                 </div>
 
-                <DetailsSaveMessage
-                  status={
-                    view === "solar-return" && returnPicked && details.status === "saved" ? undefined : details.status
-                  }
-                />
+                <DetailsSaveMessage status={details.status} />
 
                 {birthTimeMissing && (
                   <BirthTimeNotice
@@ -855,7 +883,8 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
                       keptPlace={keptPlace}
                       placeKnown={peopleKnown}
                       onPlaceChange={keepPlace}
-                      onPick={pickReturn}
+                      year={returnChoice.year}
+                      chosenPlace={returnChoice.place}
                       controlsTarget={returnControls}
                     />
                   )}

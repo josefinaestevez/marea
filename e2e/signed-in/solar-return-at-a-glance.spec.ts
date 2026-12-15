@@ -11,7 +11,7 @@ test("a saved solar return shows the year at a glance in the journal", async ({ 
   // 15 June 1990 at 14:30 in Paris: the 2025 return at the birthplace has Pisces rising.
   await db.addProfile({ name: "Ada", is_self: true, birth_date: "1990-06-15" });
   await page.goto("/solar-return");
-  await page.getByLabel("Year", { exact: true }).selectOption("2025");
+  await new ReadingsPage(page, "en").changeReturn({ year: "2025" });
   await expect(page.getByText(/June 1[45], 2025/)).toBeVisible();
   await page.getByRole("button", { name: "Save solar return", exact: true }).click();
   await expect(page.getByText("Solar return saved.")).toBeVisible();

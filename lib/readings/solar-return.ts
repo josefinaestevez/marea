@@ -1,4 +1,11 @@
+import type { ReturnPlace } from "@/lib/profiles";
 import type { BirthData } from "@/types";
+
+/**
+ * The solar return's year and place, as picked on its form. Undefined year: the current solar year.
+ * Undefined place: the one kept on the person, or else the birthplace; null: the birthplace.
+ */
+export type ReturnChoice = { year?: number; place?: ReturnPlace | null };
 
 /** How far past the current year a solar return can be asked for (the API's limit). */
 export const YEARS_AHEAD = 5;

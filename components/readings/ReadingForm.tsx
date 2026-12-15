@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type RefObject } from "react";
+import { useState, type ComponentProps, type RefObject } from "react";
 import { Button, Card } from "@josefinaestevez/ui";
 import BirthForm from "@/components/BirthForm";
 import { personLanguage } from "@/components/ForSelf";
@@ -8,6 +8,7 @@ import { useLanguage } from "@/components/LanguageProvider";
 import LoadFailed from "@/components/LoadFailed";
 import { KeepDetailsFields } from "@/components/ProfileFields";
 import { ChartSettingsLine } from "@/components/readings/ChartSettings";
+import ReturnFields from "@/components/readings/ReturnFields";
 import { profileBirthData, type Profile } from "@/lib/profiles";
 import { profilesCopy } from "@/lib/profiles-copy";
 import { ownDetails } from "@/lib/readings/people";
@@ -31,6 +32,7 @@ export default function ReadingForm({
   loading,
   onSubmit,
   onCancel,
+  returnFields,
 }: {
   form: ReturnType<typeof useBirthFormState>;
   view: ReadingsView | "solar-return";
@@ -46,9 +48,13 @@ export default function ReadingForm({
   onSubmit: (data: BirthData) => void;
   /** Opened from results: the back arrow and Cancel return to them, unchanged. */
   onCancel?: () => void;
+  /** On the solar return form: its year and place, with the birth details. */
+  returnFields?: Omit<ComponentProps<typeof ReturnFields>, "birthDate">;
 }) {
   const base = useLanguage();
   const [retried, setRetried] = useState(false);
+  // The birth date as typed, for the solar return's years.
+  const [birthDate, setBirthDate] = useState("");
   const { language } = base;
   // Worded by whose details are being entered.
   const forSelf = detailsForSelf(signedIn, form.activeProfile, form.keepIsMe);
@@ -133,7 +139,10 @@ export default function ReadingForm({
             checkFailed={form.checkFailed}
             onEdit={form.edit}
             onInvalid={form.reject}
+            onBirthDateChange={setBirthDate}
           >
+            {/* The solar return's year and place, with the details it's cast from. */}
+            {returnFields && <ReturnFields birthDate={birthDate} {...returnFields} />}
             {/* Who the details are for, and whether to keep them. */}
             {signedIn && (
               <KeepDetailsFields

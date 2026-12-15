@@ -29,6 +29,8 @@ interface BirthFormProps {
   children?: ReactNode;
   /** Called with the details as typed (null until a date and a place are chosen), on mount and on every change. */
   onDetailsChange?: (data: BirthData | null) => void;
+  /** Told the birth date as typed, even before the rest is filled in (the solar return's years follow it). */
+  onBirthDateChange?: (birthDate: string) => void;
 }
 
 function initialPlace(data?: BirthData): GeocodeResult | undefined {
@@ -63,6 +65,7 @@ export default function BirthForm({
   leading,
   children,
   onDetailsChange,
+  onBirthDateChange,
 }: BirthFormProps) {
   const { copy } = useLanguage();
   const [birthDate, setBirthDate] = useState(initial?.birthDate ?? "");
@@ -79,6 +82,10 @@ export default function BirthForm({
   useEffect(() => {
     reportDetails();
   }, [birthDate, birthTime, place]);
+  const reportBirthDate = useEffectEvent(() => onBirthDateChange?.(birthDate));
+  useEffect(() => {
+    reportBirthDate();
+  }, [birthDate]);
 
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();

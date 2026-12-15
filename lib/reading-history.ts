@@ -1,4 +1,5 @@
 import type { BirthData, TransitResult } from "@/types";
+import type { ReturnChoice } from "./readings/solar-return";
 import type { ReadingSaveAttempt } from "./journal";
 import type { Profile } from "./profiles";
 import { randomUuid } from "./uuid";
@@ -10,6 +11,8 @@ export type ReadingDraft = {
   forSelf: boolean;
   submittedProfile: Profile | null;
   resultProfile?: string;
+  /** The solar return's year and place, submitted with the details. */
+  returnChoice?: ReturnChoice;
   transits?: {
     result: TransitResult;
     saveAttempt: ReadingSaveAttempt;
