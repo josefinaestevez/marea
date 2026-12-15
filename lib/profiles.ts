@@ -154,14 +154,15 @@ export function shownPerson(peopleIds: readonly string[], value: string | undefi
   return value && peopleIds.includes(value) ? value : UNSAVED_RESULTS;
 }
 
-/** The keys that move through an open menu's items, and where each one goes from `index` of `count`. */
+/** The keys that move through an open menu's items, and where each one goes from `index` (-1 for none) of `count`. */
 export function menuIndex(key: string, index: number, count: number): number | undefined {
   if (count === 0) return undefined;
+  // From no item (-1): down to the first, up to the last.
   switch (key) {
     case "ArrowDown":
-      return (index + 1) % count;
+      return index < 0 ? 0 : (index + 1) % count;
     case "ArrowUp":
-      return (index - 1 + count) % count;
+      return index < 0 ? count - 1 : (index - 1 + count) % count;
     case "Home":
       return 0;
     case "End":

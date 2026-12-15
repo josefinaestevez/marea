@@ -120,6 +120,11 @@ describe("menuIndex", () => {
     expect(menuIndex("ArrowUp", 2, 3)).toBe(1);
   });
 
+  it("starts from the first or last item when none has focus", () => {
+    expect(menuIndex("ArrowDown", -1, 3)).toBe(0);
+    expect(menuIndex("ArrowUp", -1, 3)).toBe(2);
+  });
+
   it("jumps to the ends with Home and End", () => {
     expect(menuIndex("Home", 2, 3)).toBe(0);
     expect(menuIndex("End", 0, 3)).toBe(2);

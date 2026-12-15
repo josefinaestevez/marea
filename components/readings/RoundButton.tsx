@@ -13,6 +13,7 @@ export default function RoundButton({
   icon,
   primary = false,
   isLoading = false,
+  tooltipAlign = "end",
   className,
   onClick,
   ...props
@@ -22,6 +23,9 @@ export default function RoundButton({
   primary?: boolean;
   /** Shows a spinner and ignores presses, keeping focus (aria-disabled rather than disabled). */
   isLoading?: boolean;
+  /** Which edge of the button the tooltip lines up with: "end" for buttons at the bar's right edge, "start" for
+   * buttons inside a line of text, so a long label runs into the bar rather than off the screen. */
+  tooltipAlign?: "start" | "end";
 }) {
   return (
     <span className="group relative inline-flex shrink-0">
@@ -44,11 +48,10 @@ export default function RoundButton({
       >
         {isLoading ? <Spinner size={18} aria-hidden /> : icon}
       </button>
-      {/* The name is the button's aria-label; this is only its visible copy. Aligned right, as the bar's
-          buttons sit at its right edge, so a long label never runs off the screen. */}
+      {/* The name is the button's aria-label; this is only its visible copy. */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute top-full right-0 z-20 mt-1.5 rounded-md bg-text px-2 py-1 font-text text-xs whitespace-nowrap text-surface opacity-0 transition-opacity group-hover:opacity-100 group-has-focus-visible:opacity-100"
+        className={`pointer-events-none absolute top-full ${tooltipAlign === "end" ? "right-0" : "left-0"} z-20 mt-1.5 rounded-md bg-text px-2 py-1 font-text text-xs whitespace-nowrap text-surface opacity-0 transition-opacity group-hover:opacity-100 group-has-focus-visible:opacity-100`}
       >
         {label}
       </span>

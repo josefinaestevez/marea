@@ -396,7 +396,12 @@ function SynastryBar({
               <span className="min-w-0 wrap-anywhere">
                 <span className="text-text">{people[index].name}</span> · {detailsLine(people[index].birthData, locale)}
               </span>
-              <RoundButton label={t.change(people[index].name)} icon={<EditIcon />} onClick={() => onChange(index)} />
+              <RoundButton
+                label={t.change(people[index].name)}
+                icon={<EditIcon />}
+                tooltipAlign="start"
+                onClick={() => onChange(index)}
+              />
             </li>
           ))}
         </ul>

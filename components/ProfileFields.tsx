@@ -92,24 +92,19 @@ export function PersonSwitcher({
     people.map((person) => person.id),
     value
   );
+  // Results for details that aren't saved are listed first, as chosen, so the menu always holds whoever is shown.
   const items = [
+    ...(current === UNSAVED_RESULTS ? [{ id: UNSAVED_RESULTS, label: unsavedLabel || copy.enteredDetails }] : []),
     ...people.map((person) => ({ id: person.id, label: profileLabel(person, language) })),
     { id: NEW_PROFILE, label: copy.someoneElse },
   ];
-  const currentLabel =
-    current === UNSAVED_RESULTS
-      ? unsavedLabel || copy.enteredDetails
-      : (items.find((item) => item.id === current)?.label ?? "");
+  const currentLabel = items.find((item) => item.id === current)?.label ?? "";
 
-  // Opening moves focus to whoever is shown (or the first person), so Enter on the trigger and then Enter again
-  // changes nothing.
+  // Opening moves focus to whoever is shown, so Enter on the trigger and then Enter again changes nothing.
+  const focusShown = () => itemRefs.current[items.findIndex((item) => item.id === current)]?.focus();
   useEffect(() => {
     if (!open) return;
-    const start = Math.max(
-      0,
-      items.findIndex((item) => item.id === current)
-    );
-    itemRefs.current[start]?.focus();
+    focusShown();
     function onPointer(event: PointerEvent) {
       if (!containerRef.current?.contains(event.target as Node)) setOpen(false);
     }
@@ -147,9 +142,14 @@ export function PersonSwitcher({
         aria-controls={open ? menuId : undefined}
         onClick={() => setOpen(!open)}
         onKeyDown={(event) => {
-          if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+          if (event.key === "Escape" && open) {
             event.preventDefault();
-            setOpen(true);
+            setOpen(false);
+          } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+            event.preventDefault();
+            // Already open (e.g. Shift+Tab back to the button): back into the list.
+            if (open) focusShown();
+            else setOpen(true);
           }
         }}
         // A light, squared border: clearly a menu, without a pill's weight in the bar.
@@ -167,8 +167,10 @@ export function PersonSwitcher({
       {open && (
         <ul
           id={menuId}
+          // Safari drops the list role of a list styled without bullets unless it's set.
+          role="list"
           aria-label={copy.whoseResults}
-          className="absolute left-0 top-full z-20 mt-1 w-60 max-w-[calc(100vw-2rem)] space-y-0.5 rounded-xl border border-accent/20 bg-surface p-1.5 shadow-2xl shadow-black/50"
+          className="absolute left-0 top-full z-20 mt-1 w-60 max-w-[calc(100vw-2rem)] space-y-0.5 rounded-xl border border-accent/20 bg-surface p-1.5 shadow-2xl"
           onKeyDown={(event) => {
             if (event.key === "Escape") {
               event.preventDefault();
