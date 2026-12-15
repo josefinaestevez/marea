@@ -183,7 +183,7 @@ export default function SolarReturnView({
         {shown === "error" && (
           <div className="text-center" role="alert">
             <p className="mb-6 font-text text-sm text-text-secondary">{t.error}</p>
-            <Button variant="ghost" shape="pill" onClick={retry}>
+            <Button variant="ghost" onClick={retry}>
               {t.retry}
             </Button>
           </div>

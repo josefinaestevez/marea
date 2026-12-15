@@ -53,8 +53,8 @@ const SECTIONS: ExplainSection[] = [
   { kind: "natalPositions", hasTransits: true, approximate: true },
   { kind: "wheel", hasHouses: true, approximate: false },
   { kind: "wheel", hasHouses: false, approximate: true },
-  { kind: "planet", planet: "Mars", sign: "Aries", house: 7, retrograde: true, approximate: false },
-  { kind: "planet", planet: "Moon", sign: "Cancer", retrograde: false, approximate: true },
+  { kind: "planets", hasHouses: true, retrograde: true, approximate: false },
+  { kind: "planets", hasHouses: false, retrograde: false, approximate: true },
   { kind: "nodes", north: { sign: "Libra", house: 7 }, south: { sign: "Aries", house: 1 }, nodeType: "true" },
   { kind: "nodes", north: { sign: "Libra" }, south: { sign: "Aries" }, nodeType: "mean" },
   { kind: "angles", ascendant: "Libra", midheaven: "Cancer" },
@@ -67,7 +67,7 @@ const KINDS: ExplainSectionKind[] = [
   "transit",
   "natalPositions",
   "wheel",
-  "planet",
+  "planets",
   "nodes",
   "angles",
   "houses",
@@ -147,41 +147,24 @@ describe("explain", () => {
       expect(what(false)).not.toContain(cards);
     });
 
-    it("names houses with their number in Spanish and ordinal in English", () => {
-      const { what } = explain(
-        { kind: "planet", planet: "Sun", sign: "Leo", house: 7, retrograde: false, approximate: false },
+    it("explains the list of planets once, with the retrograde entry when one is retrograde", () => {
+      const full = explain(
+        { kind: "planets", hasHouses: true, retrograde: true, approximate: false },
         { language, forSelf: true }
       );
-      expect(plainText(what)).toContain(language === "es" ? "en tu casa 7." : "in your 7th house.");
+      const text = full.points.map(plainText);
+      expect(text).toHaveLength(1);
+      expect(text[0]).toContain(define("retrograde", language));
+      expect(plainText(full.how)).toContain(language === "es" ? "la casa" : "the house");
     });
 
-    it("builds a planet's layers from the glossary's definitions", () => {
-      const section: ExplainSection = {
-        kind: "planet",
-        planet: "Mars",
-        sign: "Aries",
-        house: 7,
-        retrograde: true,
-        approximate: false,
-      };
-      const { points, why } = explain(section, { language, forSelf: true });
-      const text = points.map(plainText);
-      expect(text).toHaveLength(4);
-      expect(text[0]).toContain(define("Mars", language));
-      expect(text[1]).toContain(define("Aries", language));
-      expect(text[2]).toContain(define("house-7", language));
-      expect(text[3]).toContain(define("retrograde", language));
-      expect(plainText(why)).toContain(GLOSSARY.Mars[language].why);
-      expect(points.flat()).toContainEqual(expect.objectContaining({ term: "house-7" }));
-    });
-
-    it("leaves the house out when the houses aren't known", () => {
-      const { what, points } = explain(
-        { kind: "planet", planet: "Moon", sign: "Cancer", retrograde: false, approximate: true },
+    it("leaves the houses out when they aren't known", () => {
+      const { how, points } = explain(
+        { kind: "planets", hasHouses: false, retrograde: false, approximate: true },
         { language, forSelf: true }
       );
-      expect(points).toHaveLength(2);
-      expect(what.some((segment) => typeof segment !== "string" && segment.term.startsWith("house-"))).toBe(false);
+      expect(points).toHaveLength(0);
+      expect(plainText(how)).not.toContain(language === "es" ? "la casa" : "the house");
     });
 
     it("describes a transit from its planets, aspect and orb", () => {

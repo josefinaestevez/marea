@@ -44,7 +44,7 @@ export default function NatalChartView({ birthData, settings }: { birthData: Bir
     return (
       <div className="text-center" role="alert">
         <p className="mb-6 font-text text-sm text-text-secondary">{t.error}</p>
-        <Button variant="ghost" shape="pill" onClick={retry}>
+        <Button variant="ghost" onClick={retry}>
           {t.retry}
         </Button>
       </div>
@@ -138,6 +138,8 @@ export function Planets({
       <h2 id={`${idPrefix}-planets`} className={sectionTitle}>
         {t.planets}
       </h2>
+      {/* One explanation for the whole list rather than one per planet (#306). */}
+      <ChartExplain chart={chart} toggle={explainCopy[language].readList} target={{ kind: "planets" }} />
       <ul className="divide-y divide-accent/10">
         {chart.planets.map((planet) => {
           const position = toZodiacDegree(planet.longitude);
@@ -202,11 +204,6 @@ export function Planets({
                   </>
                 )}
               </p>
-              <ChartExplain
-                chart={chart}
-                context={names(planet.planet)}
-                target={{ kind: "planet", planet: planet.planet }}
-              />
             </li>
           );
         })}

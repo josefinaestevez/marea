@@ -172,7 +172,7 @@ function Synastry({
             <ChartSettingsLine nodes={false} idPrefix="synastry-form" />
             {/* With saved people, both are picked at once; details typed in compare from their own form. */}
             {saved.length > 0 && a && b && (
-              <Button shape="pill" className="w-full" onClick={compare}>
+              <Button className="w-full" onClick={compare}>
                 {t.compare}
               </Button>
             )}
@@ -338,7 +338,6 @@ function SynastryResults({
               <Button
                 variant="ghost"
                 size="sm"
-                shape="rounded"
                 className="min-h-11"
                 onClick={() => {
                   const failed = notAdded.filter(({ reason }) => reason === "failed").map(({ name }) => name);
@@ -360,7 +359,7 @@ function SynastryResults({
       {state === "error" && (
         <div className="text-center" role="alert">
           <p className="mb-6 font-text text-sm text-text-secondary">{t.error}</p>
-          <Button variant="ghost" shape="pill" onClick={retry}>
+          <Button variant="ghost" onClick={retry}>
             {t.retry}
           </Button>
         </div>
@@ -371,7 +370,7 @@ function SynastryResults({
           <p className="mb-6 font-text text-sm text-text-secondary">
             {t.rejected(state.rejected === "a" ? a.name : b.name)}
           </p>
-          <Button variant="ghost" shape="pill" onClick={() => onRejected(state.rejected, state.rejection)}>
+          <Button variant="ghost" onClick={() => onRejected(state.rejected, state.rejection)}>
             {t.change(state.rejected === "a" ? a.name : b.name)}
           </Button>
         </div>

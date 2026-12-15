@@ -1,7 +1,7 @@
 "use client";
 
 import { useContext } from "react";
-import { cn } from "@josefinaestevez/ui";
+import { Disclosure } from "@josefinaestevez/ui";
 import GlossaryLink from "@/components/GlossaryLink";
 import { ForSelfContext } from "@/components/ForSelf";
 import { useLanguage } from "@/components/LanguageProvider";
@@ -34,18 +34,16 @@ export default function ExplainThis({
   const explanation = explain(section, { language, forSelf });
 
   return (
-    <details className={cn("group", className)}>
-      <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-sm font-text text-sm text-accent hover:text-text focus-ring [&::-webkit-details-marker]:hidden">
-        <span
-          aria-hidden
-          className="inline-block transition-transform group-open:rotate-90 motion-reduce:transition-none"
-        >
-          ›
-        </span>
-        {toggle ?? copy.toggle}
-        {context && <span className="sr-only"> ({context})</span>}
-      </summary>
-      <div className="mt-1 space-y-2 font-text text-xs leading-relaxed text-text-secondary">
+    <Disclosure
+      className={className}
+      summary={
+        <>
+          {toggle ?? copy.toggle}
+          {context && <span className="sr-only"> ({context})</span>}
+        </>
+      }
+    >
+      <div className="space-y-2 text-xs">
         <p>
           <Label>{copy.what}</Label>
           <Rich text={explanation.what} />
@@ -73,7 +71,7 @@ export default function ExplainThis({
           </p>
         )}
       </div>
-    </details>
+    </Disclosure>
   );
 }
 

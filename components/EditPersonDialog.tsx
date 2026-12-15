@@ -134,9 +134,9 @@ export default function EditPersonDialog({
             if (state === "failed") setState(undefined);
             setErrors((current) => afterEdit(current, field));
           }}
-          onInvalid={(field, dateError) => {
+          onInvalid={(field, dateError, placeError) => {
             setCheckFailed(false);
-            setErrors({ invalidField: field, birthDateError: dateError });
+            setErrors({ invalidField: field, birthDateError: dateError, birthPlaceError: placeError });
           }}
           leading={
             <TextField
@@ -188,7 +188,7 @@ export default function EditPersonDialog({
         <Button
           type="button"
           variant="ghost"
-          shape="pill"
+
           className="mt-3 min-h-11 w-full"
           disabled={state === "saving"}
           onClick={onClose}

@@ -147,7 +147,7 @@ export default function LeaveDialog({
             type="button"
             variant="ghost"
             size="sm"
-            shape="pill"
+
             className="min-h-11"
             onClick={() => close(false)}
           >
@@ -158,14 +158,14 @@ export default function LeaveDialog({
               type="button"
               variant="ghost"
               size="sm"
-              shape="pill"
+
               className="min-h-11"
               onClick={() => close(true)}
             >
               {copy.leaveDiscard}
             </Button>
           )}
-          <Button type="submit" size="sm" shape="pill" className="min-h-11" disabled={saveDisabled} isLoading={saving}>
+          <Button type="submit" size="sm" className="min-h-11" disabled={saveDisabled} isLoading={saving}>
             {saveLabel}
           </Button>
         </div>

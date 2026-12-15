@@ -318,7 +318,7 @@ function PersonChoice({
             if (invalid?.field === field) setInvalid(null);
             setCheckFailed(false);
           }}
-          onInvalid={(field, birthDateError) => setInvalid({ field, birthDateError })}
+          onInvalid={(field, birthDateError, birthPlaceError) => setInvalid({ field, birthDateError, birthPlaceError })}
           leading={
             <TextField
               ref={nameInput}

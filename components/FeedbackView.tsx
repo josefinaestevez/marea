@@ -6,7 +6,7 @@ import { Button, TextField, inputVariants } from "@josefinaestevez/ui";
 import { useLanguage } from "@/components/LanguageProvider";
 import SiteHeader from "@/components/SiteHeader";
 import { feedbackCopy } from "@/lib/feedback-copy";
-import { FEEDBACK_TYPES, MAX_FEEDBACK_LENGTH, type FeedbackType } from "@/lib/feedback";
+import { FEEDBACK_TYPES, MAX_FEEDBACK_LENGTH, MIN_FEEDBACK_LENGTH, type FeedbackType } from "@/lib/feedback";
 
 type Status = "idle" | "sending" | "success" | "error";
 
@@ -17,7 +17,10 @@ export default function FeedbackView() {
   const [message, setMessage] = useState("");
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<Status>("idle");
+  // Shown once Send is pressed with too short a message: the button stays enabled, so it says what's missing (#307).
+  const [messageError, setMessageError] = useState(false);
   const successHeading = useRef<HTMLHeadingElement>(null);
+  const messageInput = useRef<HTMLTextAreaElement>(null);
 
   // The form, with the button just pressed, gives way to the thanks: focus follows.
   useEffect(() => {
@@ -26,6 +29,11 @@ export default function FeedbackView() {
 
   async function submit(event: FormEvent) {
     event.preventDefault();
+    if (message.trim().length < MIN_FEEDBACK_LENGTH) {
+      setMessageError(true);
+      messageInput.current?.focus();
+      return;
+    }
     setStatus("sending");
     try {
       const res = await fetch("/api/feedback", {
@@ -95,9 +103,20 @@ export default function FeedbackView() {
                   {copy.message}
                 </label>
                 <textarea
+                  ref={messageInput}
                   id="feedback-message"
                   value={message}
-                  onChange={(event) => setMessage(event.target.value)}
+                  onChange={(event) => {
+                    setMessage(event.target.value);
+                    setMessageError(false);
+                  }}
+                  onInvalid={(event) => {
+                    // An empty message: show the same error as a too short one, not the browser's bubble.
+                    event.preventDefault();
+                    setMessageError(true);
+                    event.currentTarget.focus();
+                  }}
+                  aria-invalid={messageError || undefined}
                   aria-describedby="feedback-message-hint"
                   rows={5}
                   maxLength={MAX_FEEDBACK_LENGTH}
@@ -105,9 +124,15 @@ export default function FeedbackView() {
                   className={inputVariants({ className: "min-h-11 resize-y rounded-xl p-4 leading-relaxed" })}
                 />
                 {/* Sized like the TextField hints, such as the email one below (#314). */}
-                <p id="feedback-message-hint" className="mt-1.5 font-text text-xs text-text-muted">
-                  {copy.messageHint}
-                </p>
+                {messageError ? (
+                  <p id="feedback-message-hint" role="alert" className="mt-1.5 font-text text-sm text-danger">
+                    {copy.messageError}
+                  </p>
+                ) : (
+                  <p id="feedback-message-hint" className="mt-1.5 font-text text-xs text-text-muted">
+                    {copy.messageHint}
+                  </p>
+                )}
               </div>
 
               <TextField
@@ -126,7 +151,7 @@ export default function FeedbackView() {
                 </p>
               )}
 
-              <Button type="submit" disabled={message.trim().length < 3} isLoading={status === "sending"}>
+              <Button type="submit" isLoading={status === "sending"}>
                 {status === "sending" ? copy.sending : copy.submit}
               </Button>
             </form>
