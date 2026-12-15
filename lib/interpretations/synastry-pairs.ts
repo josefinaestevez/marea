@@ -3,8 +3,11 @@
  * people, with each one's role built in (whose Sun, whose Moon). Shown instead of the shared core
  * (planet-pairs.ts) when one exists. Browser-safe.
  */
+import { PLANET_ROLES } from "@/lib/glossary";
 import type { Language } from "@/lib/language";
-import type { Planet, SynastryAspect } from "@/types";
+import { names } from "@/lib/page-copy";
+import { synastryCopy } from "@/lib/synastry-copy";
+import type { Planet, SynastryAngleContact, SynastryAspect } from "@/types";
 import { orderedPair, pairCoreText, pairKey, pairTone, type PairKey, type PairTexts } from "./planet-pairs";
 
 /**
@@ -248,4 +251,28 @@ export function synastryPairText(
     return aFirst ? personal(nameA, nameB) : personal(nameB, nameA);
   }
   return pairCoreText(planetA, planetB, tone, language);
+}
+
+/**
+ * What a planet on the other person's Ascendant or Midheaven can mean (#312), composed from what the planet brings
+ * (PLANET_ROLES) and what the angle it stands on speaks of: a conjunction is on the angle itself, an opposition on the
+ * angle across (the Descendant or the IC). Worded around the angle, not a house, so it holds in any house system.
+ * `from` owns the planet; `to` owns the angle.
+ */
+export function synastryAngleText(
+  { planet, angle, aspect }: Pick<SynastryAngleContact, "planet" | "angle" | "aspect">,
+  from: string,
+  to: string,
+  language: Language
+): string {
+  const t = synastryCopy[language];
+  const across = aspect.type === "opposition";
+  const point = angle === "ascendant" ? (across ? "descendant" : "ascendant") : across ? "ic" : "midheaven";
+  return t.angleMeaning(
+    t.planetOf(from, names[language](planet)),
+    PLANET_ROLES[planet][language],
+    to,
+    across ? t.oppositeAngles[angle] : t.angles[angle],
+    t.angleThemes[point]
+  );
 }

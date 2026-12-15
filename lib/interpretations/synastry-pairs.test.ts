@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { pairKey, type PairTone } from "./planet-pairs";
 import { PAIR_CORE } from "./planet-pairs-core";
-import { PERSONAL_PLANETS, SYNASTRY_PAIRS, synastryPairText } from "./synastry-pairs";
+import { PERSONAL_PLANETS, SYNASTRY_PAIRS, synastryAngleText, synastryPairText } from "./synastry-pairs";
 import type { AspectType, Planet } from "@/types";
 
 const LANGUAGES = ["en", "es"] as const;
@@ -54,5 +54,37 @@ describe("personal synastry texts", () => {
       PAIR_CORE["Moon-Saturn"]!.en.tense
     );
     expect(synastryPairText(contact("Neptune", "Pluto", "trine"), "Ana", "Leo", "en")).toMatch(/generation/);
+  });
+});
+
+describe("planets on the other's angles (#312)", () => {
+  it("name the planet's owner, what it brings and the area of the angle it stands on", () => {
+    expect(
+      synastryAngleText(
+        { planet: "Neptune", angle: "midheaven", aspect: { type: "opposition", orb: 1 } },
+        "Leo",
+        "Ana",
+        "en"
+      )
+    ).toBe("Leo’s Neptune may bring dreams, empathy and idealism to Ana’s IC, which speaks of home, family and roots.");
+    expect(
+      synastryAngleText(
+        { planet: "Venus", angle: "ascendant", aspect: { type: "conjunction", orb: 1 } },
+        "Ana",
+        "Leo",
+        "es"
+      )
+    ).toBe(
+      "Venus de Ana puede llevar afecto, placer y lo que se valora al Ascendente de Leo, que habla de la primera impresión y la forma de recibir al mundo."
+    );
+  });
+
+  it.each(LANGUAGES)("never address the reader in %s", (language) => {
+    for (const angle of ["ascendant", "midheaven"] as const) {
+      for (const type of ["conjunction", "opposition"] as const) {
+        const text = synastryAngleText({ planet: "Mars", angle, aspect: { type, orb: 1 } }, "Ana", "Leo", language);
+        expect(text).not.toMatch(SECOND_PERSON[language]);
+      }
+    }
   });
 });

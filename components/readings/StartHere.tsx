@@ -84,7 +84,7 @@ function StartHereBox({
           <div>
             <p className="mb-4 font-text text-xs leading-relaxed text-text-muted">{intro}</p>
             <ul className="space-y-4 font-text">
-              {takeaways.map(({ label, text, approximate }) => (
+              {takeaways.map(({ label, text, approximate, more }) => (
                 <li key={label}>
                   <p className="text-xs font-medium text-text-secondary">
                     {label}
@@ -96,6 +96,22 @@ function StartHereBox({
                     )}
                   </p>
                   <p className="mt-0.5 text-base leading-relaxed text-text">{text}</p>
+                  {more && (
+                    <details className="group">
+                      <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-sm text-sm text-accent hover:text-text focus-ring [&::-webkit-details-marker]:hidden">
+                        <span
+                          aria-hidden
+                          className="inline-block transition-transform group-open:rotate-90 motion-reduce:transition-none"
+                        >
+                          ›
+                        </span>
+                        {t.readMore}
+                        <span className="sr-only"> ({label})</span>
+                      </summary>
+                      <p className="mt-1 text-sm leading-relaxed text-text/90">{more.text}</p>
+                      {more.note && <p className="mt-1 text-xs leading-relaxed text-text-secondary">{more.note}</p>}
+                    </details>
+                  )}
                 </li>
               ))}
             </ul>
@@ -123,14 +139,25 @@ function StartHereBox({
 }
 
 /** The technical sections (planets with degrees and dignities, houses, aspects with orbs), folded away. */
-export function GoDeeper({ houses, children }: { houses: boolean; children: ReactNode }) {
+export function GoDeeper({
+  houses = false,
+  summary,
+  hint,
+  children,
+}: {
+  houses?: boolean;
+  /** In place of "Go deeper: planets, houses and aspects", and its hint (synastry, #312). */
+  summary?: string;
+  hint?: string;
+  children: ReactNode;
+}) {
   const { language } = usePersonLanguage();
   const t = startHereCopy[language];
   return (
-    <Disclosure variant="card" summary={t.deeper(houses)} data-testid="go-deeper">
+    <Disclosure variant="card" summary={summary ?? t.deeper(houses)} data-testid="go-deeper">
       {/* Each section is plain content under its heading, not another box inside this one (#295). */}
       <div className="space-y-10 pb-2">
-        <p className="font-text text-xs leading-relaxed text-text-muted">{t.deeperHint}</p>
+        <p className="font-text text-xs leading-relaxed text-text-muted">{hint ?? t.deeperHint}</p>
         {children}
       </div>
     </Disclosure>

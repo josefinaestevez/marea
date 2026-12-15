@@ -263,13 +263,13 @@ export function SolarReturnChart({
         ) : (
           <>
             <StartHere chart={chart} kind="year" />
-            <ReturnAtAGlance chart={chart} />
             <figure>
               <ChartWheel chart={chart} label={chart.houses ? t.wheelLabel : t.wheelLabelNoHouses} />
               <figcaption className="mt-3 text-center font-text text-xs text-text-muted">
                 {chart.angles ? base.chart.wheelLegend : base.chart.wheelLegendNoHouses}
               </figcaption>
             </figure>
+            <ReturnAtAGlance chart={chart} />
           </>
         )}
 

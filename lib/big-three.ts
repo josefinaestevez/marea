@@ -1,6 +1,6 @@
 /**
  * A short, hand-written text for the Sun, Moon and Ascendant in each sign (#206), shown under the Big
- * Three in the birth chart's "At a glance" panel. Written once, never sent to a model. Each text is
+ * Three in the birth chart's "Start here", behind "Read more" (#304). Written once, never sent to a model. Each text is
  * worded for the reader ("you", tú) or, with `forSelf` false, for someone else's details ("they",
  * third person), as the rest of the chart is. Tendencies the reader may recognise, never a verdict.
  * The solar return is to reuse the Ascendant and Moon texts with its own "this year" lead-in (#207).

@@ -6,7 +6,7 @@ import { usePersonLanguage } from "@/components/ForSelf";
 import AspectSign from "@/components/readings/AspectSign";
 import Meaning from "@/components/readings/Meaning";
 import { chartApproximate } from "@/lib/explain-sections";
-import { synastryPairText } from "@/lib/interpretations/synastry-pairs";
+import { synastryAngleText, synastryPairText } from "@/lib/interpretations/synastry-pairs";
 import { synastryCopy } from "@/lib/synastry-copy";
 import { isAngleContact, type KeyContact } from "@/lib/synastry-overlay";
 import type { ChartView, SynastryAngleContact, SynastryAspect } from "@/types";
@@ -28,17 +28,25 @@ export default function AspectList({
   chartB: ChartView;
   /** Names each contact's theme (or that it is on an angle), where the list isn't grouped by it. */
   showTheme?: boolean;
-  /** What each aspect can mean (lib/interpretations): shown, or behind a toggle; none for angle contacts. */
+  /** What each contact can mean (lib/interpretations): shown, or behind a toggle. */
   meanings?: "shown" | "toggle";
 }) {
   const { language, locale, names, t: base } = usePersonLanguage();
   const t = synastryCopy[language];
-  const aboutOf = (contact: KeyContact) =>
-    isAngleContact(contact)
-      ? ""
-      : `${t.planetOf(a.name, names(contact.planetA))} ${names(contact.aspect.type)} ${t.planetOf(b.name, names(contact.planetB))}`;
-  const meaningOf = (contact: KeyContact) =>
-    meanings && !isAngleContact(contact) ? synastryPairText(contact, a.name, b.name, language) : undefined;
+  const ownerOf = (contact: KeyContact & { owner: "a" | "b" }) => (contact.owner === "a" ? [a, b] : [b, a]);
+  const aboutOf = (contact: KeyContact) => {
+    if (!isAngleContact(contact)) {
+      return `${t.planetOf(a.name, names(contact.planetA))} ${names(contact.aspect.type)} ${t.planetOf(b.name, names(contact.planetB))}`;
+    }
+    const [from, to] = ownerOf(contact);
+    return `${t.planetOf(from.name, names(contact.planet))} ${names(contact.aspect.type)} ${t.angleOf(to.name, t.angles[contact.angle])}`;
+  };
+  const meaningOf = (contact: KeyContact) => {
+    if (!meanings) return undefined;
+    if (!isAngleContact(contact)) return synastryPairText(contact, a.name, b.name, language);
+    const [from, to] = ownerOf(contact);
+    return synastryAngleText(contact, from.name, to.name, language);
+  };
   return (
     <ul className="divide-y divide-accent/10">
       {aspects.map((contact) => (

@@ -11,6 +11,7 @@ import SiteHeader from "@/components/SiteHeader";
 import SaveReading from "@/components/SaveReading";
 import SaveReadingGuest from "@/components/SaveReadingGuest";
 import ReadingAbout from "@/components/readings/ReadingAbout";
+import ReadingIntro from "@/components/readings/ReadingIntro";
 import RoundButton from "@/components/readings/RoundButton";
 import { useReadingRequest } from "@/components/readings/useReadingRequest";
 import PersonStep, { detailsLine, type Rejection, type SynastryPerson } from "@/components/synastry/PersonStep";
@@ -132,10 +133,20 @@ function Synastry({
       <div className="mx-auto max-w-2xl px-4 py-12">
         <div className="mb-8 text-center">
           <h1 className="mb-2 font-display font-light text-3xl text-text">{t.title}</h1>
-          <p className="font-text text-text-secondary">
-            {GLOSSARY.synastry[language].definition} {t.intro}
-          </p>
+          {/* With results shown, the intro folds away as on the other readings (#312). */}
+          {!comparing && (
+            <p className="font-text text-text-secondary">
+              {GLOSSARY.synastry[language].definition} {t.intro}
+            </p>
+          )}
         </div>
+        {comparing && (
+          <ReadingIntro summary={t.introTitle}>
+            <p className="font-text text-sm leading-relaxed text-text-secondary">
+              {GLOSSARY.synastry[language].definition} {t.intro}
+            </p>
+          </ReadingIntro>
+        )}
 
         {!comparing && (
           <div className="space-y-4">
@@ -167,6 +178,7 @@ function Synastry({
             )}
           </div>
         )}
+        {/* Stays in view while comparing: Save also adds the people typed in. */}
         <p className="mt-4 text-center font-text text-xs text-text-muted">{t.privacy}</p>
         {!comparing && <ReadingAbout page="synastry" />}
 

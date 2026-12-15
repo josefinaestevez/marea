@@ -5,7 +5,7 @@
  * Copy is in lib/start-here-copy.ts.
  */
 import { balanceCopy } from "@/lib/balance-copy";
-import { moonAlternativeSign } from "@/lib/big-three";
+import { bigThreeText, moonAlternativeSign, type BigThreePoint } from "@/lib/big-three";
 import { bigThreeCopy } from "@/lib/big-three-copy";
 import { ELEMENT_QUALITIES, MOON_NEED, SIGN_STYLES, SUN_GIST } from "@/lib/glossary";
 import type { Language } from "@/lib/language";
@@ -21,7 +21,7 @@ import { transitGist } from "@/lib/transit-reading-copy";
 import { translations } from "@/lib/translations";
 import { dependsOnBirthTime } from "@/lib/natal/time-sensitive";
 import { MAIN_THEMES } from "@/lib/transits/rank";
-import type { ChartView, Transit } from "@/types";
+import type { ChartView, Transit, ZodiacSign } from "@/types";
 
 export interface Takeaway {
   /** The placement it comes from, e.g. "Sun in Gemini", so the plain line teaches the term too. */
@@ -29,6 +29,8 @@ export interface Takeaway {
   text: string;
   /** Without a birth time the Moon may have been in the next or previous sign. */
   approximate?: boolean;
+  /** A longer reading behind "Read more": the birth chart's Big Three texts (#206), so they're said once (#304). */
+  more?: { text: string; note?: string };
 }
 
 export interface StartHere {
@@ -56,18 +58,33 @@ export function chartStart(chart: ChartView, language: Language, forSelf: boolea
   const name = names[language];
   const big = bigThree(chart);
   const lean = leaningElement(chart);
+  const more = (point: BigThreePoint, sign: ZodiacSign, note?: string) => ({
+    text: bigThreeText(point, sign, language, forSelf),
+    ...(note && { note }),
+  });
+  const moonAlternative = moonAlternativeSign(chart);
   const takeaways: Takeaway[] = [
-    { label: heading("Sun", name(big.sun)), text: t.sun(SUN_GIST[big.sun][language], forSelf) },
+    {
+      label: heading("Sun", name(big.sun)),
+      text: t.sun(SUN_GIST[big.sun][language], forSelf),
+      more: more("Sun", big.sun),
+    },
     {
       label: heading("Moon", name(big.moon)),
       text: t.moon(MOON_NEED[big.moon][language], forSelf),
-      ...(moonAlternativeSign(chart) && { approximate: true }),
+      more: more(
+        "Moon",
+        big.moon,
+        moonAlternative ? bigThreeCopy[language].moonMayDiffer(name(moonAlternative)) : undefined
+      ),
+      ...(moonAlternative && { approximate: true }),
     },
   ];
   if (big.ascendant) {
     takeaways.push({
       label: heading("ascendant", name(big.ascendant)),
       text: t.rising(SIGN_STYLES[big.ascendant][language], forSelf),
+      more: more("ascendant", big.ascendant),
     });
   } else if (lean) {
     takeaways.push(leanTakeaway(lean, language, false));

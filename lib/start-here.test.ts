@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { computeNatalChart } from "@/lib/natal/chart";
 import { chartView, DEFAULT_SETTINGS } from "@/lib/natal/view";
 import { computeSolarReturn } from "@/lib/solar-return";
+import { bigThreeText } from "@/lib/big-three";
 import { MOON_NEED, SUN_GIST } from "@/lib/glossary";
 import { startHereCopy } from "@/lib/start-here-copy";
 import { chartStart, leaningElement, returnStart, transitStart } from "@/lib/start-here";
@@ -73,8 +74,30 @@ describe("chartStart", () => {
     for (const language of LANGUAGES) {
       const { takeaways, prompt } = chartStart(natal(birth), language, false);
       expect(prompt).toBeNull();
-      for (const { text } of takeaways) expect(text).not.toMatch(ADDRESSES_READER[language]);
+      for (const { text, more } of takeaways) {
+        expect(text).not.toMatch(ADDRESSES_READER[language]);
+        expect(more?.text).not.toMatch(ADDRESSES_READER[language]);
+      }
     }
+  });
+
+  it("puts each of the Big Three's longer texts behind its takeaway (#304)", () => {
+    const { takeaways } = chartStart(natal(birth), "en", true);
+    expect(takeaways.map((t) => t.more?.text)).toEqual([
+      bigThreeText("Sun", "Gemini", "en"),
+      bigThreeText("Moon", "Pisces", "en"),
+      bigThreeText("ascendant", "Gemini", "en"),
+    ]);
+    expect(takeaways.every((t) => t.more?.note === undefined)).toBe(true);
+  });
+
+  it("gives the element lean no longer text, and notes a Moon that may differ", () => {
+    // 16 June 1990 without a time: the noon Moon is late in Pisces, so it may have been in Aries.
+    const chart = natal({ ...noTime, birthDate: "1990-06-16", lat: 48.8566, lon: 2.3522, timezone: "Europe/Paris" });
+    const { takeaways } = chartStart(chart, "en", true);
+    expect(takeaways[1].approximate).toBe(true);
+    expect(takeaways[1].more?.note).toMatch(/Aries/);
+    for (const t of takeaways.slice(2)) expect(t.more).toBeUndefined();
   });
 });
 
