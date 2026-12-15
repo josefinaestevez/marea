@@ -70,8 +70,8 @@ const en = {
   what: "What it is",
   how: "How to read it",
   why: "Why it matters",
-  /** Names the wheel's "What this means" for screen readers. */
-  wheelName: "chart wheel",
+  /** The wheel's toggle, a question like the reading intros' (#293). */
+  wheelToggle: "What is a chart wheel?",
   roles: {
     today: "today",
     natal: "natal",
@@ -166,7 +166,7 @@ const es: ExplainCopy = {
   what: "Qué es",
   how: "Cómo leerlo",
   why: "Por qué importa",
-  wheelName: "rueda de la carta",
+  wheelToggle: "¿Qué es la rueda de la carta?",
   roles: {
     today: "hoy",
     natal: "natal",

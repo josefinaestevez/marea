@@ -15,8 +15,8 @@ import { ordinal } from "@/lib/natal/interpretations";
 import { bigThree, chartRuler, hemispheres, stelliums } from "@/lib/natal/overview";
 import { PLANET_SYMBOLS, SIGN_SYMBOLS } from "@/lib/symbols";
 import type { ChartView, ZodiacSign } from "@/types";
+import { sectionTitle } from "@/components/readings/styles";
 
-const sectionTitle = "mb-3 font-text text-xs font-medium uppercase tracking-widest text-text-muted";
 const heading = "mb-2 font-text text-xs font-medium text-text-secondary";
 
 /**

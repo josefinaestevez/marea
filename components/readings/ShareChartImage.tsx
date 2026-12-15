@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { DownloadIcon, ShareIcon } from "@/components/icons";
 import { useLanguage } from "@/components/LanguageProvider";
 import RoundButton from "@/components/readings/RoundButton";
-import { chartImageCopy } from "@/lib/chart-image-copy";
+import { chartImageCopy, chartImageFileName } from "@/lib/chart-image-copy";
 import type { BirthData, ChartSettings } from "@/types";
 
 /** Touch as the main input: a phone, or a tablet without a trackpad attached. */
@@ -68,7 +68,7 @@ export default function ShareChartImage({
       body,
     });
     if (!response.ok || response.headers.get("Content-Type") !== "image/png") throw new Error("No image");
-    const file = new File([await response.blob()], `${copy.fileName}.png`, { type: "image/png" });
+    const file = new File([await response.blob()], chartImageFileName(copy.fileName, name), { type: "image/png" });
     made.current = { key: body, file };
     return file;
   }

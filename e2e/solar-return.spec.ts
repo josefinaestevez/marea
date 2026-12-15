@@ -16,6 +16,8 @@ for (const example of [
     birthplace: "(birthplace)",
     moment: "Moment of the return",
     startHere: "Start here",
+    intro: "What is a solar return?",
+    introText: "A solar return is the chart for the exact moment",
     chartTitle: "Your birth chart",
     compareTitle: "The year against the birth chart",
     biWheel: /Two-chart wheel: the birth chart inside/,
@@ -53,6 +55,8 @@ for (const example of [
     birthplace: "(lugar de nacimiento)",
     moment: "Momento del retorno",
     startHere: "Para empezar",
+    intro: "¿Qué es una revolución solar?",
+    introText: "La revolución solar es la carta del momento exacto",
     chartTitle: "Tu carta natal",
     compareTitle: "El año frente a la carta natal",
     biWheel: /Rueda doble: la carta natal dentro/,
@@ -92,6 +96,10 @@ for (const example of [
       await expect(page.getByText(example.moment, { exact: true })).toBeVisible();
       await expect(page.getByText(example.birthplace)).toBeVisible();
       await expect(page.getByRole("heading", { name: example.startHere, exact: true })).toBeVisible();
+      // What a solar return is waits, closed, at the top (#293).
+      await expect(page.getByText(example.introText)).toBeHidden();
+      await page.locator("summary").filter({ hasText: example.intro }).click();
+      await expect(page.getByText(example.introText)).toBeVisible();
 
       // Another year from the same form as the birth details.
       await readings.changeReturn({ year: "2025" });

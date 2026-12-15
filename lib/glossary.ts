@@ -8,7 +8,7 @@ import { APP_NAME } from "@/lib/brand";
 import { INTENSITY_ORBS } from "@/lib/transits/interpretations";
 /**
  * The astrology terms the app uses, in English and Spanish. The single source for the inline
- * definitions (transit cards, "How to read this", the chart's terms) and the /glossary page.
+ * definitions (transit cards, "What are transits?", the chart's terms) and the /glossary page.
  */
 
 export type GlossaryGroup = "planets" | "signs" | "houses" | "aspects" | "points" | "techniques";
@@ -83,8 +83,8 @@ const SIGN_WHERE = {
 };
 
 const ASPECT_WHERE = {
-  en: "In transit cards, in “How to read this” and in your birth chart’s list of aspects.",
-  es: "En las tarjetas de tránsito, en «Cómo leer esto» y en la lista de aspectos de tu carta natal.",
+  en: "In transit cards, in “What are transits?” and in your birth chart’s list of aspects.",
+  es: "En las tarjetas de tránsito, en «¿Qué son los tránsitos?» y en la lista de aspectos de tu carta natal.",
 };
 
 const PATTERN_WHERE = {

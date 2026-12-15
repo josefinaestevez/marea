@@ -78,6 +78,13 @@ export async function findSavedToday(owner: string, profileId: string, birthData
   return { id: String(data.id), calculatedFor: date.data, reading: reading.data };
 }
 
+/** Whether the journal still holds the reading `id`, calculated today (the reader's day). */
+export async function isSavedToday(owner: string, id: string): Promise<boolean> {
+  const data = await getReading(owner, id, AbortSignal.timeout(SAVED_LOOKUP_MS));
+  const date = readingDateSchema.safeParse(data?.calculatedFor);
+  return Boolean(data && date.success && new Date(date.data).toDateString() === new Date().toDateString());
+}
+
 /** A solar return's journal entry: what it holds that the page may not show, and the person it links. */
 export type SavedReturn = { profileId?: string };
 

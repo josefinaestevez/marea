@@ -83,7 +83,7 @@ export default function BirthTimeNotice({
         ))}
       </ul>
       <Disclosure className="mt-3" summary={copy.more}>
-        <div className="space-y-2 border-l border-accent/15 pl-3 text-text-secondary">
+        <div className="space-y-2 text-text-secondary">
           <p>{copy.why}</p>
           <p>{copy.where}</p>
         </div>

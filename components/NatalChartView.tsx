@@ -1,12 +1,13 @@
 "use client";
 
 import { createContext, useContext, useMemo } from "react";
-import { Button, Disclosure, cardVariants } from "@josefinaestevez/ui";
+import { Button, Disclosure } from "@josefinaestevez/ui";
 import ApproximateMark from "@/components/ApproximateMark";
 import AtAGlance from "@/components/readings/AtAGlance";
+import ReadingIntro from "@/components/readings/ReadingIntro";
 import StartHere, { GoDeeper } from "@/components/readings/StartHere";
 import ChartWheel from "@/components/ChartWheel";
-import ExplainThis from "@/components/ExplainThis";
+import ExplainThis, { type ExplainLabel } from "@/components/ExplainThis";
 import KeyAspects, { AspectRow } from "@/components/readings/KeyAspects";
 import { useReadingRequest } from "@/components/readings/useReadingRequest";
 import type { ChartContext } from "@/lib/aspect-meaning-copy";
@@ -25,9 +26,7 @@ import { chartView } from "@/lib/natal/view";
 import type { Translations } from "@/lib/translations";
 import { ForSelfContext, usePersonLanguage } from "@/components/ForSelf";
 import type { BirthData, ChartSettings, ChartView } from "@/types";
-
-const sectionTitle = "mb-3 font-text text-xs font-medium uppercase tracking-widest text-text-muted";
-const panel = cardVariants({ variant: "muted", className: "px-5 py-4 sm:px-5 sm:py-4" });
+import { sectionTitle } from "@/components/readings/styles";
 
 /** The birth chart for the submitted birth data. Fetched once, when the tab is first opened. */
 export default function NatalChartView({ birthData, settings }: { birthData: BirthData; settings: ChartSettings }) {
@@ -56,7 +55,7 @@ export default function NatalChartView({ birthData, settings }: { birthData: Bir
   const chart = view;
   return (
     <div className="space-y-10">
-      <p className="font-text text-sm leading-relaxed text-text-secondary">{t.intro}</p>
+      <ReadingIntro summary={t.introTitle}>{t.intro}</ReadingIntro>
 
       <StartHere chart={chart} kind="chart" />
 
@@ -72,7 +71,7 @@ export default function NatalChartView({ birthData, settings }: { birthData: Bir
         <ChartExplain
           chart={chart}
           className="mt-2"
-          context={explainCopy[language].wheelName}
+          toggle={explainCopy[language].wheelToggle}
           target={{ kind: "wheel" }}
         />
       </div>
@@ -102,17 +101,16 @@ export const ChartExplainContext = createContext(true);
 function ChartExplain({
   chart,
   target,
-  context,
   className,
+  ...label
 }: {
   chart: ChartView;
   target: ChartSectionTarget;
-  context: string;
   className?: string;
-}) {
+} & ExplainLabel) {
   const enabled = useContext(ChartExplainContext);
   const section = enabled ? chartSection(chart, target) : null;
-  return section ? <ExplainThis className={className} context={context} section={section} /> : null;
+  return section ? <ExplainThis className={className} section={section} {...label} /> : null;
 }
 
 export function Planets({
@@ -140,12 +138,7 @@ export function Planets({
       <h2 id={`${idPrefix}-planets`} className={sectionTitle}>
         {t.planets}
       </h2>
-      <ul
-        className={cardVariants({
-          variant: "muted",
-          className: "divide-y divide-accent/10 px-5 py-1 sm:px-5 sm:py-1",
-        })}
-      >
+      <ul className="divide-y divide-accent/10">
         {chart.planets.map((planet) => {
           const position = toZodiacDegree(planet.longitude);
           return (
@@ -272,7 +265,7 @@ export function AnglesAndHouses({ chart, idPrefix = "chart" }: { chart: ChartVie
         <h2 id={`${idPrefix}-angles`} className={sectionTitle}>
           {t.angles}
         </h2>
-        <div className={panel}>
+        <div>
           <dl className="space-y-3 font-text text-sm">
             {[
               { label: t.ascendant, value: asc, term: "ascendant" as const },
@@ -298,7 +291,7 @@ export function AnglesAndHouses({ chart, idPrefix = "chart" }: { chart: ChartVie
         <h2 id={`${idPrefix}-houses`} className={sectionTitle}>
           {t.houses}
         </h2>
-        <div className={panel}>
+        <div>
           <table className="w-full font-text text-sm">
             <caption className="mb-3 text-left text-xs leading-relaxed text-text-muted">
               {houseSystemNote(chart, t)}
@@ -358,7 +351,7 @@ export function Aspects({
       <h2 id={`${idPrefix}-aspects`} className={sectionTitle}>
         {t.aspects}
       </h2>
-      <div className={panel}>
+      <div>
         {chart.aspects.length === 0 && chart.nodes.contacts.length === 0 ? (
           <p className="font-text text-sm text-text-secondary">{t.noAspects}</p>
         ) : (
@@ -422,7 +415,7 @@ export function Terms() {
   const { language, names, t } = usePersonLanguage();
   return (
     <Disclosure variant="card" summary={t.terms.toggle}>
-      <dl className="space-y-2 border-l border-accent/15 pl-3 text-xs">
+      <dl className="space-y-2 text-xs">
         {TERMS.map((term) => (
           <div key={term}>
             <dt className="font-medium capitalize text-text/80">

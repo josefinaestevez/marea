@@ -219,6 +219,16 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
   );
   // Ask before anything replaces or leaves what this page shows and isn't saved (see unsavedOnPage).
   const [readingSaved, setReadingSaved] = useState(false);
+  // Whether these transits are in the journal goes with their save attempt, which Back and Change
+  // details keep with the results, so results brought back still show as saved (#291).
+  const saveAttempt = transits.saveAttempt;
+  const markReadingSaved = useCallback(
+    (saved: boolean) => {
+      saveAttempt.markSaved(saved);
+      setReadingSaved(saved);
+    },
+    [saveAttempt]
+  );
   const [journalFull, setJournalFull] = useState(false);
   const unsavedKind = unsavedOnPage(view, {
     hasReading: Boolean(snapshot),
@@ -266,7 +276,10 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
             forSelf: submittedForSelf,
             submittedProfile,
             resultProfile,
-            transits: unsavedKind === "transits" && result ? { result, saveAttempt: transits.saveAttempt } : undefined,
+            transits:
+              unsavedKind === "transits" && result
+                ? { result, saveAttempt: transits.saveAttempt, savedToday }
+                : undefined,
           }
         : null,
     [
@@ -279,6 +292,7 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
       resultProfile,
       result,
       transits.saveAttempt,
+      savedToday,
     ]
   );
   const draftCopy = useReadingDraft(keptDraft);
@@ -507,7 +521,7 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
         submittedProfile,
         resultProfile,
         returnChoice,
-        transits: result ? { result, saveAttempt: transits.saveAttempt } : undefined,
+        transits: result ? { result, saveAttempt: transits.saveAttempt, savedToday } : undefined,
       },
     };
   }, [
@@ -525,6 +539,7 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
     result,
     returnChoice,
     transits.saveAttempt,
+    savedToday,
   ]);
 
   /** Back or Forward reached another entry: show what it showed, as it was. */
@@ -592,6 +607,17 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
   // "Your"/"my" for the reader's own details, neutral for someone else's.
   const resultsForSelf = ownResults(Boolean(user), linkedPerson, submittedForSelf);
   const resultsText = personLanguage(base, resultsForSelf);
+
+  // Opening the reader's own results is one wait for them, so it reads as their reading being calculated, not as
+  // saved people loading (#287); while it's still checked whether any open, a neutral label.
+  const arrivalLabel =
+    arrival === "pending" && !autoOpening
+      ? base.t.opening
+      : view === "chart"
+        ? base.t.chart.loading
+        : view === "solar-return"
+          ? solarReturnCopy[language].loading
+          : base.copy.calculating;
 
   // Results calculated without a birth time explain what that changes and offer to add one (#19).
   const birthTimeMissing = Boolean(submittedData) && !submittedData?.birthTime;
@@ -664,9 +690,11 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
                     <SaveReading
                       noteTarget={view === "transits" ? noteTarget : null}
                       ref={saveReading}
-                      onSavedChange={setReadingSaved}
+                      onSavedChange={markReadingSaved}
                       onFullChange={setJournalFull}
-                      key={user.id}
+                      // A new mount for each reading, so one reading's save never updates another's row.
+                      key={`${user.id}:${saveAttempt.getId()}`}
+                      alreadySaved={saveAttempt.isSaved()}
                       owner={user.id}
                       calculatedFor={result.calculatedFor}
                       reading={snapshot}
@@ -728,7 +756,7 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
 
         <div className="mx-auto max-w-2xl px-4 py-12">
           {/* FORM */}
-          {awaitingArrival && <LoadingSpinner label={profilesCopy[language].loading} />}
+          {awaitingArrival && <LoadingSpinner label={arrivalLabel} />}
           {(pageState === "form" || pageState === "loading") && (
             <div hidden={pageState === "loading" || awaitingArrival}>
               <ReadingForm

@@ -1,6 +1,5 @@
 "use client";
 
-import { cardVariants } from "@josefinaestevez/ui";
 import ApproximateMark from "@/components/ApproximateMark";
 import ChartWheel from "@/components/ChartWheel";
 import Meaning from "@/components/readings/Meaning";
@@ -16,9 +15,8 @@ import { houseTheme, ordinal } from "@/lib/natal/interpretations";
 import { synastryCopy } from "@/lib/synastry-copy";
 import { PLANET_SYMBOLS, SIGN_SYMBOLS } from "@/lib/symbols";
 import type { ChartView } from "@/types";
+import { sectionTitle, panel } from "@/components/readings/styles";
 
-const sectionTitle = "mb-3 font-text text-xs font-medium uppercase tracking-widest text-text-muted";
-const panel = cardVariants({ variant: "muted", className: "px-5 py-4 sm:px-5 sm:py-4" });
 const subTitle = "mb-1 font-text text-sm text-text";
 
 /**
