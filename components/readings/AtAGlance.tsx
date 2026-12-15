@@ -3,7 +3,6 @@
 import { useMemo } from "react";
 import { cardVariants } from "@josefinaestevez/ui";
 import GlossaryLink from "@/components/GlossaryLink";
-import BigThreeTexts from "@/components/readings/BigThreeTexts";
 import ApproximateMark from "@/components/ApproximateMark";
 import { moonAlternativeSign } from "@/lib/big-three";
 import { usePersonLanguage } from "@/components/ForSelf";
@@ -20,7 +19,8 @@ import { sectionTitle } from "@/components/readings/styles";
 const heading = "mb-2 font-text text-xs font-medium text-text-secondary";
 
 /**
- * What stands out in the birth chart before the details (#203): the Big Three, the chart ruler, the
+ * What stands out in the birth chart before the details (#203): the Big Three signs (their texts are in Start
+ * here, #304), the chart ruler, the
  * element and modality balance and any emphasis. Worked out in the browser from the chart shown, so it
  * follows the house system and needs no request.
  */
@@ -98,7 +98,6 @@ export default function AtAGlance({ chart }: { chart: ChartView }) {
           {!big.ascendant && (
             <p className="mt-2 text-xs text-text-secondary">{chart.birthTimeKnown ? t.needsPlace : t.needsBirthTime}</p>
           )}
-          <BigThreeTexts chart={chart} big={big} />
         </div>
 
         {ruler && (

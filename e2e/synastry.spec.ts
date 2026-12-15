@@ -99,6 +99,8 @@ for (const example of [
       expect(await contacts.count()).toBeLessThanOrEqual(5);
       // Each aspect among them says what it can mean, without AI.
       await expect(keyContacts.getByRole("listitem").getByRole("paragraph").first()).toHaveText(/\S{3,}.+\./);
+      // The themes, houses and composite are under Go deeper, as on the other readings (#312).
+      await readings.openGoDeeper();
       // In the theme lists, the meaning is behind a toggle.
       const themes = page.getByRole("region", { name: example.themesTitle });
       const toggle = themes.getByText(example.meaningToggle).first();
@@ -154,6 +156,7 @@ for (const example of [
       await readings.fillBirthDetails("1985-01-02", "08:15");
       await page.getByRole("button", { name: example.useDetails, exact: true }).click();
 
+      await readings.openGoDeeper();
       const composite = page.getByRole("region", { name: example.composite });
       await expect(composite.getByRole("listitem").filter({ hasText: example.compositeHouse })).toBeVisible();
       await expect(composite.getByText(example.compositeNoHouses)).toHaveCount(0);
@@ -176,7 +179,7 @@ test("offers to try again when the comparison fails", async ({ page }) => {
   await page.unroute("**/api/synastry");
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.getByRole("heading", { level: 2, name: "Person 1 and Person 2" })).toBeVisible();
-  await expect(page.getByRole("heading", { level: 4, name: "Attraction", exact: true })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Key contacts" })).toBeVisible();
 });
 
 test("reopens a person the comparison turned down, showing what to fix", async ({ page }) => {

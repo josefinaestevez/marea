@@ -5,6 +5,7 @@ import { Button } from "@josefinaestevez/ui";
 import BiWheel from "@/components/BiWheel";
 import { usePersonLanguage } from "@/components/ForSelf";
 import { ChartExplainContext, Terms } from "@/components/NatalChartView";
+import { GoDeeper } from "@/components/readings/StartHere";
 import AngleList from "@/components/synastry/AngleList";
 import AspectList from "@/components/synastry/AspectList";
 import BalanceTable from "@/components/synastry/BalanceTable";
@@ -17,9 +18,9 @@ import type { ChartSettings, SynastryReading } from "@/types";
 import { sectionTitle, panel } from "@/components/readings/styles";
 
 /**
- * Two charts compared, on screen or opened from the journal: the key contacts, the wheel, the aspects by
- * theme and each person's planets in the other's houses, for the settings chosen. No calculation beyond
- * the overlay.
+ * Two charts compared, on screen or opened from the journal: the key contacts, the wheel and the balance, then
+ * under Go deeper the aspects by theme, each person's planets in the other's houses and the composite, for the
+ * settings chosen. No calculation beyond the overlay.
  */
 export default function SynastryCharts({
   names,
@@ -60,6 +61,18 @@ export default function SynastryCharts({
                 meanings="shown"
               />
               <p className="mt-2 font-text text-xs leading-relaxed text-text-muted">{t.keyContactsNote}</p>
+              <details className="group">
+                <summary className="inline-flex min-h-11 cursor-pointer list-none items-center rounded-sm font-text text-xs text-accent focus-ring [&::-webkit-details-marker]:hidden">
+                  <span
+                    aria-hidden
+                    className="mr-1 inline-block transition-transform group-open:rotate-90 motion-reduce:transition-none"
+                  >
+                    ›
+                  </span>
+                  {t.keyContactsMethodToggle}
+                </summary>
+                <p className="font-text text-xs leading-relaxed text-text-muted">{t.keyContactsMethod}</p>
+              </details>
             </div>
           </section>
         )}
@@ -101,58 +114,61 @@ export default function SynastryCharts({
           </div>
         </section>
 
-        <section aria-labelledby="synastry-themes">
-          <h3 id="synastry-themes" className={sectionTitle}>
-            {t.themesTitle}
-          </h3>
-          {overlay.aspects.length === 0 ? (
-            <p className={`${panel} font-text text-sm text-text-secondary`}>{t.noAspects}</p>
-          ) : (
-            <div className="space-y-4">
-              {SYNASTRY_THEMES.map((theme) => {
-                const aspects = overlay.themes.find((group) => group.theme === theme)?.aspects ?? [];
-                return (
-                  <section key={theme} aria-labelledby={`synastry-theme-${theme}`} className={panel}>
-                    <h4 id={`synastry-theme-${theme}`} className="font-display text-lg text-text">
-                      {t.themes[theme].title}
-                    </h4>
-                    <p className="mb-2 font-text text-xs leading-relaxed text-text-muted">
-                      {t.themes[theme].description}
-                    </p>
-                    {aspects.length === 0 ? (
-                      <p className="font-text text-sm text-text-secondary">{t.noneInTheme}</p>
-                    ) : (
-                      <AspectList
-                        aspects={aspects}
-                        a={a}
-                        b={b}
-                        chartA={overlay.a}
-                        chartB={overlay.b}
-                        meanings="toggle"
-                      />
-                    )}
-                  </section>
-                );
-              })}
-              <p className="font-text text-xs text-text-muted">{t.themesNote}</p>
+        {/* The full comparison folds away, as Go deeper does on the other readings (#312). */}
+        <GoDeeper summary={t.deeper} hint={t.deeperHint}>
+          <section aria-labelledby="synastry-themes">
+            <h3 id="synastry-themes" className={sectionTitle}>
+              {t.themesTitle}
+            </h3>
+            {overlay.aspects.length === 0 ? (
+              <p className={`${panel} font-text text-sm text-text-secondary`}>{t.noAspects}</p>
+            ) : (
+              <div className="space-y-4">
+                {SYNASTRY_THEMES.map((theme) => {
+                  const aspects = overlay.themes.find((group) => group.theme === theme)?.aspects ?? [];
+                  return (
+                    <section key={theme} aria-labelledby={`synastry-theme-${theme}`} className={panel}>
+                      <h4 id={`synastry-theme-${theme}`} className="font-display text-lg text-text">
+                        {t.themes[theme].title}
+                      </h4>
+                      <p className="mb-2 font-text text-xs leading-relaxed text-text-muted">
+                        {t.themes[theme].description}
+                      </p>
+                      {aspects.length === 0 ? (
+                        <p className="font-text text-sm text-text-secondary">{t.noneInTheme}</p>
+                      ) : (
+                        <AspectList
+                          aspects={aspects}
+                          a={a}
+                          b={b}
+                          chartA={overlay.a}
+                          chartB={overlay.b}
+                          meanings="toggle"
+                        />
+                      )}
+                    </section>
+                  );
+                })}
+                <p className="font-text text-xs text-text-muted">{t.themesNote}</p>
+              </div>
+            )}
+          </section>
+
+          <section aria-labelledby="synastry-houses">
+            <h3 id="synastry-houses" className={sectionTitle}>
+              {t.housesTitle}
+            </h3>
+            <div className={`${panel} space-y-5`}>
+              <p className="font-text text-xs leading-relaxed text-text-muted">{t.housesNote}</p>
+              <HouseList from={a} fromChart={overlay.a} to={b} toChart={overlay.b} placed={overlay.aInB} />
+              <HouseList from={b} fromChart={overlay.b} to={a} toChart={overlay.a} placed={overlay.bInA} />
+              <AngleList from={a} to={b} contacts={overlay.aOnB} a={a} b={b} chartA={overlay.a} chartB={overlay.b} />
+              <AngleList from={b} to={a} contacts={overlay.bOnA} a={a} b={b} chartA={overlay.a} chartB={overlay.b} />
             </div>
-          )}
-        </section>
+          </section>
 
-        <section aria-labelledby="synastry-houses">
-          <h3 id="synastry-houses" className={sectionTitle}>
-            {t.housesTitle}
-          </h3>
-          <div className={`${panel} space-y-5`}>
-            <p className="font-text text-xs leading-relaxed text-text-muted">{t.housesNote}</p>
-            <HouseList from={a} fromChart={overlay.a} to={b} toChart={overlay.b} placed={overlay.aInB} />
-            <HouseList from={b} fromChart={overlay.b} to={a} toChart={overlay.a} placed={overlay.bInA} />
-            <AngleList from={a} to={b} contacts={overlay.aOnB} a={a} b={b} chartA={overlay.a} chartB={overlay.b} />
-            <AngleList from={b} to={a} contacts={overlay.bOnA} a={a} b={b} chartA={overlay.a} chartB={overlay.b} />
-          </div>
-        </section>
-
-        <CompositeChart composite={overlay.composite} />
+          <CompositeChart composite={overlay.composite} />
+        </GoDeeper>
 
         <Terms />
         {(!overlay.a.birthTimeKnown || !overlay.b.birthTimeKnown) && (

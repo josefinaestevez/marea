@@ -163,7 +163,7 @@ export default function ChartWheel({
               y={degree.y}
               textAnchor="middle"
               dominantBaseline="central"
-              fontSize={7}
+              fontSize={9}
               strokeWidth={3}
               paintOrder="stroke"
               className="fill-text-secondary stroke-surface"

@@ -59,6 +59,8 @@ export const startHereCopy = {
     yearPromptNoHouses: "What would you like this year to bring, and what are you ready to leave behind?",
     deeper: (houses: boolean) => (houses ? "Go deeper: planets, houses and aspects" : "Go deeper: planets and aspects"),
     deeperHint: "The full chart, with the degrees, dignities and orbs astrologers use.",
+    /** Opens a takeaway's longer reading; screen readers also hear its label. */
+    readMore: "Read more",
   },
   es: {
     title: "Para empezar",
@@ -88,6 +90,7 @@ export const startHereCopy = {
     yearPromptNoHouses: "¿Qué te gustaría que trajera este año, y qué te gustaría dejar atrás?",
     deeper: (houses: boolean) => `Para profundizar: planetas${houses ? ", casas" : ""} y aspectos`,
     deeperHint: "La carta completa, con los grados, las dignidades y los orbes que usan los astrólogos.",
+    readMore: "Leer más",
   },
 } satisfies Record<Language, unknown>;
 

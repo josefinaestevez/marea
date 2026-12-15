@@ -58,8 +58,9 @@ export default function TransitCard({ transit, approximate = false, calculatedFo
   return (
     <Card as="article">
       {/* Header row */}
-      <div className="mb-3 flex items-start justify-between gap-3">
-        <div className="flex items-center gap-2 flex-wrap">
+      {/* On a phone the badge drops below rather than splitting the pair across two lines (#313). */}
+      <div className="mb-3 flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+        <div className="flex items-center gap-2 whitespace-nowrap">
           <span className="flex items-center gap-1.5 font-text font-medium text-text">
             <span className="text-accent" aria-hidden>
               {PLANET_SYMBOLS[transitPlanet]}

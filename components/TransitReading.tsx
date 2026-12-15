@@ -106,11 +106,13 @@ export default function TransitReading({
       <section>
         <h2 className={sectionTitle}>{copy.natalPositions}</h2>
         <Card variant="muted" className="px-5 py-4 sm:px-5 sm:py-4">
-          <div className="grid grid-cols-2 gap-x-6 gap-y-2 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3 sm:gap-x-6">
             {natalPositions.map((position) => (
               <div key={position.planet} className="flex items-baseline gap-1.5">
-                <span className="w-16 shrink-0 font-text text-xs text-text-muted">{names(position.planet)}</span>
-                <span className="font-text text-xs font-medium text-text/70">
+                <span className="w-14 shrink-0 font-text text-xs text-text-muted sm:w-16">
+                  {names(position.planet)}
+                </span>
+                <span className="whitespace-nowrap font-text text-xs font-medium text-text/70">
                   {names(position.sign)} {formatTransitDegree(position.degreeInSign, locale)}
                   {approximate && dependsOnBirthTime(position.planet) && (
                     <>

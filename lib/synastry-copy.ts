@@ -18,6 +18,8 @@ type ThemeCopy = Record<SynastryTheme, { title: string; description: string }>;
 export const synastryCopy = {
   en: {
     title: "Synastry",
+    /** Above the results, where the intro folds away as on the other readings. */
+    introTitle: "What is synastry?",
     /** Follows the glossary's definition of synastry (lib/glossary.ts), which isn't restated here. */
     intro:
       "Here it shows where things may flow, where they may rub and what the two might talk about: dynamics to explore, never a verdict on the relationship.",
@@ -65,8 +67,13 @@ export const synastryCopy = {
       `0° Aries is on the left. Inside: ${a}’s chart. Outer ring, in purple: ${b}’s chart. Lines in the middle: aspects between the two charts.`,
     keyContactsTitle: "Key contacts",
     meaningToggle: MEANING_TOGGLE.en,
-    keyContactsNote:
-      "The strongest contacts between the two charts, a place to start a reading. The Sun and Moon count most, then Venus and Mars, then the other planets; a conjunction counts more than a sextile, and a tight aspect more than a wide one. A contact with a Moon calculated without a birth time counts half, since that Moon is approximate. A planet on the other person’s Ascendant or Midheaven counts as much as one on their Sun. Contacts between Uranus, Neptune and Pluto are left out: people born a few years apart share them.",
+    keyContactsNote: "The strongest contacts between the two charts, a place to start a reading.",
+    keyContactsMethodToggle: "How these are picked",
+    keyContactsMethod:
+      "The Sun and Moon count most, then Venus and Mars, then the other planets; a conjunction counts more than a sextile, and a tight aspect more than a wide one. A contact with a Moon calculated without a birth time counts half, since that Moon is approximate. A planet on the other person’s Ascendant or Midheaven counts as much as one on their Sun. Contacts between Uranus, Neptune and Pluto are left out: people born a few years apart share them.",
+    /** The fold for the themes, the houses and the composite, as Go deeper on the other readings. */
+    deeper: "Go deeper: aspects by theme, houses and the composite chart",
+    deeperHint: "Every close contact between the two charts, with the orbs astrologers use.",
     themesTitle: "How the two charts meet",
     themesNote: `Aspects between one person’s planets and the other’s, grouped by theme, tightest first. The themes are a rough guide: one contact can be read more than one way. Orbs up to ${luminary}° when the Sun or Moon is involved and ${other}° otherwise (${sextile.luminary}° and ${sextile.other}° for sextiles).`,
     themes: {
@@ -92,6 +99,9 @@ export const synastryCopy = {
     approximate:
       "Without a birth time the Moon can be several degrees off, so contacts with that Moon are approximate.",
     planetOf: (name: string, planet: string) => `${name}’s ${planet}`,
+    /** A planet on the other's angle (#312): "Leo’s Neptune may bring dreams, empathy and idealism into the part of Ana’s chart about home, family and roots." */
+    angleMeaning: (planet: string, role: string, to: string, theme: string) =>
+      `${planet} may bring ${role} into the part of ${to}’s chart about ${theme}.`,
     housesTitle: "In each other’s houses",
     housesNote: `Each person’s planets in the other’s houses: the areas of the other’s life they touch, and what each brings there. A house with ${FOCUS_HOUSE} or more of them is a focus; the ${listOf(
       RELATIONSHIP_HOUSES.map((house) => ordinal(house, "en")),
@@ -114,6 +124,7 @@ export const synastryCopy = {
   },
   es: {
     title: "Sinastría",
+    introTitle: "¿Qué es la sinastría?",
     intro:
       "Aquí muestra dónde puede fluir, dónde puede haber roces y de qué podrían hablar las dos personas: dinámicas que explorar, nunca un veredicto sobre la relación.",
     privacy:
@@ -159,8 +170,12 @@ export const synastryCopy = {
       `A la izquierda está 0° de Aries. Dentro: la carta de ${a}. En el anillo exterior, en violeta: la carta de ${b}. Las líneas del centro son los aspectos entre las dos cartas.`,
     keyContactsTitle: "Contactos clave",
     meaningToggle: MEANING_TOGGLE.es,
-    keyContactsNote:
-      "Los contactos más fuertes entre las dos cartas, un punto de partida para la lectura. El Sol y la Luna cuentan más, luego Venus y Marte, y después los demás planetas; una conjunción cuenta más que un sextil, y un aspecto exacto más que uno amplio. Un contacto con una Luna calculada sin hora de nacimiento cuenta la mitad, porque esa Luna es aproximada. Un planeta sobre el Ascendente o el Medio Cielo de la otra persona cuenta tanto como uno sobre su Sol. Quedan fuera los contactos entre Urano, Neptuno y Plutón: los comparten las personas nacidas con pocos años de diferencia.",
+    keyContactsNote: "Los contactos más fuertes entre las dos cartas, un punto de partida para la lectura.",
+    keyContactsMethodToggle: "Cómo se eligen",
+    keyContactsMethod:
+      "El Sol y la Luna cuentan más, luego Venus y Marte, y después los demás planetas; una conjunción cuenta más que un sextil, y un aspecto exacto más que uno amplio. Un contacto con una Luna calculada sin hora de nacimiento cuenta la mitad, porque esa Luna es aproximada. Un planeta sobre el Ascendente o el Medio Cielo de la otra persona cuenta tanto como uno sobre su Sol. Quedan fuera los contactos entre Urano, Neptuno y Plutón: los comparten las personas nacidas con pocos años de diferencia.",
+    deeper: "Para profundizar: aspectos por tema, casas y carta compuesta",
+    deeperHint: "Todos los contactos cercanos entre las dos cartas, con los orbes que usan los astrólogos.",
     themesTitle: "Cómo se encuentran las dos cartas",
     themesNote: `Aspectos entre los planetas de una persona y los de la otra, agrupados por tema, primero los más exactos. Los temas son una guía orientativa: un mismo contacto puede leerse de más de una manera. Orbes de hasta ${luminary}° con el Sol o la Luna y de ${other}° en los demás casos (${sextile.luminary}° y ${sextile.other}° en los sextiles).`,
     themes: {
@@ -186,6 +201,8 @@ export const synastryCopy = {
     approximate:
       "Sin hora de nacimiento, la Luna puede desviarse varios grados, así que los contactos con esa Luna son aproximados.",
     planetOf: (name: string, planet: string) => `${planet} de ${name}`,
+    angleMeaning: (planet: string, role: string, to: string, theme: string) =>
+      `${planet} puede llevar ${role} a lo que la carta de ${to} dice sobre ${theme}.`,
     housesTitle: "En las casas de la otra persona",
     housesNote: `Los planetas de cada persona en las casas de la otra: las áreas de la vida de la otra que tocan y lo que aporta cada uno. Una casa con ${FOCUS_HOUSE} o más es un foco; las casas ${listOf(RELATIONSHIP_HOUSES.map(String), "y")} se leen como las que tocan el vínculo más de cerca.`,
     focusTag: "Foco",

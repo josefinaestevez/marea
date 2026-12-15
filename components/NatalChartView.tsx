@@ -59,8 +59,6 @@ export default function NatalChartView({ birthData, settings }: { birthData: Bir
 
       <StartHere chart={chart} kind="chart" />
 
-      <AtAGlance chart={chart} />
-
       <div>
         <figure>
           <ChartWheel chart={chart} label={chart.houses ? t.wheelLabel : t.wheelLabelNoHouses} />
@@ -75,6 +73,8 @@ export default function NatalChartView({ birthData, settings }: { birthData: Bir
           target={{ kind: "wheel" }}
         />
       </div>
+
+      <AtAGlance chart={chart} />
 
       <GoDeeper houses={Boolean(chart.angles && chart.houses)}>
         <Planets chart={chart} placements />
@@ -144,7 +144,7 @@ export function Planets({
           return (
             <li key={planet.planet} className="py-3">
               <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 font-text text-sm">
-                <span className="w-24 shrink-0 font-medium text-text">
+                <span className="min-w-24 shrink-0 whitespace-nowrap font-medium text-text">
                   <span className="mr-1.5 text-accent" aria-hidden>
                     {PLANET_SYMBOLS[planet.planet]}
                   </span>
@@ -215,7 +215,7 @@ export function Planets({
           return (
             <li key={node} className="py-3">
               <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 font-text text-sm">
-                <span className="w-24 shrink-0 font-medium text-text">
+                <span className="min-w-24 shrink-0 whitespace-nowrap font-medium text-text">
                   <span className="mr-1.5 text-accent" aria-hidden>
                     {NODE_SYMBOLS[node]}
                   </span>
