@@ -8,15 +8,16 @@ test.beforeEach(async ({ page, account }) => {
 });
 
 test("saves a comparison of two saved people, then opens and deletes it in the journal", async ({ page, db }) => {
-  await db.addProfile({ name: "Ada", is_self: true, birth_date: "1990-06-15" });
-  await db.addProfile({ name: "Leo", is_self: false, birth_date: "1985-01-02", birth_time: null });
+  const ada = await db.addProfile({ name: "Ada", is_self: true, birth_date: "1990-06-15" });
+  const leo = await db.addProfile({ name: "Leo", is_self: false, birth_date: "1985-01-02", birth_time: null });
 
   await page.goto("/synastry");
-  // Ada (the reader) comes first, and someone else second.
-  await expect(page.getByLabel("Whose chart?")).toHaveValue(/.+/);
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Second person" })).toBeFocused();
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  // Both dropdowns show at once (#282): Ada (the reader) first, and someone else second.
+  const first = page.getByRole("region", { name: "First person" });
+  const second = page.getByRole("region", { name: "Second person" });
+  await expect(first.getByRole("combobox", { name: "Whose chart?" })).toHaveValue(ada);
+  await expect(second.getByRole("combobox", { name: "Whose chart?" })).toHaveValue(leo);
+  await page.getByRole("button", { name: "Compare", exact: true }).click();
   await expect(page.getByRole("heading", { level: 2, name: "Ada and Leo" })).toBeVisible();
 
   await page.getByRole("button", { name: "Save comparison", exact: true }).click();
@@ -73,14 +74,13 @@ test("saving a comparison adds the person typed in to the saved people", async (
   await db.addProfile({ name: "Ada", is_self: true, birth_date: "1990-06-15" });
 
   await page.goto("/synastry");
-  // Ada (the reader) first, then someone typed in.
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Second person" })).toBeFocused();
+  // Ada (the reader) first, then someone typed in, compared from their form.
+  const second = page.getByRole("region", { name: "Second person" });
   const readings = new ReadingsPage(page, "en");
-  await expect(page.getByLabel("Whose chart?")).toHaveValue("new");
+  await expect(second.getByRole("combobox", { name: "Whose chart?" })).toHaveValue("new");
   await page.getByLabel("Name (optional)").fill("Sam");
   await readings.fillBirthDetails("1985-01-02", "");
-  await page.getByRole("button", { name: "Use these details", exact: true }).click();
+  await second.getByRole("button", { name: "Compare", exact: true }).click();
   await expect(page.getByRole("heading", { level: 2, name: "Ada and Sam" })).toBeVisible();
 
   await page.getByRole("button", { name: "Save comparison", exact: true }).click();
@@ -101,20 +101,21 @@ test("saving a comparison adds the person typed in to the saved people", async (
   await expect(page.getByText("Comparison saved.")).toBeVisible();
   expect(await db.profiles()).toHaveLength(2);
 
-  // Next time, Sam can be picked.
+  // Next time, Sam can be picked, and is picked second.
   await page.goto("/synastry");
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
-  await expect(page.getByLabel("Whose chart?").getByRole("option", { name: "Sam" })).toBeAttached();
+  const next = page.getByRole("region", { name: "Second person" }).getByRole("combobox", { name: "Whose chart?" });
+  await expect(next.getByRole("option", { name: "Sam" })).toBeAttached();
 });
 
 test("saving a comparison leaves out someone typed in without a name", async ({ page, db }) => {
   await db.addProfile({ name: "Ada", is_self: true, birth_date: "1990-06-15" });
 
   await page.goto("/synastry");
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Second person" })).toBeFocused();
   await new ReadingsPage(page, "en").fillBirthDetails("1985-01-02", "");
-  await page.getByRole("button", { name: "Use these details", exact: true }).click();
+  await page
+    .getByRole("region", { name: "Second person" })
+    .getByRole("button", { name: "Compare", exact: true })
+    .click();
   await expect(page.getByRole("heading", { level: 2, name: "Ada and Person 2" })).toBeVisible();
 
   await page.getByRole("button", { name: "Save comparison", exact: true }).click();

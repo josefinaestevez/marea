@@ -64,7 +64,8 @@ export class ReadingsPage {
   /** Waits until React has hydrated the form, so typed values aren't reset by hydration. */
   async waitForHydration() {
     await this.page.waitForFunction(() => {
-      const input = document.getElementById("birthDate");
+      // The second synastry person's form prefixes its ids.
+      const input = document.querySelector('input[id$="birthDate"]');
       return Boolean(input && Object.keys(input).some((key) => key.startsWith("__reactProps")));
     });
   }
