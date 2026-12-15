@@ -48,10 +48,11 @@ export default function RoundButton({
       >
         {isLoading ? <Spinner size={18} aria-hidden /> : icon}
       </button>
-      {/* The name is the button's aria-label; this is only its visible copy. */}
+      {/* The name is the button's aria-label; this is only its visible copy. Not displayed until shown (rather than
+          transparent), so a long label never widens a phone's page; and it wraps within the screen. */}
       <span
         aria-hidden="true"
-        className={`pointer-events-none absolute top-full ${tooltipAlign === "end" ? "right-0" : "left-0"} z-20 mt-1.5 rounded-md bg-text px-2 py-1 font-text text-xs whitespace-nowrap text-surface opacity-0 transition-opacity group-hover:opacity-100 group-has-focus-visible:opacity-100`}
+        className={`pointer-events-none absolute top-full ${tooltipAlign === "end" ? "right-0" : "left-0"} z-20 mt-1.5 hidden w-max max-w-[min(20rem,calc(100vw-2rem))] rounded-md bg-text px-2 py-1 font-text text-xs text-surface group-hover:block group-has-focus-visible:block`}
       >
         {label}
       </span>
