@@ -50,13 +50,16 @@ for (const example of [
         await readings.fillBirthDetails();
         await readings.submit("chart");
 
-        let downloaded = false;
-        page.on("download", () => (downloaded = true));
+        // The emulated phone's main input is touch, which is what picks the share sheet.
+        expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(true);
+        const downloads: unknown[] = [];
+        page.on("download", (download) => downloads.push(download));
         await page.getByRole("button", { name: example.share, exact: true }).click();
         await expect
           .poll(() => page.evaluate(() => (window as unknown as { sharedFiles: string[] }).sharedFiles))
           .toEqual([`${example.file} image/png`]);
-        expect(downloaded).toBe(false);
+        await page.waitForTimeout(1000); // a download from the same press would have started by now
+        expect(downloads).toEqual([]);
       });
     });
   });

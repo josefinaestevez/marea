@@ -6,26 +6,35 @@ import { useLanguage } from "@/components/LanguageProvider";
 import { chartImageCopy } from "@/lib/chart-image-copy";
 import type { BirthData, ChartSettings } from "@/types";
 
+/** Touch as the main input: a phone, or a tablet without a trackpad attached. */
+const TOUCH = "(pointer: coarse)";
+
 /**
- * Whether to open the share sheet: on a touch-first device (a phone or tablet) that can share an image file. Desktop
+ * Whether to open the share sheet: where touch is the main input and the browser can share an image file. Desktop
  * Safari, Chrome and Edge can share files too, but there a person expects the file in their downloads (#280).
- * Read once, after hydration.
  */
 function sharesImages(): boolean {
   if (typeof navigator === "undefined" || typeof navigator.canShare !== "function") return false;
-  if (!window.matchMedia("(pointer: coarse)").matches) return false;
   try {
+    if (typeof window.matchMedia !== "function" || !window.matchMedia(TOUCH).matches) return false;
     return navigator.canShare({ files: [new File([""], "chart.png", { type: "image/png" })] });
   } catch {
     return false;
   }
 }
-const noSubscription = () => () => {};
+/** Read again when the main input changes, e.g. a keyboard with a trackpad attached to a tablet. */
+function onInputChange(changed: () => void) {
+  if (typeof window.matchMedia !== "function") return () => {};
+  const query = window.matchMedia(TOUCH);
+  query.addEventListener("change", changed);
+  return () => query.removeEventListener("change", changed);
+}
 
 /**
  * The birth chart as an image for a phone screen or a story (POST /api/chart/image), as an icon button in the results
- * bar. On a phone or tablet that can share files it opens the share sheet, which also saves to the photos;
- * on a computer, or without file sharing, it downloads the file. Its notes (making, failed, press again) go to `noteTarget`, the bar's row below.
+ * bar. On a phone or tablet that can share files it opens the share sheet, which also saves to the photos; on a
+ * computer, or without file sharing, it downloads the file. Its notes (making, failed, press again) go to
+ * `noteTarget`, the bar's row below.
  */
 export default function ShareChartImage({
   birthData,
@@ -41,7 +50,7 @@ export default function ShareChartImage({
 }) {
   const { language } = useLanguage();
   const copy = chartImageCopy[language];
-  const shareable = useSyncExternalStore(noSubscription, sharesImages, () => false);
+  const shareable = useSyncExternalStore(onInputChange, sharesImages, () => false);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<"failed" | "ready" | null>(null);
   // The last image made, so a second press (or a share the browser refused after the wait) needs no new request.
