@@ -7,7 +7,7 @@ import { ForSelfContext, personLanguage } from "@/components/ForSelf";
 import LoadingSpinner from "@/components/LoadingSpinner";
 import NatalChartView from "@/components/NatalChartView";
 import ShareChartImage from "@/components/readings/ShareChartImage";
-import SaveReading, { type SaveReadingHandle } from "@/components/SaveReading";
+import SaveReading, { SavedMark, type SaveReadingHandle } from "@/components/SaveReading";
 import SaveSolarReturn, { solarReturnKey } from "@/components/SaveSolarReturn";
 import SolarReturnView, { type ShownReturn } from "@/components/SolarReturnView";
 import SaveReadingGuest from "@/components/SaveReadingGuest";
@@ -688,6 +688,8 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
                   {result && opened.transits && user === null && (
                     <SaveReadingGuest noteTarget={view === "transits" ? noteTarget : null} />
                   )}
+                  {/* Today's reading, reopened from the journal: already saved (#318). */}
+                  {result && opened.transits && user && savedToday && <SavedMark />}
                   {result && opened.transits && user && snapshot && (
                     <SaveReading
                       noteTarget={view === "transits" ? noteTarget : null}

@@ -32,6 +32,8 @@ import { formatReturnDate } from "@/lib/readings/solar-return";
 import { solarReturnCopy } from "@/lib/solar-return-copy";
 import type { Language } from "@/lib/language";
 import { profileLabel } from "@/components/ProfileFields";
+import { isDefaultMeName, shownStoredName } from "@/lib/profiles";
+import { synastryCopy } from "@/lib/synastry-copy";
 import { supabaseConfig } from "@/lib/supabase/config";
 import {
   deleteReading as deleteStoredReading,
@@ -127,10 +129,15 @@ function entryDate(entry: { calculated_for: string } & ReadingKind, locale: stri
     : new Date(entry.calculated_for).toLocaleString(locale, { dateStyle: "long", timeStyle: "short" });
 }
 
+/** A synastry as the journal names it, with the reader's own unnamed details as "You" (#317). */
+function synastryLabel([a, b]: readonly [string, string], language: Language) {
+  return journalCopy[language].synastry.label(shownStoredName(a, language), shownStoredName(b, language));
+}
+
 /** What a journal entry is, before its date: transits, a solar return's year, or a synastry's two people. */
 function entryKindLabel(entry: ReadingKind, language: Language) {
   if (entry.kind === "solar-return") return journalCopy[language].solarReturn.label(entry.year);
-  if (entry.kind === "synastry") return journalCopy[language].synastry.label(...entry.names);
+  if (entry.kind === "synastry") return synastryLabel(entry.names, language);
   return journalCopy[language].transits.label;
 }
 
@@ -435,7 +442,7 @@ function SavedReading({ owner, id, heading }: { owner: string; id: string; headi
           <div>
             <h2 className="mb-6 font-display text-2xl text-text">
               {snapshot.kind === "synastry"
-                ? journal.synastry.label(...snapshot.reading.names)
+                ? synastryLabel(snapshot.reading.names, language)
                 : snapshot.kind === "solar-return"
                   ? `${solarReturnCopy[language].title(snapshot.person?.is_self ?? false)} ${snapshot.reading.year}`
                   : personLanguage(base, snapshot.person?.is_self ?? false).copy.datedTitle(
@@ -542,8 +549,13 @@ function SavedSolarReturn({ snapshot }: { snapshot: SolarReturnSnapshot }) {
 
 /** A saved synastry, as it was when saved: both charts, with no calculation. */
 function SavedSynastry({ snapshot, calculatedFor }: { snapshot: SynastrySnapshot; calculatedFor: string }) {
-  const { locale } = useLanguage();
+  const { language, locale } = useLanguage();
   const [settings] = useChartSettings();
+  // Comparisons saved before #317 may call the reader's own unnamed details "Me": the readings word them as
+  // "Person 1" or "Person 2" instead, as for anyone compared without a name.
+  const names = snapshot.names.map((name, index) =>
+    isDefaultMeName(name) ? synastryCopy[language].fallbackName(index) : name
+  ) as [string, string];
   return (
     <>
       <div className="-mt-2 mb-6 flex flex-wrap items-center justify-between gap-x-4 font-text text-sm text-text-secondary">
@@ -558,7 +570,7 @@ function SavedSynastry({ snapshot, calculatedFor }: { snapshot: SynastrySnapshot
           idPrefix="journal-synastry"
         />
       </div>
-      <SynastryCharts names={snapshot.names} reading={snapshot} settings={settings} />
+      <SynastryCharts names={names} reading={snapshot} settings={settings} />
     </>
   );
 }

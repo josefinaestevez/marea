@@ -46,7 +46,7 @@ export function detailsToKeep({
  * What the form's keep fields show: whose details these are (the picked person's, otherwise the
  * "Mine" choice, offered only until the reader's own are saved), whether they're kept regardless
  * (the reader's own new details, and changes to a picked person), and whether a name is required
- * (someone else's new details, ticked to keep).
+ * (the reader's own new details, and someone else's new details ticked to keep).
  */
 export function keepFieldsState({
   picked,
@@ -61,5 +61,6 @@ export function keepFieldsState({
 }) {
   const isMe = picked ? picked.is_self : choosesMine(!hasOwnDetails, choice, defaultIsMe);
   const alwaysKept = Boolean(picked) || isMe;
-  return { isMe, alwaysKept, nameRequired: choice.keep && !alwaysKept };
+  // The reader's own new details are asked for a name once, so readings never call them "Me" (#317).
+  return { isMe, alwaysKept, nameRequired: (choice.keep && !alwaysKept) || (isMe && !picked) };
 }

@@ -14,11 +14,14 @@ export default function SignInDialog({
   callbackFailed,
   recovering,
   onClose,
+  onSignedIn,
 }: {
   user: User | null | undefined;
   callbackFailed: boolean;
   recovering: boolean;
   onClose: () => void;
+  /** Runs when a sign-in in the window succeeds without leaving the page (email and password), before it closes. */
+  onSignedIn?: () => void;
 }) {
   // Closes once: a sign-in or sign-out finishing after the reader already closed the window
   // (Escape, backdrop) must not close it a second time.
@@ -69,7 +72,15 @@ export default function SignInDialog({
           </p>
         )}
         {showForm && (
-          <SignInForm mode={mode} onModeChange={setMode} callbackFailed={callbackFailed} onSignedIn={close} />
+          <SignInForm
+            mode={mode}
+            onModeChange={setMode}
+            callbackFailed={callbackFailed}
+            onSignedIn={() => {
+              if (!closed.current) onSignedIn?.();
+              close();
+            }}
+          />
         )}
         {user && !showForm && (
           <div className="space-y-3 text-center text-sm">

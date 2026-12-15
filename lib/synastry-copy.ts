@@ -31,6 +31,10 @@ export const synastryCopy = {
     someoneElse: "Someone else",
     name: "Name",
     nameHint: "Tells the two charts apart. If you save the comparison, this person is saved under this name.",
+    /** For the reader's own details saved without a name, which the reading can't call "Me" (#317). */
+    yourName: "Your name",
+    yourNameHint: (fallback: string) =>
+      `So the reading can call you by name. It’s saved to your details when you compare, so we only ask once; left empty, the reading says “${fallback}”.`,
     /** After a comparison is saved, for the people typed in rather than picked. */
     peopleAdded: (names: string[]) =>
       names.length === 1
@@ -142,6 +146,9 @@ export const synastryCopy = {
     someoneElse: "Otra persona",
     name: "Nombre",
     nameHint: "Distingue las dos cartas. Si guardas la comparación, esta persona se guarda con este nombre.",
+    yourName: "Tu nombre",
+    yourNameHint: (fallback: string) =>
+      `Para que la lectura te llame por tu nombre. Se guarda en tus datos al comparar, así que solo te lo pedimos una vez; si lo dejas vacío, la lectura dirá “${fallback}”.`,
     peopleAdded: (names: string[]) =>
       names.length === 1
         ? `${names[0]} se añadió a tus personas guardadas, para que puedas elegirla la próxima vez.`

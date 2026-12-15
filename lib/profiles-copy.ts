@@ -4,7 +4,10 @@ export const profilesCopy = {
   en: {
     title: "My data",
     whose: "Whose birth details?",
+    /** The stored name of the reader's own details saved without one (kept as it is in existing rows). */
     me: "Me",
+    /** How the reader's own unnamed details are labelled in lists and pickers. */
+    meLabel: "You",
     loading: "Loading saved people…",
     loadFailed: "Couldn’t load your saved people.",
     offer: "Keep these birth details for next time",
@@ -50,7 +53,7 @@ export const profilesCopy = {
     saved: "Details saved.",
     saveFailed: "Couldn’t save these details. Try again.",
     peopleFull: "You’ve saved the most people an account can hold. Delete one in My data to save another.",
-    selfExists: "Your own details are already saved. Pick “Me” to update them.",
+    selfExists: "Your own details are already saved. Pick “You” to update them.",
     duplicateName: "You already saved someone with that name. Pick them from “Whose birth details?” to update them.",
     intro: `Everything ${APP_NAME} keeps for your account. Only you can see it.`,
     stored: [
@@ -63,6 +66,10 @@ export const profilesCopy = {
     born: "Born",
     deletePerson: (name: string) => `Delete ${name}`,
     confirmDeletePersonTitle: (name: string) => `Delete ${name}?`,
+    deleteMine: "Delete my birth details",
+    confirmDeleteMineTitle: "Delete your details?",
+    confirmDeleteMine:
+      "Your saved birth details will be deleted permanently. Readings saved with them stay in your journal, without the name.",
     confirmDeletePerson: (name: string) =>
       `The saved details for ${name} will be deleted permanently. Readings saved with them stay in your journal, without the name.`,
     confirmDelete: "Delete",
@@ -84,6 +91,7 @@ export const profilesCopy = {
     title: "Mis datos",
     whose: "¿De quién son los datos de nacimiento?",
     me: "Yo",
+    meLabel: "Tú",
     loading: "Cargando personas guardadas…",
     loadFailed: "No hemos podido cargar tus personas guardadas.",
     offer: "Guardar estos datos de nacimiento para la próxima vez",
@@ -132,7 +140,7 @@ export const profilesCopy = {
     saved: "Datos guardados.",
     saveFailed: "No hemos podido guardar estos datos. Inténtalo de nuevo.",
     peopleFull: "Ya has guardado el máximo de personas por cuenta. Elimina una en Mis datos para guardar otra.",
-    selfExists: "Tus propios datos ya están guardados. Elige “Yo” para actualizarlos.",
+    selfExists: "Tus propios datos ya están guardados. Elige “Tú” para actualizarlos.",
     duplicateName:
       "Ya has guardado a alguien con ese nombre. Elige a esa persona en “¿De quién son los datos de nacimiento?” para actualizar sus datos.",
     intro: `Todo lo que ${APP_NAME} guarda en tu cuenta. Solo tú puedes verlo.`,
@@ -146,6 +154,10 @@ export const profilesCopy = {
     born: "Nacimiento",
     deletePerson: (name: string) => `Eliminar a ${name}`,
     confirmDeletePersonTitle: (name: string) => `¿Eliminar a ${name}?`,
+    deleteMine: "Eliminar mis datos de nacimiento",
+    confirmDeleteMineTitle: "¿Eliminar tus datos?",
+    confirmDeleteMine:
+      "Tus datos de nacimiento guardados se eliminarán permanentemente. Las lecturas guardadas con ellos seguirán en tu diario, sin el nombre.",
     confirmDeletePerson: (name: string) =>
       `Los datos guardados de ${name} se eliminarán permanentemente. Las lecturas guardadas con esos datos seguirán en tu diario, sin el nombre.`,
     confirmDelete: "Eliminar",

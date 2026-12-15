@@ -88,13 +88,21 @@ export function sameBirthDetails(a: BirthData, b: BirthData) {
 
 /**
  * How a saved person is shown: the name they were saved with, plus "(you)" for the reader's own.
- * Own details saved before names were editable are called "Me" and stay so until renamed.
+ * Own details saved without a name (stored as "Me" or "Yo") are shown as "You" ("Tú"), never as a name (#317).
  */
 export function profileLabel(profile: Pick<Profile, "name" | "is_self">, language: Language) {
   const copy = profilesCopy[language];
   if (!profile.is_self) return profile.name;
-  if (isDefaultMeName(profile.name)) return copy.me;
+  if (isDefaultMeName(profile.name)) return copy.meLabel;
   return `${profile.name} (${copy.you})`;
+}
+
+/**
+ * A name stored with a reading (a synastry's two people), as lists and titles show it: the reader's own details
+ * saved without a name ("Me" or "Yo") are "You" ("Tú"), not a name (#317).
+ */
+export function shownStoredName(name: string, language: Language) {
+  return isDefaultMeName(name) ? profilesCopy[language].meLabel : name;
 }
 
 /** The name the reader's own details get when saved without one ("Me" or "Yo"). */
@@ -106,20 +114,18 @@ export function isDefaultMeName(name: string) {
  * What saving an edit of a saved person in My data writes, validated like a save from the form
  * (`profileFields`). Every field is written, so the row ends up as shown even if another tab
  * changed it meanwhile; the phase_profiles_details_changed trigger only unlinks readings when the
- * stored details actually differ. `detailsChanged` compares with the details as loaded. The reader's
- * own details may be left unnamed: they keep their default name ("Me", or "Yo"), as when saved from
- * the form. `invalid` names the field to fix when the name or details aren't valid.
+ * stored details actually differ. `detailsChanged` compares with the details as loaded. Every saved person needs a
+ * name, the reader's own too (#317): own details saved without one ("Me") get it the next time they're edited.
+ * `invalid` names the field to fix when the name or details aren't valid.
  */
 export function profileEdit(
   profile: Profile,
   data: BirthData,
-  typedName: string,
-  meName: string
+  typedName: string
 ):
   | { invalid: "name" | "birthDate" | "birthPlace" }
   | { changes: NonNullable<ReturnType<typeof profileFields>>; detailsChanged: boolean; unchanged: boolean } {
-  const unnamed = profile.is_self ? (isDefaultMeName(profile.name) ? profile.name : meName) : "";
-  const name = typedName.trim() || unnamed;
+  const name = typedName.trim();
   const fields = profileFields(data, name);
   if (!fields) return { invalid: !name ? "name" : data.lat == null || data.lon == null ? "birthPlace" : "birthDate" };
   const detailsChanged = !sameBirthDetails(profileBirthData(profile), data);
