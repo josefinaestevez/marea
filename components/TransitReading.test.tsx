@@ -185,13 +185,13 @@ it("places each transit in a birth house when a saved reading has them (#290)", 
   const html = renderToStaticMarkup(
     <TransitReading {...readingSnapshotSchema.parse({ ...base, natalHouses: Object.fromEntries(houses) })} />
   );
-  expect(html).toContain("The Moon is in Aquarius now");
+  expect(html).toContain("The Moon is in Aquarius, so");
   expect(html).toContain("moving through your 11th house");
   expect(html).toContain("Your natal Sun is in that same house.");
   expect(html).toContain("Aquarius 1°, 11th house");
 
   const without = renderToStaticMarkup(<TransitReading {...readingSnapshotSchema.parse(base)} />);
-  expect(without).toContain("The Moon is in Aquarius now");
+  expect(without).toContain("The Moon is in Aquarius, so");
   expect(without).not.toContain("moving through");
   expect(without).not.toContain("11th house");
 });

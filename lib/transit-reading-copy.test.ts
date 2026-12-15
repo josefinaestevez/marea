@@ -67,13 +67,13 @@ describe("transitPlacement (#290)", () => {
 
   it("says the moving planet's sign now and, with the houses, where it is moving and where the natal planet sits", () => {
     expect(transitPlacement(saturn, "en")).toBe(
-      "Saturn is in Pisces now, so what it brings comes through gently and imaginatively."
+      "Saturn is in Pisces, so what it brings comes through gently and imaginatively."
     );
     expect(transitPlacement({ ...saturn, transitHouse: 10, natalHouse: 4 }, "en")).toBe(
-      "Saturn is in Pisces now, so what it brings comes through gently and imaginatively. It's moving through your 10th house, so this may show up around career, reputation and direction. Your natal Sun sits in your 4th house, so it can also touch home, family and roots."
+      "Saturn is in Pisces, so what it brings comes through gently and imaginatively. It's moving through your 10th house, so this may show up around career, reputation and direction. Your natal Sun sits in your 4th house, so it can also touch home, family and roots."
     );
     expect(transitPlacement({ ...saturn, transitPlanet: "Moon", transitHouse: 10, natalHouse: 4 }, "es")).toBe(
-      "La Luna está ahora en Piscis, así que lo que trae llega con un estilo delicado e imaginativo. Está pasando por tu casa 10.ª, así que puede notarse sobre todo en el área de carrera, reputación y rumbo. Tu Sol natal está en tu casa 4.ª, así que también puede tocar el área de hogar, familia y raíces."
+      "La Luna está en Piscis, así que lo que trae llega con un estilo delicado e imaginativo. Está pasando por tu casa 10.ª, así que puede notarse sobre todo en el área de carrera, reputación y rumbo. Tu Sol natal está en tu casa 4.ª, así que también puede tocar el área de hogar, familia y raíces."
     );
   });
 

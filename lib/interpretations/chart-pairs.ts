@@ -47,8 +47,8 @@ export function returnContactText(
 
 /**
  * What a transit can mean (#290): the moving planet and the natal planet it aspects, in the shared pair text.
- * None for two outer planets, whose generational line doesn't fit a transit (and transits are read against
- * the planets up to Saturn).
+ * None for a planet on its own natal place (a birthday, a Saturn return): the same-planet texts describe two
+ * people, and the card's reading already covers those transits.
  */
 export function transitContactText(
   transitPlanet: Planet,
@@ -57,7 +57,7 @@ export function transitContactText(
   language: Language,
   forSelf: boolean
 ): string | undefined {
-  if (isGenerational(transitPlanet, natalPlanet)) return undefined;
+  if (transitPlanet === natalPlanet) return undefined;
   const core = pairCoreText(transitPlanet, natalPlanet, pairTone(type, transitPlanet, natalPlanet), language);
   return core && PAIR_FRAMING[language].transit(transitPlanet, natalPlanet, forSelf) + lower(core);
 }

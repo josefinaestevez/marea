@@ -78,9 +78,12 @@ describe("chart pair texts", () => {
     expect(transitContactText("Mars", "Moon", "square", "es", false)).toMatch(
       /^Entre Marte en tránsito y la Luna natal, /
     );
+    // A planet on its own natal place: the same-planet texts are about two people.
+    expect(transitContactText("Sun", "Sun", "conjunction", "en", true)).toBeUndefined();
+    expect(transitContactText("Saturn", "Saturn", "conjunction", "es", true)).toBeUndefined();
     for (const a of PAIR_PLANETS) {
       for (const b of ["Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn"] as const) {
-        expect(transitContactText(a, b, "conjunction", "es", true), `${a}-${b}`).toBeTruthy();
+        if (a !== b) expect(transitContactText(a, b, "conjunction", "es", true), `${a}-${b}`).toBeTruthy();
       }
     }
   });

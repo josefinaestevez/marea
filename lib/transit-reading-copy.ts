@@ -528,9 +528,9 @@ const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1
 /** Where a transit is happening (#290): the moving planet's sign, and the birth houses involved. */
 const placement = {
   en: {
-    /** "Saturn is in Pisces now, so what it brings comes through gently and imaginatively." */
+    /** "Saturn is in Pisces, so what it brings comes through gently and imaginatively." */
     sign: (moving: string, sign: string, style: string) =>
-      `${moving} is in ${sign} now, so what it brings comes through ${style}.`,
+      `${moving} is in ${sign}, so what it brings comes through ${style}.`,
     /** "It's moving through your 10th house, so this may show up around career, reputation and direction." */
     house: (house: string, theme: string, self: boolean) =>
       `It's moving through ${self ? "your" : "this person's"} ${house} house, so this may show up around ${theme}.`,
@@ -545,9 +545,9 @@ const placement = {
     houseLabel: (house: string) => `${house} house`,
   },
   es: {
-    /** "Saturno está ahora en Piscis, así que lo que trae llega con un estilo delicado e imaginativo." */
+    /** "Saturno está en Piscis, así que lo que trae llega con un estilo delicado e imaginativo." */
     sign: (moving: string, sign: string, style: string) =>
-      `${moving} está ahora en ${sign}, así que lo que trae llega con un estilo ${style}.`,
+      `${moving} está en ${sign}, así que lo que trae llega con un estilo ${style}.`,
     /** "Está pasando por tu casa 10.ª, así que puede notarse sobre todo en el área de carrera, reputación y rumbo." */
     house: (house: string, theme: string, self: boolean) =>
       `Está pasando por ${self ? `tu casa ${house}` : `la casa ${house} de esta persona`}, así que puede notarse sobre todo en el área de ${theme}.`,
