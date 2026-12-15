@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { SaveIcon } from "@/components/icons";
 import { useLanguage } from "@/components/LanguageProvider";
@@ -8,7 +8,7 @@ import RoundButton from "@/components/readings/RoundButton";
 import SignInDialog from "@/components/account/SignInDialog";
 import { useAuthUser } from "@/components/useAuthUser";
 import { journalCopy } from "@/lib/journal-copy";
-import { requestSaveAfterSignIn } from "@/lib/pending-save";
+import { cancelPendingSave, requestSaveAfterSignIn, signedInForSave } from "@/lib/pending-save";
 import { profilesCopy } from "@/lib/profiles-copy";
 import { supabaseConfig } from "@/lib/supabase/config";
 
@@ -47,6 +47,16 @@ export default function SaveReadingGuest({
   const helpId = useId();
   const user = useAuthUser();
   const [open, setOpen] = useState(false);
+  // Asked for on the press, so the real Save finds it however soon the page learns of the sign-in (#320).
+  const asked = useRef(false);
+  const signedIn = useRef(false);
+  // Swapped out for the real Save once signed in, possibly before the window reports it.
+  useEffect(
+    () => () => {
+      if (asked.current) signedInForSave();
+    },
+    []
+  );
   if (!supabaseConfig) return null;
 
   return (
@@ -57,7 +67,14 @@ export default function SaveReadingGuest({
         icon={<SaveIcon />}
         aria-haspopup="dialog"
         aria-describedby={helpId}
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          if (kind !== "details") {
+            requestSaveAfterSignIn(kind);
+            asked.current = true;
+          }
+          signedIn.current = false;
+          setOpen(true);
+        }}
       />
       {noteTarget &&
         createPortal(
@@ -71,9 +88,16 @@ export default function SaveReadingGuest({
           user={user}
           callbackFailed={false}
           recovering={false}
-          onClose={() => setOpen(false)}
+          onClose={() => {
+            setOpen(false);
+            if (asked.current && !signedIn.current) {
+              asked.current = false;
+              cancelPendingSave();
+            }
+          }}
           onSignedIn={() => {
-            if (kind !== "details") requestSaveAfterSignIn(kind);
+            signedIn.current = true;
+            if (asked.current) signedInForSave();
           }}
         />
       )}

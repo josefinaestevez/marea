@@ -115,7 +115,8 @@ export default function SaveReading({
   const kind = !("kind" in reading) ? "reading" : reading.kind;
   const pending = useRef<boolean>(undefined);
   useEffect(() => {
-    pending.current ??= !alreadySaved && takePendingSave(kind);
+    // Taken even when this reading is already saved, so the request never carries over to another one.
+    pending.current ??= takePendingSave(kind) && !alreadySaved;
     if (!pending.current || disabled) return;
     pending.current = false;
     void save("afterSignIn");
@@ -171,8 +172,8 @@ export default function SaveReading({
                 {savedHere === "afterSignIn" && <>{authCopy[language].signedIn} </>}
                 {words.saved}
               </p>
-              {/* What the journal keeps, once it keeps it, rather than louder than Save before (#318). */}
-              {savedHere && <p className="text-xs text-text-secondary">{words.help}</p>}
+              {/* Saved straight after signing in, the reader hasn't seen what the journal keeps: say it now. */}
+              {savedHere === "afterSignIn" && <p className="text-xs text-text-secondary">{words.help}</p>}
             </div>
           )}
         </>
@@ -190,9 +191,11 @@ export default function SaveReading({
             disabled={disabled}
             isLoading={state.status === "saving"}
           />
-          <span id={helpId} className="sr-only">
-            {words.help}
-          </span>
+          {note(
+            <p id={helpId} className="text-xs text-text-secondary">
+              {words.help}
+            </p>
+          )}
         </>
       )}
       {(state.status === "failed" || state.status === "full") &&
