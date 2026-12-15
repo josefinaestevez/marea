@@ -20,7 +20,10 @@ const en = {
   allRequired: "All fields are required.",
   loading: "Checking your session…",
   signedIn: "You’re signed in.",
-  checkEmail: "Check your inbox for a confirmation link. Open it in the same browser to finish signing up.",
+  // The sign-up's "check your email" panel, which replaces the form once the account is created (#319).
+  checkEmail: "Check your email",
+  sentLink: (email: string) => `We sent a confirmation link to ${email}. Open it in this browser to finish signing up.`,
+  useAnotherEmail: "Use a different email",
   // Shown with checkEmail after every sign-up that needs confirmation: Supabase sends nothing for an
   // email that already has an account, and the same message for both keeps accounts private (#63).
   alreadyHaveAccount:
@@ -79,8 +82,10 @@ export const authCopy: Record<Language, typeof en> = {
     allRequired: "Todos los campos son obligatorios.",
     loading: "Comprobando tu sesión…",
     signedIn: "Has iniciado sesión.",
-    checkEmail:
-      "Busca el enlace de confirmación en tu correo. Ábrelo en el mismo navegador para terminar de crear tu cuenta.",
+    checkEmail: "Revisa tu correo",
+    sentLink: (email: string) =>
+      `Te hemos enviado un enlace de confirmación a ${email}. Ábrelo en este navegador para terminar de crear tu cuenta.`,
+    useAnotherEmail: "Usar otro correo",
     alreadyHaveAccount:
       "¿No te ha llegado el correo en unos minutos? Puede que ya tengas una cuenta: inicia sesión con tu contraseña, o con Google o Apple si los has usado antes.",
     signInInstead: "Iniciar sesión con este correo",

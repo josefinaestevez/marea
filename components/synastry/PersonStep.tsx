@@ -5,7 +5,7 @@ import { Card, TextField, inputVariants } from "@josefinaestevez/ui";
 import BirthForm from "@/components/BirthForm";
 import { useLanguage } from "@/components/LanguageProvider";
 import type { BirthDateRangeError } from "@/lib/birth-date";
-import { profileBirthData, type Profile } from "@/lib/profiles";
+import { isDefaultMeName, profileBirthData, profileLabel, type Profile } from "@/lib/profiles";
 import { profilesCopy } from "@/lib/profiles-copy";
 import { formatDate, formatTime, parseIsoDate } from "@/lib/readings/format";
 import { checkBirthDetails } from "@/lib/readings/requests";
@@ -193,14 +193,27 @@ function PersonChoice({
   }, [retyping]);
   const showTyped = picking && !profile && typed && !retyping;
   const [name, setName] = useState(person && (rejection || !person.profileId) ? person.name : "");
+  // The reader's own details saved without a name are stored as "Me", which the reading would use as a name
+  // ("Me's Sun"): they name themselves here, or are "Person 1" like anyone else compared without a name (#317).
+  const unnamedSelf = Boolean(profile?.is_self && isDefaultMeName(profile.name));
+  const fallback = t.fallbackName(index);
+  const [selfName, setSelfName] = useState(
+    person?.isSelf && person.profileId && person.name !== fallback && !isDefaultMeName(person.name) ? person.name : ""
+  );
+  const selfNameId = useId();
 
   // Who this one is ready to compare as: the saved person picked, or someone else's details once used.
   const savedPerson = useMemo<SynastryPerson | null>(
     () =>
       profile
-        ? { name: profile.name, birthData: profileBirthData(profile), profileId: profile.id, isSelf: profile.is_self }
+        ? {
+            name: unnamedSelf ? selfName.trim() || fallback : profile.name,
+            birthData: profileBirthData(profile),
+            profileId: profile.id,
+            isSelf: profile.is_self,
+          }
         : null,
-    [profile]
+    [profile, unnamedSelf, selfName, fallback]
   );
   const ready = savedPerson ?? (showTyped ? typed : null);
   const report = useEffectEvent((person: SynastryPerson | null) => {
@@ -259,7 +272,7 @@ function PersonChoice({
             >
               {saved.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.name}
+                  {profileLabel(p, language)}
                 </option>
               ))}
               <option value={NEW}>{t.someoneElse}</option>
@@ -282,7 +295,25 @@ function PersonChoice({
         </p>
       )}
       {profile ? (
-        <p className="font-text text-sm text-text-secondary">{detailsLine(profileBirthData(profile), locale)}</p>
+        <>
+          <p className="font-text text-sm text-text-secondary">{detailsLine(profileBirthData(profile), locale)}</p>
+          {unnamedSelf && (
+            <TextField
+              id={selfNameId}
+              label={
+                <>
+                  {t.yourName} <span className="text-text-muted">{copy.optional}</span>
+                </>
+              }
+              value={selfName}
+              maxLength={80}
+              autoComplete="given-name"
+              placeholder={fallback}
+              onChange={(event) => setSelfName(event.target.value)}
+              hint={t.yourNameHint(fallback)}
+            />
+          )}
+        </>
       ) : showTyped ? (
         <div className="flex flex-wrap items-center justify-between gap-x-4">
           <div>

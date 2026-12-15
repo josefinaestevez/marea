@@ -21,9 +21,10 @@ import { useAuthUser } from "@/components/useAuthUser";
 import { useProfiles } from "@/components/useProfiles";
 import { GLOSSARY } from "@/lib/glossary";
 import { createReadingSaveAttempt, synastryId, synastrySnapshot } from "@/lib/journal";
-import type { Profile } from "@/lib/profiles";
+import { isDefaultMeName, profileBirthData, profileFields, type Profile } from "@/lib/profiles";
 import { profilesCopy } from "@/lib/profiles-copy";
 import { isSynastryReading, isSynastryRejection } from "@/lib/readings/replies";
+import { updateProfile } from "@/lib/supabase/profiles";
 import { synastryCopy } from "@/lib/synastry-copy";
 import type { ChartSettings } from "@/types";
 import { ChartSettingsButton, ChartSettingsLine } from "@/components/readings/ChartSettings";
@@ -114,6 +115,21 @@ function Synastry({
   function compare() {
     move();
     setEditing(null);
+    void nameSelf();
+  }
+
+  /**
+   * The reader's own details saved without a name ("Me") keep the name given here, so it's asked once (#317). Left
+   * empty, the reading says "Person 1" and nothing is saved; a failed save only means it's asked again next time.
+   */
+  async function nameSelf() {
+    if (!owner) return;
+    for (const [index, person] of people.entries()) {
+      const profile = person?.isSelf ? saved.find((p) => p.id === person.profileId) : undefined;
+      if (!person || !profile || !isDefaultMeName(profile.name) || person.name === t.fallbackName(index)) continue;
+      const fields = profileFields(profileBirthData(profile), person.name);
+      if (fields && (await updateProfile(owner, profile.id, fields)) === "saved") reloadProfiles();
+    }
   }
 
   function swap() {

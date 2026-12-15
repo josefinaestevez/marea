@@ -33,7 +33,7 @@ export default function EditPersonDialog({
   onGone: () => void;
   onClose: () => void;
 }) {
-  const { language, copy: page } = useLanguage();
+  const { language } = useLanguage();
   const copy = profilesCopy[language];
   const saved = profileBirthData(profile);
   // Own details saved without a name are called "Me": start empty rather than "Me".
@@ -68,7 +68,7 @@ export default function EditPersonDialog({
 
   async function save(data: BirthData) {
     if (state === "saving") return;
-    const edit = profileEdit(profile, data, name, copy.me);
+    const edit = profileEdit(profile, data, name);
     // The browser checks these first, so this rarely shows; when it does, it marks the field to fix.
     if ("invalid" in edit) {
       refocus.current = true;
@@ -141,23 +141,13 @@ export default function EditPersonDialog({
           leading={
             <TextField
               ref={nameInput}
-              label={
-                <>
-                  {copy.name}
-                  {profile.is_self && (
-                    <>
-                      {" "}
-                      <span className="text-text-muted">{page.optional}</span>
-                    </>
-                  )}
-                </>
-              }
+              label={<>{copy.name}</>}
               value={name}
               onChange={(event) => {
                 setName(event.target.value);
                 if (state && state !== "saving") setState(undefined);
               }}
-              required={!profile.is_self}
+              required
               maxLength={80}
               // Must contain a non-space character; `title` is the browser's validation message.
               pattern=".*\S.*"

@@ -58,7 +58,9 @@ export default function SignInForm({
   const [pending, setPending] = useState(false);
   const [email, setEmail] = useState("");
   const emailRef = useRef<HTMLInputElement>(null);
-  const signedUpEmail = useRef("");
+  // The address a new account's confirmation link went to: the form gives way to a "check your email" panel (#319).
+  const [sentTo, setSentTo] = useState<string | null>(null);
+  const sentHeading = useRef<HTMLParagraphElement>(null);
   // The address of an account waiting for its email to be confirmed, so the email can be sent again (#189).
   const [unconfirmed, setUnconfirmed] = useState<string | null>(null);
   const focusEmail = useRef(mode === "recover");
@@ -84,7 +86,12 @@ export default function SignInForm({
       emailRef.current.focus();
       focusEmail.current = false;
     }
-  }, [mode]);
+  }, [mode, sentTo]);
+
+  // On a phone the panel's top is all that shows: focus it, so it's read out and scrolled to.
+  useEffect(() => {
+    if (sentTo) sentHeading.current?.focus();
+  }, [sentTo]);
 
   async function submitEmail(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -137,15 +144,14 @@ export default function SignInForm({
         await client.auth.signOut({ scope: "local" });
         if (mode === "signUp") {
           form.reset();
-          signedUpEmail.current = email;
+          setSentTo(email);
         }
         setMessage(mode === "signUp" ? "checkEmail" : "emailNotConfirmed");
         setUnconfirmed(email);
       } else {
         form.reset();
         if (mode === "signUp" && !result.session) {
-          // Remember the address for "Sign in with this email"; the form itself stays cleared.
-          signedUpEmail.current = email;
+          setSentTo(email);
           setMessage("checkEmail");
           setUnconfirmed(email);
         }
@@ -205,6 +211,74 @@ export default function SignInForm({
 
   const messageIsStatus = message === "checkEmail" || message === "resetEmail" || message === "confirmationResent";
 
+  if (mode === "signUp" && sentTo) {
+    return (
+      <div className="space-y-4 text-center">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          className="mx-auto size-10 stroke-current text-accent"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <rect x="3" y="5" width="18" height="14" rx="2" />
+          <path d="m3.5 6.5 8.5 6.5 8.5-6.5" />
+        </svg>
+        <p ref={sentHeading} tabIndex={-1} className="font-display text-xl text-text focus:outline-none">
+          {copy.checkEmail}
+        </p>
+        <p
+          role={message === "resendFailed" ? "alert" : "status"}
+          className={message === "resendFailed" ? "text-sm text-danger" : "text-sm text-text-secondary"}
+        >
+          {message === "confirmationResent" || message === "resendFailed" ? copy[message] : copy.sentLink(sentTo)}
+        </p>
+        <p className="text-xs text-text-muted">{copy.alreadyHaveAccount}</p>
+        <div>
+          <button
+            type="button"
+            disabled={pending}
+            className="mx-auto block min-h-11 cursor-pointer rounded-sm px-2 text-sm text-accent underline underline-offset-4 focus-ring disabled:cursor-default"
+            onClick={resendConfirmation}
+          >
+            {copy.resendConfirmation}
+          </button>
+          <button
+            type="button"
+            disabled={pending}
+            className="mx-auto block min-h-11 cursor-pointer rounded-sm px-2 text-sm text-accent underline underline-offset-4 focus-ring disabled:cursor-default"
+            onClick={() => {
+              setEmail(sentTo);
+              focusEmail.current = true;
+              setSentTo(null);
+              setMode("signIn");
+              setMessage(null);
+              setUnconfirmed(null);
+            }}
+          >
+            {copy.signInInstead}
+          </button>
+          <button
+            type="button"
+            disabled={pending}
+            className="mx-auto block min-h-11 cursor-pointer rounded-sm px-2 text-sm text-accent underline underline-offset-4 focus-ring disabled:cursor-default"
+            onClick={() => {
+              setEmail("");
+              focusEmail.current = true;
+              setSentTo(null);
+              setMessage(null);
+              setUnconfirmed(null);
+            }}
+          >
+            {copy.useAnotherEmail}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <>
       {!isRecovery && (
@@ -247,6 +321,7 @@ export default function SignInForm({
                   setMode(option);
                   setMessage(null);
                   setUnconfirmed(null);
+                  setSentTo(null);
                   setEmail("");
                 }}
               >
@@ -319,7 +394,6 @@ export default function SignInForm({
           className={messageIsStatus ? "text-sm text-accent" : "text-sm text-danger"}
         >
           {copy[message]}
-          {message === "checkEmail" && mode === "signUp" && <> {copy.alreadyHaveAccount}</>}
         </p>
       )}
       {unconfirmed && !isRecovery && (
@@ -332,23 +406,6 @@ export default function SignInForm({
           {copy.resendConfirmation}
         </button>
       )}
-      {mode === "signUp" &&
-        (message === "checkEmail" || message === "confirmationResent" || message === "resendFailed") && (
-          <button
-            type="button"
-            className="mx-auto block min-h-11 cursor-pointer rounded-sm px-2 text-sm text-accent underline underline-offset-4 focus-ring"
-            onClick={() => {
-              // Prefer what's in the field now, in case the address was corrected after signing up.
-              setEmail(emailRef.current?.value.trim() || signedUpEmail.current);
-              focusEmail.current = true;
-              setMode("signIn");
-              setMessage(null);
-              setUnconfirmed(null);
-            }}
-          >
-            {copy.signInInstead}
-          </button>
-        )}
     </>
   );
 }

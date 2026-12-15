@@ -87,10 +87,10 @@ describe("the form's keep fields", () => {
     ).toEqual({ isMe: true, alwaysKept: true, nameRequired: false });
   });
 
-  it("always keeps the reader's own new details, so no name or tick is needed", () => {
+  it("always keeps the reader's own new details, so no tick is needed, and asks for their name (#317)", () => {
     expect(
       keepFieldsState({ picked: null, hasOwnDetails: false, choice: { keep: true, name: "" }, defaultIsMe: true })
-    ).toEqual({ isMe: true, alwaysKept: true, nameRequired: false });
+    ).toEqual({ isMe: true, alwaysKept: true, nameRequired: true });
   });
 
   it("requires a name for someone else's details only when ticked", () => {
