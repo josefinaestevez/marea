@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type RefObject } from "react";
+import { useRef, useState, type RefObject } from "react";
 import { profileFields, type Profile } from "@/lib/profiles";
 import type { DetailsChoice, DetailsSaveStatus } from "@/lib/readings/save";
 import { insertProfile, updateProfile } from "@/lib/supabase/profiles";
@@ -19,10 +19,19 @@ export function useDetailsSave({
   onSaved: (saved: { id: string; added: boolean; current: boolean }) => void;
 }) {
   const [status, setStatus] = useState<DetailsSaveStatus>();
+  // Saves run one after another: changes to a saved person are kept without asking (#281), so a
+  // second save started while one is running waits for it rather than being dropped.
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
 
-  /** Updates `active`, or adds a new person. True once saved. */
-  async function save(choice: DetailsChoice, data: BirthData | null, active: Profile | null): Promise<boolean> {
-    if (!owner || !data || status === "saving") return false;
+  /** Updates `active`, or adds a new person, after any save still running. True once saved. */
+  function save(choice: DetailsChoice, data: BirthData | null, active: Profile | null): Promise<boolean> {
+    const run = queue.current.then(() => saveNow(choice, data, active));
+    queue.current = run.catch(() => undefined);
+    return run;
+  }
+
+  async function saveNow(choice: DetailsChoice, data: BirthData | null, active: Profile | null): Promise<boolean> {
+    if (!owner || !data) return false;
     const fields = profileFields(data, choice.name);
     if (!fields) {
       setStatus("failed");

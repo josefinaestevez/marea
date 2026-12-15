@@ -9,12 +9,13 @@ function keepOnSubmit(
   people: Profile[],
   picked: Profile | null,
   choice: KeepChoice,
-  { fromForm = true, signedIn = true } = {}
+  { fromForm = true, signedIn = true, changed = true } = {}
 ) {
   return detailsToKeep({
     fromForm,
     signedIn,
     picked,
+    pickedChanged: changed,
     choice,
     isMe: choosesMine(offersMine(people), choice),
     name: typedName(picked, choice.name),
@@ -42,12 +43,16 @@ describe("what to save on submit", () => {
       expect(keepOnSubmit([], null, { keep: true, isMe: false, name: "  " })).toBeNull();
     });
 
-    it("updates a picked person only when ticked, under their saved name", () => {
+    it("updates a picked person whose details changed, ticked or not, under their saved name (#281)", () => {
       expect(keepOnSubmit([alex], alex, { keep: true, isMe: false, name: "typed" })).toEqual({
         isSelf: false,
         name: "Alex",
       });
-      expect(keepOnSubmit([alex], alex, { keep: false, isMe: false, name: "" })).toBeNull();
+      expect(keepOnSubmit([alex], alex, { keep: false, isMe: false, name: "" })).toEqual({
+        isSelf: false,
+        name: "Alex",
+      });
+      expect(keepOnSubmit([alex], alex, { keep: true, isMe: false, name: "" }, { changed: false })).toBeNull();
     });
   });
 
@@ -59,16 +64,16 @@ describe("what to save on submit", () => {
       expect(keepOnSubmit([me], null, { keep: true, name: "" })).toBeNull();
     });
 
-    it("updates the reader's own details (Update) or another person's only when ticked", () => {
-      expect(keepOnSubmit([me, alex], me, { keep: true, name: "" })).toEqual({ isSelf: true, name: "Jo" });
-      expect(keepOnSubmit([me, alex], alex, { keep: true, name: "" })).toEqual({ isSelf: false, name: "Alex" });
-      expect(keepOnSubmit([me, alex], me, { keep: false, name: "" })).toBeNull();
+    it("updates the reader's own details or another person's whenever they changed", () => {
+      expect(keepOnSubmit([me, alex], me, { keep: false, name: "" })).toEqual({ isSelf: true, name: "Jo" });
+      expect(keepOnSubmit([me, alex], alex, { keep: false, name: "" })).toEqual({ isSelf: false, name: "Alex" });
+      expect(keepOnSubmit([me, alex], me, { keep: false, name: "" }, { changed: false })).toBeNull();
     });
   });
 });
 
 describe("the form's keep fields", () => {
-  it("follows the picked person, whatever the earlier choice", () => {
+  it("follows the picked person, whatever the earlier choice, and keeps changes to them", () => {
     expect(
       keepFieldsState({
         picked: alex,
@@ -76,10 +81,10 @@ describe("the form's keep fields", () => {
         choice: { keep: true, isMe: true, name: "" },
         defaultIsMe: true,
       })
-    ).toEqual({ isMe: false, alwaysKept: false, nameRequired: true });
+    ).toEqual({ isMe: false, alwaysKept: true, nameRequired: false });
     expect(
       keepFieldsState({ picked: me, hasOwnDetails: true, choice: { keep: false, name: "" }, defaultIsMe: false })
-    ).toEqual({ isMe: true, alwaysKept: false, nameRequired: false });
+    ).toEqual({ isMe: true, alwaysKept: true, nameRequired: false });
   });
 
   it("always keeps the reader's own new details, so no name or tick is needed", () => {

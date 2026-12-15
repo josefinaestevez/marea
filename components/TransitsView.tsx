@@ -371,14 +371,18 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
     setFormFromResults(null);
 
     const name = same ? submittedName : typedName(active, form.keepChoice.name);
-    // Saved alongside the calculation: the reader's own new details always ("Mine"); someone
-    // else's, or changes to a saved person, only when ticked in the form.
+    // Link the reading to a person only if these are someone's saved details (the selected person
+    // first); a successful save links it too.
+    const matching = matchingPerson(savedPeople, data, active, name);
+    // Saved alongside the calculation: the reader's own new details and changes to a saved person
+    // always; someone else's new details only when ticked in the form.
     const keep = same
       ? same.keep
       : detailsToKeep({
           fromForm,
           signedIn: Boolean(user),
           picked: active,
+          pickedChanged: matching !== active,
           choice: form.keepChoice,
           isMe: form.keepIsMe,
           name,
@@ -389,9 +393,6 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
     details.setStatus(undefined);
     setSubmittedProfile(active);
     if (!same) setSubmittedForSelf(detailsForSelf(Boolean(user), active, form.keepIsMe));
-    // Link the reading to a person only if these are someone's saved details (the selected person
-    // first); a successful save links it too.
-    const matching = matchingPerson(savedPeople, data, active, name);
     setResultProfile(matching?.id);
     // Committed: the form gives way to the results, so focus follows once they show.
     if (refocus) focus.move("results");
@@ -593,21 +594,21 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
 
   // Results calculated without a birth time explain what that changes and offer to add one (#19).
   const birthTimeMissing = Boolean(submittedData) && !submittedData?.birthTime;
-  // The person the time is added for is the one the notice offers to update.
+  // The person the time is added for is the one whose saved details get it.
   const timePlan = addedTimePlan(Boolean(user), submittedProfile, linkedPerson);
 
   /**
    * Add birth time: recalculates the results on screen with the time, as a new reading (a reading
-   * saved without it stays as it was). The person they belong to stays picked, so the form and the
-   * leave dialog offer to update them; the time is saved to them now only if the reader ticked it.
+   * saved without it stays as it was). The person they belong to stays picked, and the time is
+   * saved to their details (#281), as the notice says.
    * Today's unsaved transits are asked about first, even from Birth chart.
    */
-  function addBirthTime(time: string, saveToPerson: boolean) {
+  function addBirthTime(time: string) {
     const data = submittedData && withBirthTime(submittedData, time);
     if (!data) return;
     const recalculate = () =>
       void handleFormSubmit(data, timePlan.person, false, true, {
-        keep: addedTimeToKeep(timePlan.saveTarget, saveToPerson),
+        keep: addedTimeToKeep(timePlan.saveTarget),
       });
     if (timeQuestion) void leave.askToLeave(timeQuestion).then((ok) => ok && recalculate());
     else recalculate();

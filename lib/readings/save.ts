@@ -9,13 +9,15 @@ export type DetailsSaveStatus = "saving" | "saved" | "failed" | "duplicate" | "s
 
 /**
  * The details to save alongside a calculation, if any. Only form submits by a signed-in reader
- * save: a picked person is updated when ticked; the reader's own new details ("Mine") always,
- * named "Me" when no name was typed; someone else's only when ticked and named.
+ * save: a picked person whenever their details were changed (#281: changing them is an update;
+ * someone new is "Someone else"); the reader's own new details ("Mine") always, named "Me" when no
+ * name was typed; someone else's only when ticked and named.
  */
 export function detailsToKeep({
   fromForm,
   signedIn,
   picked,
+  pickedChanged,
   choice,
   isMe,
   name,
@@ -24,6 +26,8 @@ export function detailsToKeep({
   fromForm: boolean;
   signedIn: boolean;
   picked: Profile | null;
+  /** Whether the details submitted differ from the picked person's saved ones. */
+  pickedChanged: boolean;
   choice: KeepChoice;
   /** The form's "Mine" choice, from `choosesMine`. */
   isMe: boolean;
@@ -33,7 +37,7 @@ export function detailsToKeep({
   meName: string;
 }): DetailsChoice | null {
   if (!fromForm || !signedIn) return null;
-  if (picked) return choice.keep ? { isSelf: picked.is_self, name: picked.name } : null;
+  if (picked) return pickedChanged ? { isSelf: picked.is_self, name: picked.name } : null;
   if (isMe) return { isSelf: true, name: name ?? meName };
   return choice.keep && name ? { isSelf: false, name } : null;
 }
@@ -41,7 +45,8 @@ export function detailsToKeep({
 /**
  * What the form's keep fields show: whose details these are (the picked person's, otherwise the
  * "Mine" choice, offered only until the reader's own are saved), whether they're kept regardless
- * (the reader's own new details), and whether a name is required (someone else's, ticked to keep).
+ * (the reader's own new details, and changes to a picked person), and whether a name is required
+ * (someone else's new details, ticked to keep).
  */
 export function keepFieldsState({
   picked,
@@ -55,6 +60,6 @@ export function keepFieldsState({
   defaultIsMe: boolean;
 }) {
   const isMe = picked ? picked.is_self : choosesMine(!hasOwnDetails, choice, defaultIsMe);
-  const alwaysKept = !picked && isMe;
+  const alwaysKept = Boolean(picked) || isMe;
   return { isMe, alwaysKept, nameRequired: choice.keep && !alwaysKept };
 }

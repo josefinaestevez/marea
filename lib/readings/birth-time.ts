@@ -20,11 +20,10 @@ export function withBirthTime(data: BirthData, time: string): BirthData | null {
 }
 
 /**
- * Whom the recalculation with an added time belongs to, and whom its "Update … saved details" box
- * offers to update: always the same person, so ticking the box updates the person it names. That's
- * the person submitted (picked in the form, even if their details were then edited, so the leave
- * dialog offers to update them rather than save a duplicate), otherwise whoever's saved details
- * produced the results. Signed-out readers, and details nobody saved, get no box.
+ * Whom the recalculation with an added time belongs to, and whose saved details get the time:
+ * always the same person, so the time goes to the person the notice names. That's the person
+ * submitted (picked in the form, even if their details were then edited), otherwise whoever's saved
+ * details produced the results. Signed-out readers, and details nobody saved, update no one.
  */
 export function addedTimePlan(
   signedIn: boolean,
@@ -39,11 +38,11 @@ export function addedTimePlan(
 }
 
 /**
- * What to save with the added time. Like "Update … saved details" in the form, a saved person is
- * updated only when the reader ticks it, under their saved name.
+ * What to save with the added time: like changes to a saved person in the form (#281), the time
+ * updates that person, under their saved name.
  */
-export function addedTimeToKeep(target: Profile | undefined, ticked: boolean): DetailsChoice | null {
-  return target && ticked ? { isSelf: target.is_self, name: target.name } : null;
+export function addedTimeToKeep(target: Profile | undefined): DetailsChoice | null {
+  return target ? { isSelf: target.is_self, name: target.name } : null;
 }
 
 /**

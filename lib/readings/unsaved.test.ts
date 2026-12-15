@@ -263,7 +263,17 @@ describe("a form submit, by combination", () => {
         const isMe = choosesMine(offersMine(people), choice);
         const name = typedName(picked, choice.name);
 
-        const keep = detailsToKeep({ fromForm: true, signedIn: true, picked, choice, isMe, name, meName: "Me" });
+        // The picked person's details are submitted as saved, so there's nothing to update.
+        const keep = detailsToKeep({
+          fromForm: true,
+          signedIn: true,
+          picked,
+          pickedChanged: false,
+          choice,
+          isMe,
+          name,
+          meName: "Me",
+        });
         expect(keep).toEqual(row.keep);
         const forSelf = detailsForSelf(true, picked, isMe);
         expect(forSelf).toBe(row.forSelf);

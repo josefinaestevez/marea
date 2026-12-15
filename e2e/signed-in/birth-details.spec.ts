@@ -73,7 +73,8 @@ test("keeps someone else's details only when asked", async ({ page, db }) => {
   ]);
 });
 
-test("updates the reader's own and someone else's saved details when ticked", async ({ page, db }) => {
+// #281: changing a saved person's details is an update; someone new is "Someone else…".
+test("changing the reader's own or someone else's details updates them", async ({ page, db }) => {
   const me = await db.addProfile({ name: "Ada", is_self: true, birth_date: "1990-06-15" });
   const bea = await db.addProfile({ name: "Bea", birth_date: "1985-03-02" });
   const beaReading = await db.addReading(bea);
@@ -83,8 +84,9 @@ test("updates the reader's own and someone else's saved details when ticked", as
   await expect.poll(() => readings.shownPerson()).toBe("Ada (you)");
   await readings.changeDetails.click();
   await expect(readings.formPerson).toHaveValue(me);
+  await expect(page.getByText(labels.changesUpdateMine)).toBeVisible();
+  await expect(page.getByRole("checkbox", { name: labels.keep, exact: true })).toBeHidden();
   await readings.birthDate.fill("1990-06-16");
-  await page.getByRole("checkbox", { name: labels.updateMine, exact: true }).check();
   await readings.submit("chart");
   await expect(page.getByText(labels.detailsSaved, { exact: true })).toBeVisible();
   await expect(readings.resultsDetails).toHaveText(longDate("1990-06-16"));
@@ -92,8 +94,8 @@ test("updates the reader's own and someone else's saved details when ticked", as
   await readings.changeDetails.click();
   await readings.formPerson.selectOption({ label: "Bea" });
   await expect(readings.birthDate).toHaveValue("1985-03-02");
+  await expect(page.getByText(labels.changesUpdate("Bea"))).toBeVisible();
   await readings.birthTime.fill("08:05");
-  await page.getByRole("checkbox", { name: labels.update("Bea"), exact: true }).check();
   await readings.submit("chart");
   await expect(page.getByText(labels.detailsSaved, { exact: true })).toBeVisible();
   await expect.poll(() => readings.shownPerson()).toBe("Bea");
@@ -106,21 +108,19 @@ test("updates the reader's own and someone else's saved details when ticked", as
   expect(await db.readings()).toEqual([expect.objectContaining({ id: beaReading, profile_id: null })]);
 });
 
-test("changing a saved person's details without ticking update leaves them as saved", async ({ page, db }) => {
+test("submitting a saved person's details unchanged leaves them as saved", async ({ page, db }) => {
   await db.addProfile({ name: "Ada", is_self: true, birth_date: "1990-06-15" });
+  const [before] = await db.profiles();
   const readings = new SignedInReadings(page);
 
   await page.goto("/chart");
   await expect.poll(() => readings.shownPerson()).toBe("Ada (you)");
   await readings.changeDetails.click();
-  await readings.birthDate.fill("2000-01-01");
-  await expect(page.getByRole("checkbox", { name: labels.updateMine, exact: true })).not.toBeChecked();
   await readings.submit("chart");
 
-  await expect(readings.resultsDetails).toHaveText(longDate("2000-01-01"));
-  // Not Ada's saved details any more, so the switcher shows them as entered details.
-  await expect.poll(() => readings.shownPerson()).toBe("Entered details");
-  await expectUnchanged(() => db.profiles(), [expect.objectContaining({ name: "Ada", birth_date: "1990-06-15" })]);
+  await expect.poll(() => readings.shownPerson()).toBe("Ada (you)");
+  await expect(page.getByText(labels.detailsSaved, { exact: true })).toBeHidden();
+  await expectUnchanged(() => db.profiles(), [before]);
 });
 
 // Regression (#14): equal birth details don't make someone else "me".
