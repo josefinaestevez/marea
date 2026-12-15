@@ -140,21 +140,25 @@ test("the reader's own details saved without a name are You, never a name in the
   await expect(whose).toHaveValue(me);
   await expect(whose.locator("option:checked")).toHaveText("You");
 
-  // Left empty, the reading calls them Person 1, as anyone compared without a name.
-  const yourName = first.getByRole("textbox", { name: /Your name in this comparison/ });
+  // Left empty, the reading calls them Person 1, as anyone compared without a name, and nothing is saved.
+  const yourName = first.getByRole("textbox", { name: /^Your name/ });
   await expect(yourName).toHaveValue("");
   await page.getByRole("button", { name: "Compare", exact: true }).click();
   await expect(page.getByRole("heading", { level: 2, name: "Person 1 and Leo" })).toBeVisible();
   await expect(page.getByText(/\bMe’s\b/)).toHaveCount(0);
+  expect((await db.profiles()).find((p) => p.id === me)).toMatchObject({ name: "Me" });
 
-  // Named here, the reading uses the name, and nothing is saved until the comparison is.
+  // Named here, the reading uses the name, and it's saved to the reader's details so it's asked once.
   await page.getByRole("button", { name: "Change Person 1" }).click();
-  await first.getByRole("textbox", { name: /Your name in this comparison/ }).fill("Ada");
+  await first.getByRole("textbox", { name: /^Your name/ }).fill("Ada");
   await page.getByRole("button", { name: "Compare", exact: true }).click();
   await expect(page.getByRole("heading", { level: 2, name: "Ada and Leo" })).toBeVisible();
   await new ReadingsPage(page, "en").openGoDeeper();
   await expect(page.getByRole("region", { name: "Key contacts" }).getByRole("listitem").first()).toContainText(
     /^Ada’s \w+ .+ Leo’s \w+/
   );
-  expect((await db.profiles()).find((p) => p.id === me)).toMatchObject({ name: "Me" });
+  await expect.poll(async () => (await db.profiles()).find((p) => p.id === me)?.name).toBe("Ada");
+  await page.getByRole("button", { name: "Change Ada" }).click();
+  await expect(whose.locator("option:checked")).toHaveText("Ada (you)");
+  await expect(first.getByRole("textbox", { name: /^Your name/ })).toHaveCount(0);
 });

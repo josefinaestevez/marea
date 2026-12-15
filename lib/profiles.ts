@@ -114,20 +114,18 @@ export function isDefaultMeName(name: string) {
  * What saving an edit of a saved person in My data writes, validated like a save from the form
  * (`profileFields`). Every field is written, so the row ends up as shown even if another tab
  * changed it meanwhile; the phase_profiles_details_changed trigger only unlinks readings when the
- * stored details actually differ. `detailsChanged` compares with the details as loaded. The reader's
- * own details may be left unnamed: they keep their default name ("Me", or "Yo"), as when saved from
- * the form. `invalid` names the field to fix when the name or details aren't valid.
+ * stored details actually differ. `detailsChanged` compares with the details as loaded. Every saved person needs a
+ * name, the reader's own too (#317): own details saved without one ("Me") get it the next time they're edited.
+ * `invalid` names the field to fix when the name or details aren't valid.
  */
 export function profileEdit(
   profile: Profile,
   data: BirthData,
-  typedName: string,
-  meName: string
+  typedName: string
 ):
   | { invalid: "name" | "birthDate" | "birthPlace" }
   | { changes: NonNullable<ReturnType<typeof profileFields>>; detailsChanged: boolean; unchanged: boolean } {
-  const unnamed = profile.is_self ? (isDefaultMeName(profile.name) ? profile.name : meName) : "";
-  const name = typedName.trim() || unnamed;
+  const name = typedName.trim();
   const fields = profileFields(data, name);
   if (!fields) return { invalid: !name ? "name" : data.lat == null || data.lon == null ? "birthPlace" : "birthDate" };
   const detailsChanged = !sameBirthDetails(profileBirthData(profile), data);
