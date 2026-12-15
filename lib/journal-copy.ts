@@ -18,7 +18,8 @@ export const journalCopy = {
       label: "Transits",
       // `label` is the day of transits as the journal names it (kind, date and person).
       deleteRow: (label: string) => `Delete ${label}`,
-      confirmDeleteBody: (label: string) => `${label} will be deleted permanently. This can’t be undone.`,
+      // Quoted, as a title: the label may end with a person, such as “You” (#317).
+      confirmDeleteBody: (label: string) => `“${label}” will be deleted permanently. This can’t be undone.`,
     },
     synastry: {
       save: "Save comparison",
@@ -29,7 +30,8 @@ export const journalCopy = {
       label: (a: string, b: string) => `Synastry: ${a} and ${b}`,
       // `label` is the comparison as the journal names it (people and date).
       deleteRow: (label: string) => `Delete ${label}`,
-      confirmDeleteBody: (label: string) => `${label} will be deleted permanently. This can’t be undone.`,
+      // Quoted, as a title: the label may end with a person, such as “You” (#317).
+      confirmDeleteBody: (label: string) => `“${label}” will be deleted permanently. This can’t be undone.`,
     },
     solarReturn: {
       save: "Save solar return",
@@ -40,11 +42,14 @@ export const journalCopy = {
       label: (year: number) => `Solar return ${year}`,
       // `label` is the return as the journal names it (year, date and person).
       deleteRow: (label: string) => `Delete ${label}`,
-      confirmDeleteBody: (label: string) => `${label} will be deleted permanently. This can’t be undone.`,
+      // Quoted, as a title: the label may end with a person, such as “You” (#317).
+      confirmDeleteBody: (label: string) => `“${label}” will be deleted permanently. This can’t be undone.`,
       leaveTitle: "Save this solar return first?",
       leaveBody:
         "This solar return isn’t in your journal yet. If you continue without saving, you’ll have to pick its year and place again. Your saved birth details aren’t affected.",
     },
+    /** The Saved mark in the results bar, a link to the journal (#318). */
+    inJournal: "Saved in your journal",
     saveFailed: "Couldn’t save this reading. Try again.",
     journalFull: "Your journal is full. Delete a reading to save a new one.",
     readFailed: "Couldn’t open this reading.",
@@ -86,7 +91,7 @@ export const journalCopy = {
       label: "Tránsitos",
       deleteRow: (label: string) => `Eliminar ${label}`,
       // Plural, to agree with "Tránsitos".
-      confirmDeleteBody: (label: string) => `${label} se eliminarán permanentemente. No se puede deshacer.`,
+      confirmDeleteBody: (label: string) => `“${label}” se eliminará permanentemente. No se puede deshacer.`,
     },
     synastry: {
       save: "Guardar comparación",
@@ -96,7 +101,7 @@ export const journalCopy = {
         "Guarda esta comparación en tu diario, con la fecha de hoy: los dos nombres tal como aparecen aquí y las dos cartas natales, que incluyen cuándo nació cada persona. Quien hayas escrito a mano con nombre también se añade a tus personas guardadas, con sus datos de nacimiento. Borra lo que ya no quieras conservar.",
       label: (a: string, b: string) => `Sinastría: ${a} y ${b}`,
       deleteRow: (label: string) => `Borrar ${label}`,
-      confirmDeleteBody: (label: string) => `${label} se borrará de forma permanente. No se puede deshacer.`,
+      confirmDeleteBody: (label: string) => `“${label}” se borrará de forma permanente. No se puede deshacer.`,
     },
     solarReturn: {
       save: "Guardar revolución solar",
@@ -106,11 +111,12 @@ export const journalCopy = {
         "Guarda esta revolución solar en tu diario, con la fecha de su momento de retorno. El Sol está donde estaba al nacer, lo que puede revelar el cumpleaños, así que bórrala también si ya no quieres conservarla.",
       label: (year: number) => `Revolución solar ${year}`,
       deleteRow: (label: string) => `Borrar ${label}`,
-      confirmDeleteBody: (label: string) => `${label} se borrará de forma permanente. No se puede deshacer.`,
+      confirmDeleteBody: (label: string) => `“${label}” se borrará de forma permanente. No se puede deshacer.`,
       leaveTitle: "¿Guardar antes esta revolución solar?",
       leaveBody:
         "Esta revolución solar todavía no está en tu diario. Si continúas sin guardar, tendrás que elegir de nuevo su año y su lugar. Tus datos de nacimiento guardados no se ven afectados.",
     },
+    inJournal: "Guardada en tu diario",
     saveFailed: "No hemos podido guardar esta lectura. Inténtalo de nuevo.",
     journalFull: "Tu diario está lleno. Elimina una lectura para guardar una nueva.",
     readFailed: "No hemos podido abrir esta lectura.",

@@ -8,13 +8,15 @@ import RoundButton from "@/components/readings/RoundButton";
 import SignInDialog from "@/components/account/SignInDialog";
 import { useAuthUser } from "@/components/useAuthUser";
 import { journalCopy } from "@/lib/journal-copy";
+import { requestSaveAfterSignIn } from "@/lib/pending-save";
 import { profilesCopy } from "@/lib/profiles-copy";
 import { supabaseConfig } from "@/lib/supabase/config";
 
 /**
  * The Save button (the reading, or on Birth chart the birth details) for a reader who isn't signed in,
  * rendered into the results bar: it opens the sign-in window (sign in or create an account) instead
- * of saving. Once signed in, the page swaps it for the real SaveReading.
+ * of saving. Once signed in, the page swaps it for the real SaveReading, which finishes the save (#320); the birth
+ * details button only signs in.
  */
 export default function SaveReadingGuest({
   kind = "reading",
@@ -64,7 +66,17 @@ export default function SaveReadingGuest({
           </p>,
           noteTarget
         )}
-      {open && <SignInDialog user={user} callbackFailed={false} recovering={false} onClose={() => setOpen(false)} />}
+      {open && (
+        <SignInDialog
+          user={user}
+          callbackFailed={false}
+          recovering={false}
+          onClose={() => setOpen(false)}
+          onSignedIn={() => {
+            if (kind !== "details") requestSaveAfterSignIn(kind);
+          }}
+        />
+      )}
     </>
   );
 }

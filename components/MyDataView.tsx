@@ -182,7 +182,7 @@ function AccountData({ owner, accountDeletionEnabled }: { owner: string; account
                         variant="ghost"
                         size="sm"
                         className="min-h-11"
-                        aria-label={copy.deletePerson(name)}
+                        aria-label={profile.is_self ? copy.deleteMine : copy.deletePerson(name)}
                         isLoading={busy === profile.id}
                         onClick={() => ask(profile)}
                       >
@@ -252,14 +252,18 @@ function AccountData({ owner, accountDeletionEnabled }: { owner: string; account
               ? copy.confirmDeleteAllTitle
               : confirming === "account"
                 ? copy.confirmDeleteAccountTitle
-                : copy.confirmDeletePersonTitle(profileLabel(confirming, language))
+                : confirming.is_self
+                  ? copy.confirmDeleteMineTitle
+                  : copy.confirmDeletePersonTitle(profileLabel(confirming, language))
           }
           body={
             confirming === "all"
               ? copy.confirmDeleteAll
               : confirming === "account"
                 ? copy.confirmDeleteAccount
-                : copy.confirmDeletePerson(profileLabel(confirming, language))
+                : confirming.is_self
+                  ? copy.confirmDeleteMine
+                  : copy.confirmDeletePerson(profileLabel(confirming, language))
           }
           confirmLabel={
             confirming === "all" ? copy.deleteAll : confirming === "account" ? copy.deleteAccount : copy.confirmDelete

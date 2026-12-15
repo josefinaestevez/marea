@@ -2,11 +2,14 @@
 
 import { useEffect, useId, useImperativeHandle, useMemo, useRef, useState, type ReactNode, type Ref } from "react";
 import { createPortal } from "react-dom";
-import { SaveIcon } from "@/components/icons";
+import Link from "next/link";
+import { CheckIcon, SaveIcon } from "@/components/icons";
 import { useLanguage } from "@/components/LanguageProvider";
 import RoundButton from "@/components/readings/RoundButton";
+import { authCopy } from "@/lib/auth-copy";
 import { journalCopy } from "@/lib/journal-copy";
 import type { ReadingSaveAttempt, SavedSnapshot } from "@/lib/journal";
+import { takePendingSave } from "@/lib/pending-save";
 import type { SavedReturn } from "@/lib/readings/requests";
 import { updateReading, upsertReading } from "@/lib/supabase/readings";
 
@@ -74,8 +77,15 @@ export default function SaveReading({
     };
   });
 
+  // How the reading came to be saved here, for the confirmation: pressed, or finished after signing in from the
+  // guest's Save (#320). Neither when it was already in the journal.
+  const [savedHere, setSavedHere] = useState<"pressed" | "afterSignIn">();
+  // Focus goes to the Saved mark when the button it replaces had it (#302).
+  const focusMark = useRef(false);
+  const mark = useRef<HTMLAnchorElement>(null);
+
   const failure = useRef<"failed" | "full">(undefined);
-  async function save() {
+  async function save(how: "pressed" | "afterSignIn" = "pressed") {
     if (state.status === "saved") return true;
     if (disabled || state.status === "saving") return false;
     failure.current = undefined;
@@ -91,6 +101,7 @@ export default function SaveReading({
     });
     if (outcome === "saved") {
       setState({ status: "saved", id, version });
+      setSavedHere(how);
       return true;
     }
     failure.current = outcome;
@@ -98,7 +109,24 @@ export default function SaveReading({
     onFullChange?.(outcome === "full");
     return false;
   }
-  useImperativeHandle(ref, () => ({ save, failure: () => failure.current }));
+  useImperativeHandle(ref, () => ({ save: () => save(), failure: () => failure.current }));
+
+  // Signed in from the guest's Save: finish that save once it can be made (#320).
+  const kind = !("kind" in reading) ? "reading" : reading.kind;
+  const pending = useRef<boolean>(undefined);
+  useEffect(() => {
+    pending.current ??= !alreadySaved && takePendingSave(kind);
+    if (!pending.current || disabled) return;
+    pending.current = false;
+    void save("afterSignIn");
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, as soon as a save isn't held back
+  }, [disabled]);
+
+  useEffect(() => {
+    if (state.status !== "saved" || !focusMark.current) return;
+    focusMark.current = false;
+    mark.current?.focus();
+  }, [state.status]);
 
   const note = (node: ReactNode) => (noteTarget === undefined ? node : noteTarget && createPortal(node, noteTarget));
   const saved = state.status === "saved";
@@ -130,16 +158,24 @@ export default function SaveReading({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the update sends the same props `version` encodes.
   }, [state, version, disabled, saveAttempt]);
 
-  // Rendered into the results bar (a wrapping flex row): the button or status sits beside Change
-  // details, and the help and error lines take a row of their own below.
+  // Rendered into the results bar (a wrapping flex row): the button, or once saved a mark linking to the journal, sits
+  // beside Change details; the confirmation, help and error lines take a row of their own below.
   return (
     <>
       {state.status === "saved" ? (
-        // Announced to screen readers but not shown: a lasting note in the results bar only takes space
-        // once the reading is in the journal (a passing notification can come later).
-        <p role="status" className="sr-only">
-          {words.saved}
-        </p>
+        <>
+          <SavedMark ref={mark} />
+          {note(
+            <div role="status" className="space-y-1">
+              <p className="text-sm text-accent">
+                {savedHere === "afterSignIn" && <>{authCopy[language].signedIn} </>}
+                {words.saved}
+              </p>
+              {/* What the journal keeps, once it keeps it, rather than louder than Save before (#318). */}
+              {savedHere && <p className="text-xs text-text-secondary">{words.help}</p>}
+            </div>
+          )}
+        </>
       ) : (
         <>
           <RoundButton
@@ -147,15 +183,16 @@ export default function SaveReading({
             label={words.save}
             icon={<SaveIcon />}
             aria-describedby={helpId}
-            onClick={() => void save()}
+            onClick={(event) => {
+              focusMark.current = event.currentTarget === document.activeElement;
+              void save();
+            }}
             disabled={disabled}
             isLoading={state.status === "saving"}
           />
-          {note(
-            <p id={helpId} className="text-xs text-text-secondary">
-              {words.help}
-            </p>
-          )}
+          <span id={helpId} className="sr-only">
+            {words.help}
+          </span>
         </>
       )}
       {(state.status === "failed" || state.status === "full") &&
@@ -172,5 +209,33 @@ export default function SaveReading({
           </p>
         )}
     </>
+  );
+}
+
+/**
+ * Where Save was, once the reading is in the journal (#318): a round check mark shaped like the bar's buttons,
+ * linking to the journal. Also shown for today's transits reopened from the journal.
+ */
+export function SavedMark({ ref }: { ref?: Ref<HTMLAnchorElement> }) {
+  const { language } = useLanguage();
+  const label = journalCopy[language].inJournal;
+  return (
+    <span className="group relative inline-flex shrink-0">
+      <Link
+        ref={ref}
+        href="/journal"
+        aria-label={label}
+        className="inline-flex size-11 items-center justify-center rounded-full border border-accent/30 bg-accent/10 text-accent transition-colors hover:bg-accent/20 focus-ring"
+      >
+        <CheckIcon />
+      </Link>
+      {/* The tooltip, as on RoundButton: only the link's visible copy. */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute top-full right-0 z-20 mt-1.5 hidden w-max max-w-[min(20rem,calc(100vw-2rem))] rounded-md bg-text px-2 py-1 font-text text-xs text-surface group-hover:block group-has-focus-visible:block"
+      >
+        {label}
+      </span>
+    </span>
   );
 }

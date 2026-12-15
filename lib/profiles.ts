@@ -88,13 +88,21 @@ export function sameBirthDetails(a: BirthData, b: BirthData) {
 
 /**
  * How a saved person is shown: the name they were saved with, plus "(you)" for the reader's own.
- * Own details saved before names were editable are called "Me" and stay so until renamed.
+ * Own details saved without a name (stored as "Me" or "Yo") are shown as "You" ("Tú"), never as a name (#317).
  */
 export function profileLabel(profile: Pick<Profile, "name" | "is_self">, language: Language) {
   const copy = profilesCopy[language];
   if (!profile.is_self) return profile.name;
-  if (isDefaultMeName(profile.name)) return copy.me;
+  if (isDefaultMeName(profile.name)) return copy.meLabel;
   return `${profile.name} (${copy.you})`;
+}
+
+/**
+ * A name stored with a reading (a synastry's two people), as lists and titles show it: the reader's own details
+ * saved without a name ("Me" or "Yo") are "You" ("Tú"), not a name (#317).
+ */
+export function shownStoredName(name: string, language: Language) {
+  return isDefaultMeName(name) ? profilesCopy[language].meLabel : name;
 }
 
 /** The name the reader's own details get when saved without one ("Me" or "Yo"). */

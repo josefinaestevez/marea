@@ -9,6 +9,7 @@ import {
   profileEdit,
   profileFields,
   profileLabel,
+  shownStoredName,
   profileUpdateOutcome,
   shownPerson,
   sameBirthDetails,
@@ -94,8 +95,16 @@ describe("saved profiles", () => {
     expect(profileLabel({ name: "Alex", is_self: false }, "en")).toBe("Alex");
     expect(profileLabel({ name: "Josefina", is_self: true }, "en")).toBe("Josefina (you)");
     expect(profileLabel({ name: "Josefina", is_self: true }, "es")).toBe("Josefina (tú)");
-    // Saved before names were editable: still "Me", in the current language.
-    expect(profileLabel({ name: "Me", is_self: true }, "es")).toBe("Yo");
+    // Saved without a name (stored as "Me" or "Yo"): "You", in the current language, never a name (#317).
+    expect(profileLabel({ name: "Me", is_self: true }, "en")).toBe("You");
+    expect(profileLabel({ name: "Me", is_self: true }, "es")).toBe("Tú");
+    expect(profileLabel({ name: "Yo", is_self: true }, "en")).toBe("You");
+  });
+
+  it("shows a reading's stored names, with the reader's own unnamed details as You", () => {
+    expect(shownStoredName("Me", "en")).toBe("You");
+    expect(shownStoredName("Yo", "es")).toBe("Tú");
+    expect(shownStoredName("Lucía", "es")).toBe("Lucía");
   });
 });
 

@@ -203,8 +203,9 @@ test.describe("the place picked for a solar return (#184)", () => {
     await expect(page.getByText("Moment of the return", { exact: true })).toBeVisible();
     await save.click();
     await expect(saved).toBeVisible();
-    // Announced, but not left on screen in the results bar.
-    await expect(saved).toHaveClass(/\bsr-only\b/);
+    // Shown, not only announced: a Saved mark linking to the journal takes Save's place (#318).
+    await expect(saved).not.toHaveClass(/\bsr-only\b/);
+    await expect(page.getByRole("link", { name: "Saved in your journal" })).toBeFocused();
     expect(await db.readings()).toHaveLength(1);
 
     // Another place, picked on the same form as the details, is another return: Save offers it again.

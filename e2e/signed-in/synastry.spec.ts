@@ -126,3 +126,35 @@ test("saving a comparison leaves out someone typed in without a name", async ({ 
   expect((await db.profiles()).map((p) => p.name)).toEqual(["Ada"]);
   await expect(page.getByText(/added to your saved people/)).toBeHidden();
 });
+
+test("the reader's own details saved without a name are You, never a name in the reading (#317)", async ({
+  page,
+  db,
+}) => {
+  const me = await db.addProfile({ name: "Me", is_self: true, birth_date: "1990-06-15" });
+  await db.addProfile({ name: "Leo", is_self: false, birth_date: "1985-01-02", birth_time: null });
+
+  await page.goto("/synastry");
+  const first = page.getByRole("region", { name: "First person" });
+  const whose = first.getByRole("combobox", { name: "Whose chart?" });
+  await expect(whose).toHaveValue(me);
+  await expect(whose.locator("option:checked")).toHaveText("You");
+
+  // Left empty, the reading calls them Person 1, as anyone compared without a name.
+  const yourName = first.getByRole("textbox", { name: /Your name in this comparison/ });
+  await expect(yourName).toHaveValue("");
+  await page.getByRole("button", { name: "Compare", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 2, name: "Person 1 and Leo" })).toBeVisible();
+  await expect(page.getByText(/\bMe’s\b/)).toHaveCount(0);
+
+  // Named here, the reading uses the name, and nothing is saved until the comparison is.
+  await page.getByRole("button", { name: "Change Person 1" }).click();
+  await first.getByRole("textbox", { name: /Your name in this comparison/ }).fill("Ada");
+  await page.getByRole("button", { name: "Compare", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 2, name: "Ada and Leo" })).toBeVisible();
+  await new ReadingsPage(page, "en").openGoDeeper();
+  await expect(page.getByRole("region", { name: "Key contacts" }).getByRole("listitem").first()).toContainText(
+    /^Ada’s \w+ .+ Leo’s \w+/
+  );
+  expect((await db.profiles()).find((p) => p.id === me)).toMatchObject({ name: "Me" });
+});

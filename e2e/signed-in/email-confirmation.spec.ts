@@ -16,7 +16,12 @@ test("a new email account opens private pages only once its email is confirmed",
     await main.getByRole("textbox", { name: "Email address" }).fill(email);
     await main.getByPlaceholder("Password", { exact: true }).fill(password);
     await main.getByRole("button", { name: "Create an account", exact: true }).click();
-    await expect(main.getByRole("status")).toContainText("Check your inbox for a confirmation link.");
+    // The form gives way to a "check your email" panel, focused so a phone shows it (#319).
+    await expect(main.getByText("Check your email", { exact: true })).toBeFocused();
+    await expect(main.getByRole("status")).toHaveText(
+      `We sent a confirmation link to ${email}. Open it in this browser to finish signing up.`
+    );
+    await expect(main.getByRole("textbox", { name: "Email address" })).toHaveCount(0);
 
     // The account exists, unconfirmed, and nobody is signed in.
     const created = await userByEmail(admin, email);

@@ -2,9 +2,10 @@ import { expect, test } from "./fixtures";
 import { labels } from "../pages/account";
 import { ReadingsPage } from "../pages/readings";
 
-test("a signed-out reader's Save button opens the sign-in window, and Save reading appears once signed in", async ({
+test("a signed-out reader's Save button opens the sign-in window, and the reading is saved once signed in", async ({
   page,
   account,
+  db,
 }) => {
   await page.goto("/transits");
   const readings = new ReadingsPage(page, "en");
@@ -24,8 +25,11 @@ test("a signed-out reader's Save button opens the sign-in window, and Save readi
   await dialog.locator("form").getByRole("button", { name: labels.signIn, exact: true }).click();
   await expect(dialog).toBeHidden();
 
-  // The reading on screen stays, and now it can be saved.
+  // The reading on screen stays, and the save asked for is finished without pressing Save again (#320).
   await expect(page.getByRole("heading", { name: "Your natal positions", exact: true })).toBeVisible();
   await expect(page.getByText("Sign in or create an account to save this reading to your journal.")).toBeHidden();
-  await expect(save).toBeVisible();
+  await expect(page.getByText("You’re signed in. Reading saved.", { exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Saved in your journal" })).toBeVisible();
+  await expect(save).toBeHidden();
+  await expect.poll(async () => (await db.readings()).length).toBe(1);
 });
