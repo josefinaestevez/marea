@@ -57,7 +57,7 @@ import { solarReturnCopy } from "@/lib/solar-return-copy";
 import { saveSolarReturnPlace } from "@/lib/supabase/profiles";
 import { useLanguage } from "./LanguageProvider";
 import { localizedHref, pathWithoutLanguage } from "@/lib/localized-href";
-import type { BirthData } from "@/types";
+import type { BirthData, ChartSettings } from "@/types";
 
 type PageState = "form" | "loading" | "results" | "error";
 
@@ -114,7 +114,7 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
   const [resultProfile, setResultProfile] = useState<string>();
   // Whether the submitted details were the reader's own, for wording ("your" or neutral).
   const [submittedForSelf, setSubmittedForSelf] = useState(true);
-  const [chartSettings] = useChartSettings();
+  const [chartSettings, keepChartSettings] = useChartSettings();
   // The form was opened from results (Change details, Someone else), so it offers to go back to them.
   // The path it was opened on: another tab's copy of the form has no results one step back.
   const [formFromResults, setFormFromResults] = useState<string | null>(null);
@@ -351,7 +351,9 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
     fromForm = false,
     refocus = fromForm,
     same?: { keep: DetailsChoice | null },
-    newEntry = fromForm
+    newEntry = fromForm,
+    /** Chart settings picked on the form, kept only once the details are accepted (#325). */
+    settings?: ChartSettings
   ) {
     draftCopy.resume();
     // A new submission replaces any focus move still waiting from an earlier one.
@@ -376,6 +378,7 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
       return;
     }
     form.setChecking(false);
+    if (settings) keepChartSettings(settings);
 
     // The readings layout can stay mounted if the reader changes tabs while
     // validation is in flight. Start only the calculation they're looking at.
@@ -776,7 +779,9 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
                 peopleLoading={Boolean(user) && profiles === "loading"}
                 onRetryPeople={reloadProfiles}
                 loading={pageState === "loading"}
-                onSubmit={(data) => void handleFormSubmit(data, form.activeProfile, true)}
+                onSubmit={(data, settings) =>
+                  void handleFormSubmit(data, form.activeProfile, true, undefined, undefined, undefined, settings)
+                }
                 onCancel={formFromResults === pathname ? screenHistory.back : undefined}
                 returnFields={
                   view === "solar-return"

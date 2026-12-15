@@ -163,19 +163,21 @@ export default function SaveReading({
   // saved; the help and error lines take a row of their own below, and the confirmation is announced only.
   return (
     <>
-      {state.status === "saved" ? (
-        <>
-          {/* Save going is the visible sign (#324): the confirmation is announced, not shown. */}
-          {note(
-            <div role="status" className="sr-only">
+      {/* The confirmation, announced, not shown: Save going is the visible sign (#324). The region is there before
+          the save, empty, so screen readers announce the text when it arrives. */}
+      {note(
+        <div role="status" className="sr-only">
+          {state.status === "saved" && (
+            <>
               {savedHere === "afterSignIn" && <>{authCopy[language].signedIn} </>}
               {words.saved}
               {/* Saved straight after signing in, the reader hasn't heard what the journal keeps: say it now. */}
               {savedHere === "afterSignIn" && <> {words.help}</>}
-            </div>
+            </>
           )}
-        </>
-      ) : (
+        </div>
+      )}
+      {state.status !== "saved" && (
         <>
           <RoundButton
             primary
