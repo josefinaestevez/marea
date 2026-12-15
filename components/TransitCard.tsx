@@ -58,10 +58,10 @@ export default function TransitCard({ transit, approximate = false, calculatedFo
   return (
     <Card as="article">
       {/* Header row */}
-      {/* On a phone the badge drops below rather than splitting the pair across two lines (#313). */}
+      {/* On a phone the badge drops below first; on the narrowest the pair breaks only before the aspect (#313). */}
       <div className="mb-3 flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
-        <div className="flex items-center gap-2 whitespace-nowrap">
-          <span className="flex items-center gap-1.5 font-text font-medium text-text">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+          <span className="flex items-center gap-1.5 whitespace-nowrap font-text font-medium text-text">
             <span className="text-accent" aria-hidden>
               {PLANET_SYMBOLS[transitPlanet]}
             </span>
@@ -73,12 +73,14 @@ export default function TransitCard({ transit, approximate = false, calculatedFo
               </span>
             )}
           </span>
-          <span className={`text-base ${aspectColor}`} aria-hidden>
-            {ASPECT_SYMBOLS[aspect.type]}
-          </span>
-          <span className="flex items-center gap-1.5 font-text text-text-secondary">
-            <span aria-hidden>{PLANET_SYMBOLS[natalPlanet]}</span>
-            {t.transitCard.natalPlanet(natalPlanet)}
+          <span className="flex items-center gap-2 whitespace-nowrap">
+            <span className={`text-base ${aspectColor}`} aria-hidden>
+              {ASPECT_SYMBOLS[aspect.type]}
+            </span>
+            <span className="flex items-center gap-1.5 font-text text-text-secondary">
+              <span aria-hidden>{PLANET_SYMBOLS[natalPlanet]}</span>
+              {t.transitCard.natalPlanet(natalPlanet)}
+            </span>
           </span>
         </div>
         <div className="flex shrink-0 flex-wrap justify-end gap-1.5">

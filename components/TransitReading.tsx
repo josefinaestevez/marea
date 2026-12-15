@@ -108,7 +108,8 @@ export default function TransitReading({
         <Card variant="muted" className="px-5 py-4 sm:px-5 sm:py-4">
           <div className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3 sm:gap-x-6">
             {natalPositions.map((position) => (
-              <div key={position.planet} className="flex items-baseline gap-1.5">
+              // A value too long for its column moves under the name whole, rather than breaking (#313).
+              <div key={position.planet} className="flex flex-wrap items-baseline gap-x-1.5">
                 <span className="w-14 shrink-0 font-text text-xs text-text-muted sm:w-16">
                   {names(position.planet)}
                 </span>

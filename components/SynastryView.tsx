@@ -145,7 +145,6 @@ function Synastry({
             <p className="font-text text-sm leading-relaxed text-text-secondary">
               {GLOSSARY.synastry[language].definition} {t.intro}
             </p>
-            <p className="font-text text-sm leading-relaxed text-text-secondary">{t.privacy}</p>
           </ReadingIntro>
         )}
 
@@ -179,12 +178,9 @@ function Synastry({
             )}
           </div>
         )}
-        {!comparing && (
-          <>
-            <p className="mt-4 text-center font-text text-xs text-text-muted">{t.privacy}</p>
-            <ReadingAbout page="synastry" />
-          </>
-        )}
+        {/* Stays in view while comparing: Save also adds the people typed in. */}
+        <p className="mt-4 text-center font-text text-xs text-text-muted">{t.privacy}</p>
+        {!comparing && <ReadingAbout page="synastry" />}
 
         {comparing && (
           // Worded for the reader when the first person is them.

@@ -5,7 +5,6 @@
  */
 import { PLANET_ROLES } from "@/lib/glossary";
 import type { Language } from "@/lib/language";
-import { houseTheme } from "@/lib/natal/interpretations";
 import { names } from "@/lib/page-copy";
 import { synastryCopy } from "@/lib/synastry-copy";
 import type { Planet, SynastryAngleContact, SynastryAspect } from "@/types";
@@ -254,15 +253,11 @@ export function synastryPairText(
   return pairCoreText(planetA, planetB, tone, language);
 }
 
-/** The house each angle contact stands on: a conjunction on the angle itself, an opposition on the angle across. */
-const ANGLE_HOUSES = {
-  ascendant: { conjunction: 1, opposition: 7 },
-  midheaven: { conjunction: 10, opposition: 4 },
-} as const;
-
 /**
  * What a planet on the other person's Ascendant or Midheaven can mean (#312), composed from what the planet brings
- * (PLANET_ROLES) and the area of life of the angle it stands on. `from` owns the planet; `to` owns the angle.
+ * (PLANET_ROLES) and what the angle it stands on speaks of: a conjunction is on the angle itself, an opposition on the
+ * angle across (the Descendant or the IC). Worded around the angle, not a house, so it holds in any house system.
+ * `from` owns the planet; `to` owns the angle.
  */
 export function synastryAngleText(
   { planet, angle, aspect }: Pick<SynastryAngleContact, "planet" | "angle" | "aspect">,
@@ -271,10 +266,13 @@ export function synastryAngleText(
   language: Language
 ): string {
   const t = synastryCopy[language];
+  const across = aspect.type === "opposition";
+  const point = angle === "ascendant" ? (across ? "descendant" : "ascendant") : across ? "ic" : "midheaven";
   return t.angleMeaning(
     t.planetOf(from, names[language](planet)),
     PLANET_ROLES[planet][language],
     to,
-    houseTheme(ANGLE_HOUSES[angle][aspect.type], language, false)
+    across ? t.oppositeAngles[angle] : t.angles[angle],
+    t.angleThemes[point]
   );
 }

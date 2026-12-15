@@ -66,9 +66,7 @@ describe("planets on the other's angles (#312)", () => {
         "Ana",
         "en"
       )
-    ).toBe(
-      "Leo’s Neptune may bring dreams, empathy and idealism into the part of Ana’s chart about home, family and roots."
-    );
+    ).toBe("Leo’s Neptune may bring dreams, empathy and idealism to Ana’s IC, which speaks of home, family and roots.");
     expect(
       synastryAngleText(
         { planet: "Venus", angle: "ascendant", aspect: { type: "conjunction", orb: 1 } },
@@ -77,7 +75,7 @@ describe("planets on the other's angles (#312)", () => {
         "es"
       )
     ).toBe(
-      "Venus de Ana puede llevar afecto, placer y lo que se valora a lo que la carta de Leo dice sobre identidad, cuerpo y primera impresión."
+      "Venus de Ana puede llevar afecto, placer y lo que se valora al Ascendente de Leo, que habla de la primera impresión y la forma de recibir al mundo."
     );
   });
 

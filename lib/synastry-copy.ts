@@ -99,9 +99,16 @@ export const synastryCopy = {
     approximate:
       "Without a birth time the Moon can be several degrees off, so contacts with that Moon are approximate.",
     planetOf: (name: string, planet: string) => `${name}’s ${planet}`,
-    /** A planet on the other's angle (#312): "Leo’s Neptune may bring dreams, empathy and idealism into the part of Ana’s chart about home, family and roots." */
-    angleMeaning: (planet: string, role: string, to: string, theme: string) =>
-      `${planet} may bring ${role} into the part of ${to}’s chart about ${theme}.`,
+    /** A planet on the other's angle (#312): "Leo’s Neptune may bring dreams, empathy and idealism to Ana’s IC, which speaks of home, family and roots." */
+    angleMeaning: (planet: string, role: string, to: string, angle: string, theme: string) =>
+      `${planet} may bring ${role} to ${to}’s ${angle}, which speaks of ${theme}.`,
+    /** What each angle speaks of, worded for anyone, keyed by the angle a planet stands on. */
+    angleThemes: {
+      ascendant: "first impressions and how someone meets the world",
+      descendant: "close partnerships and one-to-one bonds",
+      midheaven: "public life, reputation and direction",
+      ic: "home, family and roots",
+    },
     housesTitle: "In each other’s houses",
     housesNote: `Each person’s planets in the other’s houses: the areas of the other’s life they touch, and what each brings there. A house with ${FOCUS_HOUSE} or more of them is a focus; the ${listOf(
       RELATIONSHIP_HOUSES.map((house) => ordinal(house, "en")),
@@ -201,8 +208,14 @@ export const synastryCopy = {
     approximate:
       "Sin hora de nacimiento, la Luna puede desviarse varios grados, así que los contactos con esa Luna son aproximados.",
     planetOf: (name: string, planet: string) => `${planet} de ${name}`,
-    angleMeaning: (planet: string, role: string, to: string, theme: string) =>
-      `${planet} puede llevar ${role} a lo que la carta de ${to} dice sobre ${theme}.`,
+    angleMeaning: (planet: string, role: string, to: string, angle: string, theme: string) =>
+      `${planet} puede llevar ${role} al ${angle} de ${to}, que habla de ${theme}.`,
+    angleThemes: {
+      ascendant: "la primera impresión y la forma de recibir al mundo",
+      descendant: "la pareja y los vínculos de uno a uno",
+      midheaven: "la vida pública, la reputación y el rumbo",
+      ic: "el hogar, la familia y las raíces",
+    },
     housesTitle: "En las casas de la otra persona",
     housesNote: `Los planetas de cada persona en las casas de la otra: las áreas de la vida de la otra que tocan y lo que aporta cada uno. Una casa con ${FOCUS_HOUSE} o más es un foco; las casas ${listOf(RELATIONSHIP_HOUSES.map(String), "y")} se leen como las que tocan el vínculo más de cerca.`,
     focusTag: "Foco",
