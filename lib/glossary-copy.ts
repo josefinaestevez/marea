@@ -24,7 +24,7 @@ const en = {
   } satisfies Record<GlossaryGroup, string>,
   /** Footer link to the page. */
   link: "Glossary",
-  /** Link under "How to read this" and the terms lists. */
+  /** Link under "What are transits?" and the terms lists. */
   open: "Open the glossary",
   /** Visually hidden, after links that open the glossary in a new tab. */
   newTab: "(opens in a new tab)",

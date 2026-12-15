@@ -70,20 +70,25 @@ export interface ChartImageText {
 /** At most this many characters of the name go into the file name. */
 const FILE_NAME_MAX = 40;
 
+/** Latin letters that don't come apart into a letter and an accent, spelled in plain letters. */
+const PLAIN_LETTERS: Record<string, string> = { ø: "o", ł: "l", æ: "ae", œ: "oe", ß: "ss", đ: "d", ð: "d", þ: "th" };
+
 /**
  * The image's file name: the base name (`birth-chart`) followed by whose chart it is, as a safe file-name part
  * (`Lucía Pérez` → `birth-chart-lucia-perez.png`). Accents are dropped, anything but letters and digits becomes a
- * hyphen, and the name is cut at {@link FILE_NAME_MAX} characters. Without a name, or with nothing left of it, the
- * plain base name: the reader's own chart never carries their birth details in its file name.
+ * hyphen, and the name is cut at {@link FILE_NAME_MAX} characters. Without a name (the reader's own chart saved as
+ * "Me"), or with nothing left of it, the plain base name: the file name never carries birth details.
  */
 export function chartImageFileName(base: string, name?: string): string {
   const slug = (name ?? "")
     .normalize("NFKD")
     .replace(/\p{M}/gu, "")
     .toLowerCase()
+    .replace(/[øłæœßđðþ]/g, (letter) => PLAIN_LETTERS[letter])
     .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+/, "")
     .slice(0, FILE_NAME_MAX)
-    .replace(/^-+|-+$/g, "");
+    .replace(/-+$/, "");
   return `${slug ? `${base}-${slug}` : base}.png`;
 }
 

@@ -19,6 +19,14 @@ describe("chartImageFileName", () => {
     expect(chartImageFileName("birth-chart", "Ñoño O'Brien & Co.")).toBe("birth-chart-nono-o-brien-co.png");
   });
 
+  it("spells letters without a separate accent in plain letters", () => {
+    expect(chartImageFileName("birth-chart", "Søren Łukasz Strauß")).toBe("birth-chart-soren-lukasz-strauss.png");
+  });
+
+  it("doesn't count leading spaces or punctuation towards the cap", () => {
+    expect(chartImageFileName("birth-chart", "  ¡¡" + "a".repeat(40))).toBe(`birth-chart-${"a".repeat(40)}.png`);
+  });
+
   it("keeps the plain name without a name, or when nothing of it is left", () => {
     expect(chartImageFileName("birth-chart")).toBe("birth-chart.png");
     expect(chartImageFileName("birth-chart", "")).toBe("birth-chart.png");

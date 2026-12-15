@@ -7,7 +7,7 @@ import AtAGlance from "@/components/readings/AtAGlance";
 import ReadingIntro from "@/components/readings/ReadingIntro";
 import StartHere, { GoDeeper } from "@/components/readings/StartHere";
 import ChartWheel from "@/components/ChartWheel";
-import ExplainThis from "@/components/ExplainThis";
+import ExplainThis, { type ExplainLabel } from "@/components/ExplainThis";
 import KeyAspects, { AspectRow } from "@/components/readings/KeyAspects";
 import { useReadingRequest } from "@/components/readings/useReadingRequest";
 import type { ChartContext } from "@/lib/aspect-meaning-copy";
@@ -101,19 +101,16 @@ export const ChartExplainContext = createContext(true);
 function ChartExplain({
   chart,
   target,
-  context,
-  toggle,
   className,
+  ...label
 }: {
   chart: ChartView;
   target: ChartSectionTarget;
-  context?: string;
-  toggle?: string;
   className?: string;
-}) {
+} & ExplainLabel) {
   const enabled = useContext(ChartExplainContext);
   const section = enabled ? chartSection(chart, target) : null;
-  return section ? <ExplainThis className={className} context={context} toggle={toggle} section={section} /> : null;
+  return section ? <ExplainThis className={className} section={section} {...label} /> : null;
 }
 
 export function Planets({

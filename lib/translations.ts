@@ -10,6 +10,8 @@ export type { Language } from "./language";
 export interface Translations {
   /** Footer link to the tip jar. */
   supportLink: string;
+  /** While it's checked whether a signed-in reader's own results open, before anything is calculated (#287). */
+  opening: string;
   howToRead: {
     title: string;
     intro: string;
@@ -93,6 +95,7 @@ export interface Translations {
 export const translations: Record<Language, Translations> = {
   en: {
     supportLink: `Support ${APP_NAME}`,
+    opening: "Loading…",
     howToRead: {
       title: "What are transits?",
       intro:
@@ -209,6 +212,7 @@ export const translations: Record<Language, Translations> = {
   },
   es: {
     supportLink: `Apoya ${APP_NAME}`,
+    opening: "Cargando…",
     howToRead: {
       title: "¿Qué son los tránsitos?",
       intro:
