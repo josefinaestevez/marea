@@ -6,34 +6,40 @@ test.beforeEach(async ({ page, account }) => {
   await new AccountMenu(page).signIn(account);
 });
 
-test("switches person with Show, and Change details opens the person shown", async ({ page, db }) => {
-  const me = await db.addProfile({ name: "Ada", is_self: true, birth_date: "1990-06-15" });
+test("switches person from the menu, and Change details opens the person shown", async ({ page, db }) => {
+  await db.addProfile({ name: "Ada", is_self: true, birth_date: "1990-06-15" });
   const bea = await db.addProfile({ name: "Bea", birth_date: "1985-03-02", birth_time: "08:05" });
   const before = await db.profiles();
   const readings = new SignedInReadings(page);
 
   await page.goto("/chart");
-  await expect(readings.person).toHaveValue(me);
+  await expect.poll(() => readings.shownPerson()).toBe("Ada (you)");
   await expect(page.getByRole("heading", { level: 1, name: "Your birth chart" })).toBeVisible();
-  // Show does nothing while the pick is whoever is shown.
-  await expect(readings.showPerson).toHaveAttribute("aria-disabled", "true");
 
-  // Picking alone doesn't switch (WCAG 3.2.2): only Show does.
-  await readings.person.selectOption({ label: "Bea" });
+  // The arrow keys only move through the people (WCAG 3.2.2); Escape closes the menu without switching.
+  await readings.person.focus();
+  await page.keyboard.press("ArrowDown");
+  const ada = readings.personMenu.getByRole("button", { name: "Ada (you)", exact: true });
+  await expect(ada).toBeFocused();
+  await expect(ada).toHaveAttribute("aria-current", "true");
+  await page.keyboard.press("ArrowDown");
+  await expect(readings.personMenu.getByRole("button", { name: "Bea", exact: true })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(readings.personMenu).toBeHidden();
+  await expect(readings.person).toBeFocused();
   await expect(readings.resultsDetails).toHaveText(longDate("1990-06-15"));
-  await expect(readings.showPerson).not.toHaveAttribute("aria-disabled", "true");
-  await readings.showPerson.click();
 
+  // Choosing someone switches at once.
+  await readings.switchTo("Bea");
   await expect(readings.resultsDetails).toHaveText(longDate("1985-03-02"));
-  await expect(readings.person).toHaveValue(bea);
+  await expect.poll(() => readings.shownPerson()).toBe("Bea");
   await expect(page.getByRole("heading", { level: 1, name: "Birth chart" })).toBeVisible();
-  await expect(readings.showPerson).toHaveAttribute("aria-disabled", "true");
 
   // The results are shared with Transits, still Bea's.
   await page.getByRole("navigation").getByRole("link", { name: "Transits", exact: true }).click();
   await expect(page).toHaveURL("/transits");
   await expect(page.getByRole("heading", { level: 1, name: /^Transits for / })).toBeVisible();
-  await expect(readings.person).toHaveValue(bea);
+  await expect.poll(() => readings.shownPerson()).toBe("Bea");
   // The heading comes with the chart; wait for today's transits, which are what leaving would lose.
   await expect(page.getByRole("button", { name: labels.saveReading, exact: true })).toBeVisible();
 

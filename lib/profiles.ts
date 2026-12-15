@@ -146,18 +146,27 @@ export const NEW_PROFILE = "new";
 /** The results' person switcher option for details that aren't a saved person. */
 export const UNSAVED_RESULTS = "unsaved";
 
-/** A person picked in the results' switcher, tied to the results (`on`) it was picked on. */
-export type PersonPick = { on: string; id: string };
-
 /**
- * State of the results' person switcher. The select only picks: on Windows and Linux, arrow keys
- * and typeahead on a closed select fire `change`, so switching there would load a reading per key
- * (WCAG 3.2.2). Show applies the pick, and only when it would switch to someone else. A pick is
- * dropped once the results change, or if the person it names is no longer saved.
+ * Whose results the person menu shows as chosen: the saved person they belong to, or UNSAVED_RESULTS for details
+ * that aren't a saved person (including one deleted since).
  */
-export function personSwitcherState(peopleIds: readonly string[], value: string | undefined, pick?: PersonPick) {
-  const current = value && peopleIds.includes(value) ? value : UNSAVED_RESULTS;
-  const pickable = pick && pick.on === current && (pick.id === NEW_PROFILE || peopleIds.includes(pick.id));
-  const selected = pickable ? pick.id : current;
-  return { current, selected, canShow: selected !== current };
+export function shownPerson(peopleIds: readonly string[], value: string | undefined) {
+  return value && peopleIds.includes(value) ? value : UNSAVED_RESULTS;
+}
+
+/** The keys that move through an open menu's items, and where each one goes from `index` of `count`. */
+export function menuIndex(key: string, index: number, count: number): number | undefined {
+  if (count === 0) return undefined;
+  switch (key) {
+    case "ArrowDown":
+      return (index + 1) % count;
+    case "ArrowUp":
+      return (index - 1 + count) % count;
+    case "Home":
+      return 0;
+    case "End":
+      return count - 1;
+    default:
+      return undefined;
+  }
 }

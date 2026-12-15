@@ -2,15 +2,17 @@
 
 import { useState, type ReactNode } from "react";
 import { useLanguage } from "@/components/LanguageProvider";
+import { EditIcon } from "@/components/icons";
 import { PersonSwitcher } from "@/components/ProfileFields";
+import RoundButton from "@/components/readings/RoundButton";
 import type { Profile } from "@/lib/profiles";
 import { profilesCopy } from "@/lib/profiles-copy";
 import { formatDate, formatTime, parseIsoDate } from "@/lib/readings/format";
 import type { BirthData } from "@/types";
 
 /**
- * Whose readings these are, shared by Transits, Birth chart and Solar return: pick a saved person and press
- * Show; Change details goes back to the form with these details. The charts add their settings.
+ * Whose readings these are, shared by Transits, Birth chart and Solar return: pick a saved person to show their
+ * results; Change details goes back to the form with these details. The charts add their settings.
  */
 export default function ResultsBar({
   people,
@@ -31,7 +33,7 @@ export default function ResultsBar({
   onSwitch: (id: string) => void;
   onChangeDetails: () => void;
   /**
-   * A control beside Change details, e.g. Save reading. It stays on one row with Change details; a
+   * A control beside Change details, e.g. Save reading (a RoundButton, like Change details). It stays on one row with Change details; a
    * longer note (help, an error) goes to `noteTarget`, a full-width row below, with createPortal.
    */
   renderAction?: (noteTarget: HTMLElement | null) => ReactNode;
@@ -57,15 +59,9 @@ export default function ResultsBar({
           {birthData.birthTime && <> · {formatTime(birthData.birthTime, locale)}</>} · {birthData.birthPlace}
         </p>
         {/* One group, so Save and Change details wrap together rather than onto different rows. */}
-        <div className="ml-auto flex shrink-0 items-center gap-x-4">
+        <div className="ml-auto flex shrink-0 items-center gap-x-2">
           {renderAction?.(noteTarget)}
-          <button
-            type="button"
-            onClick={onChangeDetails}
-            className="inline-flex min-h-11 cursor-pointer items-center rounded-sm text-accent underline-offset-4 hover:underline focus-ring"
-          >
-            {profilesCopy[language].changeDetails}
-          </button>
+          <RoundButton label={profilesCopy[language].changeDetails} icon={<EditIcon />} onClick={onChangeDetails} />
         </div>
         {/* What sets up the chart, on a row of its own under the details: its settings, and what else the page adds. */}
         {(settings || controlsRef) && (

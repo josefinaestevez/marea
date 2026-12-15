@@ -17,7 +17,8 @@ import ErrorActions from "@/components/readings/ErrorActions";
 import LeaveDialog from "@/components/readings/LeaveDialog";
 import ReadingAbout from "@/components/readings/ReadingAbout";
 import ReadingForm from "@/components/readings/ReadingForm";
-import { Button } from "@josefinaestevez/ui";
+import RoundButton from "@/components/readings/RoundButton";
+import { SaveIcon } from "@/components/icons";
 import ResultsBar from "@/components/readings/ResultsBar";
 import { ChartSettingsButton } from "@/components/readings/ChartSettings";
 import { useChartSettings } from "@/components/readings/useChartSettings";
@@ -711,16 +712,13 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
                   )}
                   {user === null && view === "chart" && <SaveReadingGuest kind="details" noteTarget={noteTarget} />}
                   {user && unsavedKind === "chart" && (
-                    <Button
-                      size="sm"
-                      shape="rounded"
-                      className="min-h-11"
-                      disabled={details.status === "saving"}
+                    <RoundButton
+                      primary
+                      label={profilesCopy[language].saveDetails}
+                      icon={<SaveIcon />}
                       isLoading={details.status === "saving"}
                       onClick={() => void leave.askToLeave("chart", true)}
-                    >
-                      {profilesCopy[language].saveDetails}
-                    </Button>
+                    />
                   )}
                 </div>
               </>

@@ -2,8 +2,9 @@
 
 import { useId, useState } from "react";
 import { createPortal } from "react-dom";
-import { Button } from "@josefinaestevez/ui";
+import { SaveIcon } from "@/components/icons";
 import { useLanguage } from "@/components/LanguageProvider";
+import RoundButton from "@/components/readings/RoundButton";
 import SignInDialog from "@/components/account/SignInDialog";
 import { useAuthUser } from "@/components/useAuthUser";
 import { journalCopy } from "@/lib/journal-copy";
@@ -48,9 +49,14 @@ export default function SaveReadingGuest({
 
   return (
     <>
-      <Button size="sm" shape="rounded" className="min-h-11" aria-describedby={helpId} onClick={() => setOpen(true)}>
-        {label}
-      </Button>
+      <RoundButton
+        primary
+        label={label}
+        icon={<SaveIcon />}
+        aria-haspopup="dialog"
+        aria-describedby={helpId}
+        onClick={() => setOpen(true)}
+      />
       {noteTarget &&
         createPortal(
           <p id={helpId} className="text-xs text-text-secondary">

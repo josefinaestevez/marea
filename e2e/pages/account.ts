@@ -7,7 +7,6 @@ export const labels = {
   signIn: "Sign in",
   signOut: "Sign out",
   whoseResults: "Whose results",
-  show: "Show",
   changeDetails: "Change details",
   someoneElse: "Someone else…",
   mine: "Mine",
@@ -74,12 +73,14 @@ export class SignedInReadings {
     return this.page.getByRole("textbox", { name: /^Name/ });
   }
 
+  /** The results bar's person menu button, named "Whose results: <person shown>". */
   get person() {
-    return this.page.getByRole("combobox", { name: labels.whoseResults, exact: true });
+    return this.page.getByRole("button", { name: new RegExp(`^${labels.whoseResults}: `) });
   }
 
-  get showPerson() {
-    return this.page.getByRole("button", { name: labels.show, exact: true });
+  /** The open person menu's list of people. */
+  get personMenu() {
+    return this.page.getByRole("list", { name: labels.whoseResults, exact: true });
   }
 
   get changeDetails() {
@@ -96,9 +97,10 @@ export class SignedInReadings {
     return this.page.getByRole("main").locator("time").first();
   }
 
-  /** The selected option of the results' person switcher. */
+  /** Whose results the person menu shows. */
   async shownPerson() {
-    return this.person.locator("option:checked").textContent();
+    const text = await this.person.textContent();
+    return text?.replace(`${labels.whoseResults}: `, "");
   }
 
   /** Waits until React has hydrated the form, so typed values aren't reset by hydration. */
@@ -123,10 +125,10 @@ export class SignedInReadings {
     await this.page.getByRole("button", { name }).click();
   }
 
-  /** Picks someone in the results bar and presses Show. */
+  /** Opens the results bar's person menu and chooses someone, which switches at once. */
   async switchTo(label: string) {
-    await this.person.selectOption({ label });
-    await this.showPerson.click();
+    await this.person.click();
+    await this.personMenu.getByRole("button", { name: label, exact: true }).click();
   }
 
   leaveDialog(view: "transits" | "chart" | "solar-return") {

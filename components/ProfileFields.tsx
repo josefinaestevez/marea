@@ -1,17 +1,11 @@
 "use client";
 
-import { useId, useState } from "react";
-import { Button, TextField, inputVariants } from "@josefinaestevez/ui";
+import { useEffect, useId, useRef, useState } from "react";
+import { TextField, inputVariants } from "@josefinaestevez/ui";
+import { CheckIcon, ChevronIcon, PlusIcon } from "@/components/icons";
 import { useLanguage } from "@/components/LanguageProvider";
 import { profilesCopy } from "@/lib/profiles-copy";
-import {
-  NEW_PROFILE,
-  UNSAVED_RESULTS,
-  personSwitcherState,
-  profileLabel,
-  type PersonPick,
-  type Profile,
-} from "@/lib/profiles";
+import { NEW_PROFILE, UNSAVED_RESULTS, menuIndex, profileLabel, shownPerson, type Profile } from "@/lib/profiles";
 import type { KeepChoice } from "@/lib/readings/people";
 import { keepFieldsState } from "@/lib/readings/save";
 
@@ -68,10 +62,11 @@ export function ProfilePicker({
 }
 
 /**
- * The "whose results" dropdown for the results header, with a Show button. The dropdown only
- * picks (see personSwitcherState); Show applies the pick: a saved person shows their results,
- * "Someone else…" goes back to the form. Results for details that aren't saved show as
- * "Entered details".
+ * The "whose results" menu for the results header: a button naming whose results these are, opening the saved
+ * people and "Someone else…". Choosing one (a click, or Enter or Space) switches at once: a saved person shows
+ * their results, "Someone else…" goes back to the form (#289). The arrow keys only move between them, so a keyboard
+ * user passing people on the way doesn't load a reading for each (WCAG 3.2.2), which a native select can't promise.
+ * Results for details that aren't saved show as the name typed, or "Entered details".
  */
 export function PersonSwitcher({
   people,
@@ -88,61 +83,129 @@ export function PersonSwitcher({
 }) {
   const { language } = useLanguage();
   const copy = profilesCopy[language];
-  const [pick, setPick] = useState<PersonPick>();
-  const { current, selected, canShow } = personSwitcherState(
-    people.map((p) => p.id),
-    value,
-    pick
+  const menuId = useId();
+  const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const [open, setOpen] = useState(false);
+  const current = shownPerson(
+    people.map((person) => person.id),
+    value
   );
+  const items = [
+    ...people.map((person) => ({ id: person.id, label: profileLabel(person, language) })),
+    { id: NEW_PROFILE, label: copy.someoneElse },
+  ];
+  const currentLabel =
+    current === UNSAVED_RESULTS
+      ? unsavedLabel || copy.enteredDetails
+      : (items.find((item) => item.id === current)?.label ?? "");
+
+  // Opening moves focus to whoever is shown (or the first person), so Enter on the trigger and then Enter again
+  // changes nothing.
+  useEffect(() => {
+    if (!open) return;
+    const start = Math.max(
+      0,
+      items.findIndex((item) => item.id === current)
+    );
+    itemRefs.current[start]?.focus();
+    function onPointer(event: PointerEvent) {
+      if (!containerRef.current?.contains(event.target as Node)) setOpen(false);
+    }
+    document.addEventListener("pointerdown", onPointer);
+    return () => document.removeEventListener("pointerdown", onPointer);
+    // Only on opening: the list doesn't change while it's open.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
+  function close() {
+    setOpen(false);
+    triggerRef.current?.focus();
+  }
+
+  function choose(id: string) {
+    close();
+    if (id !== current) onChange(id);
+  }
 
   return (
-    <div className="flex min-w-0 max-w-full items-center gap-2">
-      <div className="relative min-w-0 max-w-48">
-        <select
-          aria-label={copy.whoseResults}
-          value={selected}
-          onChange={(event) => setPick({ on: current, id: event.target.value })}
-          // A light, squared border: clearly a dropdown, without a pill's weight in the bar.
-          className={inputVariants({
-            className:
-              "min-h-11 w-auto max-w-full cursor-pointer appearance-none truncate rounded-md py-1.5 pl-2.5 pr-7 text-sm font-medium",
-          })}
-        >
-          {current === UNSAVED_RESULTS && (
-            <option value={UNSAVED_RESULTS} disabled>
-              {unsavedLabel || copy.enteredDetails}
-            </option>
-          )}
-          {people.map((person) => (
-            <option key={person.id} value={person.id}>
-              {profileLabel(person, language)}
-            </option>
-          ))}
-          <option value={NEW_PROFILE}>{copy.someoneElse}</option>
-        </select>
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 16 16"
-          fill="none"
-          className="pointer-events-none absolute right-2 top-1/2 size-3.5 -translate-y-1/2 stroke-current text-text-secondary"
-        >
-          <path d="m4 6 4 4 4-4" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" />
-        </svg>
-      </div>
-      {/* While the pick is whoever is shown, Show stays in place and focusable (aria-disabled,
-          not disabled), so the bar doesn't jump and screen reader users can still find it. */}
-      <Button
+    <div
+      ref={containerRef}
+      className="relative min-w-0 max-w-full"
+      // Tabbing out of the open menu closes it. Only when focus lands elsewhere: Safari doesn't focus a clicked
+      // button, so a click on an item blurs to nothing first (a click outside closes it on pointerdown).
+      onBlur={(event) => {
+        const next = event.relatedTarget as Node | null;
+        if (open && next && !containerRef.current?.contains(next)) setOpen(false);
+      }}
+    >
+      <button
+        ref={triggerRef}
         type="button"
-        variant="ghost"
-        size="sm"
-        className="min-h-11 shrink-0 aria-disabled:cursor-default aria-disabled:opacity-50"
-        aria-disabled={!canShow}
-        onClick={() => {
-          if (canShow) onChange(selected);
+        aria-expanded={open}
+        aria-controls={open ? menuId : undefined}
+        onClick={() => setOpen(!open)}
+        onKeyDown={(event) => {
+          if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+            event.preventDefault();
+            setOpen(true);
+          }
         }}
+        // A light, squared border: clearly a menu, without a pill's weight in the bar.
+        className={inputVariants({
+          className:
+            "inline-flex min-h-11 w-auto max-w-48 cursor-pointer items-center gap-2 rounded-md py-1.5 pl-2.5 pr-2 text-left text-sm font-medium",
+        })}
       >
-        {copy.showPerson}
-      </Button>
+        <span className="min-w-0 truncate">
+          <span className="sr-only">{copy.whoseResults}: </span>
+          {currentLabel}
+        </span>
+        <ChevronIcon open={open} className="text-text-secondary" />
+      </button>
+      {open && (
+        <ul
+          id={menuId}
+          aria-label={copy.whoseResults}
+          className="absolute left-0 top-full z-20 mt-1 w-60 max-w-[calc(100vw-2rem)] space-y-0.5 rounded-xl border border-accent/20 bg-surface p-1.5 shadow-2xl shadow-black/50"
+          onKeyDown={(event) => {
+            if (event.key === "Escape") {
+              event.preventDefault();
+              close();
+              return;
+            }
+            const from = itemRefs.current.findIndex((item) => item === document.activeElement);
+            const to = menuIndex(event.key, from, items.length);
+            if (to === undefined) return;
+            event.preventDefault();
+            itemRefs.current[to]?.focus();
+          }}
+        >
+          {items.map((item, index) => {
+            const isNew = item.id === NEW_PROFILE;
+            const chosen = item.id === current;
+            return (
+              <li key={item.id} className={isNew ? "mt-1.5 border-t border-accent/10 pt-1.5" : undefined}>
+                <button
+                  ref={(node) => {
+                    itemRefs.current[index] = node;
+                  }}
+                  type="button"
+                  aria-current={chosen || undefined}
+                  onClick={() => choose(item.id)}
+                  className={`flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm hover:bg-accent/10 focus:bg-accent/10 focus-ring ${isNew ? "text-text-secondary" : "text-text"}`}
+                >
+                  <span className="w-4 shrink-0 text-accent">
+                    {isNew ? <PlusIcon size={16} /> : chosen && <CheckIcon size={16} />}
+                  </span>
+                  <span className="min-w-0 wrap-anywhere">{item.label}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </div>
   );
 }
