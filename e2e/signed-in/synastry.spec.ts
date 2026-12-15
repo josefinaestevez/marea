@@ -149,6 +149,7 @@ test("the reader's own details saved without a name are You, never a name in the
   expect((await db.profiles()).find((p) => p.id === me)).toMatchObject({ name: "Me" });
 
   // Named here, the reading uses the name, and it's saved to the reader's details so it's asked once.
+  await page.getByRole("button", { name: "Change details", exact: true }).click();
   await page.getByRole("button", { name: "Change Person 1" }).click();
   await first.getByRole("textbox", { name: /^Your name/ }).fill("Ada");
   await page.getByRole("button", { name: "Compare", exact: true }).click();
@@ -158,6 +159,7 @@ test("the reader's own details saved without a name are You, never a name in the
     /^Ada’s \w+ .+ Leo’s \w+/
   );
   await expect.poll(async () => (await db.profiles()).find((p) => p.id === me)?.name).toBe("Ada");
+  await page.getByRole("button", { name: "Change details", exact: true }).click();
   await page.getByRole("button", { name: "Change Ada" }).click();
   await expect(whose.locator("option:checked")).toHaveText("Ada (you)");
   await expect(first.getByRole("textbox", { name: /^Your name/ })).toHaveCount(0);
