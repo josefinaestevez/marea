@@ -594,13 +594,13 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
 
   // Results calculated without a birth time explain what that changes and offer to add one (#19).
   const birthTimeMissing = Boolean(submittedData) && !submittedData?.birthTime;
-  // The person the time is added for is the one the notice offers to update.
+  // The person the time is added for is the one whose saved details get it.
   const timePlan = addedTimePlan(Boolean(user), submittedProfile, linkedPerson);
 
   /**
    * Add birth time: recalculates the results on screen with the time, as a new reading (a reading
-   * saved without it stays as it was). The person they belong to stays picked, so the form and the
-   * leave dialog offer to update them; the time is saved to them now only if the reader ticked it.
+   * saved without it stays as it was). The person they belong to stays picked, and the time is
+   * saved to their details (#281), as the notice says.
    * Today's unsaved transits are asked about first, even from Birth chart.
    */
   function addBirthTime(time: string) {

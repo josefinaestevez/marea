@@ -115,7 +115,8 @@ export default function BirthTimeNotice({
           />
           {saveTarget && (
             <p className="wrap-anywhere text-xs text-text-muted">
-              {saveTarget.is_self ? people.timeUpdatesMine : people.timeUpdates(profileLabel(saveTarget, language))}
+              {saveTarget.is_self ? people.timeUpdatesMine : people.timeUpdates(profileLabel(saveTarget, language))}{" "}
+              {people.readingsUnlinked}
             </p>
           )}
           {signedIn && <p className="text-xs text-text-muted">{copy.newReading}</p>}

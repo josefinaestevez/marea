@@ -268,7 +268,8 @@ export function KeepDetailsFields({
       )}
       {selected ? (
         <p className="wrap-anywhere font-text text-xs text-text-muted">
-          {selected.is_self ? copy.changesUpdateMine : copy.changesUpdate(profileLabel(selected, language))}
+          {selected.is_self ? copy.changesUpdateMine : copy.changesUpdate(profileLabel(selected, language))}{" "}
+          {copy.readingsUnlinked}
         </p>
       ) : (
         (value.keep || alwaysKept) && (

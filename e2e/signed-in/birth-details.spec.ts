@@ -84,7 +84,7 @@ test("changing the reader's own or someone else's details updates them", async (
   await expect.poll(() => readings.shownPerson()).toBe("Ada (you)");
   await readings.changeDetails.click();
   await expect(readings.formPerson).toHaveValue(me);
-  await expect(page.getByText(labels.changesUpdateMine, { exact: true })).toBeVisible();
+  await expect(page.getByText(labels.changesUpdateMine)).toBeVisible();
   await expect(page.getByRole("checkbox", { name: labels.keep, exact: true })).toBeHidden();
   await readings.birthDate.fill("1990-06-16");
   await readings.submit("chart");
@@ -94,7 +94,7 @@ test("changing the reader's own or someone else's details updates them", async (
   await readings.changeDetails.click();
   await readings.formPerson.selectOption({ label: "Bea" });
   await expect(readings.birthDate).toHaveValue("1985-03-02");
-  await expect(page.getByText(labels.changesUpdate("Bea"), { exact: true })).toBeVisible();
+  await expect(page.getByText(labels.changesUpdate("Bea"))).toBeVisible();
   await readings.birthTime.fill("08:05");
   await readings.submit("chart");
   await expect(page.getByText(labels.detailsSaved, { exact: true })).toBeVisible();
