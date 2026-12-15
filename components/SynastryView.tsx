@@ -98,6 +98,8 @@ function Synastry({
   /** With saved people: who each one is ready to compare as, as the dropdowns change. */
   function ready(index: 0 | 1, person: SynastryPerson | null) {
     setPeople((pair) => (index === 0 ? [person, pair[1]] : [pair[0], person]));
+    // Someone picked instead of turned-down details: the rejection no longer applies.
+    if (person) setRejections((pair) => (index === 0 ? [null, pair[1]] : [pair[0], null]));
   }
 
   function change(index: 0 | 1) {

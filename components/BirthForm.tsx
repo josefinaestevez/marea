@@ -31,6 +31,8 @@ interface BirthFormProps {
   onDetailsChange?: (data: BirthData | null) => void;
   /** Told the birth date as typed, even before the rest is filled in (the solar return's years follow it). */
   onBirthDateChange?: (birthDate: string) => void;
+  /** Prefixes the fields' ids, for a page with two forms (synastry's two people). */
+  idPrefix?: string;
 }
 
 function initialPlace(data?: BirthData): GeocodeResult | undefined {
@@ -66,6 +68,7 @@ export default function BirthForm({
   children,
   onDetailsChange,
   onBirthDateChange,
+  idPrefix = "",
 }: BirthFormProps) {
   const { copy } = useLanguage();
   const [birthDate, setBirthDate] = useState(initial?.birthDate ?? "");
@@ -93,7 +96,7 @@ export default function BirthForm({
     onSubmit(details);
   }
 
-  const descriptionId = invalidField ? `${invalidField}-error` : undefined;
+  const descriptionId = invalidField ? `${idPrefix}${invalidField}-error` : undefined;
 
   function errorMessage(field: TransitInputField) {
     if (invalidField !== field) return undefined;
@@ -108,7 +111,7 @@ export default function BirthForm({
         {leading}
         <TextField
           ref={dateInput}
-          id="birthDate"
+          id={`${idPrefix}birthDate`}
           type="date"
           label={copy.birthDate}
           required
@@ -127,7 +130,7 @@ export default function BirthForm({
         />
 
         <TextField
-          id="birthTime"
+          id={`${idPrefix}birthTime`}
           type="time"
           label={
             <>
@@ -150,14 +153,14 @@ export default function BirthForm({
 
         {/* Birth place */}
         <div>
-          <label htmlFor="birthPlace" className="mb-1.5 block font-text text-sm text-text-secondary">
+          <label htmlFor={`${idPrefix}birthPlace`} className="mb-1.5 block font-text text-sm text-text-secondary">
             {copy.birthPlace}
             <span aria-hidden="true" className="ml-1 text-accent">
               *
             </span>
           </label>
           <PlaceSearch
-            id="birthPlace"
+            id={`${idPrefix}birthPlace`}
             required
             initial={startPlace}
             onSelect={(result) => {

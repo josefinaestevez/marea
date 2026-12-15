@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useEffectEvent, useId, useMemo, useState, type RefObject } from "react";
+import { useEffect, useEffectEvent, useId, useMemo, useRef, useState, type RefObject } from "react";
 import { Card, TextField, inputVariants } from "@josefinaestevez/ui";
 import BirthForm from "@/components/BirthForm";
 import { useLanguage } from "@/components/LanguageProvider";
@@ -137,12 +137,17 @@ export default function PersonStep({
   );
 }
 
-/** The person a step opens on: the one already chosen, or else the reader (first) or someone not yet picked. */
-function defaultChoice(index: 0 | 1, person: SynastryPerson | null, other: SynastryPerson | null, saved: Profile[]) {
+/**
+ * The person a step opens on: the one already chosen, or else, worked out for both steps together so
+ * they never start on the same person, the reader (or the first saved) first, and someone else
+ * second, other than the reader if possible (or Someone else when no one is left).
+ */
+export function defaultChoice(index: 0 | 1, person: SynastryPerson | null, saved: Profile[]) {
   if (person) return person.profileId ?? NEW;
-  const free = saved.filter((p) => p.id !== other?.profileId);
-  const pick = index === 0 ? (free.find((p) => p.is_self) ?? free[0]) : (free.find((p) => !p.is_self) ?? free[0]);
-  return pick?.id ?? NEW;
+  const first = saved.find((p) => p.is_self) ?? saved[0];
+  if (index === 0) return first?.id ?? NEW;
+  const rest = saved.filter((p) => p !== first);
+  return (rest.find((p) => !p.is_self) ?? rest[0])?.id ?? NEW;
 }
 
 function PersonChoice({
@@ -171,11 +176,21 @@ function PersonChoice({
   // Undefined until the reader picks: follows the saved people as they load. Turned-down details open
   // in the form, saved or not, so the field to fix shows.
   const [picked, setPicked] = useState<string | undefined>(rejection ? NEW : undefined);
-  const choice = picked ?? defaultChoice(index, person, other, saved);
+  const choice = picked ?? defaultChoice(index, person, saved);
+  // Turned-down saved details, as they were when this opened: once reported as not ready, `person`
+  // is gone, but the fix still stays out of the saved people and the note still names them.
+  const [rejectedSaved] = useState(rejection && person?.profileId ? person.name : null);
   const profile = saved.find((p) => p.id === choice);
   // With saved people, details typed in for someone else show as a line once used (Change reopens them).
   const [typed, setTyped] = useState(person && !person.profileId && !rejection ? person : null);
   const [retyping, setRetyping] = useState(false);
+  // Change on the typed details opens their form: focus goes to its first field.
+  const nameInput = useRef<HTMLInputElement>(null);
+  const focusName = useRef(false);
+  useEffect(() => {
+    if (retyping && focusName.current) nameInput.current?.focus();
+    focusName.current = false;
+  }, [retyping]);
   const showTyped = picking && !profile && typed && !retyping;
   const [name, setName] = useState(person && (rejection || !person.profileId) ? person.name : "");
 
@@ -208,7 +223,7 @@ function PersonChoice({
     if (check.status === "invalid") return setInvalid(check);
     if (check.status === "failed") return setCheckFailed(true);
     // A saved person's turned-down details, fixed here, stay out of the saved people (savedRejected says so).
-    const fromSaved = Boolean(rejection && person?.profileId);
+    const fromSaved = Boolean(rejectedSaved);
     const chosen = {
       name: name.trim() || t.fallbackName(index),
       birthData: data,
@@ -261,9 +276,9 @@ function PersonChoice({
         </div>
       )}
 
-      {rejection && person?.profileId && choice === NEW && (
+      {rejectedSaved && choice === NEW && (
         <p role="note" className="font-text text-xs leading-relaxed text-text-secondary">
-          {t.savedRejected(person.name)}
+          {t.savedRejected(rejectedSaved)}
         </p>
       )}
       {profile ? (
@@ -277,7 +292,10 @@ function PersonChoice({
           <button
             type="button"
             aria-label={t.change(typed.name)}
-            onClick={() => setRetyping(true)}
+            onClick={() => {
+              focusName.current = true;
+              setRetyping(true);
+            }}
             className="inline-flex min-h-11 cursor-pointer items-center rounded-sm font-text text-sm text-accent underline-offset-4 hover:underline focus-ring"
           >
             {t.changeLabel}
@@ -288,6 +306,8 @@ function PersonChoice({
           initial={typed?.birthData ?? (person && (rejection || !person.profileId) ? person.birthData : undefined)}
           // With saved people, the second set of details ready compares straight away.
           submitLabel={picking && other ? t.compare : t.continue}
+          // Both people's forms can be open at once.
+          idPrefix={index === 1 ? "second-" : ""}
           onSubmit={(data) => void submit(data)}
           isLoading={checking}
           invalidField={invalid?.field ?? null}
@@ -301,7 +321,8 @@ function PersonChoice({
           onInvalid={(field, birthDateError) => setInvalid({ field, birthDateError })}
           leading={
             <TextField
-              id="synastry-name"
+              ref={nameInput}
+              id={index === 1 ? "second-synastry-name" : "synastry-name"}
               label={
                 <>
                   {t.name} <span className="text-text-muted">{copy.optional}</span>
