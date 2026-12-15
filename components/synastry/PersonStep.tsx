@@ -1,7 +1,7 @@
 "use client";
 
-import { useId, useState, type RefObject } from "react";
-import { Button, Card, TextField, inputVariants } from "@josefinaestevez/ui";
+import { useEffect, useEffectEvent, useId, useMemo, useState, type RefObject } from "react";
+import { Card, TextField, inputVariants } from "@josefinaestevez/ui";
 import BirthForm from "@/components/BirthForm";
 import { useLanguage } from "@/components/LanguageProvider";
 import type { BirthDateRangeError } from "@/lib/birth-date";
@@ -47,7 +47,11 @@ export function detailsLine(data: BirthData, locale: string): string {
     .join(" · ");
 }
 
-/** One of the two people: a summary line once chosen, or the choice itself while it's the open step. */
+/**
+ * One of the two people. With saved people to pick from, both are open at once (#282): each one's
+ * dropdown, and the form for someone else. Guests go one step at a time: a summary line once chosen,
+ * or the form while it's the open step.
+ */
 export default function PersonStep({
   index,
   person,
@@ -58,6 +62,7 @@ export default function PersonStep({
   saved,
   peopleLoading,
   onChoose,
+  onReady,
   onChange,
 }: {
   index: 0 | 1;
@@ -68,13 +73,19 @@ export default function PersonStep({
   headingRef: RefObject<HTMLHeadingElement | null>;
   saved: Profile[];
   peopleLoading: boolean;
+  /** Details typed in and checked: the next step, or the comparison once both people are ready. */
   onChoose: (person: SynastryPerson) => void;
+  /** With saved people: the person this one is ready to compare as it changes, or null while typing. */
+  onReady: (person: SynastryPerson | null) => void;
   onChange: () => void;
 }) {
   const { language, locale } = useLanguage();
   const t = synastryCopy[language];
+  const headingId = useId();
+  const picking = saved.length > 0;
   const heading = (
     <h2
+      id={headingId}
       ref={headingRef}
       tabIndex={-1}
       className="font-text text-xs font-medium uppercase tracking-widest text-text-muted focus:outline-none"
@@ -83,9 +94,9 @@ export default function PersonStep({
     </h2>
   );
 
-  if (!editing) {
+  if (!editing && !picking) {
     return (
-      <Card className="p-5 sm:p-6">
+      <Card role="region" aria-labelledby={headingId} className="p-5 sm:p-6">
         {heading}
         {person ? (
           <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4">
@@ -110,7 +121,7 @@ export default function PersonStep({
   }
 
   return (
-    <Card className="p-6 sm:p-8">
+    <Card role="region" aria-labelledby={headingId} className="p-6 sm:p-8">
       <div className="mb-5">{heading}</div>
       <PersonChoice
         index={index}
@@ -120,6 +131,7 @@ export default function PersonStep({
         saved={saved}
         loading={peopleLoading}
         onChoose={onChoose}
+        onReady={onReady}
       />
     </Card>
   );
@@ -141,6 +153,7 @@ function PersonChoice({
   saved,
   loading,
   onChoose,
+  onReady,
 }: {
   index: 0 | 1;
   person: SynastryPerson | null;
@@ -149,16 +162,36 @@ function PersonChoice({
   saved: Profile[];
   loading: boolean;
   onChoose: (person: SynastryPerson) => void;
+  onReady: (person: SynastryPerson | null) => void;
 }) {
   const { language, locale, copy } = useLanguage();
   const t = synastryCopy[language];
   const selectId = useId();
+  const picking = saved.length > 0;
   // Undefined until the reader picks: follows the saved people as they load. Turned-down details open
   // in the form, saved or not, so the field to fix shows.
   const [picked, setPicked] = useState<string | undefined>(rejection ? NEW : undefined);
   const choice = picked ?? defaultChoice(index, person, other, saved);
   const profile = saved.find((p) => p.id === choice);
+  // With saved people, details typed in for someone else show as a line once used (Change reopens them).
+  const [typed, setTyped] = useState(person && !person.profileId && !rejection ? person : null);
+  const [retyping, setRetyping] = useState(false);
+  const showTyped = picking && !profile && typed && !retyping;
   const [name, setName] = useState(person && (rejection || !person.profileId) ? person.name : "");
+
+  // Who this one is ready to compare as: the saved person picked, or someone else's details once used.
+  const savedPerson = useMemo<SynastryPerson | null>(
+    () =>
+      profile
+        ? { name: profile.name, birthData: profileBirthData(profile), profileId: profile.id, isSelf: profile.is_self }
+        : null,
+    [profile]
+  );
+  const ready = savedPerson ?? (showTyped ? typed : null);
+  const report = useEffectEvent((person: SynastryPerson | null) => {
+    if (picking && !loading) onReady(person);
+  });
+  useEffect(() => report(ready), [ready]);
   const [checking, setChecking] = useState(false);
   const [invalid, setInvalid] = useState<{
     field: TransitInputField;
@@ -176,12 +209,15 @@ function PersonChoice({
     if (check.status === "failed") return setCheckFailed(true);
     // A saved person's turned-down details, fixed here, stay out of the saved people (savedRejected says so).
     const fromSaved = Boolean(rejection && person?.profileId);
-    onChoose({
+    const chosen = {
       name: name.trim() || t.fallbackName(index),
       birthData: data,
       isSelf: false,
       keepable: Boolean(name.trim()) && !fromSaved,
-    });
+    };
+    setTyped(chosen);
+    setRetyping(false);
+    onChoose(chosen);
   }
 
   if (loading) {
@@ -231,27 +267,27 @@ function PersonChoice({
         </p>
       )}
       {profile ? (
-        <>
-          <p className="font-text text-sm text-text-secondary">{detailsLine(profileBirthData(profile), locale)}</p>
-          <Button
-            shape="pill"
-            className="w-full"
-            onClick={() =>
-              onChoose({
-                name: profile.name,
-                birthData: profileBirthData(profile),
-                profileId: profile.id,
-                isSelf: profile.is_self,
-              })
-            }
+        <p className="font-text text-sm text-text-secondary">{detailsLine(profileBirthData(profile), locale)}</p>
+      ) : showTyped ? (
+        <div className="flex flex-wrap items-center justify-between gap-x-4">
+          <div>
+            <p className="font-display text-lg text-text">{typed.name}</p>
+            <p className="font-text text-xs text-text-secondary">{detailsLine(typed.birthData, locale)}</p>
+          </div>
+          <button
+            type="button"
+            aria-label={t.change(typed.name)}
+            onClick={() => setRetyping(true)}
+            className="inline-flex min-h-11 cursor-pointer items-center rounded-sm font-text text-sm text-accent underline-offset-4 hover:underline focus-ring"
           >
-            {t.useSaved}
-          </Button>
-        </>
+            {t.changeLabel}
+          </button>
+        </div>
       ) : (
         <BirthForm
-          initial={person && (rejection || !person.profileId) ? person.birthData : undefined}
-          submitLabel={t.continue}
+          initial={typed?.birthData ?? (person && (rejection || !person.profileId) ? person.birthData : undefined)}
+          // With saved people, the second set of details ready compares straight away.
+          submitLabel={picking && other ? t.compare : t.continue}
           onSubmit={(data) => void submit(data)}
           isLoading={checking}
           invalidField={invalid?.field ?? null}

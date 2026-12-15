@@ -63,7 +63,8 @@ function Synastry({
   const { profiles, reload: reloadProfiles } = useProfiles(owner);
   const saved = useMemo(() => (Array.isArray(profiles) ? profiles : []), [profiles]);
   const [people, setPeople] = useState<Pair>([null, null]);
-  // The step being filled in; null once both people are chosen and the comparison shows.
+  // The step being filled in (with saved people, both are open, and this is the one focus goes to);
+  // null once both people are chosen and the comparison shows.
   const [editing, setEditing] = useState<0 | 1 | null>(0);
   // Details the comparison turned down, per person, until they are chosen again.
   const [rejections, setRejections] = useState<[Rejection | null, Rejection | null]>([null, null]);
@@ -73,18 +74,20 @@ function Synastry({
   // Where the results put Save and its note, in the results bar.
   const [saveSlot, setSaveSlot] = useState<HTMLElement | null>(null);
   const [noteSlot, setNoteSlot] = useState<HTMLElement | null>(null);
-  // Focus follows the step that opens, or the results, but not on the first render.
-  const moved = useRef(false);
+  // Focus follows the step that opens, or the results, when the reader moves on (not on the first
+  // render, nor when a picked person changes under them).
+  const [moves, setMoves] = useState(0);
   useEffect(() => {
-    if (!moved.current) return;
+    if (moves === 0) return;
     // A turned-down birth date: the form focuses that field itself, so the heading doesn't take it.
     if (editing !== null && rejections[editing]?.field === "birthDate") return;
     (editing === null ? resultsHeading : headings[editing]).current?.focus();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- the refs are stable
-  }, [editing, people]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs on each move; the refs are stable
+  }, [moves]);
+  const move = () => setMoves((n) => n + 1);
 
   function choose(index: 0 | 1, person: SynastryPerson) {
-    moved.current = true;
+    move();
     const next: Pair = index === 0 ? [person, people[1]] : [people[0], person];
     setPeople(next);
     setRejections(index === 0 ? [null, rejections[1]] : [rejections[0], null]);
@@ -92,13 +95,23 @@ function Synastry({
     setEditing(missing === -1 ? null : (missing as 0 | 1));
   }
 
+  /** With saved people: who each one is ready to compare as, as the dropdowns change. */
+  function ready(index: 0 | 1, person: SynastryPerson | null) {
+    setPeople((pair) => (index === 0 ? [person, pair[1]] : [pair[0], person]));
+  }
+
   function change(index: 0 | 1) {
-    moved.current = true;
+    move();
     setEditing(index);
   }
 
+  function compare() {
+    move();
+    setEditing(null);
+  }
+
   function swap() {
-    moved.current = true;
+    move();
     setPeople([people[1], people[0]]);
     setRejections([rejections[1], rejections[0]]);
   }
@@ -136,11 +149,18 @@ function Synastry({
                 // the saved people while the reader types.
                 peopleLoading={!authKnown || (Boolean(owner) && profiles === "loading")}
                 onChoose={(person) => choose(index, person)}
+                onReady={(person) => ready(index, person)}
                 onChange={() => change(index)}
               />
             ))}
             {/* The charts' settings, in one line; synastry shows no nodes. */}
             <ChartSettingsLine nodes={false} idPrefix="synastry-form" />
+            {/* With saved people, both are picked at once; details typed in compare from their own form. */}
+            {saved.length > 0 && a && b && (
+              <Button shape="pill" className="w-full" onClick={compare}>
+                {t.compare}
+              </Button>
+            )}
           </div>
         )}
         <p className="mt-4 text-center font-text text-xs text-text-muted">{t.privacy}</p>
