@@ -67,6 +67,26 @@ export interface ChartImageText {
   bigThree: { point: "Sun" | "Moon" | "ascendant"; label: string; signs: ZodiacSign[]; value: string }[];
 }
 
+/** At most this many characters of the name go into the file name. */
+const FILE_NAME_MAX = 40;
+
+/**
+ * The image's file name: the base name (`birth-chart`) followed by whose chart it is, as a safe file-name part
+ * (`Lucía Pérez` → `birth-chart-lucia-perez.png`). Accents are dropped, anything but letters and digits becomes a
+ * hyphen, and the name is cut at {@link FILE_NAME_MAX} characters. Without a name, or with nothing left of it, the
+ * plain base name: the reader's own chart never carries their birth details in its file name.
+ */
+export function chartImageFileName(base: string, name?: string): string {
+  const slug = (name ?? "")
+    .normalize("NFKD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .slice(0, FILE_NAME_MAX)
+    .replace(/^-+|-+$/g, "");
+  return `${slug ? `${base}-${slug}` : base}.png`;
+}
+
 /** What the image says about whose chart it is, in the reader's language. */
 export function chartImageText(chart: ChartView, birthData: BirthData, language: Language, name?: string) {
   const copy = chartImageCopy[language];

@@ -27,7 +27,7 @@ for (const example of [
     noResults: "No terms match “xyzzy”. Try another word, or clear the search.",
     clear: "Clear search",
     footer: "Glossary",
-    howToRead: "How to read this",
+    howToRead: "What are transits?",
     open: "Open the glossary (opens in a new tab)",
     terms: "Words used here",
   },
@@ -45,7 +45,7 @@ for (const example of [
     noResults: "Ningún término coincide con «xyzzy». Prueba con otra palabra o borra la búsqueda.",
     clear: "Borrar búsqueda",
     footer: "Glosario",
-    howToRead: "Cómo leer esto",
+    howToRead: "¿Qué son los tránsitos?",
     open: "Abrir el glosario (se abre en una pestaña nueva)",
     terms: "Palabras de esta lectura",
   },
@@ -91,7 +91,7 @@ for (const example of [
       await expect(link).toHaveAttribute("href", localizedHref("/glossary", example.language));
     });
 
-    test("links transit terms and “How to read this” to the glossary in a new tab", async ({ page, context }) => {
+    test("links transit terms and “What are transits?” to the glossary in a new tab", async ({ page, context }) => {
       await page.goto("/transits");
       const readings = new ReadingsPage(page, example.language);
       await readings.fillBirthDetails();

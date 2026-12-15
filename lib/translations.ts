@@ -65,6 +65,8 @@ export interface Translations {
     retrograde: string;
     houseNote: string;
     fallbackNote: string;
+    /** The closed expander that holds the intro (#293). */
+    introTitle: string;
     intro: string;
     nodesNote: string;
     settings: {
@@ -92,7 +94,7 @@ export const translations: Record<Language, Translations> = {
   en: {
     supportLink: `Support ${APP_NAME}`,
     howToRead: {
-      title: "How to read this",
+      title: "What are transits?",
       intro:
         "Each card is a transit: a planet in today's sky forming an angle to a planet in your birth (natal) chart. Each planet stands for an area of life, and the angle describes how the two interact.",
       aspects: "The angles, called aspects:",
@@ -200,6 +202,7 @@ export const translations: Record<Language, Translations> = {
         true: { label: "True", description: "the exact node at your birth (default)" },
         mean: { label: "Mean", description: "the averaged node" },
       },
+      introTitle: "What is a birth chart?",
       intro:
         "Your birth (natal) chart is a map of the sky at the moment you were born. Each planet stands for an area of life, its sign for the style it is expressed in, and its house for where in life it tends to show up.",
     },
@@ -207,7 +210,7 @@ export const translations: Record<Language, Translations> = {
   es: {
     supportLink: `Apoya ${APP_NAME}`,
     howToRead: {
-      title: "Cómo leer esto",
+      title: "¿Qué son los tránsitos?",
       intro:
         "Cada tarjeta muestra un tránsito: un planeta en el cielo de hoy forma un ángulo con uno de tu carta natal. Cada planeta representa un área de la vida y el ángulo indica cómo se relacionan.",
       aspects: "Estos ángulos se llaman aspectos:",
@@ -267,6 +270,7 @@ export const translations: Record<Language, Translations> = {
       houseNote: "Las casas usan el sistema {system}: {description}",
       fallbackNote:
         "No se pueden calcular casas con el sistema {system} tan cerca de los polos, donde algunos grados del zodíaco nunca salen ni se ponen. Usamos signos enteros: cada signo ocupa una casa, a partir de tu Ascendente.",
+      introTitle: "¿Qué es una carta natal?",
       intro:
         "Tu carta natal es un mapa del cielo en el momento en que naciste. Cada planeta representa un área de la vida, su signo indica cómo se expresa y su casa, en qué parte de tu vida suele manifestarse.",
       nodesNote:

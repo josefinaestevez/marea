@@ -730,7 +730,8 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
 
         <div className="mx-auto max-w-2xl px-4 py-12">
           {/* FORM */}
-          {awaitingArrival && <LoadingSpinner label={profilesCopy[language].loading} />}
+          {/* Opening the reader's own results is one wait for them, so it reads as the reading being calculated (#287). */}
+          {awaitingArrival && <LoadingSpinner label={resultsText.copy.calculating} />}
           {(pageState === "form" || pageState === "loading") && (
             <div hidden={pageState === "loading" || awaitingArrival}>
               <ReadingForm

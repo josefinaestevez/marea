@@ -1,7 +1,7 @@
 "use client";
 
 import { useContext, useMemo } from "react";
-import { Disclosure, cardVariants } from "@josefinaestevez/ui";
+import { Disclosure } from "@josefinaestevez/ui";
 import ApproximateMark from "@/components/ApproximateMark";
 import BiWheel from "@/components/BiWheel";
 import { ForSelfContext, usePersonLanguage } from "@/components/ForSelf";
@@ -14,10 +14,9 @@ import { PLANET_SYMBOLS } from "@/lib/symbols";
 import { solarReturnCopy } from "@/lib/solar-return-copy";
 import { returnOverlay } from "@/lib/solar-return-overlay";
 import type { ChartSettings, ChartView, SolarReturnComparison } from "@/types";
+import { sectionTitle, panel } from "@/components/readings/styles";
 
-const sectionTitle = "mb-3 font-text text-xs font-medium uppercase tracking-widest text-text-muted";
 const groupTitle = "font-display text-xl text-text";
-const panel = cardVariants({ variant: "muted", className: "px-5 py-4 sm:px-5 sm:py-4" });
 
 /**
  * The return read against the birth chart (#22, #208): the two-chart wheel, then the highlights (the

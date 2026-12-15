@@ -112,7 +112,7 @@ export default function TransitCard({ transit, approximate = false, calculatedFo
           </>
         }
       >
-        <dl className="space-y-2 border-l border-accent/15 pl-3 text-xs">
+        <dl className="space-y-2 text-xs">
           {[...terms].map(([term, name]) => (
             <div key={term}>
               <dt className="font-medium capitalize text-text/80">

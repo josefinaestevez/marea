@@ -16,11 +16,14 @@ import { explain, type ExplainSection, type RichText } from "@/lib/explain";
 export default function ExplainThis({
   section,
   context,
+  toggle,
   className,
 }: {
   section: ExplainSection;
   /** Names the section for screen readers, e.g. the transit or planet, so each toggle is distinct. */
-  context: string;
+  context?: string;
+  /** A toggle that names what it explains on its own (the wheel's question), in place of "What this means". */
+  toggle?: string;
   className?: string;
 }) {
   const { language } = useLanguage();
@@ -37,10 +40,10 @@ export default function ExplainThis({
         >
           ›
         </span>
-        {copy.toggle}
-        <span className="sr-only"> ({context})</span>
+        {toggle ?? copy.toggle}
+        {context && <span className="sr-only"> ({context})</span>}
       </summary>
-      <div className="mt-1 space-y-2 border-l border-accent/15 pl-3 font-text text-xs leading-relaxed text-text-secondary">
+      <div className="mt-1 space-y-2 font-text text-xs leading-relaxed text-text-secondary">
         <p>
           <Label>{copy.what}</Label>
           <Rich text={explanation.what} />

@@ -17,6 +17,8 @@ type ThemeSourceCopy = Record<Exclude<ThemeSource, "ruler">, string> & { ruler: 
 export const solarReturnCopy = {
   en: {
     title: (forSelf: boolean) => (forSelf ? "Your solar return" : "Solar return"),
+    /** The closed expander that holds the intro (#293). */
+    introTitle: "What is a solar return?",
     intro: (forSelf: boolean) =>
       `A solar return is the chart for the exact moment the Sun comes back to where it was at ${
         forSelf ? "your" : "their"
@@ -146,6 +148,7 @@ export const solarReturnCopy = {
   },
   es: {
     title: (forSelf: boolean) => (forSelf ? "Tu revolución solar" : "Revolución solar"),
+    introTitle: "¿Qué es una revolución solar?",
     intro: (forSelf: boolean) =>
       `La revolución solar es la carta del momento exacto en que el Sol vuelve a donde estaba en ${
         forSelf ? "tu" : "su"

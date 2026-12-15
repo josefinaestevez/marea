@@ -3,6 +3,7 @@
 import { useContext, useMemo, type ReactNode } from "react";
 import { Card, Disclosure } from "@josefinaestevez/ui";
 import ApproximateMark from "@/components/ApproximateMark";
+import { sectionTitle } from "@/components/readings/styles";
 import { ForSelfContext, usePersonLanguage } from "@/components/ForSelf";
 import { chartStart, returnStart } from "@/lib/start-here";
 import { startHereCopy } from "@/lib/start-here-copy";
@@ -23,45 +24,48 @@ export default function StartHere({ chart, kind }: { chart: ChartView; kind: "ch
   const id = `${kind === "chart" ? "chart" : "solar-return"}-start-here`;
 
   return (
-    <Card className="space-y-6 p-5 sm:p-6">
-      <section aria-labelledby={id}>
-        <h2 id={id} className="mb-1 font-text text-xs font-medium uppercase tracking-widest text-accent">
-          {t.title}
-        </h2>
-        <p className="mb-4 font-text text-xs leading-relaxed text-text-muted">
-          {kind === "chart" ? t.chartIntro : t.returnIntro}
-        </p>
-        <ul className="space-y-4 font-text">
-          {takeaways.map(({ label, text, approximate }) => (
-            <li key={label}>
-              <p className="text-xs font-medium text-text-secondary">
-                {label}
-                {approximate && (
-                  <>
-                    {" "}
-                    <ApproximateMark />
-                  </>
-                )}
-              </p>
-              <p className="mt-0.5 text-base leading-relaxed text-text">{text}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
-      {prompt && (
-        <section aria-labelledby={`${id}-prompt`} className="border-t border-accent/10 pt-5">
-          <h3
-            id={`${id}-prompt`}
-            className="mb-2 font-text text-xs font-medium uppercase tracking-widest text-text-muted"
-          >
-            {t.promptTitle}
-          </h3>
-          <p lang={language} className="font-display text-xl font-light text-text">
-            {prompt}
+    <section aria-labelledby={id}>
+      {/* Above the box, like At a glance and the other sections' headings (#297). */}
+      <h2 id={id} className={sectionTitle}>
+        {t.title}
+      </h2>
+      <Card className="space-y-6 p-5 sm:p-6">
+        <div>
+          <p className="mb-4 font-text text-xs leading-relaxed text-text-muted">
+            {kind === "chart" ? t.chartIntro : t.returnIntro}
           </p>
-        </section>
-      )}
-    </Card>
+          <ul className="space-y-4 font-text">
+            {takeaways.map(({ label, text, approximate }) => (
+              <li key={label}>
+                <p className="text-xs font-medium text-text-secondary">
+                  {label}
+                  {approximate && (
+                    <>
+                      {" "}
+                      <ApproximateMark />
+                    </>
+                  )}
+                </p>
+                <p className="mt-0.5 text-base leading-relaxed text-text">{text}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+        {prompt && (
+          <section aria-labelledby={`${id}-prompt`} className="border-t border-accent/10 pt-5">
+            <h3
+              id={`${id}-prompt`}
+              className="mb-2 font-text text-xs font-medium uppercase tracking-widest text-text-muted"
+            >
+              {t.promptTitle}
+            </h3>
+            <p lang={language} className="font-display text-xl font-light text-text">
+              {prompt}
+            </p>
+          </section>
+        )}
+      </Card>
+    </section>
   );
 }
 
@@ -71,8 +75,9 @@ export function GoDeeper({ houses, children }: { houses: boolean; children: Reac
   const t = startHereCopy[language];
   return (
     <Disclosure variant="card" summary={t.deeper(houses)} data-testid="go-deeper">
-      <div className="space-y-10 px-2 pb-4 sm:px-5 sm:pb-5">
-        <p className="px-3 font-text text-xs leading-relaxed text-text-muted sm:px-0">{t.deeperHint}</p>
+      {/* Each section is plain content under its heading, not another box inside this one (#295). */}
+      <div className="space-y-10 pb-2">
+        <p className="font-text text-xs leading-relaxed text-text-muted">{t.deeperHint}</p>
         {children}
       </div>
     </Disclosure>
