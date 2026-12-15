@@ -40,6 +40,13 @@ type Pieces = {
   try: Record<NatalPlanet, Record<Family, string>>;
   /** How long it tends to last, by moving planet. */
   lasts: Record<Planet, string>;
+  /**
+   * The one-line gist for Start here (#290), from what the planet brings (capitalised; `plural` unless it is one
+   * thing, like the Moon's "a passing mood") and the natal planet's area.
+   */
+  gist: Record<Family, (brings: string, natal: string, plural: boolean) => string>;
+  /** How long it tends to last, in a few words, for Start here. */
+  pace: Record<Planet, string>;
   /** Whole paragraphs for the big life transits, for the reader and for someone else. */
   special: Partial<Record<`${Planet}|${AspectType}|${Planet}`, { self: string; other: string }>>;
 };
@@ -196,6 +203,23 @@ const en: Pieces = {
     Uranus: "Uranus moves very slowly, so this is a long season, often over a year with its retrogrades.",
     Neptune: "Neptune moves very slowly, so this is a long season, often over a year with its retrogrades.",
     Pluto: "Pluto moves very slowly, so this is a long season, often over a year with its retrogrades.",
+  },
+  gist: {
+    meeting: (brings, natal, plural) => `${brings} ${plural ? "land" : "lands"} right on ${natal}.`,
+    easy: (brings, natal) => `${brings} can support ${natal}.`,
+    tense: (brings, natal) => `${brings} may rub against ${natal}.`,
+  },
+  pace: {
+    Moon: "It passes within hours.",
+    Sun: "It lasts a few days.",
+    Mercury: "It lasts a few days.",
+    Venus: "It lasts a few days.",
+    Mars: "It can last a few weeks.",
+    Jupiter: "It's a theme for weeks or months.",
+    Saturn: "It's a theme for weeks or months.",
+    Uranus: "It's a long season, often over a year.",
+    Neptune: "It's a long season, often over a year.",
+    Pluto: "It's a long season, often over a year.",
   },
   special: {
     "Saturn|conjunction|Saturn": {
@@ -375,6 +399,23 @@ const es: Pieces = {
     Pluto:
       "Plutón se mueve muy despacio, así que es una temporada larga, a menudo de más de un año con sus retrogradaciones.",
   },
+  gist: {
+    meeting: (brings, natal, plural) => `${brings} ${plural ? "llegan" : "llega"} de lleno a ${natal}.`,
+    easy: (brings, natal, plural) => `${brings} ${plural ? "pueden" : "puede"} apoyar ${natal}.`,
+    tense: (brings, natal, plural) => `${brings} ${plural ? "pueden" : "puede"} chocar un poco con ${natal}.`,
+  },
+  pace: {
+    Moon: "Pasa en unas horas.",
+    Sun: "Dura unos días.",
+    Mercury: "Dura unos días.",
+    Venus: "Dura unos días.",
+    Mars: "Puede durar unas semanas.",
+    Jupiter: "Es un tema de semanas o meses.",
+    Saturn: "Es un tema de semanas o meses.",
+    Uranus: "Es una temporada larga, a menudo de más de un año.",
+    Neptune: "Es una temporada larga, a menudo de más de un año.",
+    Pluto: "Es una temporada larga, a menudo de más de un año.",
+  },
   special: {
     "Saturn|conjunction|Saturn": {
       self: "Es tu retorno de Saturno: Saturno vuelve a donde estaba cuando naciste, más o menos cada 29 años. Suele ser un momento de hacer balance: lo que has construido, lo que se te ha quedado pequeño y aquello con lo que quieres comprometerte ahora. Puede sentirse serio o pesado, y suele aclarar las cosas. Podrías preguntarte qué partes de tu vida son de verdad tuyas y cuáles asumiste porque se esperaba de ti. Saturno se mueve despacio, así que es una temporada de meses, no un día.",
@@ -449,4 +490,30 @@ export function transitReading(
     .filter(Boolean)
     .join(" ");
   return language === "es" ? contract(paragraph) : paragraph;
+}
+
+/**
+ * Start here's line for one of the day's main transits (#290): what the planet brings meeting the natal planet's
+ * area, then roughly how long it lasts. Empty for a natal planet transits aren't read against.
+ */
+export function transitGist(
+  transitPlanet: Planet,
+  aspect: AspectType,
+  natalPlanet: Planet,
+  language: Language,
+  self = true
+): string {
+  if (!isNatalPlanet(natalPlanet)) return "";
+  const pieces = PIECES[language];
+  const brings = pieces.brings[transitPlanet];
+  const text = [
+    pieces.gist[FAMILY[aspect]](
+      brings[0].toUpperCase() + brings.slice(1),
+      pieces.natal[self ? "self" : "other"][natalPlanet],
+      // Only the Moon brings one thing ("a passing mood"); the rest are lists.
+      transitPlanet !== "Moon"
+    ),
+    pieces.pace[transitPlanet],
+  ].join(" ");
+  return language === "es" ? contract(text) : text;
 }

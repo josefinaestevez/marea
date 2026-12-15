@@ -1,11 +1,15 @@
 "use client";
 
+import { useMemo } from "react";
 import { Card, Disclosure } from "@josefinaestevez/ui";
 import HowToRead from "@/components/HowToRead";
 import TransitCard from "@/components/TransitCard";
 import { usePersonLanguage } from "@/components/ForSelf";
 import ApproximateMark from "@/components/ApproximateMark";
 import ExplainThis from "@/components/ExplainThis";
+import { TransitStartHere } from "@/components/readings/StartHere";
+import TransitsAtAGlance from "@/components/readings/TransitsAtAGlance";
+import { sectionTitle } from "@/components/readings/styles";
 import { natalPositionsSection } from "@/lib/explain-sections";
 import { dependsOnBirthTime } from "@/lib/readings/birth-time";
 import { formatTransitDegree } from "@/lib/transits/format";
@@ -36,7 +40,7 @@ export default function TransitReading({
   const { copy, t, locale, names } = usePersonLanguage();
   const approximate = birthTimeKnown === false;
   // Most important first, also for readings saved before the server ranked them this way.
-  const ranked = rankTransits(transits, birthTimeKnown !== false);
+  const ranked = useMemo(() => rankTransits(transits, birthTimeKnown !== false), [transits, birthTimeKnown]);
   // The main themes lead; the rest wait behind one toggle, unless that would hide a single card.
   const grouped = ranked.length > MAIN_THEMES + 1;
   const main = grouped ? ranked.slice(0, MAIN_THEMES) : ranked;
@@ -51,42 +55,48 @@ export default function TransitReading({
   );
 
   return (
-    <>
+    // Like the birth chart and the solar return (#290): what transits are, Start here, the day at a glance, then the
+    // cards.
+    <div className="space-y-10">
       {transits.length === 0 ? (
-        <Card className="p-8 text-center sm:p-8">
-          <p className="font-text text-text-secondary">{copy.noTransits}</p>
-        </Card>
+        <>
+          {/* Only the day's question, when there is one. */}
+          <TransitStartHere ranked={ranked} birthTimeKnown={birthTimeKnown !== false} />
+          <Card className="p-8 text-center sm:p-8">
+            <p className="font-text text-text-secondary">{copy.noTransits}</p>
+          </Card>
+        </>
       ) : (
         <>
           <HowToRead />
-          <div className="mb-4 flex items-center justify-between">
-            <p className="font-text text-xs text-text-muted">
-              {copy.transitCount(transits.length.toLocaleString(locale), transits.length === 1)}
-            </p>
-            <p className="font-text text-xs text-text-muted">{copy.sort}</p>
+          <TransitStartHere ranked={ranked} birthTimeKnown={birthTimeKnown !== false} />
+          <TransitsAtAGlance ranked={ranked} birthTimeKnown={birthTimeKnown !== false} calculatedFor={calculatedFor} />
+          <div>
+            <div className="mb-4 flex items-center justify-between">
+              <p className="font-text text-xs text-text-muted">
+                {copy.transitCount(transits.length.toLocaleString(locale), transits.length === 1)}
+              </p>
+              <p className="font-text text-xs text-text-muted">{copy.sort}</p>
+            </div>
+            {/* The cards' h3 titles sit under these headings, not straight under the page's h1. */}
+            <h2 className={sectionTitle}>{grouped ? copy.mainThemes : t.transitList.title}</h2>
+            <div className="space-y-3">{main.map(card)}</div>
+            {more.length > 0 && (
+              <Disclosure
+                variant="card"
+                className="mt-3"
+                summary={copy.moreTransits(more.length.toLocaleString(locale), more.length === 1)}
+              >
+                <h2 className="sr-only">{copy.moreTitle}</h2>
+                <div className="space-y-3">{more.map(card)}</div>
+              </Disclosure>
+            )}
           </div>
-          {/* The cards' h3 titles sit under these headings, not straight under the page's h1. */}
-          <h2 className="mb-3 font-text text-xs font-medium uppercase tracking-widest text-text-muted">
-            {grouped ? copy.mainThemes : t.transitList.title}
-          </h2>
-          <div className="space-y-3">{main.map(card)}</div>
-          {more.length > 0 && (
-            <Disclosure
-              variant="card"
-              className="mt-3"
-              summary={copy.moreTransits(more.length.toLocaleString(locale), more.length === 1)}
-            >
-              <h2 className="sr-only">{copy.moreTitle}</h2>
-              <div className="space-y-3">{more.map(card)}</div>
-            </Disclosure>
-          )}
         </>
       )}
 
-      <section className="mt-10">
-        <h2 className="mb-3 font-text text-xs font-medium uppercase tracking-widest text-text-muted">
-          {copy.natalPositions}
-        </h2>
+      <section>
+        <h2 className={sectionTitle}>{copy.natalPositions}</h2>
         <Card variant="muted" className="px-5 py-4 sm:px-5 sm:py-4">
           <div className="grid grid-cols-2 gap-x-6 gap-y-2 sm:grid-cols-3">
             {natalPositions.map((position) => (
@@ -122,10 +132,10 @@ export default function TransitReading({
       </section>
 
       {birthTimeKnown !== undefined && !(approximate && timeNoticeShown) && (
-        <p className="mt-8 text-center font-text text-xs text-text-muted">
+        <p className="text-center font-text text-xs text-text-muted">
           {birthTimeKnown ? copy.precise : copy.approximate}
         </p>
       )}
-    </>
+    </div>
   );
 }

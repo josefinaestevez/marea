@@ -1,14 +1,10 @@
 "use client";
 
-import { useContext, type ReactNode } from "react";
-import { Card } from "@josefinaestevez/ui";
+import type { ReactNode } from "react";
 import TransitReading from "@/components/TransitReading";
-import { ForSelfContext } from "@/components/ForSelf";
 import type { BirthData, TransitResult } from "@/types";
-import ReflectionPrompt from "./ReflectionPrompt";
-import { rankTransits } from "@/lib/transits/rank";
 
-/** Today's transits: the reflection question, the journal controls (`children`) and the reading itself. */
+/** Today's transits: the journal controls (`children`) and the reading itself, which opens with the day's question. */
 export default function TransitsResults({
   result,
   birthData,
@@ -22,17 +18,8 @@ export default function TransitsResults({
   onOpenChart: () => void;
   children?: ReactNode;
 }) {
-  const forSelf = useContext(ForSelfContext);
-
   return (
     <>
-      {/* A curated question for the reader's own transits; not shown on someone else's. */}
-      {forSelf && (
-        <Card className="mb-6">
-          {/* The question comes from the first card, so it reads the transits in the cards' order. */}
-          <ReflectionPrompt transits={rankTransits(result.transits, Boolean(birthData.birthTime))} />
-        </Card>
-      )}
       {children}
       <TransitReading
         transits={result.transits}

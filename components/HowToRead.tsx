@@ -10,7 +10,7 @@ const ASPECT_TYPES: AspectType[] = ["conjunction", "sextile", "square", "trine",
 export default function HowToRead() {
   const { t, language, names } = useLanguage();
   return (
-    <ReadingIntro summary={t.howToRead.title} className="mb-6">
+    <ReadingIntro summary={t.howToRead.title}>
       <p>{t.howToRead.intro}</p>
       <div>
         <p className="mb-2">{t.howToRead.aspects}</p>
