@@ -21,8 +21,8 @@ for (const example of [
     startHere: "Start here",
     transitLoading: "Calculating your planetary transits…",
     chartLoading: "Casting your birth chart...",
-    transitError: "We couldn't read your sky just now.",
-    chartError: "We couldn't calculate your birth chart right now.",
+    transitError: "We couldn’t read your sky just now.",
+    chartError: "We couldn’t calculate your birth chart right now.",
     retry: "Try again",
     changeDetails: "Change details",
     cancel: "Cancel",
@@ -42,7 +42,7 @@ for (const example of [
     place: "Birth place",
     placeName: "Paris, Île-de-France, France",
     earlyDateError: "The birth date must be January 1, 1800 or later.",
-    futureDateError: "The birth date can't be later than today at the birthplace.",
+    futureDateError: "The birth date can’t be later than today at the birthplace.",
     noTime: {
       title: "No birth time, so a few results are approximate",
       houses: "The houses, the Ascendant (rising sign) and the Midheaven, which can’t be shown at all.",
@@ -561,7 +561,7 @@ for (const example of [
     test("asks for another place when the birthplace has no timezone", async ({ page }) => {
       const message =
         example.language === "en"
-          ? "We couldn't find this place's timezone. Pick a nearby place, or leave the birth time blank."
+          ? "We couldn’t find this place’s timezone. Pick a nearby place, or leave the birth time blank."
           : "No hemos encontrado la zona horaria de este lugar. Elige un lugar cercano o deja la hora de nacimiento en blanco.";
       // No real place triggers this, so the check's answer is injected.
       await page.route(

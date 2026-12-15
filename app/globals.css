@@ -9,7 +9,7 @@
   --color-surface: #0a0a0b; /* Night */
   --color-text: #eeeae2; /* Bone: 16.5:1 on night */
   --color-text-secondary: #9a968f; /* Ash: 6.7:1 on night */
-  --color-text-muted: #9a968f;
+  --color-text-muted: #86837d; /* A step quieter than ash, for asides: 5.2:1 on night */
   --color-accent: #9fb7bc; /* Tide: 9.4:1 on night */
 }
 
@@ -24,9 +24,13 @@
   --text-lg: 1.1875rem; /* 19px */
 }
 
-/* The display face: Newsreader, from next/font in app/layout.tsx. Inline, so the variable resolves where it's used. */
+/*
+ * The display face: Newsreader, from next/font in app/layout.tsx. Inline, so the variables resolve where they're
+ * used. Both roles start with the astrological glyphs' fonts, which cover only those characters (#308).
+ */
 @theme inline {
-  --font-display: var(--font-newsreader, "Newsreader"), Georgia, serif;
+  --font-display: var(--font-symbols), var(--font-sun-symbol), var(--font-newsreader, "Newsreader"), Georgia, serif;
+  --font-text: var(--font-symbols), var(--font-sun-symbol), var(--font-inter, "Inter Variable"), system-ui, sans-serif;
 }
 
 /* Labels above titles sit in ash: the accent is kept for the one thing on a screen that matters most. */
@@ -34,16 +38,20 @@
   color: var(--color-text-secondary);
 }
 
-/* Hues that tell aspects and elements apart, on top of the colour roles. */
-@theme inline {
-  --color-aspect-sextile: var(--color-emerald-400);
-  --color-aspect-square: var(--color-rose-400);
-  --color-aspect-trine: var(--color-sky-400);
-  --color-aspect-opposition: var(--color-violet-400);
-  --color-element-fire: var(--color-rose-300);
-  --color-element-earth: var(--color-emerald-300);
-  --color-element-air: var(--color-sky-300);
-  --color-element-water: var(--color-violet-300);
+/*
+ * Hues that tell aspects and elements apart, on top of the colour roles: muted, at about tide's lightness, so they
+ * sit in the palette rather than shout (#309). Tension is a warm sand, not red, so a square never reads as a
+ * warning. Each is about 9:1 or more on night. lib/chart-image.tsx copies these values.
+ */
+@theme {
+  --color-aspect-sextile: #aac79b; /* sage: 10.7:1 */
+  --color-aspect-square: #d8b07f; /* sand: 9.8:1 */
+  --color-aspect-trine: #94b0dc; /* periwinkle: 9.0:1 */
+  --color-aspect-opposition: #c3a3cc; /* dusk: 8.9:1 */
+  --color-element-fire: #dda07f; /* clay */
+  --color-element-earth: #b4c08e; /* moss */
+  --color-element-air: #c9d2dc; /* mist */
+  --color-element-water: #8eaac9; /* deep tide */
 }
 
 /*

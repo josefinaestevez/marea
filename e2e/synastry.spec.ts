@@ -170,7 +170,7 @@ test("offers to try again when the comparison fails", async ({ page }) => {
   await readings.fillBirthDetails("1985-01-02", "");
   await page.getByRole("button", { name: "Use these details", exact: true }).click();
   await expect(page.getByRole("alert").filter({ hasText: /\S/ })).toContainText(
-    "We couldn't compare these charts right now."
+    "We couldn’t compare these charts right now."
   );
 
   await page.unroute("**/api/synastry");

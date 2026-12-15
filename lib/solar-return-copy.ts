@@ -26,17 +26,18 @@ export const solarReturnCopy = {
         forSelf ? "you are" : "they are"
       } that day.`,
     loading: "Casting the solar return…",
-    error: "We couldn't calculate this solar return right now.",
+    error: "We couldn’t calculate this solar return right now.",
     retry: "Try again",
     year: "Year",
     place: "Place",
     birthplace: "birthplace",
     currentYear: "This year’s (default)",
     placeLabel: "Place of the solar return",
-    placeHelp:
-      "Where the person is on their birthday. Search for a place and pick a result, or leave it empty for the birthplace.",
+    placeHelp: (forSelf: boolean) =>
+      `Where ${forSelf ? "you are on your" : "they are on their"} birthday. Search for a place and pick a result, or leave it empty for the birthplace.`,
     momentLabel: "Moment of the return",
-    noHouses: "The angles and houses need a place. Choose where the person is on their birthday to see them.",
+    noHouses: (forSelf: boolean) =>
+      `The angles and houses need a place. Choose where ${forSelf ? "you are on your" : "they are on their"} birthday to see them.`,
     approximate:
       "Without a birth time the return moment is only close, so the angles and houses may be off by several hours of the day.",
     wheelLabel:
@@ -46,7 +47,7 @@ export const solarReturnCopy = {
     compare: {
       title: "The year against the birth chart",
       intro: (forSelf: boolean) =>
-        `The year read against ${forSelf ? "your" : "the"} birth chart: which of its houses the year lands in, and what the year's planets touch.`,
+        `The year read against ${forSelf ? "your" : "the"} birth chart: which of its houses the year lands in, and what the year’s planets touch.`,
       wheelLabel:
         "Two-chart wheel: the birth chart inside, the solar return in the outer ring, and the aspects between them. The same details are listed below.",
       wheelLegend:
@@ -59,45 +60,45 @@ export const solarReturnCopy = {
       thisYear: "This year",
       against: (forSelf: boolean) => (forSelf ? "Against my birth chart" : "Against the birth chart"),
       highlights: "Highlights",
-      focus: "The year's focus",
+      focus: "The year’s focus",
       focusApproximate: "Without a birth time this house is uncertain: it could be another.",
       focusText: (house: string, theme: string) =>
-        `The year's focus: in the year's own chart the Sun is in the ${house} house (${theme}), where the year puts its weight.`,
+        `The year’s focus: in the year’s own chart the Sun is in the ${house} house (${theme}), where the year puts its weight.`,
       ascendantIn: (house: string, theme: string) =>
-        `The year's Ascendant lands in the birth chart's ${house} house (${theme}): the part of life the year opens onto.`,
+        `The year’s Ascendant lands in the birth chart’s ${house} house (${theme}): the part of life the year opens onto.`,
       keyContacts: "Key contacts",
       keyContactsNote:
-        "Where to start: the strongest contacts between the year and the birth chart, by the planets involved, the aspect and how close it is. A planet on a birth angle counts like one on the birth Sun; a Moon without a birth time counts half. Left out: the year's Sun, which returns to the same degree every year, and contacts among Uranus, Neptune and Pluto, which repeat for years.",
+        "Where to start: the strongest contacts between the year and the birth chart, by the planets involved, the aspect and how close it is. A planet on a birth angle counts like one on the birth Sun; a Moon without a birth time counts half. Left out: the year’s Sun, which returns to the same degree every year, and contacts among Uranus, Neptune and Pluto, which repeat for years.",
       angleTag: "Angle",
       birthAngles: { ascendant: "birth Ascendant", midheaven: "birth Midheaven" },
       /** The angle opposite: a planet opposite the Ascendant is on the Descendant, opposite the Midheaven on the IC. */
       oppositeAngles: { ascendant: "birth Descendant", midheaven: "birth IC" },
       onOpposite: (angle: string) => `on the ${angle}`,
-      onAngles: "On the birth chart's angles",
+      onAngles: "On the birth chart’s angles",
       onAnglesNote:
-        "The year's planets near the birth Ascendant, Descendant, Midheaven or IC. Classic readings start here.",
-      noAngleContacts: "None of the year's planets is near the birth angles.",
+        "The year’s planets near the birth Ascendant, Descendant, Midheaven or IC. Classic readings start here.",
+      noAngleContacts: "None of the year’s planets is near the birth angles.",
       themes: "Themes that repeat",
       themesNote:
         "Areas of life the year points at more than once. What comes up twice tends to carry more of the year.",
       noThemes: "No area of life comes up twice this year.",
       themeLine: (house: string, theme: string, sources: string[]) => `${house} (${theme}): ${join(sources, "and")}.`,
       themeSources: {
-        focus: "the Sun in the year's chart",
-        ascendant: "the year's Ascendant in the birth chart",
-        emphasis: `${EMPHASIS} or more of the year's planets in this birth house`,
-        ruler: (planet: string) => `the year's ruler (${planet}) in the year's chart`,
+        focus: "the Sun in the year’s chart",
+        ascendant: "the year’s Ascendant in the birth chart",
+        emphasis: `${EMPHASIS} or more of the year’s planets in this birth house`,
+        ruler: (planet: string) => `the year’s ruler (${planet}) in the year’s chart`,
       } satisfies ThemeSourceCopy,
       inNatalHouses: "Where the year falls in the birth chart",
-      inNatalHousesNote: `The year's angles and planets by the birth house they land in, and what each brings there. A house with ${EMPHASIS} or more is emphasised.`,
+      inNatalHousesNote: `The year’s angles and planets by the birth house they land in, and what each brings there. A house with ${EMPHASIS} or more is emphasised.`,
       emphasisTag: "Emphasised",
       ascendant: "Ascendant",
       midheaven: "Midheaven",
       // Without a time the time is what's missing (the forms always send a place's coordinates); with one, the place.
       noNatalHouses: (timeKnown: boolean) =>
-        `The birth chart's houses need a ${timeKnown ? "birthplace" : "birth time"}. With one, this shows where the year lands.`,
+        `The birth chart’s houses need a ${timeKnown ? "birthplace" : "birth time"}. With one, this shows where the year lands.`,
       allAspects: (count: number) => `All ${count} aspects to the birth chart`,
-      returnPlanet: (planet: string) => `Year's ${planet}`,
+      returnPlanet: (planet: string) => `Year’s ${planet}`,
       natalPlanet: (planet: string) => `birth ${planet}`,
       noAspects: "No close aspects between the two charts.",
       aspectsNote: `Tightest first. Orbs up to ${luminary}° when the Sun or Moon is involved and ${other}° otherwise (${sextile.luminary}° and ${sextile.other}° for sextiles). The Sun to itself is left out: in a solar return it is always exact.`,
@@ -105,17 +106,17 @@ export const solarReturnCopy = {
     glance: {
       title: "The year at a glance",
       intro: "What a solar return is read by first.",
-      ascendant: "The year's Ascendant",
+      ascendant: "The year’s Ascendant",
       /** "Capricorn rising this year". */
       ascendantHeading: (sign: string) => `${sign} rising this year`,
       ascendantLead: (forSelf: boolean) =>
-        `The year's Ascendant sets its tone: how ${
+        `The year’s Ascendant sets its tone: how ${
           forSelf ? "you" : "they"
         } may meet what comes. Read the text below for these twelve months, not a lifetime.`,
       ruler: "Ruler of the year",
       /** "Saturn, ruler of Capricorn rising, in Aries in the year's 4th house: …" */
       rulerText: (planet: string, rising: string, sign: string, house: string, theme: string) =>
-        `${planet}, ruler of ${rising} rising, in ${sign} in the year's ${house} house: much of the year may go to ${theme}.`,
+        `${planet}, ruler of ${rising} rising, in ${sign} in the year’s ${house} house: much of the year may go to ${theme}.`,
       angular: "Angular planets",
       angles: {
         ascendant: "Ascendant",
@@ -129,21 +130,21 @@ export const solarReturnCopy = {
       angularNote: `A planet counts as on an angle up to ${ANGULAR_ORB}° away, even from the house before it.`,
       noAngular: "No planet sits in the 1st, 4th, 7th or 10th house or close to an angle this year.",
       houses: "Where the year leans",
-      sunHouse: (house: string, theme: string) => `Sun in the ${house} house: the year's focus, on ${theme}.`,
+      sunHouse: (house: string, theme: string) => `Sun in the ${house} house: the year’s focus, on ${theme}.`,
       moonHouse: (house: string, theme: string) =>
-        `Moon in the ${house} house: the year's emotional focus, on ${theme}.`,
+        `Moon in the ${house} house: the year’s emotional focus, on ${theme}.`,
       sunMoonHouse: (house: string, theme: string) =>
-        `Sun and Moon both in the ${house} house: the year's focus and its emotional focus meet in ${theme}.`,
+        `Sun and Moon both in the ${house} house: the year’s focus and its emotional focus meet in ${theme}.`,
       /** "Sun, Mercury and Jupiter in the 6th house: extra weight on daily work, routines and health." */
       emphasised: (planets: string[], house: string, theme: string) =>
         `${join(planets, "and")} in the ${house} house: extra weight on ${theme}.`,
       /** When a line above already named the house for the Sun or Moon: "Venus and Saturn are in the 6th house too, adding weight to it." */
       alsoEmphasised: (planets: string[], house: string) =>
         `${join(planets, "and")} ${planets.length === 1 ? "is" : "are"} in the ${house} house too, adding weight to it.`,
-      balance: "The year's elements and modalities",
-      needsPlace: "The year's Ascendant, its ruler, the angular planets and the houses need a place for the return.",
+      balance: "The year’s elements and modalities",
+      needsPlace: "The year’s Ascendant, its ruler, the angular planets and the houses need a place for the return.",
       needsBirthTime:
-        "Without a birth time the return could be off by up to half a day, which turns the whole chart. So the year's Ascendant, its ruler, the angular planets and the houses are left out.",
+        "Without a birth time the return could be off by up to half a day, which turns the whole chart. So the year’s Ascendant, its ruler, the angular planets and the houses are left out.",
     },
   },
   es: {
@@ -163,11 +164,11 @@ export const solarReturnCopy = {
     birthplace: "lugar de nacimiento",
     currentYear: "La de este año (predeterminada)",
     placeLabel: "Lugar de la revolución solar",
-    placeHelp:
-      "Donde está la persona el día de su cumpleaños. Busca un lugar y elige un resultado, o déjalo vacío para usar el lugar de nacimiento.",
+    placeHelp: (forSelf: boolean) =>
+      `Donde ${forSelf ? "estás el día de tu" : "está el día de su"} cumpleaños. Busca un lugar y elige un resultado, o déjalo vacío para usar el lugar de nacimiento.`,
     momentLabel: "Momento del retorno",
-    noHouses:
-      "Los ángulos y las casas necesitan un lugar. Elige dónde está la persona el día de su cumpleaños para verlos.",
+    noHouses: (forSelf: boolean) =>
+      `Los ángulos y las casas necesitan un lugar. Elige dónde ${forSelf ? "estás el día de tu" : "está el día de su"} cumpleaños para verlos.`,
     approximate:
       "Sin hora de nacimiento, el momento del retorno es solo aproximado, así que los ángulos y las casas pueden desviarse varias horas del día.",
     wheelLabel:

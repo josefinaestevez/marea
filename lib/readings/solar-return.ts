@@ -30,17 +30,20 @@ export function solarReturnRequest(
   };
 }
 
-/** The return moment as the people there would read it: their date, time and zone. */
+/**
+ * The return moment as the people there would read it: their date, time and zone, with the zone by name
+ * ("Central European Summer Time") rather than an offset, and no leading zero on the hour (#314).
+ */
 export function formatReturnMoment(moment: string, timezone: string, locale: string): string {
   return new Intl.DateTimeFormat(locale, {
     weekday: "long",
     day: "numeric",
     month: "long",
     year: "numeric",
-    hour: "2-digit",
+    hour: "numeric",
     minute: "2-digit",
     timeZone: timezone,
-    timeZoneName: "short",
+    timeZoneName: "long",
   }).format(new Date(moment));
 }
 

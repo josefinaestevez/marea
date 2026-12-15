@@ -135,9 +135,9 @@ describe("transitStart", () => {
       expect(prompt).toBe(pickReflectionPrompt(ranked, language));
     }
     expect(transitStart(ranked, true, "en", true).takeaways.map(({ text }) => text)).toEqual([
-      "Limits, tests and a call to commit may rub against your sense of who you are and where you're heading. It's a theme for weeks or months.",
+      "Limits, tests and a call to commit may rub against your sense of who you are and where you’re heading. It’s a theme for weeks or months.",
       "A passing mood lands right on your feelings and what makes you feel safe. It passes within hours.",
-      "Growth, openings and optimism can support the way you love and what you value. It's a theme for weeks or months.",
+      "Growth, openings and optimism can support the way you love and what you value. It’s a theme for weeks or months.",
     ]);
     expect(transitStart(ranked, true, "es", true).takeaways[1].text).toBe(
       "Un estado de ánimo pasajero llega de lleno a lo que sientes y lo que te da seguridad. Pasa en unas horas."

@@ -48,7 +48,7 @@ export const synastryCopy = {
     comparing: "The two people compared",
     upNext: "Next, the other person’s details.",
     loading: "Comparing the two charts…",
-    error: "We couldn't compare these charts right now.",
+    error: "We couldn’t compare these charts right now.",
     rejected: (name: string) => `${name}’s birth details need a change before the charts can be compared.`,
     savedRejected: (name: string) =>
       `These are ${name}’s saved details. A change here is used for this comparison only; to keep it, edit ${name} in My data.`,

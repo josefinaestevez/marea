@@ -1,5 +1,6 @@
 "use client";
 
+import { formatOrb } from "@/lib/natal/format";
 import ApproximateMark from "@/components/ApproximateMark";
 import { usePersonLanguage } from "@/components/ForSelf";
 import AspectSign from "@/components/readings/AspectSign";
@@ -51,7 +52,7 @@ export default function AspectList({
           </span>
           <span className="text-xs text-text-muted">
             {showTheme && `${isAngleContact(contact) ? t.angleTag : t.themes[contact.theme].title} · `}
-            {contact.aspect.orb.toLocaleString(locale)}° {base.terms.orb}
+            {formatOrb(contact.aspect.orb, locale)}° {base.terms.orb}
           </span>
           <Meaning
             text={meaningOf(contact)}

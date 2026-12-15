@@ -104,7 +104,8 @@ export default function FeedbackView() {
                   required
                   className={inputVariants({ className: "min-h-11 resize-y rounded-xl p-4 leading-relaxed" })}
                 />
-                <p id="feedback-message-hint" className="mt-2 text-sm text-text-muted">
+                {/* Sized like the TextField hints, such as the email one below (#314). */}
+                <p id="feedback-message-hint" className="mt-1.5 font-text text-xs text-text-muted">
                   {copy.messageHint}
                 </p>
               </div>

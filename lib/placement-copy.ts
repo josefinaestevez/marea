@@ -17,7 +17,7 @@ export const placementCopy = {
     line: (planet: string, sign: string, role: string, style: string, house?: { label: string; theme: string }) =>
       `${planet} in ${sign}${house ? ` in the ${house.label} house` : ""}: ${role}, expressed ${style}${house ? `, around ${house.theme}` : ""}.`,
     /** In a solar return (#207): "This year's Venus in Aries in the 5th house: …" */
-    yearPlanet: (planet: string) => `This year's ${planet}`,
+    yearPlanet: (planet: string) => `This year’s ${planet}`,
     dignityLabel: "Dignity",
     dignities: {
       domicile: "Domicile",

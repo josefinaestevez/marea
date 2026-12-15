@@ -19,3 +19,8 @@ export function toZodiacDegree(longitude: number): ZodiacDegree {
 export function formatDegree({ degrees, minutes }: ZodiacDegree): string {
   return `${degrees}°${String(minutes).padStart(2, "0")}′`;
 }
+
+/** An orb with one decimal throughout ("1.0", "0.4"; "1,0" in Spanish), so orbs line up and read alike (#314). */
+export function formatOrb(orb: number, locale: string): string {
+  return orb.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+}

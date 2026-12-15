@@ -125,7 +125,8 @@ describe("with the clock fixed at 2026-06-21T12:00:00Z", () => {
       natalPlanet: "Mercury",
       label: "Pluto trine natal Mercury",
       aspect: { type: "trine" },
-      intensity: "strong",
+      // From the same score as the order (#305): an outer planet to Mercury, 1° into a 2° orb.
+      intensity: "moderate",
     });
     expect(plutoTrine?.aspect.orb).toBeCloseTo(1, 1);
     expect(data.transits.map(({ id }) => id)).toContain("Mercury-opposition-Saturn");

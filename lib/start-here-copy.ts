@@ -31,7 +31,7 @@ export const startHereCopy = {
     title: "Start here",
     chartIntro: "The heart of the chart in plain words. The details are further down.",
     returnIntro: "The heart of the year in plain words. The details are further down.",
-    dayIntro: "The day's main transits in plain words. The details are further down.",
+    dayIntro: "The day’s main transits in plain words. The details are further down.",
     promptTitle: "A question to sit with",
     /** "At heart, you may be drawn to starting things and meeting a challenge head-on." */
     sun: (gist: string, forSelf: boolean) => `At heart, ${forSelf ? "you" : "they"} may be drawn to ${gist}.`,
@@ -47,7 +47,7 @@ export const startHereCopy = {
     sunHouseLabel: (house: string) => `Sun in the ${house} house`,
     moonHouseLabel: (house: string) => `Moon in the ${house} house`,
     /** "This year's focus may fall on daily work, routines and health." */
-    yearFocus: (theme: string) => `This year's focus may fall on ${theme}.`,
+    yearFocus: (theme: string) => `This year’s focus may fall on ${theme}.`,
     yearFeelings: (theme: string) => `Feelings may gather around ${theme}.`,
     /** "You may meet this year gently and imaginatively." */
     yearTone: (style: string, forSelf: boolean) => `${forSelf ? "You" : "They"} may meet this year ${style}.`,

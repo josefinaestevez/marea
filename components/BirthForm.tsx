@@ -2,7 +2,7 @@
 
 import { useEffect, useEffectEvent, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Button, TextField } from "@josefinaestevez/ui";
-import { EARLIEST_BIRTH_DATE, type BirthDateRangeError } from "@/lib/birth-date";
+import { EARLIEST_BIRTH_DATE, spelledBirthDate, type BirthDateRangeError } from "@/lib/birth-date";
 import PlaceSearch from "./PlaceSearch";
 import { useLanguage } from "./LanguageProvider";
 import type { BirthData, BirthPlaceError, TransitInputField } from "@/types";
@@ -70,7 +70,7 @@ export default function BirthForm({
   onBirthDateChange,
   idPrefix = "",
 }: BirthFormProps) {
-  const { copy } = useLanguage();
+  const { copy, locale } = useLanguage();
   const [birthDate, setBirthDate] = useState(initial?.birthDate ?? "");
   const [birthTime, setBirthTime] = useState(initial?.birthTime ?? "");
   const [startPlace] = useState(() => initialPlace(initial));
@@ -114,6 +114,10 @@ export default function BirthForm({
           id={`${idPrefix}birthDate`}
           type="date"
           label={copy.birthDate}
+          // The field shows its date in the browser's order, which may not be the page's (mm/dd on /es in an
+          // English browser), so the date is also spelled out in the page's language once picked (#314), except
+          // while an error for it shows.
+          hint={invalidField === "birthDate" ? undefined : spelledBirthDate(birthDate, locale)}
           required
           min={EARLIEST_BIRTH_DATE}
           value={birthDate}

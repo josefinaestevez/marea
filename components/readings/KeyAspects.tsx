@@ -1,5 +1,6 @@
 "use client";
 
+import { formatOrb } from "@/lib/natal/format";
 import { useContext, useMemo } from "react";
 import ApproximateMark from "@/components/ApproximateMark";
 import GlossaryLink from "@/components/GlossaryLink";
@@ -49,7 +50,7 @@ export function AspectRow({
         )}
       </span>
       <span className="text-xs text-text-muted">
-        {aspect.orb.toLocaleString(locale)}° {terms.orb}
+        {formatOrb(aspect.orb, locale)}° {terms.orb}
       </span>
       <Meaning
         text={chartPairText(planetA, planetB, aspect.type, context, language, forSelf)}

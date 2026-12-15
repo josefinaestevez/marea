@@ -17,16 +17,16 @@ const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 export const transitGlanceCopy = {
   en: {
     title: "The day at a glance",
-    intro: "What stands out across the day's transits.",
+    intro: "What stands out across the day’s transits.",
     weight: "Where the weight falls",
     /** "Saturn is in 2 of the day's transits, bringing structure, commitment and responsibility." */
     lead: (planet: string, roles: string, count: string, n: number) =>
       n === 1
-        ? `${the(planet, "en")} has the day's strongest transit, bringing ${roles}.`
-        : `${the(planet, "en")} is in ${count} of the day's transits, bringing ${roles}.`,
+        ? `${the(planet, "en")} has the day’s strongest transit, bringing ${roles}.`
+        : `${the(planet, "en")} is in ${count} of the day’s transits, bringing ${roles}.`,
     /** "Your natal Sun is touched by 3 transits, so identity, vitality and purpose may be in focus." */
     focus: (planet: string, roles: string, count: string, forSelf: boolean) =>
-      `${forSelf ? "Your" : "This person's"} natal ${planet} is touched by ${count} transits, so ${roles} may be in focus.`,
+      `${forSelf ? "Your" : "This person’s"} natal ${planet} is touched by ${count} transits, so ${roles} may be in focus.`,
     tones: "Easy or tense",
     mostly: {
       easy: "Mostly easy: more angles that flow than ones that rub.",

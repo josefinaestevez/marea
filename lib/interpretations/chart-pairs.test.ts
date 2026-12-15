@@ -32,10 +32,10 @@ describe("chart pair texts", () => {
 
   it("names the year's planet first in a contact to the birth chart", () => {
     expect(returnContactText("Saturn", "Venus", "square", "en", true)).toMatch(
-      /^Between this year's Saturn and your Venus, [a-z]/
+      /^Between this year’s Saturn and your Venus, [a-z]/
     );
     expect(returnContactText("Saturn", "Venus", "square", "en", false)).toMatch(
-      /^Between this year's Saturn and the birth Venus, /
+      /^Between this year’s Saturn and the birth Venus, /
     );
     expect(returnContactText("Moon", "Sun", "trine", "es", true)).toMatch(/^Entre la Luna del año y tu Sol, [a-zá-ú]/);
     expect(returnContactText("Saturn", "Sun", "trine", "es", false)).toMatch(/^Entre Saturno del año y el Sol natal, /);

@@ -1,6 +1,7 @@
 "use client";
 
-import { useId } from "react";
+import { useContext, useId } from "react";
+import { ForSelfContext } from "@/components/ForSelf";
 import { inputVariants } from "@josefinaestevez/ui";
 import { useLanguage } from "@/components/LanguageProvider";
 import PlaceSearch from "@/components/PlaceSearch";
@@ -30,6 +31,7 @@ export default function ReturnFields({
 }) {
   const { language } = useLanguage();
   const t = solarReturnCopy[language];
+  const forSelf = useContext(ForSelfContext);
   const yearId = useId();
   // Only for a whole, possible date: while a year is typed digit by digit the date reads e.g. 0019-06-15.
   const dated = /^\d{4}-\d{2}-\d{2}$/.test(birthDate) && birthDate >= EARLIEST_BIRTH_DATE;
@@ -85,7 +87,7 @@ export default function ReturnFields({
           onClear={() => onChange({ ...value, place: null })}
         />
         <p id="solar-return-place-help" className="mt-1.5 font-text text-xs text-text-muted">
-          {t.placeHelp}
+          {t.placeHelp(forSelf)}
         </p>
       </div>
     </div>

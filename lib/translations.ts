@@ -99,11 +99,11 @@ export const translations: Record<Language, Translations> = {
     howToRead: {
       title: "What are transits?",
       intro:
-        "Each card is a transit: a planet in today's sky forming an angle to a planet in your birth (natal) chart. Each planet stands for an area of life, and the angle describes how the two interact.",
+        "Each card is a transit: a planet in today’s sky forming an angle to a planet in your birth (natal) chart. Each planet stands for an area of life, and the angle describes how the two interact.",
       aspects: "The angles, called aspects:",
       orb: "The orb is how close the angle is to exact. Smaller orbs are felt more strongly.",
       intensity:
-        "Strong, moderate and mild reflect the orb. The main themes come first: slower planets touching the more central parts of the chart, close to exact. Each card says whether it's building or fading, and when it's exact. Treat them as cues for what to notice, not as forecasts.",
+        "The most important come first, marked strong, moderate or mild: slower planets touching the more central parts of the chart, close to exact. Each card says whether it’s building or fading, and when it’s exact. Treat them as cues for what to notice, not as forecasts.",
     },
     terms: {
       toggle: "Words used here",
@@ -138,7 +138,7 @@ export const translations: Record<Language, Translations> = {
         intro:
           "A birth (natal) chart is a map of the sky at the moment someone was born. Each planet stands for an area of life, its sign for the style it is expressed in, and its house for where in life it tends to show up.",
       },
-      error: "We couldn't calculate your birth chart right now.",
+      error: "We couldn’t calculate your birth chart right now.",
       retry: "Try again",
       wheelLabel: "Chart wheel of your planets, signs, houses and aspects. The same details are listed below.",
       wheelLabelNoHouses: "Chart wheel of your planets, signs and aspects. The same details are listed below.",
@@ -159,7 +159,7 @@ export const translations: Record<Language, Translations> = {
       retrograde: "retrograde",
       houseNote: "Houses use the {system} system: {description}",
       fallbackNote:
-        "{system} houses can't be calculated this close to the poles, where some degrees of the zodiac never rise or set, so this chart uses Whole Sign houses: each sign is one house, starting with your rising sign.",
+        "{system} houses can’t be calculated this close to the poles, where some degrees of the zodiac never rise or set, so this chart uses Whole Sign houses: each sign is one house, starting with your rising sign.",
       nodesNote:
         "Conjunctions to the {node} lunar node (within 5°) are listed too; a planet on the South Node is opposite the North Node.",
       settings: {
@@ -220,7 +220,7 @@ export const translations: Record<Language, Translations> = {
       aspects: "Estos ángulos se llaman aspectos:",
       orb: "El orbe indica cuánto le falta al ángulo para ser exacto. Los orbes más pequeños suelen sentirse con más fuerza.",
       intensity:
-        "Fuerte, moderado y leve describen el orbe. Lo principal va primero: planetas más lentos que tocan las partes más centrales de la carta, cerca de ser exactos. Cada tarjeta dice si el tránsito se acerca o se aleja, y cuándo es exacto. Tómalos como pistas para reflexionar, no como pronósticos.",
+        "Lo más importante va primero, marcado como fuerte, moderado o leve: planetas más lentos que tocan las partes más centrales de la carta, cerca de ser exactos. Cada tarjeta dice si el tránsito se acerca o se aleja, y cuándo es exacto. Tómalos como pistas para reflexionar, no como pronósticos.",
     },
     terms: { toggle: "Palabras de esta lectura", natal: "natal", orb: "orbe" },
     transitCard: {

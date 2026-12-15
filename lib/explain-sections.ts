@@ -5,6 +5,7 @@
 import type { ExplainSection } from "@/lib/explain";
 import { toZodiacDegree } from "@/lib/natal/format";
 import { dependsOnBirthTime } from "@/lib/readings/birth-time";
+import { transitIntensity } from "@/lib/transits/rank";
 import type { ChartView, Planet, PlanetPosition, Transit } from "@/types";
 
 /** A transit card's section. `birthTimeKnown` false marks transits to the time-sensitive bodies. */
@@ -16,7 +17,8 @@ export function transitSection(transit: Transit, birthTimeKnown?: boolean, house
     natalPlanet: transit.natalPlanet,
     aspect: transit.aspect.type,
     orb: transit.aspect.orb,
-    intensity: transit.intensity,
+    // From the score that orders the cards, so saved readings show the current badge too (#305).
+    intensity: transitIntensity(transit, birthTimeKnown !== false),
     approximate: birthTimeKnown === false && dependsOnBirthTime(transit.natalPlanet),
     sign: transit.transitPosition.sign,
     ...(house !== undefined && { house }),

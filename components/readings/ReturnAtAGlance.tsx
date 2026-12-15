@@ -1,5 +1,6 @@
 "use client";
 
+import { formatOrb } from "@/lib/natal/format";
 import { useContext, useMemo } from "react";
 import { cardVariants } from "@josefinaestevez/ui";
 import GlossaryLink from "@/components/GlossaryLink";
@@ -116,7 +117,7 @@ export default function ReturnAtAGlance({ chart }: { chart: ChartView }) {
                       names(planet),
                       house(n),
                       PLANET_ROLES[planet][language],
-                      near && { angle: t.angles[near.angle], orb: near.orb.toLocaleString(locale) }
+                      near && { angle: t.angles[near.angle], orb: formatOrb(near.orb, locale) }
                     )}
                   </li>
                 ))}
