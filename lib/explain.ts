@@ -35,6 +35,9 @@ export type ExplainSection =
       orb: number;
       intensity: TransitIntensity;
       approximate: boolean;
+      /** The moving planet's sign now and, with a birth time, the birth house it is moving through (#290). */
+      sign?: ZodiacSign;
+      house?: number;
     }
   | { kind: "natalPositions"; hasTransits: boolean; approximate: boolean }
   | { kind: "wheel"; hasHouses: boolean; approximate: boolean }
@@ -101,7 +104,7 @@ function texts(section: ExplainSection, { language, forSelf }: ExplainOptions): 
 
   switch (section.kind) {
     case "transit": {
-      const { transitPlanet, natalPlanet, aspect } = section;
+      const { transitPlanet, natalPlanet, aspect, sign, house } = section;
       const orb = section.orb.toLocaleString(language === "es" ? "es" : "en-US");
       return copy.transit(
         {
@@ -112,11 +115,14 @@ function texts(section: ExplainSection, { language, forSelf }: ExplainOptions): 
           orb,
           intensity: name(section.intensity).toLocaleLowerCase(language),
           transitWhy: whyItMatters("transit", language, forSelf),
+          hasHouse: house !== undefined,
           points: [
             point(transitPlanet, name(transitPlanet), copy.roles.today),
             point(natalPlanet, name(natalPlanet), copy.roles.natal),
             point(aspect, name(aspect), copy.roles.aspect),
             `${link("orb", copy.orbPoint(orb))}. ${define("orb", language, forSelf)}`,
+            ...(sign ? [point(sign, name(sign), copy.roles.sign)] : []),
+            ...(house ? [point(houseTerm(house), copy.houseName(house), copy.roles.house)] : []),
           ],
         },
         forSelf

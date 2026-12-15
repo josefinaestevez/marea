@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { PAIR_PLANETS } from "./planet-pairs";
 import { PAIR_CORE } from "./planet-pairs-core";
 import { MEANING_TOGGLE, PAIR_FRAMING } from "@/lib/aspect-meaning-copy";
-import { chartPairText, returnContactText } from "./chart-pairs";
+import { chartPairText, returnContactText, transitContactText } from "./chart-pairs";
 
 const LANGUAGES = ["en", "es"] as const;
 const WORDINGS = [true, false];
@@ -61,6 +61,26 @@ describe("chart pair texts", () => {
           if (a !== "Sun" || b !== "Sun")
             expect(returnContactText(a, b, "trine", language, true), `${a}-${b}`).toBeTruthy();
         }
+      }
+    }
+  });
+
+  it("frames a transit's meaning with the moving planet first (#290)", () => {
+    expect(transitContactText("Saturn", "Sun", "square", "en", true)).toMatch(
+      /^Between transiting Saturn and your natal Sun, purpose meets limits/
+    );
+    expect(transitContactText("Moon", "Venus", "trine", "en", false)).toMatch(
+      /^Between the transiting Moon and the natal Venus, [a-z]/
+    );
+    expect(transitContactText("Moon", "Sun", "trine", "es", true)).toMatch(
+      /^Entre la Luna en tránsito y tu Sol natal, [a-zá-ú]/
+    );
+    expect(transitContactText("Mars", "Moon", "square", "es", false)).toMatch(
+      /^Entre Marte en tránsito y la Luna natal, /
+    );
+    for (const a of PAIR_PLANETS) {
+      for (const b of ["Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn"] as const) {
+        expect(transitContactText(a, b, "conjunction", "es", true), `${a}-${b}`).toBeTruthy();
       }
     }
   });

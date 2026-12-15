@@ -15,6 +15,7 @@ import { zonedTimeToUtc } from "@/lib/geo/timezone";
 import { ZODIAC_SIGNS } from "@/lib/zodiac";
 import { rankTransits, transitOrb } from "./rank";
 import { transitTiming } from "./timing";
+import { computeAnglesAndHouses } from "@/lib/natal/houses";
 
 // Map from our Planet type to astronomy-engine Body enum
 export const PLANET_TO_BODY: Record<Planet, Astronomy.Body> = {
@@ -148,10 +149,15 @@ export async function getTransits(birthData: BirthData, today: Date = new Date()
     }
   }
 
+  // The houses need the birth time and the place, as in the birth chart (computeNatalChart).
+  const { birthTime, timezone, lat, lon } = birthData;
+  const housesKnown = Boolean(birthTime) && timezone != null && lat != null && lon != null;
+
   return {
-    transits: rankTransits(transits, Boolean(birthData.birthTime)),
+    transits: rankTransits(transits, Boolean(birthTime)),
     natalPositions,
     currentPositions,
     calculatedFor: today.toISOString(),
+    ...(housesKnown && { natalHouses: computeAnglesAndHouses(birthDate, lat, lon).houses }),
   };
 }

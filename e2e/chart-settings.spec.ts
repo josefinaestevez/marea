@@ -16,6 +16,8 @@ for (const example of [
     dialog: "Chart settings",
     close: "Close",
     synastryForm: "Chart settings: Equal houses",
+    transitsBar: "Chart settings: Placidus houses",
+    transitHouse: /\d+(st|nd|rd|th) house/,
   },
   {
     language: "es",
@@ -30,6 +32,8 @@ for (const example of [
     dialog: "Configuración de la carta",
     close: "Cerrar",
     synastryForm: "Configuración de la carta: Casas iguales",
+    transitsBar: "Configuración de la carta: Placidus",
+    transitHouse: /casa \d+\.ª/,
   },
 ] as const) {
   test.describe(`Chart settings (${example.language})`, () => {
@@ -85,13 +89,40 @@ for (const example of [
       await expect(dialog.getByRole("radio", { name: example.wholeSignRadio })).toBeEnabled();
     });
 
-    test("aren't offered for transits, which don't use them", async ({ page }) => {
+    test("offer only the house system on transits with a birth time, which places each transit in a house", async ({
+      page,
+    }) => {
       await page.goto(path("transits"));
       const readings = new ReadingsPage(page, example.language);
       await readings.fillBirthDetails();
       await expect(page.locator("form").getByText(example.defaults)).toHaveCount(0);
       await readings.submit("transits");
-      await expect(page.getByRole("button", { name: example.defaults, exact: true })).toHaveCount(0);
+      const settings = page.getByRole("button", { name: example.transitsBar, exact: true });
+      await expect(settings).toBeVisible();
+      const card = page.getByRole("article").first();
+      await expect(card.getByText(example.transitHouse).first()).toBeVisible();
+
+      await settings.click();
+      const dialog = page.getByRole("dialog", { name: example.dialog });
+      // Transits show no nodes.
+      await expect(dialog.getByRole("radio", { name: example.meanRadio })).toHaveCount(0);
+      await dialog.getByRole("radio", { name: example.wholeSignRadio }).check();
+      await dialog.getByRole("button", { name: example.close }).click();
+      await expect(
+        page.getByRole("button", { name: example.transitsBar.replace("Placidus", example.wholeSignRadio) })
+      ).toBeVisible();
+    });
+
+    test("aren't offered for transits without a birth time, which have no houses", async ({ page }) => {
+      await page.goto(path("transits"));
+      const readings = new ReadingsPage(page, example.language);
+      await readings.fillBirthDetails("1990-06-15", "");
+      await readings.submit("transits");
+      await expect(
+        page.getByRole("heading", { level: 2, name: /^(Main themes|Active transits|Lo principal|Tránsitos activos)$/ })
+      ).toBeVisible();
+      await expect(page.getByRole("button", { name: example.defaults.split(":")[0], exact: false })).toHaveCount(0);
+      await expect(page.getByRole("article").getByText(example.transitHouse)).toHaveCount(0);
     });
   });
 }

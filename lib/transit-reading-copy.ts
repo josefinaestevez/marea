@@ -10,7 +10,9 @@
  */
 import type { Language } from "@/lib/language";
 import { names } from "@/lib/page-copy";
-import type { AspectType, Planet } from "@/types";
+import { SIGN_STYLES } from "@/lib/glossary";
+import { houseTheme, ordinal } from "@/lib/natal/interpretations";
+import type { AspectType, Planet, ZodiacSign } from "@/types";
 
 type Family = "meeting" | "easy" | "tense";
 
@@ -452,6 +454,14 @@ const contract = (text: string) =>
 
 const PIECES: Record<Language, Pieces> = { en, es };
 
+/** A planet starting a sentence: "The Sun", "La Luna", "Saturno". */
+function subject(planet: Planet, language: Language) {
+  const name = names[language](planet);
+  if (planet !== "Sun" && planet !== "Moon") return name;
+  if (language === "en") return `The ${planet}`;
+  return `${planet === "Sun" ? "El" : "La"} ${name}`;
+}
+
 const isNatalPlanet = (planet: Planet): planet is NatalPlanet =>
   ["Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn"].includes(planet);
 
@@ -472,13 +482,8 @@ export function transitReading(
   if (!isNatalPlanet(natalPlanet)) return "";
 
   const family = FAMILY[aspect];
-  const name = language === "en" ? (planet: Planet) => planet : (planet: Planet) => names.es(planet);
-  // The moving planet starts the paragraph: "The Sun", "La Luna", "Saturno".
-  const moving = (planet: Planet) => {
-    if (planet !== "Sun" && planet !== "Moon") return name(planet);
-    if (language === "en") return `The ${planet}`;
-    return `${planet === "Sun" ? "El" : "La"} ${name(planet)}`;
-  };
+  const name = names[language];
+  const moving = (planet: Planet) => subject(planet, language);
   const natal = pieces.natal[self ? "self" : "other"][natalPlanet];
   const paragraph = [
     pieces.where[aspect](moving(transitPlanet), name(natalPlanet), self),
@@ -515,5 +520,80 @@ export function transitGist(
     ),
     pieces.pace[transitPlanet],
   ].join(" ");
+  return language === "es" ? contract(text) : text;
+}
+
+const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
+/** Where a transit is happening (#290): the moving planet's sign, and the birth houses involved. */
+const placement = {
+  en: {
+    /** "Saturn is in Pisces now, so what it brings comes through gently and imaginatively." */
+    sign: (moving: string, sign: string, style: string) =>
+      `${moving} is in ${sign} now, so what it brings comes through ${style}.`,
+    /** "It's moving through your 10th house, so this may show up around career, reputation and direction." */
+    house: (house: string, theme: string, self: boolean) =>
+      `It's moving through ${self ? "your" : "this person's"} ${house} house, so this may show up around ${theme}.`,
+    /** "Your natal Sun sits in your 4th house, so it can also touch home, family and roots." */
+    natalHouse: (natal: string, house: string, theme: string, self: boolean) =>
+      self
+        ? `Your natal ${natal} sits in your ${house} house, so it can also touch ${theme}.`
+        : `This person's natal ${natal} sits in their ${house} house, so it can also touch ${theme}.`,
+    sameHouse: (natal: string, self: boolean) =>
+      `${self ? "Your" : "This person's"} natal ${natal} is in that same house.`,
+    /** For the card's footer: "10th house". */
+    houseLabel: (house: string) => `${house} house`,
+  },
+  es: {
+    /** "Saturno está ahora en Piscis, así que lo que trae llega con un estilo delicado e imaginativo." */
+    sign: (moving: string, sign: string, style: string) =>
+      `${moving} está ahora en ${sign}, así que lo que trae llega con un estilo ${style}.`,
+    /** "Está pasando por tu casa 10.ª, así que puede notarse sobre todo en el área de carrera, reputación y rumbo." */
+    house: (house: string, theme: string, self: boolean) =>
+      `Está pasando por ${self ? `tu casa ${house}` : `la casa ${house} de esta persona`}, así que puede notarse sobre todo en el área de ${theme}.`,
+    /** "Tu Sol natal está en tu casa 4.ª, así que también puede tocar el área de hogar, familia y raíces." */
+    natalHouse: (natal: string, house: string, theme: string, self: boolean) =>
+      `${capitalize(natalOf(natal, self))} está en ${self ? "tu" : "su"} casa ${house}, así que también puede tocar el área de ${theme}.`,
+    sameHouse: (natal: string, self: boolean) => `${capitalize(natalOf(natal, self))} está en esa misma casa.`,
+    houseLabel: (house: string) => `casa ${house}`,
+  },
+} satisfies Record<Language, unknown>;
+
+/** "10th house", "casa 10.ª": a house as the transit card's footer shows it. */
+export function transitHouseLabel(house: number, language: Language): string {
+  return placement[language].houseLabel(ordinal(house, language));
+}
+
+/**
+ * The paragraph on where a transit is happening (#290): the moving planet's sign now and, when the birth
+ * houses are known (a birth time), the birth house it is moving through and the one the natal planet sits in,
+ * each with its area of life. `self` false words it for someone else's details.
+ */
+export function transitPlacement(
+  {
+    transitPlanet,
+    sign,
+    transitHouse,
+    natalPlanet,
+    natalHouse,
+  }: { transitPlanet: Planet; sign: ZodiacSign; transitHouse?: number; natalPlanet: Planet; natalHouse?: number },
+  language: Language,
+  self = true
+): string {
+  const copy = placement[language];
+  const name = names[language];
+  const theme = (house: number) => houseTheme(house, language, self);
+  const parts = [copy.sign(subject(transitPlanet, language), name(sign), SIGN_STYLES[sign][language])];
+  if (transitHouse !== undefined) {
+    parts.push(copy.house(ordinal(transitHouse, language), theme(transitHouse), self));
+    if (natalHouse !== undefined) {
+      parts.push(
+        natalHouse === transitHouse
+          ? copy.sameHouse(name(natalPlanet), self)
+          : copy.natalHouse(name(natalPlanet), ordinal(natalHouse, language), theme(natalHouse), self)
+      );
+    }
+  }
+  const text = parts.join(" ");
   return language === "es" ? contract(text) : text;
 }

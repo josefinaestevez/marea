@@ -28,6 +28,7 @@ export default function TransitsResults({
         timeNoticeShown={timeNoticeShown}
         onOpenChart={onOpenChart}
         calculatedFor={result.calculatedFor}
+        natalHouses={result.natalHouses}
       />
     </>
   );

@@ -37,6 +37,17 @@ const SECTIONS: ExplainSection[] = [
     intensity: "moderate",
     approximate: false,
   },
+  {
+    kind: "transit",
+    transitPlanet: "Saturn",
+    natalPlanet: "Sun",
+    aspect: "square",
+    orb: 0.8,
+    intensity: "strong",
+    approximate: false,
+    sign: "Pisces",
+    house: 10,
+  },
   { kind: "natalPositions", hasTransits: true, approximate: false },
   { kind: "natalPositions", hasTransits: false, approximate: false },
   { kind: "natalPositions", hasTransits: true, approximate: true },
@@ -180,6 +191,17 @@ describe("explain", () => {
       expect(what).toContainEqual(expect.objectContaining({ term: "conjunction" }));
       expect(plainText(how)).toContain(language === "es" ? "1,5°" : "1.5°");
       expect(points.map(plainText)[2]).toContain(define("conjunction", language));
+    });
+
+    it("adds the moving planet's sign and birth house when the card shows them (#290)", () => {
+      const section = SECTIONS.find((s) => s.kind === "transit" && s.house)!;
+      const { how, points } = explain(section, { language, forSelf: true });
+      expect(how).toContainEqual(expect.objectContaining({ term: "house" }));
+      expect(points).toHaveLength(6);
+      expect(points[4]).toContainEqual(expect.objectContaining({ term: "Pisces" }));
+      expect(points[5]).toContainEqual(expect.objectContaining({ term: "house-10" }));
+      const without = explain(SECTIONS[0], { language, forSelf: true });
+      expect(without.how).not.toContainEqual(expect.objectContaining({ term: "house" }));
     });
   });
 

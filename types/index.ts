@@ -86,6 +86,11 @@ export interface TransitResult {
   natalPositions: PlanetPosition[];
   currentPositions: PlanetPosition[];
   calculatedFor: string; // ISO timestamp; the client formats it in its own timezone
+  /**
+   * The birth chart's houses in every system, so each transit can be placed in one (#290) and the reader's
+   * house system applies at once. Only with a birth time and place; absent in readings saved before it.
+   */
+  natalHouses?: Record<HouseSystem, NatalHouses>;
 }
 
 // API request / response shapes

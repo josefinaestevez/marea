@@ -161,3 +161,37 @@ it("says nothing about the mix of easy and tense angles when the day has only co
   expect(html).toContain("1 conjunction");
   expect(html).not.toMatch(/even mix|Mostly/);
 });
+
+it("places each transit in a birth house when a saved reading has them (#290)", () => {
+  const sun = { planet: "Sun", longitude: 300, sign: "Aquarius", degreeInSign: 0 };
+  const transit = {
+    id: "Moon-conjunction-Sun",
+    transitPlanet: "Moon",
+    natalPlanet: "Sun",
+    aspect: { type: "conjunction", orb: 0 },
+    intensity: "strong",
+    label: "Moon conjunct natal Sun",
+    description: "Make time to reflect.",
+    transitPosition: { ...sun, planet: "Moon", longitude: 301, degreeInSign: 1 },
+    natalPosition: sun,
+  };
+  // Equal 30° houses from 0° Aries: 300° is in the 11th.
+  const cusps = Array.from({ length: 12 }, (_, i) => i * 30);
+  const houses = (["placidus", "koch", "whole-sign", "equal", "porphyry", "regiomontanus"] as const).map(
+    (system) => [system, { requested: system, system, fallback: false, cusps }] as const
+  );
+  const base = { version: 1, transits: [transit], natalPositions: [sun], birthTimeKnown: true };
+
+  const html = renderToStaticMarkup(
+    <TransitReading {...readingSnapshotSchema.parse({ ...base, natalHouses: Object.fromEntries(houses) })} />
+  );
+  expect(html).toContain("The Moon is in Aquarius now");
+  expect(html).toContain("moving through your 11th house");
+  expect(html).toContain("Your natal Sun is in that same house.");
+  expect(html).toContain("Aquarius 1°, 11th house");
+
+  const without = renderToStaticMarkup(<TransitReading {...readingSnapshotSchema.parse(base)} />);
+  expect(without).toContain("The Moon is in Aquarius now");
+  expect(without).not.toContain("moving through");
+  expect(without).not.toContain("11th house");
+});

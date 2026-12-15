@@ -47,6 +47,7 @@ describe("transitSection", () => {
       orb: 1.2,
       intensity: "strong",
       approximate: false,
+      sign: expect.any(String),
     });
   });
 

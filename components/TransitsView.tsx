@@ -665,10 +665,12 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
             birthData={submittedData}
             onSwitch={(id) => leave.afterConfirm(() => switchPerson(id))}
             onChangeDetails={() => leave.afterConfirm(changeDetails)}
-            // The charts' settings; transits don't depend on them.
+            // The charts' settings; transits use the house system only, to place each transit in a birth house (#290).
             settings={
-              view !== "transits" && (
+              (view !== "transits" || Boolean(submittedData.birthTime)) && (
                 <ChartSettingsButton
+                  // Transits show no nodes, so only the house system is offered there.
+                  nodes={view !== "transits"}
                   // A solar return has houses even without a birth time (cast for its place and moment).
                   hasHouses={
                     view === "solar-return"

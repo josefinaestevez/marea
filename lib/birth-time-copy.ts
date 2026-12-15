@@ -17,6 +17,7 @@ export const birthTimeCopy = {
     moonTransits: "Aspects involving the Moon, and today’s transits to the natal Moon.",
     moonAspects: "Aspects involving the Moon.",
     houses: "The houses, the Ascendant (rising sign) and the Midheaven, which can’t be shown at all.",
+    transitHouses: "Which house of the birth chart each transit falls in, which can’t be shown at all.",
     more: "Why the time matters, and where to find it",
     why: "The sky turns a full circle every day, so a new sign rises on the eastern horizon about every two hours. The time of birth sets the rising sign and the houses, and pins down where the Moon was.",
     where:
@@ -41,6 +42,7 @@ export const birthTimeCopy = {
     moonTransits: "Los aspectos con la Luna y los tránsitos de hoy a la Luna natal.",
     moonAspects: "Los aspectos con la Luna.",
     houses: "Las casas, el Ascendente (signo ascendente) y el Medio Cielo, que no se pueden mostrar.",
+    transitHouses: "En qué casa de la carta natal cae cada tránsito, algo que no se puede mostrar.",
     more: "Por qué importa la hora y dónde encontrarla",
     why: "El cielo da una vuelta completa cada día, así que por el horizonte este asoma un signo nuevo más o menos cada dos horas. La hora de nacimiento fija el Ascendente y las casas, y ubica bien a la Luna.",
     where:
@@ -61,5 +63,7 @@ export const birthTimeCopy = {
 export function lessAccurate(language: Language, view: ReadingsView): string[] {
   const copy = birthTimeCopy[language];
   // The solar return is cast for a moment found from the birth chart, so it shares that page's list.
-  return view === "transits" ? [copy.moon, copy.moonTransits] : [copy.moon, copy.moonAspects, copy.houses];
+  return view === "transits"
+    ? [copy.moon, copy.moonTransits, copy.transitHouses]
+    : [copy.moon, copy.moonAspects, copy.houses];
 }

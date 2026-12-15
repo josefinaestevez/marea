@@ -6,7 +6,9 @@ import GlossaryLink from "@/components/GlossaryLink";
 import { useContext } from "react";
 import { useLanguage } from "@/components/LanguageProvider";
 import { ForSelfContext } from "@/components/ForSelf";
-import { transitReading } from "@/lib/transit-reading-copy";
+import { transitHouseLabel, transitPlacement, transitReading } from "@/lib/transit-reading-copy";
+import { houseOf } from "@/lib/natal/angles";
+import { transitContactText } from "@/lib/interpretations/chart-pairs";
 import { formatTransitDegree, transitDay, transitTime, transitWhen } from "@/lib/transits/format";
 import ApproximateMark from "@/components/ApproximateMark";
 import ExplainThis from "@/components/ExplainThis";
@@ -19,6 +21,8 @@ interface TransitCardProps {
   approximate?: boolean;
   /** When the reading was calculated: its timing reads from then, so a saved reading stays true. */
   calculatedFor?: string;
+  /** The birth chart's house cusps in the reader's house system, when a birth time is known (#290). */
+  cusps?: number[];
 }
 
 const INTENSITY_BADGES: Record<TransitIntensity, string> = {
@@ -27,13 +31,19 @@ const INTENSITY_BADGES: Record<TransitIntensity, string> = {
   mild: "text-text-secondary border border-text-secondary/10",
 };
 
-export default function TransitCard({ transit, approximate = false, calculatedFor }: TransitCardProps) {
+export default function TransitCard({ transit, approximate = false, calculatedFor, cusps }: TransitCardProps) {
   const { t, language, locale, names } = useLanguage();
   const { transitPlanet, natalPlanet, aspect, intensity } = transit;
   const label = t.transitCard.label(transit);
   const description = t.transitCard.description(transit);
   const forSelf = useContext(ForSelfContext);
   const reading = transitReading(transitPlanet, aspect.type, natalPlanet, language, forSelf);
+  // The birth houses the moving planet is passing through and the natal planet sits in (#290).
+  const transitHouse = cusps && houseOf(transit.transitPosition.longitude, cusps);
+  const natalHouse = cusps && houseOf(transit.natalPosition.longitude, cusps);
+  const sign = transit.transitPosition.sign;
+  const placement = transitPlacement({ transitPlanet, sign, transitHouse, natalPlanet, natalHouse }, language, forSelf);
+  const meaning = transitContactText(transitPlanet, natalPlanet, aspect.type, language, forSelf);
   const aspectColor = ASPECT_COLORS[aspect.type];
   const terms = new Map<GlossaryTerm, string>([
     [transitPlanet, names(transitPlanet)],
@@ -41,6 +51,8 @@ export default function TransitCard({ transit, approximate = false, calculatedFo
     [natalPlanet, names(natalPlanet)],
     ["natal", t.terms.natal],
     ["orb", t.terms.orb],
+    [sign, names(sign)],
+    ...(transitHouse ? ([["house", t.chart.house]] as const) : []),
   ]);
 
   return (
@@ -84,6 +96,9 @@ export default function TransitCard({ transit, approximate = false, calculatedFo
       {forSelf && <p className="font-text text-sm leading-relaxed text-text-secondary">{description}</p>}
 
       {reading && <p className="mt-3 font-text text-sm leading-relaxed text-text/85">{reading}</p>}
+      <p className="mt-3 font-text text-sm leading-relaxed text-text/85">{placement}</p>
+      {/* What the two planets can mean together, in the words the birth chart and solar return use (#209). */}
+      {meaning && <p className="mt-3 font-text text-sm leading-relaxed text-text/85">{meaning}</p>}
 
       {transit.timing && (
         <TimingLine
@@ -100,7 +115,7 @@ export default function TransitCard({ transit, approximate = false, calculatedFo
         className="mt-3"
         context={label}
         // `approximate` already means "no birth time, and this transit depends on it".
-        section={transitSection(transit, !approximate)}
+        section={transitSection(transit, !approximate, transitHouse)}
       />
 
       <Disclosure
@@ -137,8 +152,10 @@ export default function TransitCard({ transit, approximate = false, calculatedFo
         </span>
         <span>
           {names(transit.transitPosition.sign)} {formatTransitDegree(transit.transitPosition.degreeInSign, locale)}
+          {transitHouse && `, ${transitHouseLabel(transitHouse, language)}`}
           {" → "}
           {names(transit.natalPosition.sign)} {formatTransitDegree(transit.natalPosition.degreeInSign, locale)}
+          {natalHouse && `, ${transitHouseLabel(natalHouse, language)}`}
         </span>
       </div>
     </Card>
