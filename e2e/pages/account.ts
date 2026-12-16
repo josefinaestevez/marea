@@ -36,7 +36,13 @@ export class AccountMenu {
     return this.page.getByRole("button", { name: labels.account, exact: true });
   }
 
-  /** Signs in with email and password from the page that's open; waits until the header shows Account. */
+  /** The header's menu button, shown on phones (where the account links are in that menu, #332). */
+  get phoneMenuButton() {
+    return this.page.getByRole("button", { name: "Menu", exact: true });
+  }
+
+  /** Signs in with email and password from the page that's open; waits until the header shows Account (on a phone,
+   * until Sign in goes away, since the account links are in the menu there). */
   async signIn({ email, password }: { email: string; password: string }) {
     await this.signInButton.click();
     const dialog = this.page.getByRole("dialog");
@@ -44,7 +50,8 @@ export class AccountMenu {
     await dialog.getByPlaceholder("Password", { exact: true }).fill(password);
     await dialog.locator("form").getByRole("button", { name: labels.signIn, exact: true }).click();
     await expect(dialog).toBeHidden();
-    await expect(this.menuButton).toBeVisible();
+    await expect(this.signInButton).toBeHidden();
+    if ((this.page.viewportSize()?.width ?? Infinity) >= 640) await expect(this.menuButton).toBeVisible();
   }
 
   /** Opens the account menu and chooses an item: a link (My journal, Your account) or Sign out. */
