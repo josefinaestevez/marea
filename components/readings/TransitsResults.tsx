@@ -31,6 +31,7 @@ export default function TransitsResults({
         natalHouses={result.natalHouses}
         currentPositions={result.currentPositions}
         natalAngles={result.natalAngles}
+        howToRead={false}
       />
     </>
   );

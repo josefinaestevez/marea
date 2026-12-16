@@ -1,5 +1,5 @@
 import { expect, test } from "./fixtures/providers";
-import type { Locator } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { startHereCopy } from "@/lib/start-here-copy";
 import { ReadingsPage } from "./pages/readings";
 
@@ -34,41 +34,38 @@ for (const example of [
   test.describe(`Birth chart Big Three texts (${example.language})`, () => {
     test.use({ locale: example.locale });
 
-    // The longer texts sit behind "Read more" under each takeaway in Start here, said once (#304).
-    const open = async (page: import("@playwright/test").Page, date?: string, time?: string) => {
+    // The Big Three's texts are shown in At a glance, once, with no "Read more" and no separate Start here (#339).
+    const open = async (page: Page, date?: string, time?: string) => {
       await page.goto(example.language === "es" ? "/es/chart" : "/chart");
       const readings = new ReadingsPage(page, example.language);
       await readings.fillBirthDetails(date, time);
       await readings.submit("chart");
-      await expect(readings.startHere).toBeVisible();
-      return page.getByRole("region", { name: startHereCopy[example.language].title, exact: true });
+      await expect(readings.chartGlance).toBeVisible();
+      return page.getByRole("region", { name: example.title, exact: true });
     };
-    const readMore = (panel: Locator, label: string) =>
-      panel.locator("summary").filter({ hasText: `${startHereCopy[example.language].readMore} (${label})` });
 
-    test("keeps a longer text for the Sun, Moon and Ascendant behind Read more", async ({ page }) => {
-      const panel = await open(page);
-      for (const [label, text] of [
+    test("shows the Sun, Moon and Ascendant texts in At a glance, said once", async ({ page }) => {
+      const glance = await open(page);
+      for (const [, text] of [
         [example.sun, example.sunText],
         [example.moon, example.moonText],
         [example.rising, example.risingText],
       ]) {
-        await expect(panel.getByText(text)).toBeHidden();
-        await readMore(panel, label).click();
-        await expect(panel.getByText(text)).toBeVisible();
+        await expect(glance.getByText(text)).toBeVisible();
+        await expect(page.getByText(text)).toHaveCount(1);
       }
-      await expect(panel.getByText(example.moonMayDiffer)).toHaveCount(0);
-      // At a glance keeps the signs, without the texts again.
-      const glance = page.getByRole("region", { name: example.title, exact: true });
-      await expect(glance.getByText(example.sunText)).toHaveCount(0);
+      await expect(glance.getByText(example.moonMayDiffer)).toHaveCount(0);
+      await expect(page.getByRole("heading", { name: startHereCopy[example.language].title, exact: true })).toHaveCount(
+        0
+      );
+      await expect(glance.locator("summary")).toHaveCount(0);
+      await expect(glance.getByRole("heading", { name: startHereCopy[example.language].promptTitle })).toBeVisible();
     });
 
     test("leaves out the Ascendant text without a birth time and notes a Moon that may differ", async ({ page }) => {
-      const panel = await open(page, "1990-06-16", "");
-      await expect(readMore(panel, example.rising)).toHaveCount(0);
-      await expect(panel.getByText(example.risingText)).toHaveCount(0);
-      await readMore(panel, example.moon).click();
-      await expect(panel.getByText(example.moonMayDiffer)).toBeVisible();
+      const glance = await open(page, "1990-06-16", "");
+      await expect(glance.getByText(example.risingText)).toHaveCount(0);
+      await expect(glance.getByText(example.moonMayDiffer)).toBeVisible();
     });
   });
 }

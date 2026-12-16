@@ -14,17 +14,21 @@ import { useChartLayout } from "@/components/readings/useChartLayout";
 
 /**
  * The Wheel / Table switch and the view it picks (#294). The choice is kept on this device, so every chart opens
- * the way the reader left the last one; the wheel is the default.
+ * the way the reader left the last one; the wheel is the default. The switch sits under the chart (#339), so the
+ * chart comes straight after the page title.
  */
 export function WheelOrTable({
   chart,
   idPrefix = "chart",
   wheel,
+  wheelNotes,
 }: {
   chart: ChartView;
   idPrefix?: string;
   /** The wheel with its caption (and anything that goes with it), shown in the wheel view. */
   wheel: ReactNode;
+  /** Shown under the switch in the wheel view, e.g. "What is a chart wheel?". */
+  wheelNotes?: ReactNode;
 }) {
   const {
     t: {
@@ -34,6 +38,7 @@ export function WheelOrTable({
   const [layout, setLayout] = useChartLayout();
   return (
     <div>
+      {layout === "table" ? <ChartTable chart={chart} idPrefix={idPrefix} /> : wheel}
       <SegmentedControl
         label={t.label}
         options={[
@@ -42,9 +47,9 @@ export function WheelOrTable({
         ]}
         value={layout}
         onChange={setLayout}
-        className="mx-auto mb-6 max-w-xs"
+        className="mx-auto mt-6 max-w-xs"
       />
-      {layout === "table" ? <ChartTable chart={chart} idPrefix={idPrefix} /> : wheel}
+      {layout === "wheel" && wheelNotes}
     </div>
   );
 }

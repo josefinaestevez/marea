@@ -18,7 +18,7 @@ for (const example of [
     chart: "Birth chart",
     natalPositions: "Your natal positions",
     planets: "Planets and nodes",
-    startHere: "Start here",
+    chartGlance: "At a glance",
     transitLoading: "Calculating your planetary transits…",
     chartLoading: "Casting your birth chart...",
     transitError: "We couldn’t read your sky just now.",
@@ -67,7 +67,7 @@ for (const example of [
     chart: "Carta natal",
     natalPositions: "Tus posiciones natales",
     planets: "Planetas y nodos",
-    startHere: "Para empezar",
+    chartGlance: "De un vistazo",
     transitLoading: "Calculando tus tránsitos planetarios…",
     chartLoading: "Calculando tu carta natal…",
     transitError: "No hemos podido leer tu cielo ahora.",
@@ -233,7 +233,7 @@ for (const example of [
       await readings.submit("chart");
 
       expect((await chartCalculation).status()).toBe(200);
-      await expect(readings.startHere).toBeVisible();
+      await expect(readings.chartGlance).toBeVisible();
       expect(transitRequests).toEqual([]);
       // Strict Mode can start and abort an initial chart fetch in dev; use the
       // count once results are visible as the baseline for later navigation.
@@ -250,7 +250,7 @@ for (const example of [
 
       await mainNav.getByRole("link", { name: example.chart, exact: true }).click();
       await expect(page).toHaveURL(localizedHref("/chart", example.language));
-      await expect(readings.startHere).toBeVisible();
+      await expect(readings.chartGlance).toBeVisible();
       expect(chartRequests).toHaveLength(initialChartRequests);
 
       await mainNav.getByRole("link", { name: example.transits, exact: true }).click();
@@ -276,7 +276,7 @@ for (const example of [
         api: chartApi,
         loading: example.chartLoading,
         error: example.chartError,
-        result: example.startHere,
+        result: example.chartGlance,
       },
     ] as const) {
       test(`times out a stalled ${view} request and retries`, async ({ page }) => {
@@ -344,7 +344,7 @@ for (const example of [
       await readings.fillBirthDetails();
       await readings.submit("chart");
 
-      await expect(readings.startHere).toBeVisible();
+      await expect(readings.chartGlance).toBeVisible();
       await expect(page.getByRole("heading", { level: 1, name: example.chartTitle, exact: true })).toBeFocused();
     });
 

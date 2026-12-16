@@ -94,7 +94,7 @@ for (const example of [
       const readings = new ReadingsPage(page, example.language);
       await readings.fillBirthDetails();
       await readings.submit("chart");
-      await expect(readings.startHere).toBeVisible();
+      await expect(readings.chartGlance).toBeVisible();
 
       await page.locator("details summary").first().click();
 

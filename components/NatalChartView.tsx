@@ -4,8 +4,7 @@ import { createContext, useContext, useMemo } from "react";
 import { Button, Disclosure } from "@josefinaestevez/ui";
 import ApproximateMark from "@/components/ApproximateMark";
 import AtAGlance from "@/components/readings/AtAGlance";
-import ReadingIntro from "@/components/readings/ReadingIntro";
-import StartHere, { GoDeeper } from "@/components/readings/StartHere";
+import { GoDeeper } from "@/components/readings/StartHere";
 import ChartWheel from "@/components/ChartWheel";
 import { WheelOrTable } from "@/components/readings/ChartTable";
 import ExplainThis, { type ExplainLabel } from "@/components/ExplainThis";
@@ -56,27 +55,23 @@ export default function NatalChartView({ birthData, settings }: { birthData: Bir
   const chart = view;
   return (
     <div className="space-y-10">
-      <ReadingIntro summary={t.introTitle}>{t.intro}</ReadingIntro>
-
-      <StartHere chart={chart} kind="chart" />
-
       <WheelOrTable
         chart={chart}
         wheel={
-          <>
-            <figure>
-              <ChartWheel chart={chart} label={chart.houses ? t.wheelLabel : t.wheelLabelNoHouses} />
-              <figcaption className="mt-3 text-center font-text text-xs text-text-muted">
-                {chart.angles ? t.wheelLegend : t.wheelLegendNoHouses}
-              </figcaption>
-            </figure>
-            <ChartExplain
-              chart={chart}
-              className="mt-2"
-              toggle={explainCopy[language].wheelToggle}
-              target={{ kind: "wheel" }}
-            />
-          </>
+          <figure>
+            <ChartWheel chart={chart} label={chart.houses ? t.wheelLabel : t.wheelLabelNoHouses} />
+            <figcaption className="mt-3 text-center font-text text-xs text-text-muted">
+              {chart.angles ? t.wheelLegend : t.wheelLegendNoHouses}
+            </figcaption>
+          </figure>
+        }
+        wheelNotes={
+          <ChartExplain
+            chart={chart}
+            className="mt-2"
+            toggle={explainCopy[language].wheelToggle}
+            target={{ kind: "wheel" }}
+          />
         }
       />
 

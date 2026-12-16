@@ -1,13 +1,14 @@
 /**
- * "Start here" (the beginner-first opening of the birth chart and the solar return): two or three
- * plain-language takeaways and, on the reader's own chart, a question to reflect on. Rule-based and
+ * "Start here" (the beginner-first opening of the solar return and the transits): two or three plain-language
+ * takeaways and, on the reader's own chart, a question to reflect on. The birth chart's opening, its Big Three
+ * readings, sits in At a glance (chartOpening, #339). Rule-based and
  * browser-safe: worked out from the chart shown, so it follows the house system and saved returns get it.
  * Copy is in lib/start-here-copy.ts.
  */
 import { balanceCopy } from "@/lib/balance-copy";
 import { bigThreeText, moonAlternativeSign, type BigThreePoint } from "@/lib/big-three";
 import { bigThreeCopy } from "@/lib/big-three-copy";
-import { ELEMENT_QUALITIES, MOON_NEED, SIGN_STYLES, SUN_GIST } from "@/lib/glossary";
+import { ELEMENT_QUALITIES, MOON_NEED, SIGN_STYLES } from "@/lib/glossary";
 import type { Language } from "@/lib/language";
 import { chartBalance, dominant, ELEMENTS, type Element } from "@/lib/natal/balance";
 import { houseTheme, ordinal } from "@/lib/natal/interpretations";
@@ -24,19 +25,28 @@ import { MAIN_THEMES } from "@/lib/transits/rank";
 import type { ChartView, Transit, ZodiacSign } from "@/types";
 
 export interface Takeaway {
-  /** The placement it comes from, e.g. "Sun in Gemini", so the plain line teaches the term too. */
+  /** The placement it comes from, e.g. "Sun in the 6th house", so the plain line teaches the term too. */
   label: string;
   text: string;
   /** Without a birth time the Moon may have been in the next or previous sign. */
   approximate?: boolean;
-  /** A longer reading behind "Read more": the birth chart's Big Three texts (#206), so they're said once (#304). */
-  more?: { text: string; note?: string };
 }
 
 export interface StartHere {
   takeaways: Takeaway[];
   /** Only on the reader's own chart, as on the transits page. */
   prompt: string | null;
+}
+
+/** One of the birth chart's Big Three in At a glance (#339): its sign and its reading, said once. */
+export interface BigThreeReading {
+  point: BigThreePoint;
+  sign: ZodiacSign;
+  /** "Sun in Gemini", "Libra rising". */
+  label: string;
+  text: string;
+  /** Without a birth time, the sign the Moon may have been in instead. */
+  moonMayDiffer?: string;
 }
 
 /** The one element with the most weight, or null when two or more tie. */
@@ -51,45 +61,34 @@ function leanTakeaway(element: Element, language: Language, year: boolean): Take
   return { label: t.leanLabel(element), text: t.lean(label, ELEMENT_QUALITIES[element][language], year) };
 }
 
-/** The birth chart: Sun, Moon, and the Ascendant or, without a birth time, the element it leans toward. */
-export function chartStart(chart: ChartView, language: Language, forSelf: boolean): StartHere {
-  const t = startHereCopy[language];
-  const heading = bigThreeCopy[language].heading;
+/**
+ * The opening of the birth chart, in At a glance (#339): the Sun, Moon and, with a birth time, the Ascendant, each
+ * with its full reading, and on the reader's own chart a question to reflect on.
+ */
+export function chartOpening(
+  chart: ChartView,
+  language: Language,
+  forSelf: boolean
+): { bigThree: BigThreeReading[]; prompt: string | null } {
+  const copy = bigThreeCopy[language];
   const name = names[language];
   const big = bigThree(chart);
-  const lean = leaningElement(chart);
-  const more = (point: BigThreePoint, sign: ZodiacSign, note?: string) => ({
-    text: bigThreeText(point, sign, language, forSelf),
-    ...(note && { note }),
-  });
   const moonAlternative = moonAlternativeSign(chart);
-  const takeaways: Takeaway[] = [
-    {
-      label: heading("Sun", name(big.sun)),
-      text: t.sun(SUN_GIST[big.sun][language], forSelf),
-      more: more("Sun", big.sun),
-    },
-    {
-      label: heading("Moon", name(big.moon)),
-      text: t.moon(MOON_NEED[big.moon][language], forSelf),
-      more: more(
-        "Moon",
-        big.moon,
-        moonAlternative ? bigThreeCopy[language].moonMayDiffer(name(moonAlternative)) : undefined
-      ),
-      ...(moonAlternative && { approximate: true }),
-    },
-  ];
-  if (big.ascendant) {
-    takeaways.push({
-      label: heading("ascendant", name(big.ascendant)),
-      text: t.rising(SIGN_STYLES[big.ascendant][language], forSelf),
-      more: more("ascendant", big.ascendant),
-    });
-  } else if (lean) {
-    takeaways.push(leanTakeaway(lean, language, false));
-  }
-  return { takeaways, prompt: forSelf ? chartPrompt(lean, language) : null };
+  const reading = (point: BigThreePoint, sign: ZodiacSign): BigThreeReading => ({
+    point,
+    sign,
+    label: copy.heading(point, name(sign)),
+    text: bigThreeText(point, sign, language, forSelf),
+    ...(point === "Moon" && moonAlternative && { moonMayDiffer: copy.moonMayDiffer(name(moonAlternative)) }),
+  });
+  return {
+    bigThree: [
+      reading("Sun", big.sun),
+      reading("Moon", big.moon),
+      ...(big.ascendant ? [reading("ascendant", big.ascendant)] : []),
+    ],
+    prompt: forSelf ? chartPrompt(leaningElement(chart), language) : null,
+  };
 }
 
 /**

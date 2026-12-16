@@ -54,6 +54,7 @@ import { detailsToKeep, type DetailsChoice } from "@/lib/readings/save";
 import { leaveDetailsDefaults, unsavedOnPage, type ReadingsView } from "@/lib/readings/unsaved";
 import { detailsForSelf, ownResults } from "@/lib/readings/wording";
 import { solarReturnCopy } from "@/lib/solar-return-copy";
+import TitleIntro from "@/components/readings/TitleIntro";
 import { saveSolarReturnPlace } from "@/lib/supabase/profiles";
 import { useLanguage } from "./LanguageProvider";
 import { localizedHref, pathWithoutLanguage } from "@/lib/localized-href";
@@ -818,7 +819,7 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
           {showResults && submittedData && (
             <ForSelfContext.Provider value={resultsForSelf}>
               <div>
-                <div className="mb-8 text-center">
+                <div className="mb-8">
                   <h1
                     ref={focus.refs.results}
                     tabIndex={-1}
@@ -836,6 +837,9 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
                   {view === "transits" && result && savedToday && (
                     <p className="font-text text-sm text-text-secondary">{journalCopy[language].savedToday}</p>
                   )}
+                  {/* The reading's "What is…?" belongs to the title, so it sits right under it (#340); keyed so each tab keeps
+                      its own open or closed state. */}
+                  <TitleIntro key={view} view={view} transitsShown={Boolean(result?.transits.length)} />
                 </div>
 
                 <DetailsSaveMessage status={details.status} />

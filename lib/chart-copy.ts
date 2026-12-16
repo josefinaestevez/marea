@@ -23,7 +23,7 @@ import type { Hemisphere } from "@/lib/natal/overview";
 export const chartCopy = {
   en: {
     title: "At a glance",
-    intro: "What stands out first.",
+    intro: "The heart of the chart in plain words. The details are further down.",
     bigThree: "The Big Three",
     chartRuler: "Chart ruler",
     balance: "Elements and modalities",
@@ -68,7 +68,7 @@ export const chartCopy = {
   },
   es: {
     title: "De un vistazo",
-    intro: "Lo que destaca primero.",
+    intro: "Lo esencial de la carta, en palabras sencillas. Los detalles están más abajo.",
     bigThree: "Sol, Luna y Ascendente",
     chartRuler: "Regente de la carta",
     balance: "Elementos y modalidades",

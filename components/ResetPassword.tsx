@@ -58,7 +58,7 @@ export default function ResetPassword({
   return (
     <main className="mx-auto flex w-full max-w-sm flex-1 items-center px-4 py-12">
       <section className="w-full space-y-5 rounded-2xl border border-accent/20 bg-surface p-6 sm:p-8">
-        <h1 className="text-center font-display text-3xl text-text">{copy.resetPassword}</h1>
+        <h1 className="font-display text-3xl text-text">{copy.resetPassword}</h1>
         {invalid && (
           <p role="alert" className="text-sm text-text-secondary">
             {copy.invalidResetLink}

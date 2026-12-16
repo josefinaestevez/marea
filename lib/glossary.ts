@@ -1140,43 +1140,6 @@ export const SIGN_STYLES: Record<ZodiacSign, Record<Language, string>> = {
 /**
  * For "Start here" (lib/start-here.ts): no "you", so they read the same for someone else's chart.
  */
-/** What may move someone at heart, by Sun sign: gerund phrases in English, infinitives in Spanish. */
-export const SUN_GIST: Record<ZodiacSign, Record<Language, string>> = {
-  Aries: { en: "starting things and meeting a challenge head-on", es: "empezar cosas y afrontar los retos de frente" },
-  Taurus: {
-    en: "building something steady, real and worth keeping",
-    es: "construir algo estable, real y que merezca la pena conservar",
-  },
-  Gemini: {
-    en: "learning, talking and following whatever sparks curiosity",
-    es: "aprender, conversar y seguir lo que despierta la curiosidad",
-  },
-  Cancer: {
-    en: "caring for the people and places that feel like home",
-    es: "cuidar de las personas y los lugares que se sienten como hogar",
-  },
-  Leo: { en: "creating, playing and sharing warmth", es: "crear, jugar y compartir calidez" },
-  Virgo: { en: "making things work better and being useful", es: "mejorar cómo funcionan las cosas y ser de ayuda" },
-  Libra: {
-    en: "seeking balance, fairness and beauty with others",
-    es: "buscar el equilibrio, la justicia y la belleza en el trato con los demás",
-  },
-  Scorpio: { en: "going deep and getting to the truth of things", es: "ir a fondo y llegar a la verdad de las cosas" },
-  Sagittarius: {
-    en: "exploring, finding meaning and widening horizons",
-    es: "explorar, buscar sentido y ampliar horizontes",
-  },
-  Capricorn: { en: "working steadily toward goals that last", es: "trabajar con constancia por metas que perduren" },
-  Aquarius: {
-    en: "thinking independently and imagining what could change",
-    es: "pensar con libertad e imaginar lo que podría cambiar",
-  },
-  Pisces: {
-    en: "imagining, empathising and feeling part of something larger",
-    es: "imaginar, ponerse en el lugar del otro y sentirse parte de algo más grande",
-  },
-};
-
 /** What may help someone feel at ease, by Moon sign: noun phrases. */
 export const MOON_NEED: Record<ZodiacSign, Record<Language, string>> = {
   Aries: { en: "room to act and to speak up", es: "espacio para actuar y hablar claro" },

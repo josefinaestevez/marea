@@ -33,6 +33,7 @@ export default function TransitReading({
   natalHouses,
   currentPositions,
   natalAngles,
+  howToRead = true,
 }: {
   transits: Transit[];
   natalPositions: PlanetPosition[];
@@ -46,6 +47,8 @@ export default function TransitReading({
   /** Where every planet is at `calculatedFor`, for the wheel (#290); absent or empty in readings saved before it. */
   currentPositions?: PlanetPosition[];
   natalAngles?: NatalAngles;
+  /** "What are transits?" on top; off on the transits page, where it sits under the page title (#340). */
+  howToRead?: boolean;
 }) {
   const { copy, t, locale, names } = usePersonLanguage();
   const approximate = birthTimeKnown === false;
@@ -95,7 +98,7 @@ export default function TransitReading({
         </>
       ) : (
         <>
-          <HowToRead />
+          {howToRead && <HowToRead />}
           <TransitStartHere ranked={ranked} birthTimeKnown={birthTimeKnown !== false} />
           {wheel}
           <TransitsAtAGlance ranked={ranked} birthTimeKnown={birthTimeKnown !== false} calculatedFor={calculatedFor} />

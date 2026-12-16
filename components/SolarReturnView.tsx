@@ -18,7 +18,6 @@ import type { ReturnPlace } from "@/lib/profiles";
 import { isSolarReturnReading } from "@/lib/readings/replies";
 import { findSavedReturn, type SavedReturn } from "@/lib/readings/requests";
 import { formatReturnMoment, solarReturnRequest } from "@/lib/readings/solar-return";
-import ReadingIntro from "@/components/readings/ReadingIntro";
 import { solarReturnCopy } from "@/lib/solar-return-copy";
 import type { SolarReturn, SolarReturnReading } from "@/lib/solar-return";
 import type { BirthData, ChartSettings, SolarReturnComparison } from "@/types";
@@ -73,7 +72,6 @@ export default function SolarReturnView({
   controlsTarget?: HTMLElement | null;
 }) {
   const { language } = usePersonLanguage();
-  const forSelf = useContext(ForSelfContext);
   const t = solarReturnCopy[language];
   // What the journal holds for a return, and for which account and return that was asked.
   const [lookup, setLookup] = useState<{
@@ -162,8 +160,6 @@ export default function SolarReturnView({
   return (
     <ChartExplainContext.Provider value={false}>
       <div className="space-y-10">
-        <ReadingIntro summary={t.introTitle}>{t.intro(forSelf)}</ReadingIntro>
-
         {/* Year and place in the results bar, beside the chart settings; Change details changes them. */}
         {controlsTarget &&
           createPortal(
@@ -263,7 +259,7 @@ export function SolarReturnChart({
           <AgainstBirthChart chart={chart} comparison={comparison} settings={settings} />
         ) : (
           <>
-            <StartHere chart={chart} kind="year" />
+            <StartHere chart={chart} />
             <WheelOrTable
               chart={chart}
               idPrefix="solar-return"
