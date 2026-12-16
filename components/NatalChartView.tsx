@@ -358,7 +358,6 @@ export function Aspects({
           <>
             <KeyAspects chart={chart} idPrefix={idPrefix} context={context} />
             <Disclosure
-              variant="card"
               summary={aspectPatternsCopy[language].allTitle(chart.aspects.length + chart.nodes.contacts.length)}
             >
               <ul className="divide-y divide-accent/10">
