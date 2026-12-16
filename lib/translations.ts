@@ -82,7 +82,6 @@ export interface Translations {
       houses: string;
       /** The node in the summary line. */
       nodes: Record<NodeType, string>;
-      close: string;
       kept: string;
     };
     houseSystems: Record<HouseSystem, { label: string; description: string }>;
@@ -171,7 +170,6 @@ export const translations: Record<Language, Translations> = {
         defaultOption: "(default)",
         houses: "{system} houses",
         nodes: { true: "True node", mean: "Mean node" },
-        close: "Close",
         kept: "Kept for your next charts on this device.",
       },
       houseSystems: {
@@ -288,7 +286,6 @@ export const translations: Record<Language, Translations> = {
         defaultOption: "(predeterminado)",
         houses: "{system}",
         nodes: { true: "Nodo verdadero", mean: "Nodo medio" },
-        close: "Cerrar",
         kept: "Se guardan en este dispositivo para tus próximas cartas.",
       },
       houseSystems: {

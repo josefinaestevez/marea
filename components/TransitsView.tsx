@@ -7,7 +7,7 @@ import { ForSelfContext, personLanguage } from "@/components/ForSelf";
 import LoadingSpinner from "@/components/LoadingSpinner";
 import NatalChartView from "@/components/NatalChartView";
 import ShareChartImage from "@/components/readings/ShareChartImage";
-import SaveReading, { SavedMark, type SaveReadingHandle } from "@/components/SaveReading";
+import SaveReading, { type SaveReadingHandle } from "@/components/SaveReading";
 import SaveSolarReturn, { solarReturnKey } from "@/components/SaveSolarReturn";
 import SolarReturnView, { type ShownReturn } from "@/components/SolarReturnView";
 import SaveReadingGuest from "@/components/SaveReadingGuest";
@@ -19,8 +19,8 @@ import ReadingAbout from "@/components/readings/ReadingAbout";
 import ReadingForm from "@/components/readings/ReadingForm";
 import RoundButton from "@/components/readings/RoundButton";
 import { SaveIcon } from "@/components/icons";
-import ResultsBar from "@/components/readings/ResultsBar";
-import { ChartSettingsButton } from "@/components/readings/ChartSettings";
+import ResultsBar, { focusChangeDetails, resultsBarOf } from "@/components/readings/ResultsBar";
+import { ChartSettingsSummary } from "@/components/readings/ChartSettings";
 import { useChartSettings } from "@/components/readings/useChartSettings";
 import TransitsResults from "@/components/readings/TransitsResults";
 import { useArrival } from "@/components/readings/useArrival";
@@ -57,7 +57,7 @@ import { solarReturnCopy } from "@/lib/solar-return-copy";
 import { saveSolarReturnPlace } from "@/lib/supabase/profiles";
 import { useLanguage } from "./LanguageProvider";
 import { localizedHref, pathWithoutLanguage } from "@/lib/localized-href";
-import type { BirthData } from "@/types";
+import type { BirthData, ChartSettings } from "@/types";
 
 type PageState = "form" | "loading" | "results" | "error";
 
@@ -114,7 +114,7 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
   const [resultProfile, setResultProfile] = useState<string>();
   // Whether the submitted details were the reader's own, for wording ("your" or neutral).
   const [submittedForSelf, setSubmittedForSelf] = useState(true);
-  const [chartSettings] = useChartSettings();
+  const [chartSettings, keepChartSettings] = useChartSettings();
   // The form was opened from results (Change details, Someone else), so it offers to go back to them.
   // The path it was opened on: another tab's copy of the form has no results one step back.
   const [formFromResults, setFormFromResults] = useState<string | null>(null);
@@ -351,7 +351,9 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
     fromForm = false,
     refocus = fromForm,
     same?: { keep: DetailsChoice | null },
-    newEntry = fromForm
+    newEntry = fromForm,
+    /** Chart settings picked on the form, kept only once the details are accepted (#325). */
+    settings?: ChartSettings
   ) {
     draftCopy.resume();
     // A new submission replaces any focus move still waiting from an earlier one.
@@ -376,6 +378,7 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
       return;
     }
     form.setChecking(false);
+    if (settings) keepChartSettings(settings);
 
     // The readings layout can stay mounted if the reader changes tabs while
     // validation is in flight. Start only the calculation they're looking at.
@@ -665,20 +668,18 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
             birthData={submittedData}
             onSwitch={(id) => leave.afterConfirm(() => switchPerson(id))}
             onChangeDetails={() => leave.afterConfirm(changeDetails)}
-            // The charts' settings; transits use the house system only, to place each transit in a birth house (#290).
+            // The charts' settings, read-only (#325); transits use the house system only, to place each transit in a
+            // birth house (#290), and show no nodes.
             settings={
-              (view !== "transits" || Boolean(submittedData.birthTime)) && (
-                <ChartSettingsButton
-                  // Transits show no nodes, so only the house system is offered there.
-                  nodes={view !== "transits"}
-                  // A solar return has houses even without a birth time (cast for its place and moment).
-                  hasHouses={
-                    view === "solar-return"
-                      ? !shownReturn || Boolean(shownReturn.solarReturn.chart.houses)
-                      : Boolean(submittedData.birthTime)
-                  }
-                />
-              )
+              <ChartSettingsSummary
+                nodes={view !== "transits"}
+                // A solar return has houses even without a birth time (cast for its place and moment).
+                hasHouses={
+                  view === "solar-return"
+                    ? !shownReturn || Boolean(shownReturn.solarReturn.chart.houses)
+                    : Boolean(submittedData.birthTime)
+                }
+              />
             }
             controlsRef={view === "solar-return" ? setReturnControls : undefined}
             renderAction={(noteTarget) => (
@@ -688,8 +689,6 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
                   {result && opened.transits && user === null && (
                     <SaveReadingGuest noteTarget={view === "transits" ? noteTarget : null} />
                   )}
-                  {/* Today's reading, reopened from the journal: already saved (#318). */}
-                  {result && opened.transits && user && savedToday && <SavedMark />}
                   {result && opened.transits && user && snapshot && (
                     <SaveReading
                       noteTarget={view === "transits" ? noteTarget : null}
@@ -749,7 +748,13 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
                       label={profilesCopy[language].saveDetails}
                       icon={<SaveIcon />}
                       isLoading={details.status === "saving"}
-                      onClick={() => void leave.askToLeave("chart", true)}
+                      onClick={(event) => {
+                        // Saved, the button goes: focus moves on to Change details (#302).
+                        const bar = resultsBarOf(event.currentTarget);
+                        void leave
+                          .askToLeave("chart", true)
+                          .then((ok) => ok && requestAnimationFrame(() => focusChangeDetails(bar)));
+                      }}
                     />
                   )}
                 </div>
@@ -774,7 +779,9 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
                 peopleLoading={Boolean(user) && profiles === "loading"}
                 onRetryPeople={reloadProfiles}
                 loading={pageState === "loading"}
-                onSubmit={(data) => void handleFormSubmit(data, form.activeProfile, true)}
+                onSubmit={(data, settings) =>
+                  void handleFormSubmit(data, form.activeProfile, true, undefined, undefined, undefined, settings)
+                }
                 onCancel={formFromResults === pathname ? screenHistory.back : undefined}
                 returnFields={
                   view === "solar-return"
