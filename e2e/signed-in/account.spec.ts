@@ -276,3 +276,19 @@ test.describe("Saved people", () => {
     expect(await db.profiles()).toEqual([expect.objectContaining({ name: "Bea", birth_date: "1985-03-02" })]);
   });
 });
+
+test("adding your own details keeps focus in their section", async ({ page, db, account }) => {
+  await signInFirst(page, account);
+  await page.goto("/account");
+
+  await page.getByRole("button", { name: "Add your details", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Add your birth details" });
+  await dialog.getByRole("textbox", { name: /^Name/ }).fill("Ada");
+  await new SignedInReadings(page).fillBirthDetails("1990-06-15");
+  await dialog.getByRole("button", { name: "Save details", exact: true }).click();
+  await expect(dialog).toBeHidden();
+  // The button that opened the dialog is gone with the new row.
+  await expect(page.getByRole("heading", { name: "You", exact: true })).toBeFocused();
+  await expect(page.getByText("Ada (you)", { exact: true })).toBeVisible();
+  expect(await db.profiles()).toEqual([expect.objectContaining({ name: "Ada", is_self: true })]);
+});

@@ -74,7 +74,7 @@ function AccountData({ user, accountDeletionEnabled }: { user: User; accountDele
   const [confirming, setConfirming] = useState<Profile | "all" | "account">();
   const youHeading = useRef<HTMLHeadingElement>(null);
   const peopleHeading = useRef<HTMLHeadingElement>(null);
-  // The section heading to focus once a deleted person's row (with the button that asked) is gone.
+  // The section heading to focus once the button that asked is gone: a deleted person's row, or "Add your details".
   const [focusAfterDelete, setFocusAfterDelete] = useState<{ heading: RefObject<HTMLHeadingElement | null> }>();
 
   useEffect(() => {
@@ -194,8 +194,10 @@ function AccountData({ user, accountDeletionEnabled }: { user: User; accountDele
           profile={null}
           adding={{ isSelf: editing === "addSelf" }}
           owner={owner}
-          // The new row is the confirmation: no "… saved." line (#324).
+          // The new row is the confirmation: no "… saved." line (#324). Adding your own details removes the button
+          // that opened the dialog, so focus goes to the section's heading.
           onSaved={() => {
+            if (editing === "addSelf") setFocusAfterDelete({ heading: youHeading });
             setEditing(undefined);
             reload();
           }}
