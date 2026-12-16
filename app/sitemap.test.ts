@@ -31,6 +31,6 @@ describe("sitemap", () => {
 
   it("leaves out the private pages", () => {
     const paths = sitemap().map((entry) => new URL(entry.url).pathname);
-    for (const path of ["/journal", "/my-data", "/feedback", "/es/journal"]) expect(paths).not.toContain(path);
+    for (const path of ["/journal", "/account", "/feedback", "/es/journal"]) expect(paths).not.toContain(path);
   });
 });

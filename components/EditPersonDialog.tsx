@@ -13,7 +13,7 @@ import { updateProfile } from "@/lib/supabase/profiles";
 import type { BirthData } from "@/types";
 
 /**
- * Edits a saved person from My data: name and birth details in the birth form, prefilled. Save
+ * Edits a saved person from the account page: name and birth details in the birth form, prefilled. Save
  * checks the details like the form does (/api/birth-details) and updates the row; Cancel, Escape
  * or closing leave it unchanged. Changing the details unlinks readings saved for the old ones, so
  * a note says so above Save.

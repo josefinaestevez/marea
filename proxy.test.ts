@@ -34,7 +34,7 @@ describe("proxy: private pages", () => {
     mocks.createServerClient.mockImplementation(() => ({ auth: { getUser: mocks.getUser } }));
   });
 
-  it.each(["/journal", "/journal/abc?page=2", "/my-data"])(
+  it.each(["/journal", "/journal/abc?page=2", "/account"])(
     "sends a signed-out visitor of %s to sign in, returning there",
     async (path) => {
       mocks.getUser.mockResolvedValue(signedOut);
@@ -128,13 +128,13 @@ describe("proxy: private pages", () => {
         },
       },
     }));
-    const response = await proxy(request("/my-data", { cookie: "sb-test-auth-token=stale; other=1" }));
+    const response = await proxy(request("/account", { cookie: "sb-test-auth-token=stale; other=1" }));
     expect(response.headers.get("x-middleware-request-cookie")).toContain("sb-test-auth-token=fresh");
   });
 
   it("lets the page decide when the Auth client throws", async () => {
     mocks.getUser.mockRejectedValue(new Error("network"));
-    const response = await proxy(request("/my-data"));
+    const response = await proxy(request("/account"));
     expect(response.headers.get("location")).toBeNull();
   });
 

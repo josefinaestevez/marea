@@ -23,7 +23,7 @@ describe("localizedHref", () => {
     expect(localizedHref(href, language)).toBe(expected);
   });
 
-  it.each(["/journal", "/my-data", "/feedback", "/api/chart", "/auth/callback", "https://example.com/chart", "//x"])(
+  it.each(["/journal", "/account", "/feedback", "/api/chart", "/auth/callback", "https://example.com/chart", "//x"])(
     "leaves %s, which has one address, unchanged",
     (href) => {
       expect(localizedHref(href, "es")).toBe(href);

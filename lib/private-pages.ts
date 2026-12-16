@@ -7,7 +7,7 @@
  * and its sign-in page have one address for both languages (lib/localized-href.ts): the language comes from the
  * saved preference, so a redirect between them keeps it.
  */
-export const PRIVATE_PAGES = ["/journal", "/my-data"] as const;
+export const PRIVATE_PAGES = ["/journal", "/account"] as const;
 
 /** The sign-in page, for visitors of private pages. */
 export const SIGN_IN_PATH = "/sign-in";

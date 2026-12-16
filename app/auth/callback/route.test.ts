@@ -106,8 +106,8 @@ describe("auth callback", () => {
       const failed = await GET(request("?code=test-code&next=%2Fjournal%2Fabc%3Fpage%3D2"));
       expect(failed.headers.get("location")).toBe("/sign-in?next=%2Fjournal%2Fabc%3Fpage%3D2&auth_error=1");
 
-      const cancelled = await GET(request("?next=%2Fsign-in%3Fnext%3D%252Fmy-data"));
-      expect(cancelled.headers.get("location")).toBe("/sign-in?next=%2Fmy-data&auth_error=1");
+      const cancelled = await GET(request("?next=%2Fsign-in%3Fnext%3D%252Faccount"));
+      expect(cancelled.headers.get("location")).toBe("/sign-in?next=%2Faccount&auth_error=1");
 
       mocks.config.value = null;
       const unconfigured = await GET(request("?code=test-code&next=%2Fjournal"));

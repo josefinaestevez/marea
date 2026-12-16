@@ -111,7 +111,7 @@ export function isDefaultMeName(name: string) {
 }
 
 /**
- * What saving an edit of a saved person in My data writes, validated like a save from the form
+ * What saving an edit of a saved person in the account page writes, validated like a save from the form
  * (`profileFields`). Every field is written, so the row ends up as shown even if another tab
  * changed it meanwhile; the phase_profiles_details_changed trigger only unlinks readings when the
  * stored details actually differ. `detailsChanged` compares with the details as loaded. Every saved person needs a
