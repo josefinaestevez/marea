@@ -837,8 +837,9 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
                   {view === "transits" && result && savedToday && (
                     <p className="font-text text-sm text-text-secondary">{journalCopy[language].savedToday}</p>
                   )}
-                  {/* The reading's "What is…?" belongs to the title, so it sits right under it (#340). */}
-                  <TitleIntro view={view} transitsShown={Boolean(result?.transits.length)} />
+                  {/* The reading's "What is…?" belongs to the title, so it sits right under it (#340); keyed so each tab keeps
+                      its own open or closed state. */}
+                  <TitleIntro key={view} view={view} transitsShown={Boolean(result?.transits.length)} />
                 </div>
 
                 <DetailsSaveMessage status={details.status} />
