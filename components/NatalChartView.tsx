@@ -11,6 +11,7 @@ import ExplainThis, { type ExplainLabel } from "@/components/ExplainThis";
 import KeyAspects, { AspectRow } from "@/components/readings/KeyAspects";
 import { useReadingRequest } from "@/components/readings/useReadingRequest";
 import type { ChartContext } from "@/lib/aspect-meaning-copy";
+import { aspectPatternsCopy } from "@/lib/aspect-patterns-copy";
 import { chartApproximate as approximate, chartSection, type ChartSectionTarget } from "@/lib/explain-sections";
 import { explainCopy } from "@/lib/explain-copy";
 import LoadingSpinner from "@/components/LoadingSpinner";
@@ -340,6 +341,7 @@ export function Aspects({
   context?: ChartContext;
 }) {
   const {
+    language,
     locale,
     names,
     t: { chart: t, terms },
@@ -355,32 +357,37 @@ export function Aspects({
         ) : (
           <>
             <KeyAspects chart={chart} idPrefix={idPrefix} context={context} />
-            <ul className="divide-y divide-accent/10">
-              {chart.aspects.map((aspect) => (
-                <AspectRow key={aspect.id} chart={chart} aspect={aspect} context={context} toggle />
-              ))}
-              {chart.nodes.contacts.map(({ id, planet, node, orb }) => (
-                <li key={id} className="flex flex-wrap items-baseline justify-between gap-x-3 py-2 font-text text-sm">
-                  <span className="text-text/90">
-                    {names(planet)}{" "}
-                    <span className={ASPECT_COLORS.conjunction}>
-                      <span aria-hidden>{ASPECT_SYMBOLS.conjunction} </span>
-                      {names("conjunction")}
-                    </span>{" "}
-                    {names(node)}
-                    {approximate(chart, planet) && (
-                      <>
-                        {" "}
-                        <ApproximateMark />
-                      </>
-                    )}
-                  </span>
-                  <span className="text-xs text-text-muted">
-                    {formatOrb(orb, locale)}° {terms.orb}
-                  </span>
-                </li>
-              ))}
-            </ul>
+            <Disclosure
+              variant="card"
+              summary={aspectPatternsCopy[language].allTitle(chart.aspects.length + chart.nodes.contacts.length)}
+            >
+              <ul className="divide-y divide-accent/10">
+                {chart.aspects.map((aspect) => (
+                  <AspectRow key={aspect.id} chart={chart} aspect={aspect} context={context} />
+                ))}
+                {chart.nodes.contacts.map(({ id, planet, node, orb }) => (
+                  <li key={id} className="flex flex-wrap items-baseline justify-between gap-x-3 py-2 font-text text-sm">
+                    <span className="text-text/90">
+                      {names(planet)}{" "}
+                      <span className={ASPECT_COLORS.conjunction}>
+                        <span aria-hidden>{ASPECT_SYMBOLS.conjunction} </span>
+                        {names("conjunction")}
+                      </span>{" "}
+                      {names(node)}
+                      {approximate(chart, planet) && (
+                        <>
+                          {" "}
+                          <ApproximateMark />
+                        </>
+                      )}
+                    </span>
+                    <span className="text-xs text-text-muted">
+                      {formatOrb(orb, locale)}° {terms.orb}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </Disclosure>
           </>
         )}
         <p className="mt-3 font-text text-xs text-text-muted">

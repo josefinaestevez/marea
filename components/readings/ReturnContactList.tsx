@@ -29,7 +29,7 @@ function AngleContactText({ contact: { planet, angle, aspect } }: { contact: Ret
 
 /**
  * Contacts from the year's planets to the birth planets and angles, with their orbs and, for the contacts
- * between planets, what each can mean (#209): shown, or behind a toggle.
+ * between planets, with `meanings`, what each can mean (#209) under its line.
  */
 export default function ReturnContactList({
   contacts,
@@ -44,7 +44,7 @@ export default function ReturnContactList({
   natal: ChartView;
   /** Marks the contacts to an angle, where the list mixes them with aspects. */
   showAngleTag?: boolean;
-  meanings?: "shown" | "toggle";
+  meanings?: boolean;
 }) {
   const { language, locale, names, t: base } = usePersonLanguage();
   const forSelf = useContext(ForSelfContext);
@@ -84,7 +84,7 @@ export default function ReturnContactList({
                 language,
                 forSelf
               )}
-              toggle={meanings === "toggle"}
+              toggle={false}
               label={MEANING_TOGGLE[language]}
               context={`${t.returnPlanet(names(contact.returnPlanet))} ${names(contact.aspect.type)} ${t.natalPlanet(names(contact.natalPlanet))}`}
             />

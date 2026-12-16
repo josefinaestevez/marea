@@ -82,7 +82,8 @@ export const aspectPatternsCopy = {
     keyTitle: "Key aspects",
     keyNote: `Up to ${KEY_ASPECTS} of the strongest, by the planets involved, the aspect and how close to exact it is. Aspects among Uranus, Neptune and Pluto are left out: a whole generation shares them.`,
     patternsTitle: "Aspect patterns",
-    allTitle: "All aspects",
+    /** The summary of the collapsed full list. */
+    allTitle: (count: number) => `All ${count} aspects`,
     /** The pattern's name, as the glossary gives it. */
     name: (pattern: AspectPattern) => GLOSSARY[pattern.type].en.name,
     /** What the pattern is, as the glossary defines it. */
@@ -93,7 +94,7 @@ export const aspectPatternsCopy = {
     keyTitle: "Aspectos clave",
     keyNote: `Hasta ${KEY_ASPECTS} de los más fuertes, según los planetas, el aspecto y lo cerca que está de ser exacto. Los aspectos entre Urano, Neptuno y Plutón se quedan fuera: los comparte toda una generación.`,
     patternsTitle: "Patrones de aspectos",
-    allTitle: "Todos los aspectos",
+    allTitle: (count: number) => `Los ${count} aspectos`,
     name: (pattern: AspectPattern) => GLOSSARY[pattern.type].es.name,
     definition: (pattern: AspectPattern) => define(pattern.type, "es"),
     line: (pattern: AspectPattern) => line(pattern, "es"),

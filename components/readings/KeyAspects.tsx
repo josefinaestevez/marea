@@ -17,19 +17,16 @@ import type { ChartView, NatalAspect } from "@/types";
 const subTitle = "mb-1 font-text text-sm font-medium text-text";
 
 /**
- * One aspect within a chart: the two planets, the aspect and its orb, and what it can mean (#209), shown
- * under it or, with `toggle`, behind a "What this can mean" toggle.
+ * One aspect within a chart: the two planets, the aspect and its orb, and what it can mean (#209) under it.
  */
 export function AspectRow({
   chart,
   aspect: { planetA, planetB, aspect },
   context,
-  toggle = false,
 }: {
   chart: ChartView;
   aspect: NatalAspect;
   context: ChartContext;
-  toggle?: boolean;
 }) {
   const {
     language,
@@ -54,7 +51,7 @@ export function AspectRow({
       </span>
       <Meaning
         text={chartPairText(planetA, planetB, aspect.type, context, language, forSelf)}
-        toggle={toggle}
+        toggle={false}
         label={MEANING_TOGGLE[language]}
         context={`${names(planetA)} ${names(aspect.type)} ${names(planetB)}`}
       />
@@ -64,7 +61,7 @@ export function AspectRow({
 
 /**
  * The chart's key aspects, with what each can mean, and the patterns its aspects make (#205), above the
- * full list of aspects. Nothing when the chart has neither.
+ * full list of aspects (collapsed, #342). Nothing when the chart has neither.
  */
 export default function KeyAspects({
   chart,
@@ -119,7 +116,6 @@ export default function KeyAspects({
           </ul>
         </div>
       )}
-      {(key.length > 0 || patterns.length > 0) && <h3 className={subTitle}>{copy.allTitle}</h3>}
     </>
   );
 }
