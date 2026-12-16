@@ -44,7 +44,7 @@ export default defineConfig({
       CALCULATION_LIMIT_PER_MINUTE: "10000",
       NEXT_PUBLIC_SUPABASE_URL: supabase?.url ?? "",
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: supabase?.publishableKey ?? "",
-      // The local stack's secret key, so My data can delete accounts (app/api/account).
+      // The local stack's secret key, so the account page can delete accounts (app/api/account).
       SUPABASE_SECRET_KEY: supabase?.secretKey ?? "",
       NEXT_PUBLIC_KOFI_URL: "",
       // Shows "Continue with Apple"; its authorize request is stubbed (e2e/signed-in/apple-sign-in.spec.ts).

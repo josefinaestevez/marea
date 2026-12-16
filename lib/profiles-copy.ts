@@ -2,7 +2,6 @@ import { APP_NAME } from "@/lib/brand";
 
 export const profilesCopy = {
   en: {
-    title: "My data",
     /** The same question on every form, first (#329). */
     whose: "Whose chart?",
     /** The stored name of the reader's own details saved without one (kept as it is in existing rows). */
@@ -49,10 +48,10 @@ export const profilesCopy = {
     readingsUnlinked: "Readings saved for the old details will stay in your journal without this person’s name.",
     nameTaken: "You already saved someone with that name.",
     nameRequired: "Add a name to save these details.",
-    storedNote: `We store the birth date, time (if given), place and its coordinates, so ${APP_NAME} can fill them in next time. Only you can see them, and you can delete them anytime in My data.`,
+    storedNote: `We store the birth date, time (if given), place and its coordinates, so ${APP_NAME} can fill them in next time. Only you can see them, and you can delete them anytime in your account.`,
     saved: "Details saved.",
     saveFailed: "Couldn’t save these details. Try again.",
-    peopleFull: "You’ve saved the most people an account can hold. Delete one in My data to save another.",
+    peopleFull: "You’ve saved the most people an account can hold. Delete one in your account to save another.",
     selfExists: "Your own details are already saved. Pick “You” to update them.",
     duplicateName: "You already saved someone with that name. Pick them from “Whose chart?” to update them.",
     intro: `Everything ${APP_NAME} keeps for your account. Only you can see it.`,
@@ -88,7 +87,6 @@ export const profilesCopy = {
     deleteAccountFailed: "Couldn’t delete your account. Try again.",
   },
   es: {
-    title: "Mis datos",
     whose: "¿De quién es la carta?",
     me: "Yo",
     meLabel: "Tú",
@@ -135,10 +133,10 @@ export const profilesCopy = {
     nameTaken: "Ya has guardado a alguien con ese nombre.",
     nameRequired: "Añade un nombre para guardar estos datos.",
     storedNote:
-      "Guardamos la fecha, la hora (si la indicas), el lugar de nacimiento y sus coordenadas para completarlos la próxima vez. Solo tú puedes verlos y puedes eliminarlos cuando quieras en Mis datos.",
+      "Guardamos la fecha, la hora (si la indicas), el lugar de nacimiento y sus coordenadas para completarlos la próxima vez. Solo tú puedes verlos y puedes eliminarlos cuando quieras en tu cuenta.",
     saved: "Datos guardados.",
     saveFailed: "No hemos podido guardar estos datos. Inténtalo de nuevo.",
-    peopleFull: "Ya has guardado el máximo de personas por cuenta. Elimina una en Mis datos para guardar otra.",
+    peopleFull: "Ya has guardado el máximo de personas por cuenta. Elimina una en tu cuenta para guardar otra.",
     selfExists: "Tus propios datos ya están guardados. Elige “Tú” para actualizarlos.",
     duplicateName:
       "Ya has guardado a alguien con ese nombre. Elige a esa persona en “¿De quién es la carta?” para actualizar sus datos.",

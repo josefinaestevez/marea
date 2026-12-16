@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { profilesCopy } from "@/lib/profiles-copy";
 
-describe("My data copy", () => {
+describe("profiles copy", () => {
   it("has the same entries in English and Spanish", () => {
     expect(Object.keys(profilesCopy.es).sort()).toEqual(Object.keys(profilesCopy.en).sort());
   });

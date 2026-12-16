@@ -55,7 +55,7 @@ export const synastryCopy = {
     error: "We couldn’t compare these charts right now.",
     rejected: (name: string) => `${name}’s birth details need a change before the charts can be compared.`,
     savedRejected: (name: string) =>
-      `These are ${name}’s saved details. A change here is used for this comparison only; to keep it, edit ${name} in My data.`,
+      `These are ${name}’s saved details. A change here is used for this comparison only; to keep it, edit ${name} in your account.`,
     retry: "Try again",
     resultsTitle: (a: string, b: string) => `${a} and ${b}`,
     swap: "Swap inside and outside",
@@ -166,7 +166,7 @@ export const synastryCopy = {
     error: "No hemos podido comparar estas cartas en este momento.",
     rejected: (name: string) => `Hay que cambiar los datos de nacimiento de ${name} antes de comparar las cartas.`,
     savedRejected: (name: string) =>
-      `Son los datos guardados de ${name}. Un cambio aquí solo se usa para esta comparación; para conservarlo, edita a ${name} en Mis datos.`,
+      `Son los datos guardados de ${name}. Un cambio aquí solo se usa para esta comparación; para conservarlo, edita a ${name} en tu cuenta.`,
     retry: "Volver a intentar",
     resultsTitle: (a: string, b: string) => `${a} y ${b}`,
     swap: "Intercambiar dentro y fuera",

@@ -1,4 +1,6 @@
+import { createClient } from "@supabase/supabase-js";
 import { expect, expectUnchanged, signInFirst, test } from "./fixtures";
+import { localSupabase } from "./local-supabase";
 import { AccountMenu, labels, SignedInReadings } from "../pages/account";
 
 test("Delete my data removes every saved person and reading, and only the reader's", async ({
@@ -18,10 +20,13 @@ test("Delete my data removes every saved person and reading, and only the reader
   await page.goto("/");
   const menu = new AccountMenu(page);
   await menu.signIn(account);
-  await menu.choose("My data");
-  await expect(page).toHaveURL("/my-data");
+  await menu.choose("Your account");
+  await expect(page).toHaveURL("/account");
+  // Your own details have their own section; the list holds everyone else.
+  const mine = page.getByRole("button", { name: "Delete my birth details", exact: true });
   const people = page.getByRole("listitem").filter({ has: page.getByRole("button", { name: /^Delete / }) });
-  await expect(people).toHaveCount(2);
+  await expect(mine).toBeVisible();
+  await expect(people).toHaveCount(1);
   await expect(page.getByText("Ada (you)", { exact: true })).toBeVisible();
   await expect(page.getByText("Bea", { exact: true })).toBeVisible();
   await expect(page.getByText("Zoe")).toHaveCount(0);
@@ -32,7 +37,7 @@ test("Delete my data removes every saved person and reading, and only the reader
   await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
   await expect(dialog).toBeHidden();
   await expect(deleteAll).toBeFocused();
-  await expect(people).toHaveCount(2);
+  await expect(people).toHaveCount(1);
   await expectUnchanged(() => db.profiles().then((rows) => rows.length), 2);
   await expectUnchanged(() => db.readings().then((rows) => rows.length), 2);
 
@@ -40,7 +45,9 @@ test("Delete my data removes every saved person and reading, and only the reader
   await expect(dialog).toContainText("This can’t be undone.");
   await dialog.getByRole("button", { name: "Delete my data", exact: true }).click();
   await expect(page.getByText("All your saved people and readings were deleted.")).toBeVisible();
-  await expect(page.getByText("You haven’t saved anyone yet.", { exact: false })).toBeVisible();
+  await expect(page.getByText("Your birth details aren’t saved yet.", { exact: false })).toBeVisible();
+  await expect(page.getByText("You haven’t saved anyone else yet.", { exact: false })).toBeVisible();
+  await expect(mine).toHaveCount(0);
   await expect(people).toHaveCount(0);
 
   expect(await db.profiles()).toEqual([]);
@@ -88,7 +95,7 @@ for (const example of [
       await db.addReading(bea);
       // Signed in through the English sign-in window, then read in the test's language.
       await signInFirst(page, account);
-      await page.goto("/my-data");
+      await page.goto("/account");
 
       const remove = page.getByRole("button", { name: example.remove, exact: true });
       const dialog = page.getByRole("dialog", { name: example.title });
@@ -107,3 +114,69 @@ for (const example of [
     });
   });
 }
+
+test("shows the account in sections, in order", async ({ page, db, account }) => {
+  await db.addProfile({ name: "Ada", is_self: true, birth_date: "1990-06-15" });
+  await signInFirst(page, account);
+  await page.goto("/account");
+
+  await expect(page.getByRole("heading", { level: 1, name: "Your account" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2 })).toHaveText([
+    "You",
+    "Saved people",
+    "Sign-in",
+    "Privacy and data",
+  ]);
+  const signIn = page.getByRole("region", { name: "Sign-in" });
+  await expect(signIn).toContainText(account.email);
+  await expect(signIn).toContainText("Email and password");
+  await expect(signIn.getByRole("button", { name: "Sign out", exact: true })).toBeVisible();
+  await expect(page.getByText("Ada (you)", { exact: true })).toBeVisible();
+});
+
+test("My data's old address opens the account page", async ({ page, account }) => {
+  await signInFirst(page, account);
+  await page.goto("/my-data");
+  await expect(page).toHaveURL("/account");
+});
+
+test.describe("Changing the password", () => {
+  // The account is shared by the worker's tests: give it back its password.
+  test.afterEach(async ({ admin, account }) => {
+    await admin.auth.admin.updateUserById(account.id, { password: account.password });
+  });
+
+  test("sets a new password that signs in", async ({ page, account }) => {
+    await signInFirst(page, account);
+    await page.goto("/account");
+
+    const change = page.getByRole("button", { name: "Change password", exact: true });
+    const form = page.getByRole("form", { name: "Change password" });
+    const newPassword = `phase-e2e-new-${crypto.randomUUID()}`;
+
+    await change.click();
+    const current = form.getByRole("textbox", { name: "Current password", exact: true });
+    await current.fill("not-the-password");
+    await form.getByRole("textbox", { name: "New password", exact: true }).fill(newPassword);
+    await form.getByRole("textbox", { name: "Confirm new password", exact: true }).fill(newPassword);
+    await form.getByRole("button", { name: "Save new password" }).click();
+    await expect(form.getByText("That isn’t your current password.")).toBeVisible();
+
+    await current.fill(account.password);
+    await form.getByRole("textbox", { name: "Confirm new password", exact: true }).fill("something else");
+    await form.getByRole("button", { name: "Save new password" }).click();
+    await expect(form.getByText("The passwords don’t match.")).toBeVisible();
+
+    await form.getByRole("textbox", { name: "Confirm new password", exact: true }).fill(newPassword);
+    await form.getByRole("button", { name: "Save new password" }).click();
+    await expect(page.getByText("Your password was changed.", { exact: false })).toBeVisible();
+    await expect(form).toBeHidden();
+    await expect(change).toBeFocused();
+
+    // Auth now takes the new password, and not the old one.
+    const { url, publishableKey } = localSupabase();
+    const auth = createClient(url, publishableKey, { auth: { persistSession: false, autoRefreshToken: false } }).auth;
+    expect((await auth.signInWithPassword({ email: account.email, password: newPassword })).error).toBeNull();
+    expect((await auth.signInWithPassword({ email: account.email, password: account.password })).error).not.toBeNull();
+  });
+});

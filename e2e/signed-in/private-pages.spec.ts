@@ -23,13 +23,13 @@ test("a signed-out visitor of a private page signs in on the sign-in page and co
 }) => {
   await db.addProfile({ name: "Ada", is_self: true, birth_date: "1990-06-15" });
 
-  await page.goto("/my-data?from=email");
-  await expect(page).toHaveURL(`/sign-in?next=${encodeURIComponent("/my-data?from=email")}`);
+  await page.goto("/account?from=email");
+  await expect(page).toHaveURL(`/sign-in?next=${encodeURIComponent("/account?from=email")}`);
   await expect(page.getByRole("heading", { level: 1, name: "Welcome back" })).toBeVisible();
   await expectNoSeriousViolations(page, test.info(), "/sign-in");
 
   await signInOnPage(page, account);
-  await expect(page).toHaveURL("/my-data?from=email");
+  await expect(page).toHaveURL("/account?from=email");
   await expect(page.getByText("Ada (you)", { exact: true })).toBeVisible();
   await expectUnchanged(() => db.profiles().then((rows) => rows.length), 1);
 });
@@ -74,8 +74,8 @@ test("a signed-in reader skips the sign-in page, and only goes to pages on the s
   await page.goto("/");
   await new AccountMenu(page).signIn(account);
 
-  await page.goto(`/sign-in?next=${encodeURIComponent("/my-data")}`);
-  await expect(page).toHaveURL("/my-data");
+  await page.goto(`/sign-in?next=${encodeURIComponent("/account")}`);
+  await expect(page).toHaveURL("/account");
 
   await page.goto(`/sign-in?next=${encodeURIComponent("//evil.example")}`);
   await expect(page).toHaveURL("/");

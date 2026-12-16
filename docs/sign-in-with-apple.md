@@ -47,7 +47,7 @@ If the `.p8` file is lost or leaked, revoke the key under **Keys**, create a new
 
 - **Email.** Apple's email is verified, so the account counts as confirmed (`isConfirmed()`) at once. With **Hide My Email** it's a relay address, which the account menu shows as it is. An Apple account and a Google or email account with the same real address are linked by Supabase into one; one with a relay address is a separate account.
 - **Name.** Apple sends the reader's name only the first time, and not at all in the web OAuth flow. The app doesn't read names from the auth account (saved people have their own names), so nothing is lost.
-- **Deleting the account.** **Delete my account** in My data deletes the Supabase user as for any account. Removing the app under **Settings → Apple Account → Sign in with Apple** on a device only stops Apple sign-in: it doesn't delete the app account or its data, and the app isn't told (Supabase has no server-to-server notification endpoint). Deleting the account doesn't revoke the Apple authorization either; App Review expects the iOS app to revoke it when an Apple account is deleted (guideline 5.1.1(v)), so plan that for #215.
+- **Deleting the account.** **Delete my account** on the account page (Your account) deletes the Supabase user as for any account. Removing the app under **Settings → Apple Account → Sign in with Apple** on a device only stops Apple sign-in: it doesn't delete the app account or its data, and the app isn't told (Supabase has no server-to-server notification endpoint). Deleting the account doesn't revoke the Apple authorization either; App Review expects the iOS app to revoke it when an Apple account is deleted (guideline 5.1.1(v)), so plan that for #215.
 
 ## The iOS app (later, #215)
 

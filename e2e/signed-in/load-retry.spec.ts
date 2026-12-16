@@ -20,6 +20,7 @@ for (const example of [
     readingFailed: "Couldn’t open this reading.",
     peopleFailed: "Couldn’t load your saved people.",
     people: "Saved people",
+    you: "You",
     whose: "Whose chart?",
     submit: "Show my transits",
   },
@@ -32,6 +33,7 @@ for (const example of [
     readingFailed: "No hemos podido abrir esta lectura.",
     peopleFailed: "No hemos podido cargar tus personas guardadas.",
     people: "Personas guardadas",
+    you: "Tú",
     whose: "¿De quién es la carta?",
     submit: "Mostrar mis tránsitos",
   },
@@ -72,16 +74,17 @@ for (const example of [
       await expect(page.getByText(example.readingFailed)).toBeVisible();
     });
 
-    test("saved people on My data", async ({ page, db }) => {
+    test("saved people on the account page", async ({ page, db }) => {
       await db.addProfile({ name: "Bea", birth_date: "1985-03-02" });
       const restore = await failReads(page, "phase_profiles");
-      await page.goto("/my-data");
+      await page.goto("/account");
       await expect(page.getByText(example.peopleFailed)).toBeVisible();
 
       await restore();
       await retry(page).click();
       await expect(page.getByText("Bea", { exact: true })).toBeVisible();
-      await expect(page.getByRole("heading", { name: example.people, exact: true })).toBeFocused();
+      // The error showed under the first section, so its heading keeps the focus.
+      await expect(page.getByRole("heading", { name: example.you, exact: true })).toBeFocused();
     });
 
     test("saved people on the form, above it", async ({ page, db }) => {

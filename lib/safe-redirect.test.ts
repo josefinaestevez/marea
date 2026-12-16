@@ -76,7 +76,7 @@ describe("authCallbackUrl", () => {
 describe("signInReturnPath", () => {
   it("returns to a same-origin page, query included", () => {
     expect(signInReturnPath("/journal/abc?page=2")).toBe("/journal/abc?page=2");
-    expect(signInReturnPath("/my-data")).toBe("/my-data");
+    expect(signInReturnPath("/account")).toBe("/account");
   });
 
   it.each([null, undefined, "", "//evil.com", "https://evil.com", "/\\evil.com", "/sign-in", "/sign-in?next=/journal"])(
@@ -96,9 +96,9 @@ describe("authFailurePath", () => {
   });
 
   it("keeps the sign-in page's own return path", () => {
-    const url = new URL(authFailurePath("/sign-in?next=%2Fmy-data&auth_error=1"), "http://localhost");
+    const url = new URL(authFailurePath("/sign-in?next=%2Faccount&auth_error=1"), "http://localhost");
     expect(url.pathname).toBe("/sign-in");
-    expect(url.searchParams.get("next")).toBe("/my-data");
+    expect(url.searchParams.get("next")).toBe("/account");
     expect(url.searchParams.getAll("auth_error")).toEqual(["1"]);
   });
 

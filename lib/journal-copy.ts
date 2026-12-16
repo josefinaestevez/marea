@@ -63,7 +63,7 @@ export const journalCopy = {
     leaveChartBody:
       "This chart’s birth details aren’t saved. If you continue without saving, you’ll have to enter them again to see this chart.",
     saveChartTitle: "Save these birth details?",
-    saveChartBody: "They’ll be in My data, so you can see this chart again without entering them.",
+    saveChartBody: "They’ll be in your account, so you can see this chart again without entering them.",
     leaveChartFailed: "Couldn’t save these details. Try again.",
     leaveDiscard: "Don’t save",
     leaveCancel: "Cancel",
@@ -126,7 +126,7 @@ export const journalCopy = {
     leaveChartBody:
       "Los datos de nacimiento de esta carta no están guardados. Si sigues sin guardarlos, tendrás que volver a introducirlos para ver esta carta.",
     saveChartTitle: "¿Guardar estos datos de nacimiento?",
-    saveChartBody: "Estarán en Mis datos, así podrás ver esta carta de nuevo sin volver a introducirlos.",
+    saveChartBody: "Estarán en tu cuenta, así podrás ver esta carta de nuevo sin volver a introducirlos.",
     leaveChartFailed: "No hemos podido guardar estos datos. Inténtalo de nuevo.",
     leaveDiscard: "No guardar",
     leaveCancel: "Cancelar",

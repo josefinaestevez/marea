@@ -22,7 +22,7 @@ for (const example of [
     transitResults: "Your natal positions",
     chartResults: "Planets and nodes",
     journal: "My journal",
-    myData: "My data",
+    account: "Your account",
     addTime: "Add birth time",
     glossary: "Glossary",
     feedback: "Feedback",
@@ -46,7 +46,7 @@ for (const example of [
     transitResults: "Tus posiciones natales",
     chartResults: "Planetas y nodos",
     journal: "Mi diario",
-    myData: "Mis datos",
+    account: "Tu cuenta",
     addTime: "Añadir hora de nacimiento",
     glossary: "Glosario",
     feedback: "Comentarios",
@@ -68,7 +68,7 @@ for (const example of [
     for (const { path, heading } of [
       { path: "/", heading: example.home },
       { path: "/journal", heading: example.journal },
-      { path: "/my-data", heading: example.myData },
+      { path: "/account", heading: example.account },
       { path: "/glossary", heading: example.glossary },
       { path: "/feedback", heading: example.feedback },
     ]) {

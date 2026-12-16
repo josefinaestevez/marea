@@ -54,7 +54,7 @@ for (const example of [
         await mine.addReading(stranger);
 
         await signInFirst(page, doomed);
-        await page.goto("/my-data");
+        await page.goto("/account");
         await expect(page.getByText("Ada", { exact: false }).first()).toBeVisible();
 
         const remove = page.getByRole("button", { name: example.button, exact: true });
@@ -80,7 +80,7 @@ for (const example of [
         expect(await mine.readings()).toHaveLength(1);
 
         // The private pages now ask to sign in, and the old password no longer works.
-        await page.goto("/my-data");
+        await page.goto("/account");
         await expect(page).toHaveURL(/\/sign-in\?next=/);
         const { url, publishableKey } = localSupabase();
         const visitor = createClient(url, publishableKey, { auth: { persistSession: false } });
@@ -96,7 +96,7 @@ doomed("a failed deletion says so and keeps the reader signed in", async ({ page
     route.fulfill({ status: 500, contentType: "application/json", body: JSON.stringify({ error: "x" }) })
   );
   await signInFirst(page, doomed);
-  await page.goto("/my-data");
+  await page.goto("/account");
 
   const remove = page.getByRole("button", { name: "Delete my account", exact: true });
   await remove.click();
@@ -106,7 +106,7 @@ doomed("a failed deletion says so and keeps the reader signed in", async ({ page
     .click();
   // Next's route announcer is an alert too.
   await expect(page.getByRole("alert").filter({ hasText: "Couldn’t delete your account. Try again." })).toBeVisible();
-  await expect(page).toHaveURL("/my-data");
+  await expect(page).toHaveURL("/account");
   await expect(new AccountMenu(page).menuButton).toBeVisible();
   expect((await admin.auth.admin.getUserById(doomed.id)).data.user?.email).toBe(doomed.email);
 });

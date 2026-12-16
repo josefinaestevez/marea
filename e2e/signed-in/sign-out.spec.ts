@@ -92,7 +92,7 @@ test("signing out in another tab clears the page, and signing back in doesn't re
   await calculateForEve(page, "chart");
 
   const other = await page.context().newPage();
-  await other.goto("/my-data");
+  await other.goto("/account");
   await new AccountMenu(other).choose("Sign out");
   await expect(new AccountMenu(other).signInButton).toBeVisible();
   await other.close();
