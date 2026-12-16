@@ -3,8 +3,9 @@ import { expect, signInFirst, test } from "./fixtures";
 import { AccountMenu } from "../pages/account";
 
 // One menu on a phone (#332): the account links sit in the header's menu, under the readings, not in a second one.
-const { defaultBrowserType: _browser, ...iPhone } = devices["iPhone 13"];
-test.use(iPhone);
+// The iPhone 13's screen, without its defaultBrowserType, which only a project can set.
+const { viewport, userAgent, deviceScaleFactor, isMobile, hasTouch } = devices["iPhone 13"];
+test.use({ viewport, userAgent, deviceScaleFactor, isMobile, hasTouch });
 
 const examples = [
   {
