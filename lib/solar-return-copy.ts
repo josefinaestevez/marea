@@ -51,11 +51,11 @@ export const solarReturnCopy = {
       wheelLabel:
         "Two-chart wheel: the birth chart inside, the solar return in the outer ring, and the aspects between them. The same details are listed below.",
       wheelLegend:
-        "Inside: the birth chart, with its houses, Ascendant (AC) and Midheaven (MC). Outer ring, in purple: the solar return, with dashed lines for its own AC and MC. Lines in the middle: aspects between the two charts.",
+        "Inside: the birth chart, with its houses, Ascendant (AC) and Midheaven (MC). Outer ring, in blue: the solar return, with dashed lines for its own AC and MC. Lines in the middle: aspects between the two charts.",
       wheelLegendNoHouses:
-        "0° Aries is on the left. Inside: the birth chart. Outer ring, in purple: the solar return. Lines in the middle: aspects between the two charts.",
+        "0° Aries is on the left. Inside: the birth chart. Outer ring, in blue: the solar return. Lines in the middle: aspects between the two charts.",
       wheelLegendReturnAngles:
-        "0° Aries is on the left. Inside: the birth chart. Outer ring, in purple: the solar return, with dashed lines for its Ascendant (AC) and Midheaven (MC). Lines in the middle: aspects between the two charts.",
+        "0° Aries is on the left. Inside: the birth chart. Outer ring, in blue: the solar return, with dashed lines for its Ascendant (AC) and Midheaven (MC). Lines in the middle: aspects between the two charts.",
       view: "Show",
       thisYear: "This year",
       against: (forSelf: boolean) => (forSelf ? "Against my birth chart" : "Against the birth chart"),
@@ -182,11 +182,11 @@ export const solarReturnCopy = {
       wheelLabel:
         "Rueda doble: la carta natal dentro, la revolución solar en el anillo exterior y los aspectos entre ambas. Debajo se detallan los mismos datos.",
       wheelLegend:
-        "Dentro: la carta natal, con sus casas, Ascendente (AC) y Medio Cielo (MC). En el anillo exterior, en violeta: la revolución solar, con líneas punteadas para su propio AC y MC. Las líneas del centro son los aspectos entre las dos cartas.",
+        "Dentro: la carta natal, con sus casas, Ascendente (AC) y Medio Cielo (MC). En el anillo exterior, en azul: la revolución solar, con líneas punteadas para su propio AC y MC. Las líneas del centro son los aspectos entre las dos cartas.",
       wheelLegendNoHouses:
-        "A la izquierda está 0° de Aries. Dentro: la carta natal. En el anillo exterior, en violeta: la revolución solar. Las líneas del centro son los aspectos entre las dos cartas.",
+        "A la izquierda está 0° de Aries. Dentro: la carta natal. En el anillo exterior, en azul: la revolución solar. Las líneas del centro son los aspectos entre las dos cartas.",
       wheelLegendReturnAngles:
-        "A la izquierda está 0° de Aries. Dentro: la carta natal. En el anillo exterior, en violeta: la revolución solar, con líneas punteadas para su Ascendente (AC) y su Medio Cielo (MC). Las líneas del centro son los aspectos entre las dos cartas.",
+        "A la izquierda está 0° de Aries. Dentro: la carta natal. En el anillo exterior, en azul: la revolución solar, con líneas punteadas para su Ascendente (AC) y su Medio Cielo (MC). Las líneas del centro son los aspectos entre las dos cartas.",
       view: "Mostrar",
       thisYear: "Este año",
       against: (forSelf: boolean) => (forSelf ? "Frente a mi carta natal" : "Frente a la carta natal"),
