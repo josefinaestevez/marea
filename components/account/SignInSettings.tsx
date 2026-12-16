@@ -11,7 +11,8 @@ import { signInMethods } from "@/lib/sign-in-methods";
 import { loadAuthBrowserClient } from "@/lib/supabase/browser";
 import { signOutAndReload } from "./signOut";
 
-type PasswordMessage = "passwordChanged" | "passwordRejected" | "passwordReauthenticate" | "passwordFailed";
+type PasswordMessage =
+  "passwordChanged" | "currentPasswordWrong" | "passwordRejected" | "passwordReauthenticate" | "passwordFailed";
 
 /** The account page's Sign-in section: the email, how the account signs in, a password change, and sign out. */
 export default function SignInSettings({ user }: { user: User }) {
@@ -47,7 +48,7 @@ export default function SignInSettings({ user }: { user: User }) {
       )}
       {/* Change password and Sign out side by side; the password form, once open, takes the whole row. */}
       <div className="flex flex-wrap items-start gap-3">
-        {methods.includes("email") && <ChangePassword />}
+        {methods.includes("email") && user.email && <ChangePassword email={user.email} />}
         <div className="space-y-2">
           <Button
             variant="ghost"
@@ -72,8 +73,11 @@ export default function SignInSettings({ user }: { user: User }) {
   );
 }
 
-/** "Change password", which opens a new-password form. Supabase Auth checks the session and the password rules. */
-function ChangePassword() {
+/**
+ * "Change password", which opens a form for the current and the new password. The current one is checked first, so
+ * an open session alone (a shared computer, say) can't take over the account.
+ */
+function ChangePassword({ email }: { email: string }) {
   const { language } = useLanguage();
   const copy = accountCopy[language];
   const auth = authCopy[language];
@@ -95,15 +99,16 @@ function ChangePassword() {
     event.preventDefault();
     if (pending) return;
     const data = new FormData(event.currentTarget);
+    const current = data.get("current");
     const password = data.get("password");
-    if (typeof password !== "string" || password !== data.get("confirmation")) {
+    if (typeof current !== "string" || typeof password !== "string" || password !== data.get("confirmation")) {
       setMismatch(true);
       return;
     }
     setMismatch(false);
     setMessage(undefined);
     setPending(true);
-    const outcome = await changePassword(password);
+    const outcome = await changePassword(email, current, password);
     setPending(false);
     if (outcome === "passwordChanged") close(outcome);
     else setMessage(outcome);
@@ -127,12 +132,21 @@ function ChangePassword() {
       {open && (
         <form onSubmit={submit} className="max-w-sm space-y-4" aria-label={copy.changePassword}>
           <TextField
+            label={copy.currentPassword}
+            type="password"
+            autoComplete="current-password"
+            name="current"
+            required
+            autoFocus
+            disabled={pending}
+            error={message === "currentPasswordWrong" ? copy.currentPasswordWrong : undefined}
+          />
+          <TextField
             label={auth.newPassword}
             type="password"
             autoComplete="new-password"
             name="password"
             required
-            autoFocus
             disabled={pending}
           />
           <TextField
@@ -144,7 +158,7 @@ function ChangePassword() {
             disabled={pending}
             error={mismatch ? auth.passwordsMismatch : undefined}
           />
-          {message && (
+          {message && message !== "currentPasswordWrong" && (
             <p role="alert" className="text-sm text-danger">
               {copy[message]}
             </p>
@@ -168,11 +182,14 @@ function ChangePassword() {
   );
 }
 
-/** Sets a new password for the signed-in account, and says how it went. */
-async function changePassword(password: string): Promise<PasswordMessage> {
+/** Checks the current password, then sets the new one for the signed-in account, and says how it went. */
+async function changePassword(email: string, current: string, password: string): Promise<PasswordMessage> {
   try {
     const client = await loadAuthBrowserClient();
     if (!client) return "passwordFailed";
+    // Signing in again as the same account proves the current password (and refreshes the session).
+    const check = await client.auth.signInWithPassword({ email, password: current });
+    if (check.error) return check.error.code === "invalid_credentials" ? "currentPasswordWrong" : "passwordFailed";
     const { error } = await client.auth.updateUser({ password });
     if (!error) return "passwordChanged";
     if (error.code === "weak_password" || error.code === "same_password") return "passwordRejected";

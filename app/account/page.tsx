@@ -12,8 +12,9 @@ export default async function AccountPage({
 }: {
   searchParams: Promise<{ auth_error?: string | string[] }>;
 }) {
-  // Old sign-in links returned here with a failed callback: the home page's sign-in window shows it.
-  if ((await searchParams).auth_error === "1") redirect("/?auth_error=1");
+  // Old sign-in links returned here with a failed callback. A signed-out visitor sees it on the sign-in page
+  // (proxy.ts); a reader who is signed in by now needs no error, so it's dropped from the address.
+  if ((await searchParams).auth_error !== undefined) redirect("/account");
   // Render per request so SUPABASE_SECRET_KEY is read at runtime, not frozen at build.
   await connection();
   return <AccountView accountDeletionEnabled={isAccountDeletionConfigured()} />;

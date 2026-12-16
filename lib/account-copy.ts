@@ -14,6 +14,8 @@ export const accountCopy = {
     method: "Signs in with",
     methods: { email: "Email and password", google: "Google", apple: "Apple" } satisfies Record<SignInMethod, string>,
     changePassword: "Change password",
+    currentPassword: "Current password",
+    currentPasswordWrong: "That isn’t your current password.",
     noPassword: (methods: string) => `You sign in with ${methods}, so there’s no password to change here.`,
     passwordChanged: "Your password was changed. Use it next time you sign in.",
     passwordRejected: "Try a stronger password, one you haven’t used for this account before.",
@@ -37,6 +39,8 @@ export const accountCopy = {
       apple: "Apple",
     } satisfies Record<SignInMethod, string>,
     changePassword: "Cambiar la contraseña",
+    currentPassword: "Contraseña actual",
+    currentPasswordWrong: "Esa no es tu contraseña actual.",
     noPassword: (methods: string) =>
       `Inicias sesión con ${methods}, así que aquí no hay ninguna contraseña que cambiar.`,
     passwordChanged: "Se ha cambiado tu contraseña. Úsala la próxima vez que inicies sesión.",

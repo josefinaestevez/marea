@@ -155,7 +155,14 @@ test.describe("Changing the password", () => {
     const newPassword = `phase-e2e-new-${crypto.randomUUID()}`;
 
     await change.click();
+    const current = form.getByRole("textbox", { name: "Current password", exact: true });
+    await current.fill("not-the-password");
     await form.getByRole("textbox", { name: "New password", exact: true }).fill(newPassword);
+    await form.getByRole("textbox", { name: "Confirm new password", exact: true }).fill(newPassword);
+    await form.getByRole("button", { name: "Save new password" }).click();
+    await expect(form.getByText("That isn’t your current password.")).toBeVisible();
+
+    await current.fill(account.password);
     await form.getByRole("textbox", { name: "Confirm new password", exact: true }).fill("something else");
     await form.getByRole("button", { name: "Save new password" }).click();
     await expect(form.getByText("The passwords don’t match.")).toBeVisible();

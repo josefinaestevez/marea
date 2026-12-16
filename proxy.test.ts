@@ -92,6 +92,15 @@ describe("proxy: private pages", () => {
     expect(response.headers.get("x-middleware-next")).toBe("1");
   });
 
+  it("shows a failed sign-in that returned to a private page on the sign-in page, not in its return path", async () => {
+    mocks.getUser.mockResolvedValue({ data: { user: null }, error: null });
+    const response = await proxy(request("/account?auth_error=1&tab=x"));
+    expect(response.status).toBe(307);
+    expect(response.headers.get("location")).toBe(
+      "https://phase.example/sign-in?next=%2Faccount%3Ftab%3Dx&auth_error=1"
+    );
+  });
+
   // Only if "Confirm email" is ever turned off: Supabase then gives such an account a session (#189).
   it("sends an account whose email isn't confirmed to sign in", async () => {
     mocks.getUser.mockResolvedValue({ data: { user: { id: "u", email_confirmed_at: null } }, error: null });
