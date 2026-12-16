@@ -42,7 +42,7 @@ export const chartApproximate = (chart: ChartView, ...bodies: string[]) =>
   !chart.birthTimeKnown && dependsOnBirthTime(...bodies);
 
 /** Which part of the birth chart an "Explain this" is for. */
-export type ChartSectionTarget = { kind: "wheel" | "planets" | "nodes" | "angles" | "houses" | "aspects" };
+export type ChartSectionTarget = { kind: "wheel" | "planets" | "angles" | "houses" | "aspects" };
 
 /** A birth chart section, or undefined when the chart doesn't have it (no planet, no houses). */
 export function chartSection(chart: ChartView, target: ChartSectionTarget): ExplainSection | undefined {
@@ -54,17 +54,9 @@ export function chartSection(chart: ChartView, target: ChartSectionTarget): Expl
         kind: "planets",
         hasHouses: Boolean(chart.houses),
         retrograde: chart.planets.some((planet) => planet.retrograde),
+        nodeType: chart.nodeType,
         approximate: !chart.birthTimeKnown,
       };
-    case "nodes": {
-      const { north, south } = chart.nodes;
-      return {
-        kind: "nodes",
-        north: { sign: toZodiacDegree(north.longitude).sign, house: north.house },
-        south: { sign: toZodiacDegree(south.longitude).sign, house: south.house },
-        nodeType: chart.nodeType,
-      };
-    }
     case "angles":
       return (
         chart.angles && {

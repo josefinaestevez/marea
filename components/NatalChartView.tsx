@@ -140,7 +140,7 @@ export function Planets({
       <h2 id={`${idPrefix}-planets`} className={sectionTitle}>
         {t.planets}
       </h2>
-      {/* One explanation for the whole list rather than one per planet (#306). */}
+      {/* One explanation for the whole list, nodes included, rather than one per row (#306, #345). */}
       <ChartExplain chart={chart} toggle={explainCopy[language].readList} target={{ kind: "planets" }} />
       <ul className="divide-y divide-accent/10">
         {chart.planets.map((planet) => {
@@ -233,10 +233,6 @@ export function Planets({
                 <p className="mt-1 font-text text-xs leading-relaxed text-text-muted">
                   {define("lunar nodes", language)}
                 </p>
-              )}
-              {/* One explanation for both nodes, after the South Node: they're always read together. */}
-              {node === "South Node" && (
-                <ChartExplain chart={chart} context={names("lunar nodes")} target={{ kind: "nodes" }} />
               )}
             </li>
           );

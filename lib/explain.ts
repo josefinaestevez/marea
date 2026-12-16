@@ -43,13 +43,8 @@ export type ExplainSection =
   | { kind: "natalPositions"; hasTransits: boolean; approximate: boolean }
   | { kind: "wheel"; hasHouses: boolean; approximate: boolean }
   /** The list of planets as a whole (#306): one explanation for the list, not one per row. */
-  | { kind: "planets"; hasHouses: boolean; retrograde: boolean; approximate: boolean }
-  | {
-      kind: "nodes";
-      north: { sign: ZodiacSign; house?: number };
-      south: { sign: ZodiacSign; house?: number };
-      nodeType: NodeType;
-    }
+  /** The nodes close the list, so their node type is explained here too (#345). */
+  | { kind: "planets"; hasHouses: boolean; retrograde: boolean; nodeType: NodeType; approximate: boolean }
   | { kind: "angles"; ascendant: ZodiacSign; midheaven: ZodiacSign }
   | { kind: "houses"; system: HouseSystem }
   | { kind: "aspects"; count: number; approximate: boolean };
@@ -97,7 +92,6 @@ function texts(section: ExplainSection, { language, forSelf }: ExplainOptions): 
   const copy = explainCopy[language];
   const name = names[language];
   const named = (term: Parameters<typeof name>[0] & GlossaryTerm) => link(term, name(term));
-  const houseLink = (house: number) => link(houseTerm(house), copy.houseName(house));
   /** The term's name as its glossary entry spells it ("Medio Cielo", "Nodos lunares"). */
   const entryName = (term: GlossaryTerm) => GLOSSARY[term][language].name;
   /** One term of an item, defined by the glossary: "[Mars](Mars) (the planet). Associated with energy…". */
@@ -134,25 +128,15 @@ function texts(section: ExplainSection, { language, forSelf }: ExplainOptions): 
       return copy.natalPositions(forSelf, section.hasTransits);
     case "wheel":
       return copy.wheel(section.hasHouses, forSelf);
-    case "planets":
+    case "planets": {
+      const nodeTerm: GlossaryTerm = section.nodeType === "true" ? "true node" : "mean node";
       return copy.planets(
         {
           hasHouses: section.hasHouses,
-          points: section.retrograde ? [point("retrograde", `${entryName("retrograde")} (℞)`)] : [],
-        },
-        forSelf
-      );
-    case "nodes": {
-      const { north, south } = section;
-      const nodeTerm: GlossaryTerm = section.nodeType === "true" ? "true node" : "mean node";
-      return copy.nodes(
-        {
-          northSign: named(north.sign),
-          southSign: named(south.sign),
-          northHouse: north.house ? houseLink(north.house) : undefined,
-          southHouse: south.house ? houseLink(south.house) : undefined,
-          nodesWhy: whyItMatters("lunar nodes", language, forSelf),
-          points: [point("lunar nodes", entryName("lunar nodes")), point(nodeTerm, entryName(nodeTerm))],
+          points: [
+            ...(section.retrograde ? [point("retrograde", `${entryName("retrograde")} (℞)`)] : []),
+            point(nodeTerm, entryName(nodeTerm)),
+          ],
         },
         forSelf
       );

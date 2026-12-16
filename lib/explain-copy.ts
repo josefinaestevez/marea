@@ -44,15 +44,6 @@ export interface PlanetsVars {
   points: string[];
 }
 
-export interface NodeVars {
-  northSign: string;
-  southSign: string;
-  northHouse?: string;
-  southHouse?: string;
-  nodesWhy: string;
-  points: string[];
-}
-
 export interface AngleVars {
   ascendant: string;
   midheaven: string;
@@ -126,17 +117,10 @@ const en = {
   }),
 
   planets: (v: PlanetsVars, self: boolean): ExplanationText => ({
-    what: `Each row shows where a planet was when ${self ? "you were" : "this person was"} born: its sign and degree${v.hasHouses ? ", and its house" : ""}. The line under it puts them into one sentence.`,
-    how: `Read each row in layers: the planet says what part of life is involved, the sign how it’s expressed${v.hasHouses ? ", and the house where in life it tends to show up" : ""}. Each planet and sign has its own entry in the glossary.`,
+    what: `Each row shows where a planet was when ${self ? "you were" : "this person was"} born: its sign and degree${v.hasHouses ? ", and its house" : ""}. The line under it puts them into one sentence. The last two rows are the [lunar nodes](lunar nodes): points, not planets, always exactly opposite each other.`,
+    how: `Read each row in layers: the planet says what part of life is involved, the sign how it’s expressed${v.hasHouses ? ", and the house where in life it tends to show up" : ""}. Each planet and sign has its own entry in the glossary. A planet close to either node is listed among the aspects as a [conjunction](conjunction).`,
     points: v.points,
     why: `Together, planet, sign${v.hasHouses ? " and house" : ""} make one sentence about ${self ? "you" : "this person"}: a tendency to explore, not a rule about who ${self ? "you must" : "they must"} be.`,
-  }),
-
-  nodes: (v: NodeVars, self: boolean): ExplanationText => ({
-    what: `${self ? "Your" : "The"} [lunar nodes](lunar nodes): the North Node (☊) is in ${v.northSign}${v.northHouse ? `, in the ${v.northHouse}` : ""}, and the South Node (☋) in ${v.southSign}${v.southHouse ? `, in the ${v.southHouse}` : ""}.`,
-    how: `As with planets, each node’s sign says the style${v.northHouse ? " and its house the area of life" : ""}. You can switch between the true and the mean node under Chart settings.`,
-    points: v.points,
-    why: `${v.nodesWhy} A planet close to either node is listed among the aspects as a [conjunction](conjunction).`,
   }),
 
   angles: (v: AngleVars, self: boolean): ExplanationText => ({
@@ -218,17 +202,10 @@ const es: ExplainCopy = {
   }),
 
   planets: (v, self) => ({
-    what: `Cada fila muestra dónde estaba un planeta cuando ${self ? "naciste" : "nació esta persona"}: su signo y su grado${v.hasHouses ? ", y su casa" : ""}. La línea de debajo lo reúne en una sola frase.`,
-    how: `Léela por capas: el planeta indica qué área de la vida entra en juego; el signo, cómo se expresa${v.hasHouses ? "; y la casa, en qué ámbito de la vida suele aparecer" : ""}. Cada planeta y cada signo tiene su propia entrada en el glosario.`,
+    what: `Cada fila muestra dónde estaba un planeta cuando ${self ? "naciste" : "nació esta persona"}: su signo y su grado${v.hasHouses ? ", y su casa" : ""}. La línea de debajo lo reúne en una sola frase. Las dos últimas filas son los [nodos lunares](lunar nodes): puntos, no planetas, siempre exactamente opuestos.`,
+    how: `Léela por capas: el planeta indica qué área de la vida entra en juego; el signo, cómo se expresa${v.hasHouses ? "; y la casa, en qué ámbito de la vida suele aparecer" : ""}. Cada planeta y cada signo tiene su propia entrada en el glosario. Un planeta cerca de cualquiera de los nodos aparece entre los aspectos como [conjunción](conjunction).`,
     points: v.points,
     why: `Juntos, el planeta${v.hasHouses ? ", el signo y la casa" : " y el signo"} forman una frase sobre ${self ? "ti" : "esta persona"}: una tendencia para explorar, no una regla sobre quién ${self ? "tienes" : "tiene"} que ser.`,
-  }),
-
-  nodes: (v, self) => ({
-    what: `${self ? "Tus" : "Los"} [nodos lunares](lunar nodes): el nodo norte (☊) está en ${v.northSign}${v.northHouse ? `, en la ${v.northHouse}` : ""}, y el nodo sur (☋), en ${v.southSign}${v.southHouse ? `, en la ${v.southHouse}` : ""}.`,
-    how: `Como con los planetas, el signo de cada nodo indica el estilo${v.northHouse ? " y su casa, el ámbito de la vida" : ""}. Puedes elegir entre el nodo verdadero y el medio en «Configuración de la carta».`,
-    points: v.points,
-    why: `${v.nodesWhy} Un planeta cerca de cualquiera de los nodos aparece entre los aspectos como [conjunción](conjunction).`,
   }),
 
   angles: (v, self) => ({
