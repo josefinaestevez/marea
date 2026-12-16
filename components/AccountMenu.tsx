@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, useEffect, useId, useRef, useState } from "react";
+import { NavLink } from "@josefinaestevez/ui";
 import type { User } from "@supabase/supabase-js";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -12,20 +13,23 @@ import { supabaseConfig } from "@/lib/supabase/config";
 import SignInDialog from "./account/SignInDialog";
 import { signOutAndReload } from "./account/signOut";
 import { useLanguage } from "./LanguageProvider";
-import { useAuthUser } from "./useAuthUser";
 
-/** "Sign in", or an "Account" menu with the journal, the account page and sign-out. Shown on every page. */
-export default function AccountMenu() {
+/**
+ * "Sign in", or an "Account" menu with the journal, the account page and sign-out. Shown on every page; on a phone
+ * the signed-in menu is hidden, and its links are in the header's menu instead (`AccountMenuSection`, #332).
+ * `user` is `useAuthUser()`'s, from the header.
+ */
+export default function AccountMenu({ user }: { user: User | null | undefined }) {
   if (!supabaseConfig) return null;
   // useSearchParams needs a Suspense boundary on statically rendered pages.
   return (
     <Suspense>
-      <AccountControl />
+      <AccountControl user={user} />
     </Suspense>
   );
 }
 
-function AccountControl() {
+function AccountControl({ user }: { user: User | null | undefined }) {
   const { language } = useLanguage();
   const copy = authCopy[language];
   const searchParams = useSearchParams();
@@ -34,7 +38,6 @@ function AccountControl() {
   const callbackFailed = searchParams.get("auth_error") === "1" && pathname !== SIGN_IN_PATH;
   const recovering = searchParams.get("recover") === "1";
   const [requestedOpen, setRequestedOpen] = useState(false);
-  const user = useAuthUser();
 
   function closeDialog() {
     setRequestedOpen(false);
@@ -73,6 +76,71 @@ const TRIGGER_CLASS =
 const ITEM_CLASS =
   "flex min-h-11 w-full cursor-pointer items-center rounded-lg px-3 py-2 text-left text-sm text-text hover:bg-accent/10 focus-ring";
 
+/** Signing out from a menu: `onFailed` runs if the reader is still signed in, after `state` turns "failed". */
+function useSignOut(onFailed?: () => void) {
+  const [state, setState] = useState<"pending" | "failed">();
+  function signOut() {
+    if (state === "pending") return;
+    void signOutAndReload({
+      onStart: () => setState("pending"),
+      onFailed: () => {
+        onFailed?.();
+        setState("failed");
+      },
+    });
+  }
+  return { state, setState, signOut };
+}
+
+/**
+ * The account part of the header's phone menu (#332): the email, then the journal, the account page and Sign out,
+ * styled like the menu's links above it. Wider screens use the Account dropdown instead.
+ */
+export function AccountMenuSection({ user }: { user: User }) {
+  const { language } = useLanguage();
+  const copy = authCopy[language];
+  const pathname = usePathname();
+  const sectionRef = useRef<HTMLDivElement>(null);
+  // The leave dialog closes the header's menu (focus leaves it): open it again to show the failure.
+  const { state, signOut } = useSignOut(() => {
+    const header = sectionRef.current?.closest("header");
+    header?.querySelector<HTMLButtonElement>('button[aria-controls][aria-expanded="false"]')?.click();
+  });
+  const itemClass = "w-full";
+  return (
+    <div ref={sectionRef}>
+      {user.email && <p className="break-all py-2 text-sm text-text-secondary">{user.email}</p>}
+      <ul aria-label={copy.account}>
+        <li>
+          <NavLink href="/journal" linkComponent={Link} className={itemClass} active={pathname.startsWith("/journal")}>
+            {journalCopy[language].title}
+          </NavLink>
+        </li>
+        <li>
+          <NavLink href="/account" linkComponent={Link} className={itemClass} active={pathname === "/account"}>
+            {accountCopy[language].title}
+          </NavLink>
+        </li>
+        <li>
+          <button
+            type="button"
+            disabled={state === "pending"}
+            onClick={signOut}
+            className="inline-flex min-h-11 w-full cursor-pointer items-center rounded-sm font-text text-xs uppercase tracking-widest text-text-muted transition-colors hover:text-text-secondary focus-ring disabled:cursor-default"
+          >
+            {copy.signOut}
+          </button>
+        </li>
+      </ul>
+      {state === "failed" && (
+        <p role="alert" className="py-1 text-xs text-danger">
+          {copy.signOutFailed}
+        </p>
+      )}
+    </div>
+  );
+}
+
 function AccountDropdown({ user }: { user: User }) {
   const { language } = useLanguage();
   const copy = authCopy[language];
@@ -80,7 +148,8 @@ function AccountDropdown({ user }: { user: User }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
-  const [signOutState, setSignOutState] = useState<"pending" | "failed">();
+  // Clicking the leave dialog closed the menu: open it again to show the failure.
+  const { state: signOutState, setState: setSignOutState, signOut } = useSignOut(() => setOpen(true));
 
   useEffect(() => {
     if (!open) return;
@@ -101,22 +170,11 @@ function AccountDropdown({ user }: { user: User }) {
       document.removeEventListener("pointerdown", onPointer);
       document.removeEventListener("keydown", onKey);
     };
-  }, [open]);
-
-  function signOut() {
-    if (signOutState === "pending") return;
-    void signOutAndReload({
-      onStart: () => setSignOutState("pending"),
-      // Clicking the leave dialog closed the menu: open it again to show the failure.
-      onFailed: () => {
-        setOpen(true);
-        setSignOutState("failed");
-      },
-    });
-  }
+  }, [open, setSignOutState]);
 
   return (
-    <div ref={containerRef} className="relative">
+    // Hidden on a phone, where the header's menu has the same links (AccountMenuSection).
+    <div ref={containerRef} className="relative hidden sm:block">
       <button
         ref={triggerRef}
         type="button"
