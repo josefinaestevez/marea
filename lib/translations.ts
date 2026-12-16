@@ -71,6 +71,22 @@ export interface Translations {
     introTitle: string;
     intro: string;
     nodesNote: string;
+    /** The wheel / table switch above the chart and the table it shows (#294). */
+    layout: {
+      label: string;
+      wheel: string;
+      table: string;
+      placements: string;
+      planet: string;
+      position: string;
+      house: string;
+      /** Screen-reader text for the ℞ column's heading. */
+      motion: string;
+      aspectGrid: string;
+      aspectGridNote: string;
+      /** Where the readings of the placements and aspects are. */
+      readingsNote: string;
+    };
     settings: {
       title: string;
       hint: string;
@@ -161,6 +177,20 @@ export const translations: Record<Language, Translations> = {
         "{system} houses can’t be calculated this close to the poles, where some degrees of the zodiac never rise or set, so this chart uses Whole Sign houses: each sign is one house, starting with your rising sign.",
       nodesNote:
         "Conjunctions to the {node} lunar node (within 5°) are listed too; a planet on the South Node is opposite the North Node.",
+      layout: {
+        label: "Chart view",
+        wheel: "Wheel",
+        table: "Table",
+        placements: "Placements",
+        planet: "Planet",
+        position: "Position",
+        house: "House",
+        motion: "Retrograde",
+        aspectGrid: "Aspect grid",
+        aspectGridNote:
+          "Each square shows the aspect between the planet in its row and the planet in its column, with its orb in degrees.",
+        readingsNote: "What each placement and aspect means is under Go deeper.",
+      },
       settings: {
         title: "Chart settings",
         hint: "For readers who already use a particular house system or node. The defaults suit most people.",
@@ -277,6 +307,20 @@ export const translations: Record<Language, Translations> = {
         "Tu carta natal es un mapa del cielo en el momento en que naciste. Cada planeta representa un área de la vida, su signo indica cómo se expresa y su casa, en qué parte de tu vida suele manifestarse.",
       nodesNote:
         "También se muestran las conjunciones con el nodo lunar {node} (dentro de 5°). Un planeta junto al nodo sur está en oposición al nodo norte.",
+      layout: {
+        label: "Vista de la carta",
+        wheel: "Rueda",
+        table: "Tabla",
+        placements: "Posiciones",
+        planet: "Planeta",
+        position: "Posición",
+        house: "Casa",
+        motion: "Retrógrado",
+        aspectGrid: "Cuadrícula de aspectos",
+        aspectGridNote:
+          "Cada casilla muestra el aspecto entre el planeta de su fila y el de su columna, con su orbe en grados.",
+        readingsNote: "Lo que significa cada posición y cada aspecto está en «Para profundizar».",
+      },
       settings: {
         title: "Configuración de la carta",
         hint: "Para quienes ya usan un sistema de casas o un nodo en particular. Las opciones predeterminadas sirven para la mayoría de las personas.",

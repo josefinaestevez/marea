@@ -4,6 +4,7 @@ import { useContext, useEffect, useEffectEvent, useMemo, useState } from "react"
 import { createPortal } from "react-dom";
 import { Button } from "@josefinaestevez/ui";
 import ChartWheel from "@/components/ChartWheel";
+import { WheelOrTable } from "@/components/readings/ChartTable";
 import { ForSelfContext, usePersonLanguage } from "@/components/ForSelf";
 import LoadingSpinner from "@/components/LoadingSpinner";
 import { AnglesAndHouses, Aspects, ChartExplainContext, Planets, Terms } from "@/components/NatalChartView";
@@ -263,12 +264,18 @@ export function SolarReturnChart({
         ) : (
           <>
             <StartHere chart={chart} kind="year" />
-            <figure>
-              <ChartWheel chart={chart} label={chart.houses ? t.wheelLabel : t.wheelLabelNoHouses} />
-              <figcaption className="mt-3 text-center font-text text-xs text-text-muted">
-                {chart.angles ? base.chart.wheelLegend : base.chart.wheelLegendNoHouses}
-              </figcaption>
-            </figure>
+            <WheelOrTable
+              chart={chart}
+              idPrefix="solar-return"
+              wheel={
+                <figure>
+                  <ChartWheel chart={chart} label={chart.houses ? t.wheelLabel : t.wheelLabelNoHouses} />
+                  <figcaption className="mt-3 text-center font-text text-xs text-text-muted">
+                    {chart.angles ? base.chart.wheelLegend : base.chart.wheelLegendNoHouses}
+                  </figcaption>
+                </figure>
+              }
+            />
             <ReturnAtAGlance chart={chart} />
           </>
         )}
