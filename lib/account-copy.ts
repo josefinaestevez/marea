@@ -7,8 +7,8 @@ export const accountCopy = {
     loading: "Loading your account…",
     you: "You",
     noSelf:
-      "Your birth details aren’t saved yet. On any reading form, choose “You” under “Whose chart?” to keep them here.",
-    noOthers: "You haven’t saved anyone else yet. After a calculation, choose “Save details”.",
+      "Your birth details aren’t saved yet. Add them here, or choose “You” under “Whose chart?” on any reading form.",
+    noOthers: "You haven’t saved anyone else yet. Add someone to open their transits and birth chart in one tap.",
     signIn: "Sign-in",
     email: "Email",
     method: "Signs in with",
@@ -28,8 +28,9 @@ export const accountCopy = {
     loading: "Cargando tu cuenta…",
     you: "Tú",
     noSelf:
-      "Todavía no has guardado tus datos de nacimiento. En cualquier formulario de lectura, elige “Tú” en “¿De quién es la carta?” para guardarlos aquí.",
-    noOthers: "Todavía no has guardado a nadie más. Después de un cálculo, elige “Guardar datos”.",
+      "Todavía no has guardado tus datos de nacimiento. Añádelos aquí o elige “Tú” en “¿De quién es la carta?” en cualquier formulario de lectura.",
+    noOthers:
+      "Todavía no has guardado a nadie más. Añade a alguien para abrir sus tránsitos y su carta natal con un toque.",
     signIn: "Inicio de sesión",
     email: "Correo electrónico",
     method: "Inicias sesión con",

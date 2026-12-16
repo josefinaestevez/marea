@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState, type RefObject } from "react";
 import type { User } from "@supabase/supabase-js";
-import { Button, Card } from "@josefinaestevez/ui";
+import { Button, Card, buttonVariants } from "@josefinaestevez/ui";
+import Link from "next/link";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import EditPersonDialog from "@/components/EditPersonDialog";
 import { useLanguage } from "@/components/LanguageProvider";
@@ -16,6 +17,8 @@ import { useProfiles } from "@/components/useProfiles";
 import { accountCopy } from "@/lib/account-copy";
 import { journalCopy } from "@/lib/journal-copy";
 import type { Profile } from "@/lib/profiles";
+import { formatTime } from "@/lib/readings/format";
+import { personHref } from "@/lib/readings/person-link";
 import { profilesCopy } from "@/lib/profiles-copy";
 import { supabaseConfig } from "@/lib/supabase/config";
 import { deleteMyData, deleteProfile } from "@/lib/supabase/profiles";
@@ -62,7 +65,9 @@ function AccountData({ user, accountDeletionEnabled }: { user: User; accountDele
   const [message, setMessage] = useState<RowMessage>();
   // The name an edit was saved under, for its message (the list shows it once reloaded).
   const [savedName, setSavedName] = useState("");
-  const [editing, setEditing] = useState<string>();
+  // A saved person's id, or a new person to add: your own details or someone else's.
+  const [editing, setEditing] = useState<string | "addSelf" | "addOther">();
+  const adding = editing === "addSelf" || editing === "addOther";
   const editingProfile = Array.isArray(profiles) ? profiles.find((p) => p.id === editing) : undefined;
 
   // What the dialog is asking about: a saved person, all the data, or the whole account.
@@ -112,6 +117,11 @@ function AccountData({ user, accountDeletionEnabled }: { user: User; accountDele
     reload();
   }
 
+  function startAdding(kind: "addSelf" | "addOther") {
+    setMessage(undefined);
+    setEditing(kind);
+  }
+
   function personRow(profile: Profile) {
     return (
       <PersonRow
@@ -153,7 +163,12 @@ function AccountData({ user, accountDeletionEnabled }: { user: User; accountDele
             }}
           />
         )}
-        {loaded && !self && <p className="text-sm text-text-secondary">{account.noSelf}</p>}
+        {loaded && !self && (
+          <div className="space-y-3">
+            <p className="text-sm text-text-secondary">{account.noSelf}</p>
+            <AddButton label={copy.addMine} disabled={Boolean(busy)} onClick={() => startAdding("addSelf")} />
+          </div>
+        )}
         {self && personRow(self)}
       </section>
 
@@ -170,7 +185,23 @@ function AccountData({ user, accountDeletionEnabled }: { user: User; accountDele
               ))}
             </ul>
           )}
+          <AddButton label={copy.addPerson} disabled={Boolean(busy)} onClick={() => startAdding("addOther")} />
         </section>
+      )}
+      {adding && (
+        <EditPersonDialog
+          key={editing}
+          profile={null}
+          adding={{ isSelf: editing === "addSelf" }}
+          owner={owner}
+          // The new row is the confirmation: no "… saved." line (#324).
+          onSaved={() => {
+            setEditing(undefined);
+            reload();
+          }}
+          onGone={() => setEditing(undefined)}
+          onClose={() => setEditing(undefined)}
+        />
       )}
       {editingProfile && (
         <EditPersonDialog
@@ -275,7 +306,7 @@ function AccountData({ user, accountDeletionEnabled }: { user: User; accountDele
 
 type RowMessage = `failed:${string}` | `saved:${string}` | "editGone" | "deletedAll" | undefined;
 
-/** One saved person, yours or someone else's, with Edit and Delete. */
+/** One saved person, yours or someone else's: links to their transits and birth chart, Edit and Delete. */
 function PersonRow({
   profile,
   message,
@@ -291,13 +322,14 @@ function PersonRow({
   onEdit: () => void;
   onDelete: () => void;
 }) {
-  const { language, locale } = useLanguage();
+  const { language, locale, href } = useLanguage();
   const copy = profilesCopy[language];
   const name = profileLabel(profile, language);
   const born = new Date(`${profile.birth_date}T00:00:00`).toLocaleDateString(locale, { dateStyle: "long" });
+  const linkClass = buttonVariants({ variant: "link", size: "sm", className: "min-h-11" });
   return (
-    <Card className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:p-4">
-      <div className="min-w-0 flex-1 wrap-anywhere">
+    <Card className="space-y-2 p-4 sm:p-4">
+      <div className="min-w-0 wrap-anywhere">
         <p className="text-text">{name}</p>
         {message === `failed:${profile.id}` && (
           <p role="alert" className="text-xs text-danger">
@@ -306,7 +338,7 @@ function PersonRow({
         )}
         <p className="text-xs text-text-secondary">
           {copy.born}: {born}
-          {profile.birth_time && ` · ${profile.birth_time.slice(0, 5)}`} · {profile.birth_place}
+          {profile.birth_time && ` · ${formatTime(profile.birth_time, locale)}`} · {profile.birth_place}
         </p>
         {message === `saved:${profile.id}` && (
           <p role="status" className="text-xs text-accent">
@@ -314,31 +346,58 @@ function PersonRow({
           </p>
         )}
       </div>
-      <div className="flex shrink-0 flex-wrap gap-2">
-        {/* One way to change a person: name and birth details together. */}
-        <Button
-          variant="ghost"
-          size="sm"
-          className="min-h-11"
-          aria-label={profile.is_self ? copy.editMine : copy.editPerson(name)}
-          aria-haspopup="dialog"
-          // Not while a delete runs: the person may be about to go.
-          disabled={Boolean(busy)}
-          onClick={onEdit}
-        >
-          {copy.edit}
-        </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="min-h-11"
-          aria-label={profile.is_self ? copy.deleteMine : copy.deletePerson(name)}
-          isLoading={busy === profile.id}
-          onClick={onDelete}
-        >
-          ✕
-        </Button>
+      <div className="flex flex-wrap items-center justify-between gap-x-6">
+        {/* Straight to their readings, opened for them (lib/readings/person-link.ts). */}
+        <div className="flex flex-wrap gap-x-5">
+          <Link
+            href={href(personHref("/transits", profile.id))}
+            className={linkClass}
+            aria-label={copy.openTransits(name)}
+          >
+            {copy.transits}
+          </Link>
+          <Link href={href(personHref("/chart", profile.id))} className={linkClass} aria-label={copy.openChart(name)}>
+            {copy.chart}
+          </Link>
+        </div>
+        <div className="flex flex-wrap gap-x-5">
+          {/* One way to change a person: name and birth details together. */}
+          <Button
+            variant="link"
+            tone="muted"
+            size="sm"
+            className="min-h-11"
+            aria-label={profile.is_self ? copy.editMine : copy.editPerson(name)}
+            aria-haspopup="dialog"
+            // Not while a delete runs: the person may be about to go.
+            disabled={Boolean(busy)}
+            onClick={onEdit}
+          >
+            {copy.edit}
+          </Button>
+          <Button
+            variant="link"
+            tone="danger"
+            size="sm"
+            className="min-h-11"
+            aria-label={profile.is_self ? copy.deleteMine : copy.deletePerson(name)}
+            isLoading={busy === profile.id}
+            onClick={onDelete}
+          >
+            {copy.delete}
+          </Button>
+        </div>
       </div>
     </Card>
+  );
+}
+
+/** "Add a person" or "Add your details", which opens the add dialog. */
+function AddButton({ label, disabled, onClick }: { label: string; disabled: boolean; onClick: () => void }) {
+  return (
+    <Button variant="ghost" aria-haspopup="dialog" disabled={disabled} onClick={onClick}>
+      <span aria-hidden="true">+</span>
+      {label}
+    </Button>
   );
 }

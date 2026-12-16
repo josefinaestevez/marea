@@ -32,6 +32,11 @@ interface BirthFormProps {
   leading?: ReactNode;
   /** Extra fields shown above the submit button (they take part in the form's validation). */
   children?: ReactNode;
+  /**
+   * A Cancel button shown beside the submit button. The two then stay in view at the bottom of a scrolling dialog,
+   * so a long form on a phone can be saved or left without scrolling down to them.
+   */
+  cancel?: ReactNode;
   /** Called with the details as typed (null until a date and a place are chosen), on mount and on every change. */
   onDetailsChange?: (data: BirthData | null) => void;
   /** Told the birth date as typed, even before the rest is filled in (the solar return's years follow it). */
@@ -72,6 +77,7 @@ export default function BirthForm({
   loadingLabel,
   leading,
   children,
+  cancel,
   onDetailsChange,
   onBirthDateChange,
   idPrefix = "",
@@ -223,9 +229,18 @@ export default function BirthForm({
             {copy.birthDetailsCheckFailed}
           </p>
         )}
-        <Button type="submit" disabled={isLoading} className="w-full">
-          {isLoading ? (loadingLabel ?? copy.shortCalculating) : (submitLabel ?? copy.showTransits)}
-        </Button>
+        {cancel ? (
+          <div className="sticky bottom-0 -mx-1 flex gap-3 bg-surface px-1 py-2">
+            {cancel}
+            <Button type="submit" disabled={isLoading} className="flex-1 whitespace-nowrap px-4">
+              {isLoading ? (loadingLabel ?? copy.shortCalculating) : (submitLabel ?? copy.showTransits)}
+            </Button>
+          </div>
+        ) : (
+          <Button type="submit" disabled={isLoading} className="w-full">
+            {isLoading ? (loadingLabel ?? copy.shortCalculating) : (submitLabel ?? copy.showTransits)}
+          </Button>
+        )}
       </fieldset>
     </form>
   );

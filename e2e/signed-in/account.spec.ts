@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import { expect, expectUnchanged, signInFirst, test } from "./fixtures";
+import { PARIS, expect, expectUnchanged, signInFirst, test } from "./fixtures";
 import { localSupabase } from "./local-supabase";
 import { AccountMenu, labels, SignedInReadings } from "../pages/account";
 
@@ -178,5 +178,101 @@ test.describe("Changing the password", () => {
     const auth = createClient(url, publishableKey, { auth: { persistSession: false, autoRefreshToken: false } }).auth;
     expect((await auth.signInWithPassword({ email: account.email, password: newPassword })).error).toBeNull();
     expect((await auth.signInWithPassword({ email: account.email, password: account.password })).error).not.toBeNull();
+  });
+});
+
+test.describe("Saved people", () => {
+  test("adds a person, and your own details, from the account page", async ({ page, db, account }) => {
+    await signInFirst(page, account);
+    await page.goto("/account");
+    const readings = new SignedInReadings(page);
+
+    await expect(page.getByText("Your birth details aren’t saved yet.", { exact: false })).toBeVisible();
+    await page.getByRole("button", { name: "Add a person", exact: true }).click();
+    let dialog = page.getByRole("dialog", { name: "Add a person" });
+    await dialog.getByRole("textbox", { name: /^Name/ }).fill("Bea");
+    await readings.fillBirthDetails("1985-03-02", "09:15");
+    await dialog.getByRole("button", { name: "Save details", exact: true }).click();
+    await expect(dialog).toBeHidden();
+    // 12-hour times in English, as everywhere else.
+    await expect(page.getByText("Born: March 2, 1985 · 9:15 AM · Paris", { exact: false })).toBeVisible();
+
+    await page.getByRole("button", { name: "Add your details", exact: true }).click();
+    dialog = page.getByRole("dialog", { name: "Add your birth details" });
+    await dialog.getByRole("textbox", { name: /^Name/ }).fill("Ada");
+    await readings.fillBirthDetails("1990-06-15");
+    await dialog.getByRole("button", { name: "Save details", exact: true }).click();
+    await expect(dialog).toBeHidden();
+    await expect(page.getByText("Ada (you)", { exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Add your details", exact: true })).toHaveCount(0);
+
+    expect(await db.profiles()).toEqual([
+      expect.objectContaining({
+        name: "Ada",
+        is_self: true,
+        birth_date: "1990-06-15",
+        birth_time: "14:30:00",
+        ...PARIS,
+      }),
+      expect.objectContaining({ name: "Bea", is_self: false, birth_date: "1985-03-02", birth_time: "09:15:00" }),
+    ]);
+  });
+
+  test("a taken name keeps the add dialog open, and its close button leaves without saving", async ({
+    page,
+    db,
+    account,
+  }) => {
+    await db.addProfile({ name: "Bea", birth_date: "1985-03-02" });
+    await signInFirst(page, account);
+    await page.goto("/account");
+
+    const add = page.getByRole("button", { name: "Add a person", exact: true });
+    await add.click();
+    const dialog = page.getByRole("dialog", { name: "Add a person" });
+    await dialog.getByRole("textbox", { name: /^Name/ }).fill("Bea");
+    await new SignedInReadings(page).fillBirthDetails("1970-01-01");
+    await dialog.getByRole("button", { name: "Save details", exact: true }).click();
+    await expect(dialog.getByText("You already saved someone with that name.")).toBeVisible();
+
+    await dialog.getByRole("button", { name: "Close", exact: true }).click();
+    await expect(dialog).toBeHidden();
+    await expect(add).toBeFocused();
+    expect(await db.profiles()).toEqual([expect.objectContaining({ name: "Bea", birth_date: "1985-03-02" })]);
+  });
+
+  test("opens a saved person's transits and birth chart", async ({ page, db, account }) => {
+    await db.addProfile({ name: "Ada", is_self: true, birth_date: "1990-06-15" });
+    await db.addProfile({ name: "Bea", birth_date: "1985-03-02" });
+    await signInFirst(page, account);
+    await page.goto("/account");
+    const readings = new SignedInReadings(page);
+
+    await page.getByRole("link", { name: "Bea’s transits", exact: true }).click();
+    await expect(page).toHaveURL("/transits");
+    await expect(readings.person).toHaveText(/Bea$/);
+
+    await page.goto("/account");
+    await page.getByRole("link", { name: "Bea’s birth chart", exact: true }).click();
+    await expect(page).toHaveURL("/chart");
+    await expect(readings.person).toHaveText(/Bea$/);
+    // Opening a reading saves nothing.
+    expect(await db.profiles()).toHaveLength(2);
+    expect(await db.readings()).toEqual([]);
+  });
+
+  test("an edit's buttons stay in view on a phone", async ({ page, db, account }) => {
+    await page.setViewportSize({ width: 390, height: 664 });
+    await db.addProfile({ name: "Bea", birth_date: "1985-03-02" });
+    await signInFirst(page, account);
+    await page.goto("/account");
+
+    await page.getByRole("button", { name: "Edit Bea", exact: true }).click();
+    const dialog = page.getByRole("dialog", { name: "Edit Bea’s details" });
+    await expect(dialog.getByRole("button", { name: "Save changes", exact: true })).toBeInViewport();
+    await expect(dialog.getByRole("button", { name: "Cancel", exact: true })).toBeInViewport();
+    await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
+    await expect(dialog).toBeHidden();
+    expect(await db.profiles()).toEqual([expect.objectContaining({ name: "Bea", birth_date: "1985-03-02" })]);
   });
 });
