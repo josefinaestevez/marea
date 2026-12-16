@@ -21,7 +21,7 @@ for (const example of [
     peopleFailed: "Couldn’t load your saved people.",
     people: "Saved people",
     you: "You",
-    whose: "Whose birth details?",
+    whose: "Whose chart?",
     submit: "Show my transits",
   },
   {
@@ -34,7 +34,7 @@ for (const example of [
     peopleFailed: "No hemos podido cargar tus personas guardadas.",
     people: "Personas guardadas",
     you: "Tú",
-    whose: "¿De quién son los datos de nacimiento?",
+    whose: "¿De quién es la carta?",
     submit: "Mostrar mis tránsitos",
   },
 ] as const) {

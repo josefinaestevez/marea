@@ -17,8 +17,13 @@ interface BirthFormProps {
   checkFailed: boolean;
   onEdit: (field: TransitInputField) => void;
   onInvalid: (field: TransitInputField, dateError?: BirthDateRangeError, placeError?: BirthPlaceError) => void;
-  /** Prefilled details, e.g. a saved profile. Remount the form (change its key) to apply new ones. */
+  /** Prefilled details, e.g. a saved profile. Change `resetKey` (or remount the form) to apply new ones. */
   initial?: BirthData;
+  /**
+   * Starts the birth details over from `initial` when it changes (e.g. another person picked), keeping the fields
+   * in `leading` and `children` as they are, so a picker there keeps focus.
+   */
+  resetKey?: string;
   /** Label of the submit button; defaults to "Show my transits". */
   submitLabel?: string;
   /** Label of the submit button while `isLoading`; defaults to "Calculating…". */
@@ -62,6 +67,7 @@ export default function BirthForm({
   onEdit,
   onInvalid,
   initial,
+  resetKey,
   submitLabel,
   loadingLabel,
   leading,
@@ -73,8 +79,17 @@ export default function BirthForm({
   const { copy, locale } = useLanguage();
   const [birthDate, setBirthDate] = useState(initial?.birthDate ?? "");
   const [birthTime, setBirthTime] = useState(initial?.birthTime ?? "");
-  const [startPlace] = useState(() => initialPlace(initial));
+  const [startPlace, setStartPlace] = useState(() => initialPlace(initial));
   const [place, setPlace] = useState<GeocodeResult | null>(startPlace ?? null);
+  const [shownKey, setShownKey] = useState(resetKey);
+  if (shownKey !== resetKey) {
+    setShownKey(resetKey);
+    setBirthDate(initial?.birthDate ?? "");
+    setBirthTime(initial?.birthTime ?? "");
+    const restart = initialPlace(initial);
+    setStartPlace(restart);
+    setPlace(restart ?? null);
+  }
   const dateInput = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (!isLoading && invalidField === "birthDate") dateInput.current?.focus();
@@ -171,6 +186,8 @@ export default function BirthForm({
             </span>
           </label>
           <PlaceSearch
+            // Takes its starting place only when it mounts.
+            key={resetKey}
             id={`${idPrefix}birthPlace`}
             required
             initial={startPlace}

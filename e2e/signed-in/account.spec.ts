@@ -1,7 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { expect, expectUnchanged, signInFirst, test } from "./fixtures";
 import { localSupabase } from "./local-supabase";
-import { AccountMenu, labels } from "../pages/account";
+import { AccountMenu, labels, SignedInReadings } from "../pages/account";
 
 test("Delete my data removes every saved person and reading, and only the reader's", async ({
   page,
@@ -63,7 +63,7 @@ test("Delete my data removes every saved person and reading, and only the reader
   await menu.choose("My journal");
   await expect(page.getByText("You haven’t saved any readings yet.")).toBeVisible();
   await page.goto("/transits");
-  await expect(page.getByRole("radio", { name: labels.mine, exact: true })).toBeChecked();
+  await expect(new SignedInReadings(page).formPersonChosen).toHaveText(labels.you);
   await expect(page.getByRole("textbox", { name: "Birth date", exact: true })).toHaveValue("");
 });
 

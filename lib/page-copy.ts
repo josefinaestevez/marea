@@ -69,6 +69,8 @@ const en = {
   solarReturnIntro:
     "Enter your birth details to cast your solar return: the chart for the moment the Sun comes back to where it was when you were born.",
   privacy: "No account needed. If you sign in, we keep your email. Readings are saved only if you save them.",
+  /** Instead of `privacy` once signed in (#328). */
+  privacySignedIn: "Only you can see your journal and saved people. Readings are saved only when you save them.",
   title: "Your transits for today",
   intro: "Enter your birth details to see what’s active in your sky right now.",
   calculating: "Calculating your planetary transits…",
@@ -228,6 +230,8 @@ export const pageCopy: Record<Language, typeof en> = {
       "Introduce tus datos de nacimiento para calcular tu carta natal: dónde estaba cada planeta cuando naciste.",
     privacy:
       "No necesitas cuenta. Si inicias sesión, guardamos tu correo. Las lecturas solo se guardan si las guardas.",
+    privacySignedIn:
+      "Solo tú puedes ver tu diario y tus personas guardadas. Las lecturas solo se guardan si las guardas.",
     title: "Tus tránsitos de hoy",
     intro: "Introduce tus datos de nacimiento para ver qué está pasando en tu cielo ahora.",
     calculating: "Calculando tus tránsitos planetarios…",

@@ -6,7 +6,7 @@ import { CheckIcon, ChevronIcon, PlusIcon } from "@/components/icons";
 import { useLanguage } from "@/components/LanguageProvider";
 import { profilesCopy } from "@/lib/profiles-copy";
 import { NEW_PROFILE, UNSAVED_RESULTS, menuIndex, profileLabel, shownPerson, type Profile } from "@/lib/profiles";
-import type { KeepChoice } from "@/lib/readings/people";
+import { resetKeepChoice, type KeepChoice } from "@/lib/readings/people";
 import { keepFieldsState } from "@/lib/readings/save";
 
 export { NEW_PROFILE, profileLabel } from "@/lib/profiles";
@@ -16,22 +16,22 @@ export function ProfilePicker({
   profiles,
   value,
   onChange,
-  label,
+  own,
 }: {
   profiles: Profile[];
   value: string;
   onChange: (id: string) => void;
-  /** Defaults to "Whose birth details?". */
-  label?: string;
+  /** Listed first: the reader's own new details, while theirs aren't saved. */
+  own?: { value: string; label: string };
 }) {
   const { language } = useLanguage();
   const copy = profilesCopy[language];
   const id = useId();
 
   return (
-    <div className="mb-5">
+    <div>
       <label htmlFor={id} className="mb-1.5 block font-text text-sm text-text-secondary">
-        {label ?? copy.whose}
+        {copy.whose}
       </label>
       <div className="relative">
         <select
@@ -41,6 +41,7 @@ export function ProfilePicker({
           // The native arrow ignores the dark theme, so it's replaced by the chevron below.
           className={inputVariants({ className: "cursor-pointer appearance-none pr-11" })}
         >
+          {own && <option value={own.value}>{own.label}</option>}
           {profiles.map((profile) => (
             <option key={profile.id} value={profile.id}>
               {profileLabel(profile, language)}
@@ -212,12 +213,25 @@ export function PersonSwitcher({
   );
 }
 
+/** The picker's option for the reader's own new details, while theirs aren't saved. */
+const OWN_NEW = "own-new";
+
+type KeepFieldsProps = {
+  /** The reader's own saved details, if any. */
+  self?: Profile;
+  /** The saved person the form shows, if any. */
+  selected: Profile | null;
+  /** Whether new details start as the reader's own. */
+  defaultIsMe: boolean;
+  value: KeepChoice;
+  onChange: (value: KeepChoice) => void;
+};
+
 /**
- * Inside the birth form, last: whose details these are, the optional name for someone new, and
- * whether to keep them. The reader's own new details, and changes to a saved person, are always
- * kept; someone else's new details only when ticked.
+ * First in the birth form, as on Synastry (#329): whose chart it is, from one picker (the reader, saved people, or
+ * someone else), and the name for someone new. Picking a saved person fills in the rest.
  */
-export function KeepDetailsFields({
+export function WhoFields({
   self,
   others,
   selected,
@@ -225,76 +239,36 @@ export function KeepDetailsFields({
   defaultIsMe,
   value,
   onChange,
-}: {
-  /** The reader's own saved details, if any. */
-  self?: Profile;
+}: KeepFieldsProps & {
   /** Other saved people. */
   others: Profile[];
-  /** The saved person the form shows, if any. */
-  selected: Profile | null;
   onSelect: (id: string) => void;
-  /** Whether "Mine" starts selected for new details. */
-  defaultIsMe: boolean;
-  value: KeepChoice;
-  onChange: (value: KeepChoice) => void;
 }) {
   const { language, copy: page } = useLanguage();
   const copy = profilesCopy[language];
-  const noteId = useId();
-  const whoseId = useId();
-  // Whose details these are, from one place: the person picked, if any; otherwise the reader's
-  // choice for new details (only offered until their own are saved).
-  const { isMe, alwaysKept, nameRequired } = keepFieldsState({
+  const { isMe, nameRequired } = keepFieldsState({
     picked: selected,
     hasOwnDetails: Boolean(self),
     choice: value,
     defaultIsMe,
   });
-  const checkbox = "h-4 w-4 accent-accent";
-  const row = "flex min-h-11 items-center gap-2 font-text text-sm text-text";
+
+  function choose(id: string) {
+    if (id !== OWN_NEW && id !== NEW_PROFILE) return onSelect(id);
+    // New details: the reader's own (only offered until theirs are saved) or someone else's.
+    if (selected) onSelect(NEW_PROFILE);
+    onChange({ ...(selected ? resetKeepChoice(value) : value), isMe: id === OWN_NEW });
+  }
 
   return (
-    <div className="space-y-3">
-      {/* Asked only until the reader's own details are saved; after that, new details are someone else's. */}
-      {!self && (
-        <fieldset aria-labelledby={whoseId}>
-          <p id={whoseId} className="mb-1.5 font-text text-sm text-text-secondary">
-            {copy.whose}
-          </p>
-          <div className="flex flex-wrap gap-x-5">
-            {([true, false] as const).map((mine) => (
-              <label key={String(mine)} className={row}>
-                <input
-                  type="radio"
-                  name={whoseId}
-                  checked={isMe === mine}
-                  className={checkbox}
-                  onChange={() => {
-                    // "Mine" leaves a saved person picked below for new details of the reader's own.
-                    if (mine && selected) onSelect(NEW_PROFILE);
-                    onChange({ ...value, isMe: mine });
-                  }}
-                />
-                {mine ? copy.mine : copy.someoneElses}
-              </label>
-            ))}
-          </div>
-        </fieldset>
-      )}
-      {/* Once the reader's own details are saved, one picker covers everyone: them, others, or new. */}
-      {self ? (
-        <ProfilePicker profiles={[self, ...others]} value={selected?.id ?? NEW_PROFILE} onChange={onSelect} />
-      ) : (
-        !isMe &&
-        others.length > 0 && (
-          <ProfilePicker
-            label={copy.savedPerson}
-            profiles={others}
-            value={selected?.id ?? NEW_PROFILE}
-            onChange={onSelect}
-          />
-        )
-      )}
+    <div className="space-y-5">
+      <ProfilePicker
+        profiles={self ? [self, ...others] : others}
+        // Until the reader's own details are saved, "You" stands for new details of their own.
+        own={self ? undefined : { value: OWN_NEW, label: copy.meLabel }}
+        value={selected?.id ?? (isMe ? OWN_NEW : NEW_PROFILE)}
+        onChange={choose}
+      />
       {!selected && (
         <TextField
           label={
@@ -319,14 +293,35 @@ export function KeepDetailsFields({
           placeholder={isMe ? copy.yourNamePlaceholder : copy.whoIsThis}
         />
       )}
+    </div>
+  );
+}
+
+/**
+ * After the birth details: whether to keep them, and what keeping them means. The reader's own new details, and
+ * changes to a saved person, are always kept; someone else's new details only when ticked.
+ */
+export function KeepFields({ self, selected, defaultIsMe, value, onChange }: KeepFieldsProps) {
+  const { language } = useLanguage();
+  const copy = profilesCopy[language];
+  const noteId = useId();
+  const { alwaysKept } = keepFieldsState({
+    picked: selected,
+    hasOwnDetails: Boolean(self),
+    choice: value,
+    defaultIsMe,
+  });
+
+  return (
+    <div className="space-y-3">
       {!alwaysKept && (
-        <label className={row}>
+        <label className="flex min-h-11 items-center gap-2 font-text text-sm text-text">
           <input
             type="checkbox"
             checked={value.keep}
             aria-describedby={value.keep ? noteId : undefined}
             onChange={(event) => onChange({ ...value, keep: event.target.checked })}
-            className={`${checkbox} shrink-0`}
+            className="h-4 w-4 shrink-0 accent-accent"
           />
           <span className="wrap-anywhere">{copy.offer}</span>
         </label>

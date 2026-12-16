@@ -1,5 +1,6 @@
 import GlossaryLink from "@/components/GlossaryLink";
 import { useLanguage } from "@/components/LanguageProvider";
+import { useAuthUser } from "@/components/useAuthUser";
 import { readingAboutCopy } from "@/lib/reading-about-copy";
 import type { ReadingPage } from "@/lib/structured-data";
 
@@ -10,6 +11,8 @@ import type { ReadingPage } from "@/lib/structured-data";
 export default function ReadingAbout({ page }: { page: ReadingPage }) {
   const { language } = useLanguage();
   const { title, paragraphs } = readingAboutCopy[language][page];
+  // Guests' words until a signed-in reader is known, so the server-rendered page reads right for everyone else.
+  const signedIn = Boolean(useAuthUser());
   return (
     <section aria-labelledby={`about-${page}`} className="mt-12 space-y-3 font-text text-sm text-text-secondary">
       <h2 id={`about-${page}`} className="font-display font-light text-xl text-text">
@@ -20,6 +23,12 @@ export default function ReadingAbout({ page }: { page: ReadingPage }) {
           {paragraph.map((segment, j) =>
             typeof segment === "string" ? (
               segment
+            ) : "guest" in segment ? (
+              signedIn ? (
+                segment.signedIn
+              ) : (
+                segment.guest
+              )
             ) : (
               <GlossaryLink key={j} term={segment.term} inline>
                 {segment.text}

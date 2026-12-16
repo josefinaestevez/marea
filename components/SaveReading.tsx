@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useImperativeHandle, useMemo, useRef, useState, type ReactNode, type Ref } from "react";
+import { useEffect, useImperativeHandle, useMemo, useRef, useState, type ReactNode, type Ref } from "react";
 import { createPortal } from "react-dom";
 import { SaveIcon } from "@/components/icons";
 import { useLanguage } from "@/components/LanguageProvider";
@@ -55,7 +55,6 @@ export default function SaveReading({
 }) {
   const { language } = useLanguage();
   const copy = journalCopy[language];
-  const helpId = useId();
   // A solar return and a synastry are worded for themselves.
   const kindCopy = !("kind" in reading) ? undefined : reading.kind === "synastry" ? copy.synastry : copy.solarReturn;
   const words = kindCopy
@@ -160,7 +159,8 @@ export default function SaveReading({
   }, [state, version, disabled, saveAttempt]);
 
   // Rendered into the results bar (a wrapping flex row): the button sits beside Change details until the reading is
-  // saved; the help and error lines take a row of their own below, and the confirmation is announced only.
+  // saved, with what it keeps in its tooltip (#333); error lines take a row of their own below, and the confirmation
+  // is announced only.
   return (
     <>
       {/* The confirmation, announced, not shown: Save going is the visible sign (#324). The region is there before
@@ -178,26 +178,19 @@ export default function SaveReading({
         </div>
       )}
       {state.status !== "saved" && (
-        <>
-          <RoundButton
-            primary
-            label={words.save}
-            icon={<SaveIcon />}
-            aria-describedby={helpId}
-            onClick={(event) => {
-              focusAfterSave.current =
-                event.currentTarget === document.activeElement ? resultsBarOf(event.currentTarget) : null;
-              void save();
-            }}
-            disabled={disabled}
-            isLoading={state.status === "saving"}
-          />
-          {note(
-            <p id={helpId} className="text-xs text-text-secondary">
-              {words.help}
-            </p>
-          )}
-        </>
+        <RoundButton
+          primary
+          label={words.save}
+          icon={<SaveIcon />}
+          description={words.help}
+          onClick={(event) => {
+            focusAfterSave.current =
+              event.currentTarget === document.activeElement ? resultsBarOf(event.currentTarget) : null;
+            void save();
+          }}
+          disabled={disabled}
+          isLoading={state.status === "saving"}
+        />
       )}
       {(state.status === "failed" || state.status === "full") &&
         note(

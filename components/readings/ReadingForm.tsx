@@ -6,7 +6,7 @@ import BirthForm from "@/components/BirthForm";
 import { personLanguage } from "@/components/ForSelf";
 import { useLanguage } from "@/components/LanguageProvider";
 import LoadFailed from "@/components/LoadFailed";
-import { KeepDetailsFields } from "@/components/ProfileFields";
+import { KeepFields, WhoFields } from "@/components/ProfileFields";
 import { ChartSettingsLine } from "@/components/readings/ChartSettings";
 import ReturnFields from "@/components/readings/ReturnFields";
 import { profileBirthData, type Profile } from "@/lib/profiles";
@@ -47,7 +47,7 @@ export default function ReadingForm({
   loading: boolean;
   /** With the chart settings picked here, if any: the page keeps them once it accepts the details. */
   onSubmit: (data: BirthData, settings?: ChartSettings) => void;
-  /** Opened from results: the back arrow and Cancel return to them, unchanged. */
+  /** Opened from results: Cancel returns to them, unchanged. One way back, not a back arrow too (#329). */
   onCancel?: () => void;
   /** On the solar return form: its year and place, with the birth details. */
   returnFields?: Omit<ComponentProps<typeof ReturnFields>, "birthDate">;
@@ -63,6 +63,13 @@ export default function ReadingForm({
   // The chart settings picked here, kept once the submitted details are accepted: from results (Change details),
   // Cancel leaves them as they were (#325). Unset until one is picked, so it follows the kept settings until then.
   const [settingsDraft, setSettingsDraft] = useState<ChartSettings>();
+  const keep = {
+    self: ownDetails(savedPeople),
+    selected: form.activeProfile,
+    defaultIsMe: form.canBeMe,
+    value: form.keepChoice,
+    onChange: form.setKeepChoice,
+  };
   function cancel() {
     setSettingsDraft(undefined);
     onCancel?.();
@@ -70,27 +77,6 @@ export default function ReadingForm({
 
   return (
     <>
-      {onCancel && (
-        <button
-          type="button"
-          onClick={cancel}
-          disabled={form.checking || loading}
-          aria-label={profilesCopy[language].backToResults}
-          title={profilesCopy[language].backToResults}
-          className="-ml-3 mb-2 inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full text-text-muted hover:text-accent focus-ring disabled:cursor-default disabled:opacity-50"
-        >
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            className="h-5 w-5"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-          >
-            <path d="M19 12H5m0 0 6-6m-6 6 6 6" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </button>
-      )}
       <div className="mb-8 text-center">
         <h1
           ref={headingRef}
@@ -134,7 +120,7 @@ export default function ReadingForm({
         {ready && (
           <BirthForm
             // Changes only when the reader picks someone, so typed input is never replaced.
-            key={form.profileId}
+            resetKey={form.profileId}
             initial={form.initial ?? (form.activeProfile ? profileBirthData(form.activeProfile) : undefined)}
             submitLabel={
               view === "chart" ? copy.showChart : view === "solar-return" ? copy.showSolarReturn : copy.showTransits
@@ -148,21 +134,15 @@ export default function ReadingForm({
             onEdit={form.edit}
             onInvalid={form.reject}
             onBirthDateChange={setBirthDate}
+            // Who it's for comes first, as on every form (#329): picking a saved person fills in the rest.
+            leading={
+              signedIn && <WhoFields others={savedPeople.filter((p) => !p.is_self)} onSelect={form.pick} {...keep} />
+            }
           >
             {/* The solar return's year and place, with the details it's cast from. */}
             {returnFields && <ReturnFields birthDate={birthDate} {...returnFields} />}
-            {/* Who the details are for, and whether to keep them. */}
-            {signedIn && (
-              <KeepDetailsFields
-                self={ownDetails(savedPeople)}
-                others={savedPeople.filter((p) => !p.is_self)}
-                selected={form.activeProfile}
-                onSelect={form.pick}
-                defaultIsMe={form.canBeMe}
-                value={form.keepChoice}
-                onChange={form.setKeepChoice}
-              />
-            )}
+            {/* Whether to keep the details. */}
+            {signedIn && <KeepFields {...keep} />}
             {/* The charts' settings, in one line, on every chart's form (#325). Transits use the house system only,
                 to place each transit in a birth house (#290), and show no nodes. */}
             <ChartSettingsLine nodes={view !== "transits"} value={settingsDraft} onChange={setSettingsDraft} />

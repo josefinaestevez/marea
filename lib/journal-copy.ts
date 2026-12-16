@@ -59,9 +59,6 @@ export const journalCopy = {
     back: "Back to my journal",
     previous: "Previous readings",
     next: "More readings",
-    leaveTitle: "Save today’s transits first?",
-    leaveBody:
-      "Today’s transits aren’t in your journal yet. If you continue without saving, you’ll lose them. Your saved birth details aren’t affected.",
     leaveChartTitle: "Save these birth details first?",
     leaveChartBody:
       "This chart’s birth details aren’t saved. If you continue without saving, you’ll have to enter them again to see this chart.",
@@ -125,9 +122,6 @@ export const journalCopy = {
     back: "Volver a mi diario",
     previous: "Lecturas anteriores",
     next: "Más lecturas",
-    leaveTitle: "¿Guardar antes los tránsitos de hoy?",
-    leaveBody:
-      "Los tránsitos de hoy todavía no están en tu diario. Si sigues sin guardarlos, los perderás. Tus datos de nacimiento guardados no cambian.",
     leaveChartTitle: "¿Guardar antes estos datos de nacimiento?",
     leaveChartBody:
       "Los datos de nacimiento de esta carta no están guardados. Si sigues sin guardarlos, tendrás que volver a introducirlos para ver esta carta.",

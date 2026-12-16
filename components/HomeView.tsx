@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useId } from "react";
 import { useLanguage } from "@/components/LanguageProvider";
 import SiteHeader from "@/components/SiteHeader";
+import { useAuthUser } from "@/components/useAuthUser";
 import { supabaseConfig } from "@/lib/supabase/config";
 import { ASPECT_SYMBOLS, PLANET_SYMBOLS } from "@/lib/symbols";
 
@@ -20,6 +21,8 @@ const READINGS: { key: ReadingKey; path: string; glyph: string }[] = [
 
 export default function HomeView() {
   const { copy, href } = useLanguage();
+  // "No account needed" is for guests (#328); the server renders it until a signed-in reader is known.
+  const signedIn = Boolean(useAuthUser());
   return (
     <>
       {/* The same bar as every page (#311), without the readings' links: the cards below are them. */}
@@ -58,7 +61,7 @@ export default function HomeView() {
           )}
 
           <p className="mx-auto mt-4 max-w-lg font-text text-xs lg:mt-3 lg:max-w-3xl text-text-secondary">
-            {copy.privacy}
+            {signedIn ? copy.privacySignedIn : copy.privacy}
           </p>
         </div>
       </main>

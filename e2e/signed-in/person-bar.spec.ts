@@ -40,12 +40,11 @@ test("switches person from the menu, and Change details opens the person shown",
   await expect(page).toHaveURL("/transits");
   await expect(page.getByRole("heading", { level: 1, name: /^Transits for / })).toBeVisible();
   await expect.poll(() => readings.shownPerson()).toBe("Bea");
-  // The heading comes with the chart; wait for today's transits, which are what leaving would lose.
+  // The heading comes with the chart; wait for today's transits.
   await expect(page.getByRole("button", { name: labels.saveReading, exact: true })).toBeVisible();
 
+  // Today's transits for Bea aren't saved, but Change details opens the form without asking (#331).
   await readings.changeDetails.click();
-  // Today's transits for Bea aren't saved: leaving the results asks first.
-  await readings.leaveDialog("transits").getByRole("button", { name: labels.dontSave }).click();
   await expect(readings.formPerson).toHaveValue(bea);
   await expect(readings.birthDate).toHaveValue("1985-03-02");
   await expect(readings.birthTime).toHaveValue("08:05");

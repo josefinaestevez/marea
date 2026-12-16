@@ -143,9 +143,7 @@ for (const example of [
       }
     });
 
-    test("Back, Forward, Cancel and the back arrow step between the form and each person's results", async ({
-      page,
-    }) => {
+    test("Back, Forward and Cancel step between the form and each person's results", async ({ page }) => {
       // Arrive from another page by a link, as a reader would, so Back can leave the readings too.
       await page.goto(localizedHref("/glossary", example.language));
       await page.getByRole("navigation").getByRole("link", { name: example.chart, exact: true }).click();
@@ -153,6 +151,7 @@ for (const example of [
       const shownDate = page.getByRole("main").locator("time").first();
       const changeDetails = page.getByRole("button", { name: example.changeDetails, exact: true });
       const cancel = page.getByRole("button", { name: example.cancel, exact: true });
+      // Cancel is the one way back to the results: no back arrow as well (#329).
       const backArrow = page.getByRole("button", { name: example.backToResults, exact: true });
 
       await readings.fillBirthDetails("1990-06-15", "");
@@ -162,13 +161,11 @@ for (const example of [
       await readings.submit("chart");
       await expect(shownDate).toHaveAttribute("datetime", "1990-06-15");
 
-      // Change details, then Cancel or the back arrow: the same results, unchanged.
+      // Change details, then Cancel: the same results, unchanged.
       await changeDetails.click();
       await expect(readings.birthDate).toHaveValue("1990-06-15");
+      await expect(backArrow).toHaveCount(0);
       await cancel.click();
-      await expect(shownDate).toHaveAttribute("datetime", "1990-06-15");
-      await changeDetails.click();
-      await backArrow.click();
       await expect(shownDate).toHaveAttribute("datetime", "1990-06-15");
 
       // Someone new.
