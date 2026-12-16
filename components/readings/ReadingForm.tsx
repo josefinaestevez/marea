@@ -77,7 +77,7 @@ export default function ReadingForm({
 
   return (
     <>
-      <div className="mb-8 text-center">
+      <div className="mb-8">
         <h1
           ref={headingRef}
           tabIndex={-1}

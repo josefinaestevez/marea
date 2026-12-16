@@ -8,7 +8,8 @@ for (const example of [
     language: "en",
     locale: "en-US",
     title: "At a glance",
-    bigThree: { Sun: "Gemini", Moon: "Pisces", Ascendant: "Libra" },
+    bigThree: { "Sun in": "Gemini", "Moon in": "Pisces", rising: "Libra" },
+    risingLabel: "rising",
     ruler: "Venus, ruler of Libra rising, in Taurus in the 8th house.",
     weight: "Leans toward air signs, for curiosity and connection, and cardinal signs, for a push to start things.",
     weightNoTime: "Leans toward cardinal and mutable signs, for a push to start things and a readiness to adapt.",
@@ -22,7 +23,8 @@ for (const example of [
     language: "es",
     locale: "es-AR",
     title: "De un vistazo",
-    bigThree: { Sol: "Géminis", Luna: "Piscis", Ascendente: "Libra" },
+    bigThree: { "Sol en": "Géminis", "Luna en": "Piscis", "Ascendente en": "Libra" },
+    risingLabel: "Ascendente en",
     ruler: "Venus, regente del Ascendente en Libra, en Tauro, en la casa 8.ª.",
     weight:
       "Se inclina hacia los signos de aire, que aportan curiosidad y trato con los demás, y los signos cardinales, que aportan el impulso de empezar cosas.",
@@ -46,10 +48,11 @@ for (const example of [
 
       const panel = page.getByRole("region", { name: example.title, exact: true });
       await expect(panel).toBeVisible();
+      // Each of the Big Three is a line ("Sun in Gemini") whose sign links to the glossary, then its reading (#339).
       for (const [label, sign] of Object.entries(example.bigThree)) {
-        const item = panel.getByRole("term").filter({ hasText: label });
+        const item = panel.getByRole("listitem").filter({ hasText: label }).filter({ hasText: sign });
         await expect(item).toHaveCount(1);
-        await expect(panel.getByRole("definition").filter({ hasText: sign }).first()).toBeVisible();
+        await expect(item.getByRole("link", { name: new RegExp(`^${sign}`) })).toBeVisible();
       }
       await expect(panel.getByRole("link", { name: new RegExp(`^${example.chartRuler}`) })).toBeVisible();
       await expect(panel).toContainText(example.ruler);
@@ -68,8 +71,7 @@ for (const example of [
 
       const panel = page.getByRole("region", { name: example.title, exact: true });
       await expect(panel).toBeVisible();
-      const [ascendant] = Object.keys(example.bigThree).slice(-1);
-      await expect(panel.getByRole("term").filter({ hasText: ascendant })).toHaveCount(0);
+      await expect(panel.getByRole("listitem").filter({ hasText: example.risingLabel })).toHaveCount(0);
       await expect(panel).toContainText(example.needsBirthTime);
       await expect(panel.getByRole("link", { name: new RegExp(`^${example.chartRuler}`) })).toHaveCount(0);
       await expect(panel.getByRole("listitem").filter({ hasText: example.weightNoTime })).toHaveCount(1);

@@ -36,7 +36,7 @@ export default function AccountView({ accountDeletionEnabled }: { accountDeletio
     <div className="flex-1">
       <SiteHeader active={null} />
       <main className="mx-auto max-w-2xl space-y-10 px-4 py-12">
-        <h1 className="text-center font-display text-3xl text-text">{account.title}</h1>
+        <h1 className="font-display text-3xl text-text">{account.title}</h1>
         {!supabaseConfig && <p className="text-text-secondary">{journal.unavailable}</p>}
         {supabaseConfig && !user && (
           <p role="status" className="text-text-secondary">

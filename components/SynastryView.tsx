@@ -148,23 +148,21 @@ function Synastry({
         <SynastryBar people={[a, b]} onChange={change} saveSlotRef={setSaveSlot} noteSlotRef={setNoteSlot} />
       )}
       <div className="mx-auto max-w-2xl px-4 py-12">
-        <div className="mb-8 text-center">
-          <h1 className="mb-2 font-display font-light text-3xl text-text">{t.title}</h1>
-          {/* With results shown, the intro folds away as on the other readings (#312). */}
-          {!comparing && (
+        <div className="mb-8">
+          <h1 className={`${comparing ? "mb-1" : "mb-2"} font-display font-light text-3xl text-text`}>{t.title}</h1>
+          {/* With results shown, the intro folds away as on the other readings (#312), right under the title (#340). */}
+          {comparing ? (
+            <ReadingIntro summary={t.introTitle}>
+              <p className="font-text text-sm leading-relaxed text-text-secondary">
+                {GLOSSARY.synastry[language].definition} {t.intro}
+              </p>
+            </ReadingIntro>
+          ) : (
             <p className="font-text text-text-secondary">
               {GLOSSARY.synastry[language].definition} {t.intro}
             </p>
           )}
         </div>
-        {comparing && (
-          <ReadingIntro summary={t.introTitle}>
-            <p className="font-text text-sm leading-relaxed text-text-secondary">
-              {GLOSSARY.synastry[language].definition} {t.intro}
-            </p>
-          </ReadingIntro>
-        )}
-
         {!comparing && (
           <div className="space-y-4">
             {([0, 1] as const).map((index) => (

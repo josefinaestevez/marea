@@ -2,9 +2,9 @@ import type { Language } from "@/lib/language";
 import type { Element } from "@/lib/natal/balance";
 
 /**
- * Copy for "Start here", the plain-language opening of the birth chart, the solar return and the transits: two or
+ * Copy for "Start here", the plain-language opening of the solar return and the transits (and the birth chart's question to reflect on, in At a glance): two or
  * three takeaways and a question to reflect on, before the full chart (lib/start-here.ts picks them).
- * The sign phrases (SUN_GIST and MOON_NEED, in lib/glossary.ts) carry no "you"/tú, so the same tables serve the reader's chart and someone else's;
+ * The sign phrases (MOON_NEED and the others in lib/glossary.ts) carry no "you"/tú, so the same tables serve the reader's chart and someone else's;
  * the sentences around them change with whose chart it is. Tendencies, never verdicts.
  */
 
@@ -29,15 +29,9 @@ const CHART_PROMPTS: Record<Language, Record<Element | "even", string>> = {
 export const startHereCopy = {
   en: {
     title: "Start here",
-    chartIntro: "The heart of the chart in plain words. The details are further down.",
     returnIntro: "The heart of the year in plain words. The details are further down.",
     dayIntro: "The day’s main transits in plain words. The details are further down.",
     promptTitle: "A question to sit with",
-    /** "At heart, you may be drawn to starting things and meeting a challenge head-on." */
-    sun: (gist: string, forSelf: boolean) => `At heart, ${forSelf ? "you" : "they"} may be drawn to ${gist}.`,
-    moon: (need: string, forSelf: boolean) => `To feel at ease, ${forSelf ? "you" : "they"} may need ${need}.`,
-    /** "At first, you may come across directly and boldly." */
-    rising: (style: string, forSelf: boolean) => `At first, ${forSelf ? "you" : "they"} may come across ${style}.`,
     /** Label: "Leaning toward fire". */
     leanLabel: (element: Element) => `Leaning toward ${element}`,
     /** "The chart leans toward fire signs, for spirit and drive." */
@@ -59,20 +53,12 @@ export const startHereCopy = {
     yearPromptNoHouses: "What would you like this year to bring, and what are you ready to leave behind?",
     deeper: (houses: boolean) => (houses ? "Go deeper: planets, houses and aspects" : "Go deeper: planets and aspects"),
     deeperHint: "The full chart, with the degrees, dignities and orbs astrologers use.",
-    /** Opens a takeaway's longer reading; screen readers also hear its label. */
-    readMore: "Read more",
   },
   es: {
     title: "Para empezar",
-    chartIntro: "Lo esencial de la carta, en palabras sencillas. Los detalles están más abajo.",
     returnIntro: "Lo esencial del año, en palabras sencillas. Los detalles están más abajo.",
     dayIntro: "Los tránsitos principales del día, en palabras sencillas. Los detalles están más abajo.",
     promptTitle: "Una pregunta para pensar",
-    sun: (gist: string, forSelf: boolean) => `En el fondo, quizá ${forSelf ? "te" : "le"} mueva ${gist}.`,
-    moon: (need: string, forSelf: boolean) =>
-      `Para ${forSelf ? "sentirte" : "sentirse"} bien, quizá ${forSelf ? "necesites" : "necesite"} ${need}.`,
-    rising: (style: string, forSelf: boolean) =>
-      `Al principio, quizá ${forSelf ? "te muestres" : "se muestre"} con un estilo ${style}.`,
     leanLabel: (element: Element) =>
       `Predomina ${{ fire: "el fuego", earth: "la tierra", air: "el aire", water: "el agua" }[element]}`,
     lean: (element: string, quality: string, year: boolean) =>
@@ -90,7 +76,6 @@ export const startHereCopy = {
     yearPromptNoHouses: "¿Qué te gustaría que trajera este año, y qué te gustaría dejar atrás?",
     deeper: (houses: boolean) => `Para profundizar: planetas${houses ? ", casas" : ""} y aspectos`,
     deeperHint: "La carta completa, con los grados, las dignidades y los orbes que usan los astrólogos.",
-    readMore: "Leer más",
   },
 } satisfies Record<Language, unknown>;
 

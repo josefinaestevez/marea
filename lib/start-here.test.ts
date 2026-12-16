@@ -3,9 +3,9 @@ import { computeNatalChart } from "@/lib/natal/chart";
 import { chartView, DEFAULT_SETTINGS } from "@/lib/natal/view";
 import { computeSolarReturn } from "@/lib/solar-return";
 import { bigThreeText } from "@/lib/big-three";
-import { MOON_NEED, SUN_GIST } from "@/lib/glossary";
+import { MOON_NEED } from "@/lib/glossary";
 import { startHereCopy } from "@/lib/start-here-copy";
-import { chartStart, leaningElement, returnStart, transitStart } from "@/lib/start-here";
+import { chartOpening, returnStart, transitStart } from "@/lib/start-here";
 import { pickReflectionPrompt } from "@/lib/reflection-prompt";
 import { translations } from "@/lib/translations";
 import { ZODIAC_SIGNS } from "@/lib/zodiac";
@@ -34,7 +34,7 @@ const year = (data: BirthData, place: { lat: number; lon: number } | null) =>
 
 describe("sign phrases", () => {
   it("cover every sign in both languages, without addressing anyone", () => {
-    for (const table of [SUN_GIST, MOON_NEED]) {
+    for (const table of [MOON_NEED]) {
       for (const sign of ZODIAC_SIGNS) {
         for (const language of LANGUAGES) {
           const phrase = table[sign][language];
@@ -54,50 +54,38 @@ describe("startHereCopy", () => {
   });
 });
 
-describe("chartStart", () => {
-  it("reads the Sun, Moon and Ascendant with a birth time", () => {
-    const { takeaways, prompt } = chartStart(natal(birth), "en", true);
-    expect(takeaways.map((t) => t.label)).toEqual(["Sun in Gemini", "Moon in Pisces", "Gemini rising"]);
-    expect(takeaways[0].text).toBe(`At heart, you may be drawn to ${SUN_GIST.Gemini.en}.`);
-    expect(takeaways[2].text).toBe("At first, you may come across with curiosity and a light touch.");
-    expect(prompt).toMatch(/\?$/);
-  });
-
-  it("uses the element the chart leans toward in place of the Ascendant without a birth time", () => {
-    const chart = natal(noTime);
-    const { takeaways } = chartStart(chart, "es", true);
-    expect(takeaways).toHaveLength(leaningElement(chart) ? 3 : 2);
-    expect(takeaways.some((t) => t.label.includes("Ascendente"))).toBe(false);
-  });
-
-  it("leaves out the question and the reader's wording on someone else's chart", () => {
-    for (const language of LANGUAGES) {
-      const { takeaways, prompt } = chartStart(natal(birth), language, false);
-      expect(prompt).toBeNull();
-      for (const { text, more } of takeaways) {
-        expect(text).not.toMatch(ADDRESSES_READER[language]);
-        expect(more?.text).not.toMatch(ADDRESSES_READER[language]);
-      }
-    }
-  });
-
-  it("puts each of the Big Three's longer texts behind its takeaway (#304)", () => {
-    const { takeaways } = chartStart(natal(birth), "en", true);
-    expect(takeaways.map((t) => t.more?.text)).toEqual([
+describe("chartOpening", () => {
+  it("reads the Sun, Moon and Ascendant with their full texts, said once (#339)", () => {
+    const { bigThree, prompt } = chartOpening(natal(birth), "en", true);
+    expect(bigThree.map((b) => b.label)).toEqual(["Sun in Gemini", "Moon in Pisces", "Gemini rising"]);
+    expect(bigThree.map((b) => b.text)).toEqual([
       bigThreeText("Sun", "Gemini", "en"),
       bigThreeText("Moon", "Pisces", "en"),
       bigThreeText("ascendant", "Gemini", "en"),
     ]);
-    expect(takeaways.every((t) => t.more?.note === undefined)).toBe(true);
+    expect(bigThree.every((b) => b.moonMayDiffer === undefined)).toBe(true);
+    expect(prompt).toMatch(/\?$/);
   });
 
-  it("gives the element lean no longer text, and notes a Moon that may differ", () => {
+  it("leaves out the Ascendant without a birth time", () => {
+    const { bigThree } = chartOpening(natal(noTime), "es", true);
+    expect(bigThree.map((b) => b.point)).toEqual(["Sun", "Moon"]);
+  });
+
+  it("leaves out the question and the reader's wording on someone else's chart", () => {
+    for (const language of LANGUAGES) {
+      const { bigThree, prompt } = chartOpening(natal(birth), language, false);
+      expect(prompt).toBeNull();
+      for (const { text } of bigThree) expect(text).not.toMatch(ADDRESSES_READER[language]);
+    }
+  });
+
+  it("notes a Moon that may have been in another sign", () => {
     // 16 June 1990 without a time: the noon Moon is late in Pisces, so it may have been in Aries.
     const chart = natal({ ...noTime, birthDate: "1990-06-16", lat: 48.8566, lon: 2.3522, timezone: "Europe/Paris" });
-    const { takeaways } = chartStart(chart, "en", true);
-    expect(takeaways[1].approximate).toBe(true);
-    expect(takeaways[1].more?.note).toMatch(/Aries/);
-    for (const t of takeaways.slice(2)) expect(t.more).toBeUndefined();
+    const { bigThree } = chartOpening(chart, "en", true);
+    expect(bigThree[1].moonMayDiffer).toMatch(/Aries/);
+    expect(bigThree[0].moonMayDiffer).toBeUndefined();
   });
 });
 

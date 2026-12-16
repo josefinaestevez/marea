@@ -5,31 +5,21 @@ import { Card, Disclosure } from "@josefinaestevez/ui";
 import ApproximateMark from "@/components/ApproximateMark";
 import { sectionTitle } from "@/components/readings/styles";
 import { ForSelfContext, usePersonLanguage } from "@/components/ForSelf";
-import { chartStart, returnStart, transitStart, type StartHere as StartHereContent } from "@/lib/start-here";
+import { returnStart, transitStart, type StartHere as StartHereContent } from "@/lib/start-here";
 import { reflectionPromptTitle } from "@/lib/reflection-prompts";
 import { startHereCopy } from "@/lib/start-here-copy";
 import type { ChartView, Transit } from "@/types";
 
 /**
- * The plain-language opening of the birth chart or the solar return: two or three takeaways, each under
- * the placement it comes from, and on the reader's own chart a question to reflect on.
+ * The plain-language opening of the solar return: two or three takeaways, each under the placement it comes from,
+ * and on the reader's own chart a question to reflect on. The birth chart's opening is in At a glance (#339).
  */
-export default function StartHere({ chart, kind }: { chart: ChartView; kind: "chart" | "year" }) {
+export default function StartHere({ chart }: { chart: ChartView }) {
   const { language } = usePersonLanguage();
   const forSelf = useContext(ForSelfContext);
   const t = startHereCopy[language];
-  const start = useMemo(
-    () => (kind === "chart" ? chartStart : returnStart)(chart, language, forSelf),
-    [chart, kind, language, forSelf]
-  );
-  return (
-    <StartHereBox
-      id={`${kind === "chart" ? "chart" : "solar-return"}-start-here`}
-      intro={kind === "chart" ? t.chartIntro : t.returnIntro}
-      start={start}
-      promptTitle={t.promptTitle}
-    />
-  );
+  const start = useMemo(() => returnStart(chart, language, forSelf), [chart, language, forSelf]);
+  return <StartHereBox id="solar-return-start-here" intro={t.returnIntro} start={start} promptTitle={t.promptTitle} />;
 }
 
 /** Transits' opening (#290): the main transits in plain words, and on the reader's own the day's question. */
@@ -84,7 +74,7 @@ function StartHereBox({
           <div>
             <p className="mb-4 font-text text-xs leading-relaxed text-text-muted">{intro}</p>
             <ul className="space-y-4 font-text">
-              {takeaways.map(({ label, text, approximate, more }) => (
+              {takeaways.map(({ label, text, approximate }) => (
                 <li key={label}>
                   <p className="text-xs font-medium text-text-secondary">
                     {label}
@@ -96,41 +86,45 @@ function StartHereBox({
                     )}
                   </p>
                   <p className="mt-0.5 text-base leading-relaxed text-text">{text}</p>
-                  {more && (
-                    <Disclosure
-                      summary={
-                        <>
-                          {t.readMore}
-                          <span className="sr-only"> ({label})</span>
-                        </>
-                      }
-                    >
-                      <p className="text-text/90">{more.text}</p>
-                      {more.note && <p className="mt-1 text-xs">{more.note}</p>}
-                    </Disclosure>
-                  )}
                 </li>
               ))}
             </ul>
           </div>
         )}
         {prompt && (
-          <section
-            aria-labelledby={`${id}-prompt`}
+          <ReflectionQuestion
+            id={`${id}-prompt`}
+            title={promptTitle}
+            prompt={prompt}
             className={takeaways.length > 0 ? "border-t border-accent/10 pt-5" : undefined}
-          >
-            <h3
-              id={`${id}-prompt`}
-              className="mb-2 font-text text-xs font-medium uppercase tracking-widest text-text-muted"
-            >
-              {promptTitle}
-            </h3>
-            <p lang={language} className="font-display text-xl font-light text-text">
-              {prompt}
-            </p>
-          </section>
+          />
         )}
       </Card>
+    </section>
+  );
+}
+
+/** The question to reflect on, at the end of an opening: Start here, or the birth chart's At a glance (#339). */
+export function ReflectionQuestion({
+  id,
+  title,
+  prompt,
+  className,
+}: {
+  id: string;
+  title: string;
+  prompt: string;
+  className?: string;
+}) {
+  const { language } = usePersonLanguage();
+  return (
+    <section aria-labelledby={id} className={className}>
+      <h3 id={id} className="mb-2 font-text text-xs font-medium uppercase tracking-widest text-text-muted">
+        {title}
+      </h3>
+      <p lang={language} className="font-display text-xl font-light text-text">
+        {prompt}
+      </p>
     </section>
   );
 }

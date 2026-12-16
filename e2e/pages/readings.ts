@@ -1,6 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 import type { Language } from "@/lib/language";
-import { startHereCopy } from "@/lib/start-here-copy";
+import { chartCopy } from "@/lib/chart-copy";
 import { placeQuery } from "../fixtures/providers";
 
 const formLabels = {
@@ -91,9 +91,9 @@ export class ReadingsPage {
     await this.page.getByRole("button", { name: formLabels[this.language][view], exact: true }).click();
   }
 
-  /** The heading of the plain-language opening of the birth chart and the solar return. */
-  get startHere() {
-    return this.page.getByRole("heading", { name: startHereCopy[this.language].title, exact: true });
+  /** The heading of the birth chart's opening, At a glance, where its Big Three are read (#339). */
+  get chartGlance() {
+    return this.page.getByRole("heading", { name: chartCopy[this.language].title, exact: true });
   }
 
   /** Opens "Go deeper", where the planets, houses and aspects are, on the birth chart or the solar return. */

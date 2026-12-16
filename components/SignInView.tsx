@@ -52,8 +52,8 @@ export default function SignInView({ returnTo, callbackFailed }: { returnTo: str
       <SiteHeader active={null} />
       <main className="mx-auto max-w-sm space-y-6 px-4 py-12">
         <header className="space-y-2">
-          <h1 className="text-center font-display text-3xl text-text">{heading.title}</h1>
-          <p className="text-center text-sm text-text-secondary">{heading.intro}</p>
+          <h1 className="font-display text-3xl text-text">{heading.title}</h1>
+          <p className="text-sm text-text-secondary">{heading.intro}</p>
         </header>
         {user === null ? (
           <SignInForm
