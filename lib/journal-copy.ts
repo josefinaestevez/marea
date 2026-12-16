@@ -49,7 +49,6 @@ export const journalCopy = {
         "This solar return isn’t in your journal yet. If you continue without saving, you’ll have to pick its year and place again. Your saved birth details aren’t affected.",
     },
     /** The Saved mark in the results bar, a link to the journal (#318). */
-    inJournal: "Saved in your journal",
     saveFailed: "Couldn’t save this reading. Try again.",
     journalFull: "Your journal is full. Delete a reading to save a new one.",
     readFailed: "Couldn’t open this reading.",
@@ -116,7 +115,6 @@ export const journalCopy = {
       leaveBody:
         "Esta revolución solar todavía no está en tu diario. Si continúas sin guardar, tendrás que elegir de nuevo su año y su lugar. Tus datos de nacimiento guardados no se ven afectados.",
     },
-    inJournal: "Guardada en tu diario",
     saveFailed: "No hemos podido guardar esta lectura. Inténtalo de nuevo.",
     journalFull: "Tu diario está lleno. Elimina una lectura para guardar una nueva.",
     readFailed: "No hemos podido abrir esta lectura.",

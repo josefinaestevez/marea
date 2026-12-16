@@ -28,8 +28,12 @@ test("a signed-out reader's Save button opens the sign-in window, and the readin
   // The reading on screen stays, and the save asked for is finished without pressing Save again (#320).
   await expect(page.getByRole("heading", { name: "Your natal positions", exact: true })).toBeVisible();
   await expect(page.getByText("Sign in or create an account to save this reading to your journal.")).toBeHidden();
-  await expect(page.getByText("You’re signed in. Reading saved.", { exact: true })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Saved in your journal" })).toBeVisible();
+  // Announced, not shown (#324).
+  await expect(page.getByRole("status").filter({ hasText: /^You’re signed in\. Reading saved\. / })).toHaveClass(
+    /\bsr-only\b/
+  );
+  // The line is the confirmation: no link to the journal takes Save's place (#324).
+  await expect(page.getByRole("link", { name: "Saved in your journal" })).toHaveCount(0);
   await expect(save).toBeHidden();
   await expect.poll(async () => (await db.readings()).length).toBe(1);
 });

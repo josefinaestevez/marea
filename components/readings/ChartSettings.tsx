@@ -1,17 +1,23 @@
 "use client";
 
 import { useId, useState } from "react";
-import { Dialog } from "@josefinaestevez/ui";
 import { usePersonLanguage } from "@/components/ForSelf";
 import { DEFAULT_SETTINGS, HOUSE_SYSTEM_IDS, NODE_TYPES } from "@/lib/natal/view";
 import type { Translations } from "@/lib/translations";
 import type { ChartSettings as Settings } from "@/types";
 import { useChartSettings } from "./useChartSettings";
 
-/** "Placidus houses · True node": the settings in use, on the forms and in the results bar. */
-function summary(settings: Settings, t: Translations["chart"], nodes: boolean): string {
-  const houses = t.settings.houses.replace("{system}", t.houseSystems[settings.houseSystem].label);
-  return nodes ? `${houses} · ${t.settings.nodes[settings.nodeType]}` : houses;
+/**
+ * "Placidus houses · True node": the settings in use, on the forms and in the results bar. Only what the chart
+ * shows: no house system without houses, no node where the page shows none.
+ */
+function summary(settings: Settings, t: Translations["chart"], { houses = true, nodes = true }): string {
+  return [
+    houses && t.settings.houses.replace("{system}", t.houseSystems[settings.houseSystem].label),
+    nodes && t.settings.nodes[settings.nodeType],
+  ]
+    .filter(Boolean)
+    .join(" · ");
 }
 
 function SettingsIcon() {
@@ -118,12 +124,26 @@ function ChartSettingsFields({
 /**
  * On the forms, above the submit button: the settings the chart will use, in one line that opens to pick
  * others there. Seen before every chart, so nobody reads one in a system they didn't expect.
+ * With `value` and `onChange`, a choice waits for the form's submit (so Cancel leaves the results as they were);
+ * without them, it's kept at once.
  */
-export function ChartSettingsLine({ nodes = true, idPrefix = "form" }: { nodes?: boolean; idPrefix?: string }) {
+export function ChartSettingsLine({
+  nodes = true,
+  idPrefix = "form",
+  value,
+  onChange,
+}: {
+  nodes?: boolean;
+  idPrefix?: string;
+  value?: Settings;
+  onChange?: (settings: Settings) => void;
+}) {
   const {
     t: { chart: t },
   } = usePersonLanguage();
-  const [settings, setSettings] = useChartSettings();
+  const [stored, store] = useChartSettings();
+  const settings = value ?? stored;
+  const setSettings = onChange ?? store;
   const [open, setOpen] = useState(false);
   const panelId = useId();
   return (
@@ -140,7 +160,7 @@ export function ChartSettingsLine({ nodes = true, idPrefix = "form" }: { nodes?:
           <SettingsIcon />
           <span>
             <span className="sr-only">{t.settings.title}: </span>
-            {summary(settings, t, nodes)}
+            {summary(settings, t, { nodes })}
           </span>
         </span>
         <svg
@@ -169,59 +189,31 @@ export function ChartSettingsLine({ nodes = true, idPrefix = "form" }: { nodes?:
   );
 }
 
-/** In the results bar: the settings in use, opening a dialog to change them. Changes show at once. */
-export function ChartSettingsButton({
+/**
+ * With the other details, in the results bar and on saved charts: the settings in use, as read-only text (#325).
+ * They're changed from Change details. Nothing shows when the chart uses none of them.
+ */
+export function ChartSettingsSummary({
   hasHouses,
   nodes = true,
-  idPrefix = "results",
+  className,
 }: {
-  /** Whether the chart has houses (it needs a birth time); without them only the node can be chosen. */
+  /** Whether the chart has houses (it needs a birth time); without them only the node is shown. */
   hasHouses: boolean;
-  /** Offers the node type; off where the page shows no nodes (synastry). */
+  /** Shows the node type; off where the page shows no nodes (transits, synastry). */
   nodes?: boolean;
-  /** Keeps ids and radio names apart from the form's. */
-  idPrefix?: string;
+  className?: string;
 }) {
   const {
     t: { chart: t },
   } = usePersonLanguage();
-  const [settings, setSettings] = useChartSettings();
-  const [open, setOpen] = useState(false);
+  const [settings] = useChartSettings();
+  const text = summary(settings, t, { houses: hasHouses, nodes });
+  if (!text) return null;
   return (
-    <>
-      <button
-        type="button"
-        aria-haspopup="dialog"
-        onClick={() => setOpen(true)}
-        className="group inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-sm text-text-secondary underline-offset-4 hover:text-text focus-ring"
-      >
-        <span className="text-accent">
-          <SettingsIcon />
-        </span>
-        <span className="group-hover:underline">
-          <span className="sr-only">{t.settings.title}: </span>
-          {summary(settings, t, nodes)}
-        </span>
-      </button>
-      {open && (
-        <Dialog
-          open
-          onOpenChange={setOpen}
-          title={t.settings.title}
-          description={t.settings.hint}
-          closeLabel={t.settings.close}
-          className="max-w-lg"
-        >
-          <ChartSettingsFields
-            settings={settings}
-            onChange={setSettings}
-            hasHouses={hasHouses}
-            nodes={nodes}
-            idPrefix={idPrefix}
-          />
-          <p className="mt-4 text-xs text-text-muted">{t.settings.kept}</p>
-        </Dialog>
-      )}
-    </>
+    <p className={className}>
+      <span className="sr-only">{t.settings.title}: </span>
+      {text}
+    </p>
   );
 }
