@@ -161,13 +161,7 @@ export default function AgainstBirthChart({
               <p className="text-text-secondary">{t.noAspects}</p>
             ) : (
               <>
-                <ReturnContactList
-                  contacts={overlay.keyContacts}
-                  chart={chart}
-                  natal={natal}
-                  showAngleTag
-                  meanings="shown"
-                />
+                <ReturnContactList contacts={overlay.keyContacts} chart={chart} natal={natal} showAngleTag meanings />
                 <p className="mt-1 text-xs text-text-muted">{t.keyContactsNote}</p>
               </>
             )}
@@ -241,7 +235,7 @@ export default function AgainstBirthChart({
 
       {overlay.aspects.length > 0 && (
         <Disclosure variant="card" summary={t.allAspects(overlay.aspects.length)}>
-          <ReturnContactList contacts={overlay.aspects} chart={chart} natal={natal} meanings="toggle" />
+          <ReturnContactList contacts={overlay.aspects} chart={chart} natal={natal} meanings />
           <p className="mt-3 font-text text-xs text-text-muted">{t.aspectsNote}</p>
         </Disclosure>
       )}

@@ -33,12 +33,11 @@ for (const example of [
     chartTitle: "Your birth chart",
     keyAspects: "Key aspects",
     patterns: "Aspect patterns",
-    allAspects: "All aspects",
+    allAspects: /^All \d+ aspects$/,
     grandTrine: /^Grand trine/,
     grandTrineLine: "The Moon, Jupiter and Pluto trine one another in water signs.",
     keyFraming: /^In your chart, [a-z]/,
     moonTrineJupiter: /^Moon .*trine Jupiter/,
-    meaningToggle: "What this can mean",
     place: "Birth place",
     placeName: "Paris, Île-de-France, France",
     earlyDateError: "The birth date must be January 1, 1800 or later.",
@@ -82,12 +81,11 @@ for (const example of [
     chartTitle: "Tu carta natal",
     keyAspects: "Aspectos clave",
     patterns: "Patrones de aspectos",
-    allAspects: "Todos los aspectos",
+    allAspects: /^Los \d+ aspectos$/,
     grandTrine: /^Gran trígono/,
     grandTrineLine: "La Luna, Júpiter y Plutón forman trígonos entre sí en signos de agua.",
     keyFraming: /^En tu carta, [a-zá-ú]/,
     moonTrineJupiter: /^Luna .*trígono Júpiter/,
-    meaningToggle: "Qué puede significar",
     place: "Lugar de nacimiento",
     placeName: "París, Isla de Francia, Francia",
     earlyDateError: "La fecha de nacimiento debe ser el 1 de enero de 1800 o posterior.",
@@ -370,13 +368,17 @@ for (const example of [
       // Each pattern's name opens its glossary entry.
       await expect(grandTrine.getByRole("link")).toHaveAttribute("href", /\/glossary#grand-trine$/);
 
-      await expect(listAfter(example.allAspects).first()).toBeVisible();
-      // In the full list, what each aspect can mean is behind a toggle (#209).
-      const moonJupiter = listAfter(example.allAspects).filter({ hasText: example.moonTrineJupiter });
+      // The full list waits behind one toggle, with what each aspect can mean under its line (#342).
+      const all = page.getByText(example.allAspects);
+      const allItems = page
+        .locator("details")
+        .filter({ has: page.locator(":scope > summary", { hasText: example.allAspects }) })
+        .getByRole("listitem");
+      await expect(allItems.first()).toBeHidden();
+      await all.click();
+      const moonJupiter = allItems.filter({ hasText: example.moonTrineJupiter });
       await expect(moonJupiter).toHaveCount(1);
       const meaning = chartPairText("Moon", "Jupiter", "trine", "birth", example.language, true)!;
-      await expect(moonJupiter.getByText(meaning)).toBeHidden();
-      await moonJupiter.getByText(example.meaningToggle).click();
       await expect(moonJupiter.getByText(meaning)).toBeVisible();
     });
 
