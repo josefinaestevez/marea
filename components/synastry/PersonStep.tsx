@@ -261,7 +261,7 @@ function PersonChoice({
       {saved.length > 0 && (
         <div className="flex flex-col gap-2">
           <label htmlFor={selectId} className="font-text text-sm text-text-secondary">
-            {t.whose}
+            {profilesCopy[language].whose}
           </label>
           <div className="relative">
             <select
@@ -275,7 +275,7 @@ function PersonChoice({
                   {profileLabel(p, language)}
                 </option>
               ))}
-              <option value={NEW}>{t.someoneElse}</option>
+              <option value={NEW}>{profilesCopy[language].someoneElse}</option>
             </select>
             <svg
               aria-hidden="true"

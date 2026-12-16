@@ -9,15 +9,13 @@ export const labels = {
   whoseResults: "Whose results",
   changeDetails: "Change details",
   someoneElse: "Someone else…",
-  mine: "Mine",
-  someoneElses: "Someone else’s",
+  you: "You",
   keep: "Keep these birth details for next time",
   changesUpdateMine: "Changes here update your saved details.",
   changesUpdate: (name: string) => `Changes here update ${name}’s saved details.`,
   detailsSaved: "Details saved.",
   saveReading: "Save reading",
   readingSaved: "Reading saved.",
-  leaveTransits: "Save today’s transits first?",
   leaveChart: "Save these birth details first?",
   leaveSolarReturn: "Save this solar return first?",
   cancel: "Cancel",
@@ -87,9 +85,19 @@ export class SignedInReadings {
     return this.page.getByRole("button", { name: labels.changeDetails, exact: true });
   }
 
-  /** The form's picker of saved people, once the reader's own details are saved. */
+  /** The form's first field (#329): whose chart it is, the reader, a saved person or someone else. */
   get formPerson() {
-    return this.page.getByRole("combobox", { name: "Whose birth details?", exact: true });
+    return this.page.getByRole("combobox", { name: "Whose chart?", exact: true });
+  }
+
+  /** Who the form's picker shows, by its label. */
+  get formPersonChosen() {
+    return this.formPerson.locator("option:checked");
+  }
+
+  /** New details for someone not saved. */
+  async chooseSomeoneElse() {
+    await this.formPerson.selectOption({ label: labels.someoneElse });
   }
 
   /** The birth details summary in the results bar, e.g. "June 15, 1990 · 2:30 PM · Paris…". */
@@ -131,9 +139,8 @@ export class SignedInReadings {
     await this.personMenu.getByRole("button", { name: label, exact: true }).click();
   }
 
-  leaveDialog(view: "transits" | "chart" | "solar-return") {
+  leaveDialog(view: "chart" | "solar-return") {
     const names = {
-      transits: labels.leaveTransits,
       chart: labels.leaveChart,
       "solar-return": labels.leaveSolarReturn,
     };

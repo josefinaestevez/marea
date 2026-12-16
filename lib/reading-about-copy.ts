@@ -3,8 +3,11 @@ import type { Language } from "@/lib/language";
 import type { ReadingPage } from "@/lib/structured-data";
 import { translations } from "@/lib/translations";
 
-/** Text, or a few words linked to a glossary term. */
-export type AboutSegment = string | { term: GlossaryTerm; text: string };
+/**
+ * Text, a few words linked to a glossary term, or words that depend on whether the reader is signed in (#328): the
+ * server renders the guest's, and a signed-in reader sees theirs once the page knows.
+ */
+export type AboutSegment = string | { term: GlossaryTerm; text: string } | { guest: string; signedIn: string };
 
 export interface AboutCopy {
   title: string;
@@ -12,8 +15,19 @@ export interface AboutCopy {
 }
 
 const free = {
-  en: "It’s free and needs no account. Birth details are used only to calculate the reading, and nothing is saved unless you save it to your journal.",
-  es: "Es gratis y no hace falta cuenta. Los datos de nacimiento solo se usan para calcular la lectura, y no se guarda nada salvo que lo guardes en tu diario.",
+  en: {
+    guest:
+      "It’s free and needs no account. Birth details are used only to calculate the reading, and nothing is saved unless you save it to your journal.",
+    // Your own details are kept as soon as you enter them, so "nothing is saved" isn't true when signed in (#328).
+    signedIn:
+      "It’s free. Birth details are used only to calculate the reading. Your own are kept with your account once you enter them, someone else’s only if you choose to keep them, and readings only when you save them to your journal.",
+  },
+  es: {
+    guest:
+      "Es gratis y no hace falta cuenta. Los datos de nacimiento solo se usan para calcular la lectura, y no se guarda nada salvo que lo guardes en tu diario.",
+    signedIn:
+      "Es gratis. Los datos de nacimiento solo se usan para calcular la lectura. Los tuyos se guardan en tu cuenta al introducirlos, los de otra persona solo si eliges guardarlos, y las lecturas solo si las guardas en tu diario.",
+  },
 };
 
 /**
@@ -88,7 +102,8 @@ export const readingAboutCopy: Record<Language, Record<ReadingPage, AboutCopy>> 
           " of the relationship itself. It works for any two people: partners, friends or family.",
         ],
         [
-          "Birth times help but aren’t required: without one, that person’s Moon is approximate and their houses are left out. It’s free and needs no account.",
+          "Birth times help but aren’t required: without one, that person’s Moon is approximate and their houses are left out. ",
+          { guest: "It’s free and needs no account.", signedIn: "It’s free." },
         ],
       ],
     },
@@ -159,7 +174,8 @@ export const readingAboutCopy: Record<Language, Record<ReadingPage, AboutCopy>> 
           " de la relación. Sirve para cualquier par de personas: pareja, amistades o familia.",
         ],
         [
-          "Las horas de nacimiento ayudan, pero no son obligatorias: si falta la de una persona, su Luna es aproximada y sus casas no se muestran. Es gratis y no hace falta cuenta.",
+          "Las horas de nacimiento ayudan, pero no son obligatorias: si falta la de una persona, su Luna es aproximada y sus casas no se muestran. ",
+          { guest: "Es gratis y no hace falta cuenta.", signedIn: "Es gratis." },
         ],
       ],
     },

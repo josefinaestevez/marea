@@ -10,7 +10,7 @@ test("saves new details as Mine, then opens them on arrival", async ({ page, db 
   await page.goto("/transits");
   const readings = new SignedInReadings(page);
   // Until the reader's own details are saved, new details are theirs by default.
-  await expect(page.getByRole("radio", { name: labels.mine, exact: true })).toBeChecked();
+  await expect(readings.formPersonChosen).toHaveText(labels.you);
   await readings.fillBirthDetails("1990-06-15");
   await readings.name.fill("Ada");
   await readings.submit("transits");
@@ -42,7 +42,7 @@ test("saves new details as Mine, then opens them on arrival", async ({ page, db 
 test("keeps someone else's details only when asked", async ({ page, db }) => {
   await page.goto("/chart");
   const readings = new SignedInReadings(page);
-  await page.getByRole("radio", { name: labels.someoneElses, exact: true }).check();
+  await readings.chooseSomeoneElse();
   await readings.fillBirthDetails("1985-03-02");
   await readings.name.fill("Bea");
   await readings.submit("chart");
@@ -55,7 +55,7 @@ test("keeps someone else's details only when asked", async ({ page, db }) => {
   // Unsaved details on Birth chart: going back to the form asks first.
   await readings.changeDetails.click();
   await readings.leaveDialog("chart").getByRole("button", { name: labels.dontSave }).click();
-  await page.getByRole("radio", { name: labels.someoneElses, exact: true }).check();
+  await readings.chooseSomeoneElse();
   await readings.name.fill("Bea");
   await page.getByRole("checkbox", { name: labels.keep, exact: true }).check();
   await readings.submit("chart");

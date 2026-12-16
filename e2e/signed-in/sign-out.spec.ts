@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, expectUnchanged, test } from "./fixtures";
-import { AccountMenu, labels, SignedInReadings } from "../pages/account";
+import { AccountMenu, SignedInReadings } from "../pages/account";
 
 test.beforeEach(async ({ page, account }) => {
   await page.goto("/");
@@ -11,7 +11,7 @@ test.beforeEach(async ({ page, account }) => {
 async function calculateForEve(page: Page, view: "transits" | "chart") {
   const readings = new SignedInReadings(page);
   await page.goto(`/${view}`);
-  await page.getByRole("radio", { name: labels.someoneElses, exact: true }).check();
+  await readings.chooseSomeoneElse();
   await readings.fillBirthDetails("1970-01-02", "03:04");
   await readings.name.fill("Eve");
   await readings.submit(view);
@@ -43,9 +43,8 @@ test("signing out clears the session and everything on the page", async ({ page,
   expect(await authStorage(page)).not.toEqual([]);
 
   const menu = new AccountMenu(page);
+  // Today's transits aren't saved, but signing out doesn't ask about them (#331).
   await menu.choose("Sign out");
-  // Today's transits aren't saved: signing out asks first.
-  await readings.leaveDialog("transits").getByRole("button", { name: labels.dontSave, exact: true }).click();
 
   await expect(page).toHaveURL("/");
   await expect(menu.signInButton).toBeVisible();
@@ -58,7 +57,7 @@ test("signing out clears the session and everything on the page", async ({ page,
   await expect(readings.birthDate).toHaveValue("");
   await expect(readings.person).toBeHidden();
   await expect(page.getByText(/\bAda\b/)).toHaveCount(0);
-  await expect(page.getByRole("radio", { name: labels.mine })).toHaveCount(0);
+  await expect(readings.formPerson).toHaveCount(0);
 
   // Signing out only ends the session: saved data stays.
   await expectUnchanged(() => db.profiles().then((rows) => rows.length), 1);
@@ -70,10 +69,6 @@ test("results calculated before signing out aren't visible after signing back in
   await calculateForEve(page, "transits");
   const menu = new AccountMenu(page);
   await menu.choose("Sign out");
-  await new SignedInReadings(page)
-    .leaveDialog("transits")
-    .getByRole("button", { name: labels.dontSave, exact: true })
-    .click();
   await expect(menu.signInButton).toBeVisible();
 
   await menu.signIn(account);

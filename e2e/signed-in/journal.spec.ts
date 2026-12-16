@@ -116,11 +116,7 @@ test("saved transits stay saved after Change details and back (#291)", async ({ 
   await expect.poll(() => db.readings().then((rows) => rows.length)).toBe(1);
 
   const changeDetails = page.getByRole("button", { name: labels.changeDetails, exact: true });
-  const backWays = [
-    () => page.getByRole("button", { name: labels.cancel, exact: true }).click(),
-    () => page.getByRole("button", { name: "Back to the results", exact: true }).click(),
-    () => page.goBack(),
-  ];
+  const backWays = [() => page.getByRole("button", { name: labels.cancel, exact: true }).click(), () => page.goBack()];
   for (const goBack of backWays) {
     await changeDetails.click();
     await expect(changeDetails).toBeHidden();

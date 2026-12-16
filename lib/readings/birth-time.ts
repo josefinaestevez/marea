@@ -1,6 +1,5 @@
 import type { Profile } from "@/lib/profiles";
 import type { DetailsChoice } from "@/lib/readings/save";
-import type { ReadingsView } from "@/lib/readings/unsaved";
 import { birthDetailsKey } from "@/lib/journal";
 import type { BirthData } from "@/types";
 
@@ -43,15 +42,6 @@ export function addedTimePlan(
  */
 export function addedTimeToKeep(target: Profile | undefined): DetailsChoice | null {
   return target ? { isSelf: target.is_self, name: target.name } : null;
-}
-
-/**
- * The question to ask before adding the time, if any, whichever page it's added on. Today's unsaved
- * transits (calculated in this session, even if Birth chart is shown) would be replaced by a new
- * reading, so it asks about them; unsaved birth details carry over with the time, so it doesn't.
- */
-export function addingTimeAsks(transits: { hasReading: boolean; readingSaved: boolean }): ReadingsView | null {
-  return transits.hasReading && !transits.readingSaved ? "transits" : null;
 }
 
 /**

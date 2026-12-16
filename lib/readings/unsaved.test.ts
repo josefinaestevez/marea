@@ -6,7 +6,6 @@ import {
   leaveAsksName,
   leaveDetailsDefaults,
   leaveError,
-  leaveQuestion,
   leaveSaveAction,
   leaveSaveChoice,
   unsavedOnPage,
@@ -17,21 +16,16 @@ import { alex, alexDetails, me, newDetails } from "@/lib/readings/test-fixtures"
 import { profileBirthData } from "@/lib/profiles";
 
 const page = {
-  hasReading: true,
-  readingSaved: false,
   signedIn: true,
   hasSubmittedData: true,
   peopleLoaded: true,
 } as const;
 
 describe("what's unsaved", () => {
-  it("on Transits, today's transits until they're in the journal", () => {
-    expect(unsavedOnPage("transits", page)).toBe("transits");
-    expect(unsavedOnPage("transits", { ...page, readingSaved: true })).toBeNull();
-    // No reading to save: a guest, today's saved reading, or no transits yet.
-    expect(unsavedOnPage("transits", { ...page, hasReading: false })).toBeNull();
-    // Unsaved details alone aren't asked about on Transits.
-    expect(unsavedOnPage("transits", { ...page, readingSaved: true, detailsSave: "failed" })).toBeNull();
+  it("never on Transits: today's can be calculated again at any moment (#331)", () => {
+    expect(unsavedOnPage("transits", page)).toBeNull();
+    // Unsaved details alone aren't asked about on Transits either.
+    expect(unsavedOnPage("transits", { ...page, detailsSave: "failed" })).toBeNull();
   });
 
   it("on Birth chart, birth details until they're saved or turn out to be someone's", () => {
@@ -41,8 +35,6 @@ describe("what's unsaved", () => {
     for (const detailsSave of ["saving", "failed", "duplicate", "selfExists"] as const) {
       expect(unsavedOnPage("chart", { ...page, detailsSave })).toBe("chart");
     }
-    // A reading saved to the journal doesn't save the details.
-    expect(unsavedOnPage("chart", { ...page, readingSaved: true })).toBe("chart");
   });
 
   it("on Birth chart, nothing for guests, before submitting, or before saved people load", () => {
@@ -68,7 +60,7 @@ describe("what's unsaved on Solar return", () => {
   });
 
   it("doesn't ask on the other pages", () => {
-    expect(unsavedOnPage("transits", { ...withReturn, hasReading: false })).toBeNull();
+    expect(unsavedOnPage("transits", withReturn)).toBeNull();
     expect(unsavedOnPage("chart", { ...withReturn, linkedPersonId: alex.id })).toBeNull();
   });
 
@@ -82,17 +74,6 @@ describe("what's unsaved on Solar return", () => {
 });
 
 describe("the leave dialog", () => {
-  it("asks the question of the page it opened on (#14: the question changed under the reader)", () => {
-    // Opened on Birth chart with unsaved details; the page then reports unsaved transits.
-    const question = leaveQuestion(unsavedOnPage("chart", page));
-    expect(unsavedOnPage("transits", page)).toBe("transits");
-    expect(question).toBe("chart");
-    expect(leaveAsksName(question, null)).toBe(true);
-    expect(leaveSaveAction(question, null)).toBe("saveDetails");
-    // Asked with nothing unsaved (e.g. Sign out racing a save): the reading question.
-    expect(leaveQuestion(null)).toBe("transits");
-  });
-
   it('defaults "mine" only for details submitted as the reader\'s own (#14)', () => {
     expect(leaveDetailsDefaults([], true, "Jo")).toEqual({ canBeMe: true, defaultIsMe: true, defaultName: "Jo" });
     expect(leaveDetailsDefaults([alex], false, "Sam")).toEqual({
@@ -110,12 +91,12 @@ describe("the leave dialog", () => {
   it("asks for a name only for new details on Birth chart", () => {
     expect(leaveAsksName("chart", null)).toBe(true);
     expect(leaveAsksName("chart", alex)).toBe(false);
-    expect(leaveAsksName("transits", null)).toBe(false);
+    expect(leaveAsksName("solar-return", null)).toBe(false);
   });
 
-  it("saves the reading on Transits, and new or updated details on Birth chart", () => {
+  it("saves the return on Solar return, and new or updated details on Birth chart", () => {
     const answers = { isMe: true, canBeMe: true, name: "Jo" };
-    expect(leaveSaveChoice("transits", null, answers)).toBeUndefined();
+    expect(leaveSaveChoice("solar-return", null, answers)).toBeUndefined();
     expect(leaveSaveChoice("chart", null, answers)).toEqual({ isSelf: true, name: "Jo" });
     expect(leaveSaveChoice("chart", null, { ...answers, isMe: false })).toEqual({ isSelf: false, name: "Jo" });
     // "Mine" isn't offered once the reader's own are saved, so a stale tick saves someone else.
@@ -125,22 +106,22 @@ describe("the leave dialog", () => {
   });
 
   it("labels Save for what it stores", () => {
-    expect(leaveSaveAction("transits", alex)).toBe("saveReading");
+    expect(leaveSaveAction("solar-return", alex)).toBe("saveReading");
     expect(leaveSaveAction("chart", null)).toBe("saveDetails");
     expect(leaveSaveAction("chart", me)).toBe("updateMine");
     expect(leaveSaveAction("chart", alex)).toBe("updatePerson");
   });
 
-  it("shows how the details save went on Birth chart, and a failed reading save on Transits", () => {
+  it("shows how the details save went on Birth chart, and a failed save on Solar return", () => {
     expect(leaveError("chart", "failed", false)).toBe("leaveChartFailed");
     expect(leaveError("chart", "duplicate", false)).toBe("duplicate");
     expect(leaveError("chart", "selfExists", false)).toBe("selfExists");
     for (const status of [undefined, "saving", "saved"] as const)
       expect(leaveError("chart", status, true)).toBeUndefined();
-    expect(leaveError("transits", "failed", false)).toBeUndefined();
-    expect(leaveError("transits", undefined, true)).toBe("saveFailed");
+    expect(leaveError("solar-return", "failed", false)).toBeUndefined();
+    expect(leaveError("solar-return", undefined, true)).toBe("saveFailed");
     expect(leaveError("chart", "full", false)).toBe("full");
-    expect(leaveError("transits", undefined, true, true)).toBe("journalFull");
+    expect(leaveError("solar-return", undefined, true, true)).toBe("journalFull");
   });
 });
 
@@ -290,13 +271,9 @@ describe("a form submit, by combination", () => {
 
         const detailsSave: DetailsSaveStatus | undefined = keep ? "saving" : undefined;
         const unsaved = unsavedOnPage(view, { ...page, linkedPersonId: linked, detailsSave });
-        expect(unsaved).toBe(view === "transits" ? "transits" : row.chartUnsaved ? "chart" : null);
+        expect(unsaved).toBe(view === "chart" && row.chartUnsaved ? "chart" : null);
 
-        const question = leaveQuestion(unsaved);
         expect(leaveDetailsDefaults(people, forSelf, name)).toEqual({ defaultName: undefined, ...row.leave });
-        expect(leaveSaveAction(question, picked)).toBe(
-          view === "chart" && row.chartUnsaved ? row.chartSave : "saveReading"
-        );
         // What Save would do for these details on Birth chart (e.g. once the picked person's are changed).
         expect(leaveSaveAction("chart", picked)).toBe(row.chartSave);
       });

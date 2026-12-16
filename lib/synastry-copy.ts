@@ -27,8 +27,6 @@ export const synastryCopy = {
       "The birth details are used only to calculate this comparison. Nothing is saved unless you save it to your journal, which also adds anyone you named and typed in to your saved people. Nothing is shared with the other person.",
     person: (index: number) => (index === 0 ? "First person" : "Second person"),
     fallbackName: (index: number) => (index === 0 ? "Person 1" : "Person 2"),
-    whose: "Whose chart?",
-    someoneElse: "Someone else",
     name: "Name",
     nameHint: "Tells the two charts apart. If you save the comparison, this person is saved under this name.",
     /** For the reader's own details saved without a name, which the reading can't call "Me" (#317). */
@@ -142,8 +140,6 @@ export const synastryCopy = {
       "Los datos de nacimiento solo se usan para calcular esta comparación. No se guarda nada salvo que la guardes en tu diario, lo que también añade a tus personas guardadas a quien hayas escrito a mano con nombre. Nada se comparte con la otra persona.",
     person: (index: number) => (index === 0 ? "Primera persona" : "Segunda persona"),
     fallbackName: (index: number) => (index === 0 ? "Persona 1" : "Persona 2"),
-    whose: "¿De quién es la carta?",
-    someoneElse: "Otra persona",
     name: "Nombre",
     nameHint: "Distingue las dos cartas. Si guardas la comparación, esta persona se guarda con este nombre.",
     yourName: "Tu nombre",

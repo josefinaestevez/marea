@@ -73,7 +73,7 @@ export type ReadingScreen =
       initial?: BirthData;
       /** The saved person picked in the form, if any. */
       chosen?: string;
-      /** The path it was opened from results on, where Cancel and the back arrow return to them. */
+      /** The path it was opened from results on, where Cancel returns to them. */
       fromResults: string | null;
     }
   | { kind: "results"; reading: Omit<ReadingDraft, "owner"> };

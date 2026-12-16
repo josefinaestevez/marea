@@ -45,7 +45,7 @@ import {
   type ReturnPlace,
 } from "@/lib/profiles";
 import { profilesCopy } from "@/lib/profiles-copy";
-import { addedTimePlan, addedTimeToKeep, addingTimeAsks, withBirthTime } from "@/lib/readings/birth-time";
+import { addedTimePlan, addedTimeToKeep, withBirthTime } from "@/lib/readings/birth-time";
 import { formatDate } from "@/lib/readings/format";
 import { returnYears, type ReturnChoice } from "@/lib/readings/solar-return";
 import { linkedPersonId, matchingPerson, typedName } from "@/lib/readings/people";
@@ -217,11 +217,10 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
       ),
     []
   );
-  // Ask before anything replaces or leaves what this page shows and isn't saved (see unsavedOnPage).
-  const [readingSaved, setReadingSaved] = useState(false);
   // Whether these transits are in the journal goes with their save attempt, which Back and Change
   // details keep with the results, so results brought back still show as saved (#291).
   const saveAttempt = transits.saveAttempt;
+  const [readingSaved, setReadingSaved] = useState(false);
   const markReadingSaved = useCallback(
     (saved: boolean) => {
       saveAttempt.markSaved(saved);
@@ -229,10 +228,11 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
     },
     [saveAttempt]
   );
+  // Today's transits not in the journal: never asked about (#331), but Back and Forward still bring them back.
+  const transitsUnsaved = view === "transits" && Boolean(snapshot) && !readingSaved;
   const [journalFull, setJournalFull] = useState(false);
+  // Ask before anything replaces or leaves what this page shows and isn't saved (see unsavedOnPage).
   const unsavedKind = unsavedOnPage(view, {
-    hasReading: Boolean(snapshot),
-    readingSaved,
     signedIn: Boolean(user),
     hasSubmittedData: Boolean(submittedData),
     peopleLoaded: Array.isArray(profiles),
@@ -241,10 +241,7 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
     hasReturn: Boolean(returnKey),
     returnSaved: returnKey !== null && savedReturnKeys.includes(returnKey),
   });
-  // Today's transits unsaved, whichever page is shown: Add birth time asks about them (#19).
-  const timeQuestion = addingTimeAsks({ hasReading: Boolean(snapshot), readingSaved });
-  const leave = useLeaveGuard({ unsavedKind, timeQuestion });
-  const saveReading = useRef<SaveReadingHandle>(null);
+  const leave = useLeaveGuard({ unsavedKind });
   const saveReturn = useRef<SaveReadingHandle>(null);
   // The results bar's row for the solar return's year and place.
   const [returnControls, setReturnControls] = useState<HTMLElement | null>(null);
@@ -268,7 +265,7 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
 
   const keptDraft = useMemo(
     () =>
-      unsavedKind && owner && submittedData
+      (unsavedKind || transitsUnsaved) && owner && submittedData
         ? {
             owner,
             birthData: submittedData,
@@ -276,14 +273,12 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
             forSelf: submittedForSelf,
             submittedProfile,
             resultProfile,
-            transits:
-              unsavedKind === "transits" && result
-                ? { result, saveAttempt: transits.saveAttempt, savedToday }
-                : undefined,
+            transits: transitsUnsaved && result ? { result, saveAttempt: transits.saveAttempt, savedToday } : undefined,
           }
         : null,
     [
       unsavedKind,
+      transitsUnsaved,
       owner,
       submittedData,
       submittedName,
@@ -630,18 +625,14 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
   /**
    * Add birth time: recalculates the results on screen with the time, as a new reading (a reading
    * saved without it stays as it was). The person they belong to stays picked, and the time is
-   * saved to their details (#281), as the notice says.
-   * Today's unsaved transits are asked about first, even from Birth chart.
+   * saved to their details (#281), as the notice says. Today's unsaved transits are simply calculated again (#331).
    */
   function addBirthTime(time: string) {
     const data = submittedData && withBirthTime(submittedData, time);
     if (!data) return;
-    const recalculate = () =>
-      void handleFormSubmit(data, timePlan.person, false, true, {
-        keep: addedTimeToKeep(timePlan.saveTarget),
-      });
-    if (timeQuestion) void leave.askToLeave(timeQuestion).then((ok) => ok && recalculate());
-    else recalculate();
+    void handleFormSubmit(data, timePlan.person, false, true, {
+      keep: addedTimeToKeep(timePlan.saveTarget),
+    });
   }
 
   /** From the results' person dropdown: someone saved shows their results, "Someone else" the form. */
@@ -692,7 +683,6 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
                   {result && opened.transits && user && snapshot && (
                     <SaveReading
                       noteTarget={view === "transits" ? noteTarget : null}
-                      ref={saveReading}
                       onSavedChange={markReadingSaved}
                       onFullChange={setJournalFull}
                       // A new mount for each reading, so one reading's save never updates another's row.
@@ -949,8 +939,7 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
             if (leave.prompt?.kind === "chart") {
               return details.save(choice ?? { isSelf: false, name: "" }, submittedData, submittedProfile);
             }
-            const handle = leave.prompt?.kind === "solar-return" ? saveReturn.current : saveReading.current;
-            return handle?.save() ?? Promise.resolve(false);
+            return saveReturn.current?.save() ?? Promise.resolve(false);
           }}
           onClose={(ok) => {
             if (ok) draftCopy.discard();

@@ -3,7 +3,8 @@ import { APP_NAME } from "@/lib/brand";
 export const profilesCopy = {
   en: {
     title: "My data",
-    whose: "Whose birth details?",
+    /** The same question on every form, first (#329). */
+    whose: "Whose chart?",
     /** The stored name of the reader's own details saved without one (kept as it is in existing rows). */
     me: "Me",
     /** How the reader's own unnamed details are labelled in lists and pickers. */
@@ -15,7 +16,6 @@ export const profilesCopy = {
     whoseResults: "Whose results",
     enteredDetails: "Entered details",
     changeDetails: "Change details",
-    backToResults: "Back to the results",
     saveDetails: "Save details",
     saveDetailsSignIn: "Sign in or create an account to save these birth details.",
     update: (name: string) => `Update ${name}’s saved details`,
@@ -54,7 +54,7 @@ export const profilesCopy = {
     saveFailed: "Couldn’t save these details. Try again.",
     peopleFull: "You’ve saved the most people an account can hold. Delete one in My data to save another.",
     selfExists: "Your own details are already saved. Pick “You” to update them.",
-    duplicateName: "You already saved someone with that name. Pick them from “Whose birth details?” to update them.",
+    duplicateName: "You already saved someone with that name. Pick them from “Whose chart?” to update them.",
     intro: `Everything ${APP_NAME} keeps for your account. Only you can see it.`,
     stored: [
       "Your email address, to sign you in.",
@@ -89,7 +89,7 @@ export const profilesCopy = {
   },
   es: {
     title: "Mis datos",
-    whose: "¿De quién son los datos de nacimiento?",
+    whose: "¿De quién es la carta?",
     me: "Yo",
     meLabel: "Tú",
     loading: "Cargando personas guardadas…",
@@ -99,7 +99,6 @@ export const profilesCopy = {
     whoseResults: "De quién son los resultados",
     enteredDetails: "Datos introducidos",
     changeDetails: "Cambiar datos",
-    backToResults: "Volver a los resultados",
     saveDetails: "Guardar datos",
     saveDetailsSignIn: "Inicia sesión o crea una cuenta para guardar estos datos de nacimiento.",
     update: (name: string) => `Actualizar los datos guardados de ${name}`,
@@ -142,7 +141,7 @@ export const profilesCopy = {
     peopleFull: "Ya has guardado el máximo de personas por cuenta. Elimina una en Mis datos para guardar otra.",
     selfExists: "Tus propios datos ya están guardados. Elige “Tú” para actualizarlos.",
     duplicateName:
-      "Ya has guardado a alguien con ese nombre. Elige a esa persona en “¿De quién son los datos de nacimiento?” para actualizar sus datos.",
+      "Ya has guardado a alguien con ese nombre. Elige a esa persona en “¿De quién es la carta?” para actualizar sus datos.",
     intro: `Todo lo que ${APP_NAME} guarda en tu cuenta. Solo tú puedes verlo.`,
     stored: [
       "Tu correo electrónico, para iniciar sesión.",

@@ -6,40 +6,26 @@ test.beforeEach(async ({ page, account }) => {
   await new AccountMenu(page).signIn(account);
 });
 
-test("Transits asks before leaving an unsaved reading: Cancel, Don't save, Save", async ({ page, db }) => {
-  const me = await db.addProfile({ name: "Ada", is_self: true, birth_date: "1990-06-15" });
-  const readings = new SignedInReadings(page);
+test("Transits never asks before leaving an unsaved reading (#331)", async ({ page, db }) => {
+  await db.addProfile({ name: "Ada", is_self: true, birth_date: "1990-06-15" });
   const nav = page.getByRole("navigation");
-  const dialog = readings.leaveDialog("transits");
 
   await page.goto("/transits");
   await expect(page.getByRole("button", { name: labels.saveReading, exact: true })).toBeVisible();
 
-  // Cancel: stays on today's transits, nothing saved.
+  // A link off the page leaves at once, saving nothing.
   await nav.getByRole("link", { name: "Birth chart", exact: true }).click();
-  await expect(dialog).toBeVisible();
-  await dialog.getByRole("button", { name: labels.cancel, exact: true }).click();
-  await expect(dialog).toBeHidden();
-  await expect(page).toHaveURL("/transits");
-  await expect(page.getByRole("button", { name: labels.saveReading, exact: true })).toBeVisible();
-  await expectUnchanged(() => db.readings(), []);
-
-  // Don't save: leaves, nothing saved.
-  await nav.getByRole("link", { name: "Birth chart", exact: true }).click();
-  await dialog.getByRole("button", { name: labels.dontSave, exact: true }).click();
   await expect(page).toHaveURL("/chart");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page.getByRole("heading", { level: 1, name: "Your birth chart" })).toBeVisible();
-  await expectUnchanged(() => db.readings(), []);
 
-  // Back on Transits the same reading is still unsaved. Save: saves it, then leaves.
+  // Back on Transits the reading can still be saved; the account menu leaves without asking too.
   await nav.getByRole("link", { name: "Transits", exact: true }).click();
   await expect(page.getByRole("button", { name: labels.saveReading, exact: true })).toBeVisible();
-  await new AccountMenu(page).choose("My data");
-  await expect(dialog).toBeVisible();
-  await dialog.getByRole("button", { name: labels.saveReading, exact: true }).click();
-  await expect(page).toHaveURL("/my-data");
-  await expect(page.getByRole("heading", { level: 1, name: "My data" })).toBeVisible();
-  expect(await db.readings()).toEqual([expect.objectContaining({ profile_id: me })]);
+  await new AccountMenu(page).choose("My journal");
+  await expect(page).toHaveURL("/journal");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expectUnchanged(() => db.readings(), []);
 });
 
 test("Birth chart asks before leaving unsaved details: Cancel, Don't save, Save", async ({ page, db }) => {

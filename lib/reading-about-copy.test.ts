@@ -21,11 +21,22 @@ describe("reading pages' search copy", () => {
     expect(es.paragraphs).toHaveLength(en.paragraphs.length);
     for (const { paragraphs } of [en, es]) {
       for (const segment of paragraphs.flat()) {
-        if (typeof segment !== "string") expect(GLOSSARY[segment.term]).toBeDefined();
+        if (typeof segment !== "string" && "term" in segment) expect(GLOSSARY[segment.term]).toBeDefined();
       }
     }
     // The same terms are linked in both languages.
-    const terms = (copy: typeof en) => copy.paragraphs.flat().flatMap((s) => (typeof s === "string" ? [] : [s.term]));
+    const terms = (copy: typeof en) =>
+      copy.paragraphs.flat().flatMap((s) => (typeof s !== "string" && "term" in s ? [s.term] : []));
     expect(terms(es)).toEqual(terms(en));
+  });
+
+  it.each(pages)("doesn't tell a signed-in reader on %s that it needs no account (#328)", (page) => {
+    for (const language of ["en", "es"] as const) {
+      const segments = readingAboutCopy[language][page].paragraphs.flat();
+      const signedIn = segments.map((s) => (typeof s === "string" ? s : "guest" in s ? s.signedIn : s.text)).join("");
+      const guest = segments.map((s) => (typeof s === "string" ? s : "guest" in s ? s.guest : s.text)).join("");
+      expect(guest).toMatch(language === "en" ? /needs no account/ : /no hace falta cuenta/);
+      expect(signedIn).not.toMatch(/no account|sin cuenta|no hace falta cuenta/);
+    }
   });
 });

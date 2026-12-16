@@ -3,7 +3,6 @@ import { birthDetailsKey } from "@/lib/journal";
 import {
   addedTimePlan,
   addedTimeToKeep,
-  addingTimeAsks,
   dependsOnBirthTime,
   isBirthTime,
   savedReadingFits,
@@ -37,15 +36,6 @@ describe("adding a birth time", () => {
     expect(withBirthTime(alexDetails, " 06:45 ")).toEqual({ ...alexDetails, birthTime: "06:45" });
     expect(withBirthTime(alexDetails, "25:00")).toBeNull();
     expect(withBirthTime(alexDetails, "")).toBeNull();
-  });
-
-  it("asks about today's unsaved transits first, from either page", () => {
-    // The question doesn't depend on the page: on Birth chart, adding a time replaces them too.
-    expect(addingTimeAsks({ hasReading: true, readingSaved: false })).toBe("transits");
-    expect(addingTimeAsks({ hasReading: true, readingSaved: true })).toBeNull();
-    // No reading (a guest, sample results, today's saved reading): nothing to lose. Unsaved birth
-    // details carry over with the time, and are asked about later as usual.
-    expect(addingTimeAsks({ hasReading: false, readingSaved: false })).toBeNull();
   });
 });
 

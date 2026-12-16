@@ -7,9 +7,9 @@ import { journalCopy } from "@/lib/journal-copy";
 import { profileLabel, type Profile } from "@/lib/profiles";
 import { profilesCopy } from "@/lib/profiles-copy";
 import type { DetailsSaveStatus } from "@/lib/readings/save";
-import { leaveAsksName, leaveError, leaveSaveAction, leaveSaveChoice, type ReadingsView } from "@/lib/readings/unsaved";
+import { leaveAsksName, leaveError, leaveSaveAction, leaveSaveChoice, type LeaveKind } from "@/lib/readings/unsaved";
 
-/** Asks whether to save what's on screen (today's transits, a solar return, or the chart's birth details) first. */
+/** Asks whether to save what's on screen (a solar return, or the chart's birth details) first. */
 export default function LeaveDialog({
   kind,
   journalFull,
@@ -19,7 +19,7 @@ export default function LeaveDialog({
   onSave,
   onClose,
 }: {
-  kind: ReadingsView;
+  kind: LeaveKind;
   /** Opened by a Save button, not by leaving: asks only whether to save, with no Don't save. */
   saveOnly?: boolean;
   journalFull: boolean;
@@ -62,7 +62,7 @@ export default function LeaveDialog({
       journalFull: copy.journalFull,
     }[errorKey];
   const saveLabel = {
-    saveReading: kind === "solar-return" ? copy.solarReturn.save : copy.save,
+    saveReading: copy.solarReturn.save,
     saveDetails: people.saveDetails,
     updateMine: people.updateMine,
     updatePerson: details.submitted && people.update(profileLabel(details.submitted, language)),
@@ -87,23 +87,9 @@ export default function LeaveDialog({
       }}
       showCloseButton={false}
       closeOnBackdropClick={false}
-      title={
-        kind === "chart"
-          ? saveOnly
-            ? copy.saveChartTitle
-            : copy.leaveChartTitle
-          : kind === "solar-return"
-            ? copy.solarReturn.leaveTitle
-            : copy.leaveTitle
-      }
+      title={kind === "chart" ? (saveOnly ? copy.saveChartTitle : copy.leaveChartTitle) : copy.solarReturn.leaveTitle}
       description={
-        kind === "chart"
-          ? saveOnly
-            ? copy.saveChartBody
-            : copy.leaveChartBody
-          : kind === "solar-return"
-            ? copy.solarReturn.leaveBody
-            : copy.leaveBody
+        kind === "chart" ? (saveOnly ? copy.saveChartBody : copy.leaveChartBody) : copy.solarReturn.leaveBody
       }
       className="max-w-sm"
     >
