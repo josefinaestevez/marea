@@ -31,7 +31,6 @@ for (const example of [
     allAspects: /^All \d+ aspects to the birth chart$/,
     crossAspect: /Year’s \w+ .+ birth \w+/,
     keyContact: /^Year’s Moon .*trine birth Mercury/,
-    meaningToggle: "What this can mean",
     noNatalHouses: "The birth chart’s houses need a birth time",
     themes: "Themes that repeat",
     themeLines: [
@@ -70,7 +69,6 @@ for (const example of [
     allAspects: /^Los \d+ aspectos con la carta natal$/,
     crossAspect: /\S+ del año .+ \S+ natal/,
     keyContact: /^Luna del año .*trígono Mercurio natal/,
-    meaningToggle: "Qué puede significar",
     noNatalHouses: "Las casas de la carta natal requieren una hora",
     themes: "Temas que se repiten",
     themeLines: [
@@ -183,12 +181,10 @@ for (const example of [
       await all.click();
       expect(await compare.locator("details li").count()).toBeGreaterThan(5);
       await expect(compare.locator("details li").first()).toContainText(example.crossAspect);
-      // What a contact can mean (#209): shown under the key contacts, behind a toggle in the full list.
+      // What a contact can mean (#209): shown under each contact, in the key contacts and the full list (#342).
       const meaning = returnContactText("Moon", "Mercury", "trine", example.language, true)!;
       await expect(keyContacts.getByRole("listitem").filter({ hasText: example.keyContact })).toContainText(meaning);
       const moonMercury = compare.locator("details li").filter({ hasText: example.keyContact });
-      await expect(moonMercury.getByText(meaning)).toBeHidden();
-      await moonMercury.getByText(example.meaningToggle).click();
       await expect(moonMercury.getByText(meaning)).toBeVisible();
 
       await thisYear.click();
