@@ -88,6 +88,15 @@ const en = {
   moreTransits: (count: string, single: boolean) => `${count} more transit${single ? "" : "s"}`,
   moreTitle: "More transits",
   natalPositions: "Your natal positions",
+  transitWheel: {
+    label:
+      "Two-chart wheel: the birth chart inside, the sky of this reading in the outer ring, and the transits between them. The same details are listed below.",
+    legend:
+      "Inside: the birth chart, Sun to Saturn, with its houses, Ascendant (AC) and Midheaven (MC). Outer ring, in blue: where the planets are for this reading. Lines in the middle: the transits.",
+    legendNoAngles:
+      "0° Aries is on the left. Inside: the birth chart, Sun to Saturn. Outer ring, in blue: where the planets are for this reading. Lines in the middle: the transits.",
+    approximateMoon: "Without a birth time, the natal Moon’s place is approximate.",
+  },
   precise: "Calculated using real ephemeris data. All positions are precise.",
   approximate:
     "Calculated using real ephemeris data. Without a birth time we assume local noon, so results marked ≈ (the natal Moon and transits to it) are approximate.",
@@ -238,6 +247,15 @@ export const pageCopy: Record<Language, typeof en> = {
     moreTransits: (count: string, single: boolean) => `${count} ${single ? "tránsito más" : "tránsitos más"}`,
     moreTitle: "Más tránsitos",
     natalPositions: "Tus posiciones natales",
+    transitWheel: {
+      label:
+        "Rueda doble: la carta natal dentro, el cielo de esta lectura en el anillo exterior y los tránsitos entre ambos. Debajo se detallan los mismos datos.",
+      legend:
+        "Dentro: la carta natal, del Sol a Saturno, con sus casas, Ascendente (AC) y Medio Cielo (MC). En el anillo exterior, en azul: dónde están los planetas en esta lectura. Las líneas del centro son los tránsitos.",
+      legendNoAngles:
+        "A la izquierda está 0° de Aries. Dentro: la carta natal, del Sol a Saturno. En el anillo exterior, en azul: dónde están los planetas en esta lectura. Las líneas del centro son los tránsitos.",
+      approximateMoon: "Sin hora de nacimiento, la posición de la Luna natal es aproximada.",
+    },
     precise: "Calculado con datos reales de efemérides. Todas las posiciones son precisas.",
     approximate:
       "Calculado con datos reales de efemérides. Sin una hora de nacimiento usamos el mediodía local, así que los resultados marcados con ≈ (la Luna natal y sus tránsitos) son aproximados.",

@@ -9,13 +9,14 @@ import ApproximateMark from "@/components/ApproximateMark";
 import ExplainThis from "@/components/ExplainThis";
 import { TransitStartHere } from "@/components/readings/StartHere";
 import TransitsAtAGlance from "@/components/readings/TransitsAtAGlance";
+import TransitWheel from "@/components/readings/TransitWheel";
 import { sectionTitle } from "@/components/readings/styles";
 import { natalPositionsSection } from "@/lib/explain-sections";
 import { dependsOnBirthTime } from "@/lib/readings/birth-time";
 import { formatTransitDegree } from "@/lib/transits/format";
 import { MAIN_THEMES, rankTransits } from "@/lib/transits/rank";
 import { useChartSettings } from "@/components/readings/useChartSettings";
-import type { HouseSystem, NatalHouses, PlanetPosition, Transit } from "@/types";
+import type { HouseSystem, NatalAngles, NatalHouses, PlanetPosition, Transit } from "@/types";
 
 /**
  * `birthTimeKnown`: false marks the results that depend on the missing time (the natal Moon) and,
@@ -30,6 +31,8 @@ export default function TransitReading({
   onOpenChart,
   calculatedFor,
   natalHouses,
+  currentPositions,
+  natalAngles,
 }: {
   transits: Transit[];
   natalPositions: PlanetPosition[];
@@ -40,12 +43,16 @@ export default function TransitReading({
   calculatedFor?: string;
   /** The birth houses, with a birth time: each card says which one its transit is in (#290). */
   natalHouses?: Record<HouseSystem, NatalHouses>;
+  /** Where every planet is at `calculatedFor`, for the wheel (#290); absent or empty in readings saved before it. */
+  currentPositions?: PlanetPosition[];
+  natalAngles?: NatalAngles;
 }) {
   const { copy, t, locale, names } = usePersonLanguage();
   const approximate = birthTimeKnown === false;
   // In the house system the reader picked for every chart, so the cards agree with the birth chart.
   const [{ houseSystem }] = useChartSettings();
-  const cusps = natalHouses?.[houseSystem]?.cusps;
+  const houses = natalHouses?.[houseSystem];
+  const cusps = houses?.cusps;
   // Most important first, also for readings saved before the server ranked them this way.
   const ranked = useMemo(() => rankTransits(transits, birthTimeKnown !== false), [transits, birthTimeKnown]);
   // The main themes lead; the rest wait behind one toggle, unless that would hide a single card.
@@ -62,14 +69,26 @@ export default function TransitReading({
     />
   );
 
+  const wheel = currentPositions && currentPositions.length > 0 && (
+    <TransitWheel
+      transits={ranked}
+      natalPositions={natalPositions}
+      currentPositions={currentPositions}
+      houses={houses}
+      angles={natalAngles}
+      approximate={approximate}
+    />
+  );
+
   return (
-    // Like the birth chart and the solar return (#290): what transits are, Start here, the day at a glance, then the
-    // cards.
+    // Like the birth chart and the solar return (#290): what transits are, Start here, the wheel, the day at a glance,
+    // then the cards.
     <div className="space-y-10">
       {transits.length === 0 ? (
         <>
           {/* Only the day's question, when there is one. */}
           <TransitStartHere ranked={ranked} birthTimeKnown={birthTimeKnown !== false} />
+          {wheel}
           <Card className="p-8 text-center sm:p-8">
             <p className="font-text text-text-secondary">{copy.noTransits}</p>
           </Card>
@@ -78,6 +97,7 @@ export default function TransitReading({
         <>
           <HowToRead />
           <TransitStartHere ranked={ranked} birthTimeKnown={birthTimeKnown !== false} />
+          {wheel}
           <TransitsAtAGlance ranked={ranked} birthTimeKnown={birthTimeKnown !== false} calculatedFor={calculatedFor} />
           <div>
             <div className="mb-4 flex items-center justify-between">

@@ -21,7 +21,10 @@ export const positionSchema = z.object({
   longitude: z.number(),
   sign: z.enum(ZODIAC_SIGNS),
   degreeInSign: z.number(),
+  retrograde: z.optional(z.boolean()),
 });
+/** A chart's Ascendant and Midheaven. */
+export const anglesSchema = z.object({ ascendant: z.number(), midheaven: z.number() });
 /** A moment in a transit's timing, as `Date.toISOString()` writes it. */
 const timingTime = z.iso.datetime();
 
@@ -72,6 +75,9 @@ export const readingSnapshotSchema = z.object({
   detailsKey: z.optional(z.string().check(z.regex(/^[0-9a-f]{14}$/))),
   /** The birth houses the transits are placed in (#290): with a birth time, in readings saved since. */
   natalHouses: z.optional(housesSchema),
+  /** The sky and the birth angles for the transit wheel (#290), in readings saved since. */
+  currentPositions: z.optional(z.array(positionSchema).check(z.maxLength(10))),
+  natalAngles: z.optional(anglesSchema),
 });
 
 export type ReadingSnapshot = z.infer<typeof readingSnapshotSchema>;
@@ -110,7 +116,7 @@ export const chartSchema = z.object({
     )
     .check(z.maxLength(100)),
   nodes: z.object({ true: nodeLongitudes, mean: nodeLongitudes }),
-  angles: z.optional(z.object({ ascendant: z.number(), midheaven: z.number() })),
+  angles: z.optional(anglesSchema),
   houses: z.optional(housesSchema),
   birthTimeKnown: z.boolean(),
   calculatedFor: z.string(),
@@ -289,6 +295,8 @@ export function readingSnapshot(result: TransitResult, birthData: BirthData): Re
     birthTimeKnown: Boolean(birthData.birthTime),
     detailsKey: birthDetailsKey(birthData),
     ...(result.natalHouses && { natalHouses: result.natalHouses }),
+    ...(result.currentPositions.length > 0 && { currentPositions: result.currentPositions }),
+    ...(result.natalAngles && { natalAngles: result.natalAngles }),
   };
 }
 

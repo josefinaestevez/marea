@@ -76,6 +76,23 @@ export function longitudeToPosition(planet: Planet, longitude: number): PlanetPo
   };
 }
 
+const RETROGRADE_STEP_MS = 6 * 3_600_000;
+
+/**
+ * True when the planet's longitude is decreasing at `date`, i.e. it appears
+ * to move backwards through the zodiac. The Sun and Moon never do.
+ */
+export function isRetrograde(planet: Planet, date: Date): boolean {
+  if (planet === "Sun" || planet === "Moon") return false;
+  const body = PLANET_TO_BODY[planet];
+  const before = getEclipticLongitude(body, new Date(date.getTime() - RETROGRADE_STEP_MS));
+  const after = getEclipticLongitude(body, new Date(date.getTime() + RETROGRADE_STEP_MS));
+  let motion = after - before;
+  if (motion > 180) motion -= 360;
+  if (motion < -180) motion += 360;
+  return motion < 0;
+}
+
 export function getAngularDifference(lon1: number, lon2: number): number {
   let diff = Math.abs(lon1 - lon2);
   if (diff > 180) diff = 360 - diff;
@@ -106,17 +123,14 @@ export function buildBirthDate({ birthDate, birthTime = "12:00", timezone = "UTC
 export async function getTransits(birthData: BirthData, today: Date = new Date()): Promise<TransitResult> {
   const birthDate = buildBirthDate(birthData);
 
-  // Calculate natal planetary positions (from birth date)
-  const natalPositions: PlanetPosition[] = NATAL_PLANETS.map((planet) => {
-    const lon = getEclipticLongitude(PLANET_TO_BODY[planet], birthDate);
-    return longitudeToPosition(planet, lon);
-  });
-
-  // Calculate current (transiting) planetary positions
-  const currentPositions: PlanetPosition[] = TRANSIT_PLANETS.map((planet) => {
-    const lon = getEclipticLongitude(PLANET_TO_BODY[planet], today);
-    return longitudeToPosition(planet, lon);
-  });
+  // Natal and current (transiting) positions, each marked retrograde or not for the transit wheel (#290)
+  const positionsAt = (planets: Planet[], date: Date): PlanetPosition[] =>
+    planets.map((planet) => ({
+      ...longitudeToPosition(planet, getEclipticLongitude(PLANET_TO_BODY[planet], date)),
+      retrograde: isRetrograde(planet, date),
+    }));
+  const natalPositions = positionsAt(NATAL_PLANETS, birthDate);
+  const currentPositions = positionsAt(TRANSIT_PLANETS, today);
 
   // Find all active aspects between transiting and natal planets
   const transits: Transit[] = [];
@@ -156,11 +170,16 @@ export async function getTransits(birthData: BirthData, today: Date = new Date()
   const { birthTime, timezone, lat, lon } = birthData;
   const housesKnown = Boolean(birthTime) && timezone != null && lat != null && lon != null;
 
+  const frame = housesKnown ? computeAnglesAndHouses(birthDate, lat, lon) : null;
+
   return {
     transits: rankTransits(transits, Boolean(birthTime)),
     natalPositions,
     currentPositions,
     calculatedFor: today.toISOString(),
-    ...(housesKnown && { natalHouses: computeAnglesAndHouses(birthDate, lat, lon).houses }),
+    ...(frame && {
+      natalHouses: frame.houses,
+      natalAngles: { ascendant: frame.ascendant, midheaven: frame.midheaven },
+    }),
   };
 }

@@ -113,4 +113,28 @@ describe("getTransits: the birth houses (#290)", () => {
       (await getTransits({ ...timed, lat: undefined, lon: undefined, timezone: undefined }, today)).natalHouses
     ).toBeUndefined();
   });
+
+  it("sends the birth angles with the houses, for the transit wheel", async () => {
+    const result = await getTransits(timed, today);
+    expect(result.natalAngles).toEqual(computeNatalChart(timed).angles);
+    expect((await getTransits({ ...timed, birthTime: undefined }, today)).natalAngles).toBeUndefined();
+  });
+});
+
+describe("getTransits: retrograde planets, for the transit wheel (#290)", () => {
+  it("marks each natal and current planet retrograde as the birth chart does", async () => {
+    const birth = { birthDate: "1990-06-15", birthTime: "14:30", birthPlace: "Buenos Aires", timezone: "UTC" };
+    // Mercury was retrograde on 2024-04-10 and direct on 2024-05-10 (chart.test.ts).
+    const during = await getTransits(birth, new Date("2024-04-10T00:00:00Z"));
+    const after = await getTransits(birth, new Date("2024-05-10T00:00:00Z"));
+    const mercury = (positions: typeof during.currentPositions) => positions.find((p) => p.planet === "Mercury");
+    expect(mercury(during.currentPositions)?.retrograde).toBe(true);
+    expect(mercury(after.currentPositions)?.retrograde).toBe(false);
+    expect(during.currentPositions.find((p) => p.planet === "Sun")?.retrograde).toBe(false);
+
+    const chart = computeNatalChart(birth);
+    for (const natal of during.natalPositions) {
+      expect(natal.retrograde).toBe(chart.planets.find((p) => p.planet === natal.planet)?.retrograde);
+    }
+  });
 });

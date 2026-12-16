@@ -31,6 +31,7 @@ describe("saved transit readings", () => {
       natalPositions: result.natalPositions,
       birthTimeKnown: true,
       detailsKey: birthDetailsKey(birth),
+      currentPositions: result.currentPositions,
     });
     expect(saved).not.toHaveProperty("birthDate");
     expect(saved).not.toHaveProperty("birthPlace");
@@ -67,6 +68,25 @@ describe("saved transit readings", () => {
     const saved = readingSnapshotSchema.parse(JSON.parse(JSON.stringify(readingSnapshot(result, timed))));
     expect(saved.natalHouses).toEqual(result.natalHouses);
     expect(saved.natalHouses?.placidus.cusps).toHaveLength(12);
+  });
+
+  it("keeps the sky and the birth angles for the transit wheel (#290)", async () => {
+    const timed = { ...birth, lat: -34.6, lon: -58.38, timezone: "America/Argentina/Buenos_Aires" };
+    const result = await getTransits(timed, day);
+    const saved = readingSnapshotSchema.parse(JSON.parse(JSON.stringify(readingSnapshot(result, timed))));
+    expect(saved.currentPositions).toEqual(result.currentPositions);
+    expect(saved.currentPositions).toHaveLength(10);
+    expect(saved.natalAngles).toEqual(result.natalAngles);
+    expect(saved.natalAngles?.ascendant).toBe(result.natalHouses?.placidus.cusps[0]);
+  });
+
+  it("still opens a reading saved before the wheel, without the sky or angles", async () => {
+    const result = await getTransits(birth, day);
+    const older: Partial<ReturnType<typeof readingSnapshot>> = readingSnapshot(result, birth);
+    delete older.currentPositions;
+    const parsed = readingSnapshotSchema.parse(JSON.parse(JSON.stringify(older)));
+    expect(parsed.currentPositions).toBeUndefined();
+    expect(parsed.natalAngles).toBeUndefined();
   });
 
   it("parses readings saved before the details fingerprint", async () => {

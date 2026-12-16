@@ -12,6 +12,8 @@ for (const example of [
     headings: ["Where the weight falls", "Easy or tense", "Slow and quick"],
     cards: /^(Main themes|Active transits)$/,
     howToRead: "What are transits?",
+    wheel: /^Two-chart wheel: the birth chart inside, the sky of this reading/,
+    wheelLegend: /^Inside: the birth chart, Sun to Saturn, with its houses/,
   },
   {
     language: "es",
@@ -22,6 +24,8 @@ for (const example of [
     headings: ["Dónde recae el peso", "Fluido o tenso", "Lentos y rápidos"],
     cards: /^(Lo principal|Tránsitos activos)$/,
     howToRead: "¿Qué son los tránsitos?",
+    wheel: /^Rueda doble: la carta natal dentro, el cielo de esta lectura/,
+    wheelLegend: /^Dentro: la carta natal, del Sol a Saturno, con sus casas/,
   },
 ] as const) {
   test.describe(`Transits: Start here and the day at a glance (${example.language})`, () => {
@@ -42,17 +46,23 @@ for (const example of [
       const prompt = start.getByRole("region", { name: example.prompt, exact: true });
       await expect(prompt.getByText(/\?$/)).toBeVisible();
 
+      // The wheel: today's sky around the birth chart, with its houses and angles (the details have a birth time).
+      const wheel = page.getByRole("img", { name: example.wheel });
+      await expect(wheel).toBeVisible();
+      await expect(page.getByRole("figure").filter({ has: wheel }).getByText(example.wheelLegend)).toBeVisible();
+
       const glance = page.getByRole("region", { name: example.glance, exact: true });
       for (const name of example.headings) {
         // A heading that links to the glossary also names where the link opens.
         await expect(glance.getByRole("heading", { level: 3, name: new RegExp(`^${name}`) })).toBeVisible();
       }
 
-      // What transits are, Start here, the day at a glance, then the cards.
+      // What transits are, Start here, the wheel, the day at a glance, then the cards.
       const tops = await Promise.all(
         [
           page.getByText(example.howToRead, { exact: true }),
           start,
+          wheel,
           glance,
           page.getByRole("heading", { level: 2, name: example.cards }),
         ].map(async (locator) => (await locator.boundingBox())!.y)

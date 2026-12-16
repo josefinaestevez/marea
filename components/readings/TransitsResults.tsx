@@ -29,6 +29,8 @@ export default function TransitsResults({
         onOpenChart={onOpenChart}
         calculatedFor={result.calculatedFor}
         natalHouses={result.natalHouses}
+        currentPositions={result.currentPositions}
+        natalAngles={result.natalAngles}
       />
     </>
   );
