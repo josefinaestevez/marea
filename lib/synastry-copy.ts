@@ -64,11 +64,11 @@ export const synastryCopy = {
     wheelLabel: (a: string, b: string) =>
       `Two-chart wheel: ${a}’s chart inside, ${b}’s in the outer ring, and the aspects between them. The same details are listed below.`,
     wheelLegend: (a: string, b: string) =>
-      `Inside: ${a}’s chart, with its houses, Ascendant (AC) and Midheaven (MC). Outer ring, in purple: ${b}’s chart. Lines in the middle: aspects between the two charts.`,
+      `Inside: ${a}’s chart, with its houses, Ascendant (AC) and Midheaven (MC). Outer ring, in blue: ${b}’s chart. Lines in the middle: aspects between the two charts.`,
     wheelLegendOuterAngles: (a: string, b: string) =>
-      `0° Aries is on the left. Inside: ${a}’s chart. Outer ring, in purple: ${b}’s chart, with dashed lines for ${b}’s Ascendant (AC) and Midheaven (MC). Lines in the middle: aspects between the two charts.`,
+      `0° Aries is on the left. Inside: ${a}’s chart. Outer ring, in blue: ${b}’s chart, with dashed lines for ${b}’s Ascendant (AC) and Midheaven (MC). Lines in the middle: aspects between the two charts.`,
     wheelLegendNoHouses: (a: string, b: string) =>
-      `0° Aries is on the left. Inside: ${a}’s chart. Outer ring, in purple: ${b}’s chart. Lines in the middle: aspects between the two charts.`,
+      `0° Aries is on the left. Inside: ${a}’s chart. Outer ring, in blue: ${b}’s chart. Lines in the middle: aspects between the two charts.`,
     keyContactsTitle: "Key contacts",
     meaningToggle: MEANING_TOGGLE.en,
     keyContactsNote: "The strongest contacts between the two charts, a place to start a reading.",
@@ -177,11 +177,11 @@ export const synastryCopy = {
     wheelLabel: (a: string, b: string) =>
       `Rueda doble: la carta de ${a} dentro, la de ${b} en el anillo exterior y los aspectos entre ambas. Debajo se detallan los mismos datos.`,
     wheelLegend: (a: string, b: string) =>
-      `Dentro: la carta de ${a}, con sus casas, Ascendente (AC) y Medio Cielo (MC). En el anillo exterior, en violeta: la carta de ${b}. Las líneas del centro son los aspectos entre las dos cartas.`,
+      `Dentro: la carta de ${a}, con sus casas, Ascendente (AC) y Medio Cielo (MC). En el anillo exterior, en azul: la carta de ${b}. Las líneas del centro son los aspectos entre las dos cartas.`,
     wheelLegendOuterAngles: (a: string, b: string) =>
-      `A la izquierda está 0° de Aries. Dentro: la carta de ${a}. En el anillo exterior, en violeta: la carta de ${b}, con líneas punteadas para su Ascendente (AC) y su Medio Cielo (MC). Las líneas del centro son los aspectos entre las dos cartas.`,
+      `A la izquierda está 0° de Aries. Dentro: la carta de ${a}. En el anillo exterior, en azul: la carta de ${b}, con líneas punteadas para su Ascendente (AC) y su Medio Cielo (MC). Las líneas del centro son los aspectos entre las dos cartas.`,
     wheelLegendNoHouses: (a: string, b: string) =>
-      `A la izquierda está 0° de Aries. Dentro: la carta de ${a}. En el anillo exterior, en violeta: la carta de ${b}. Las líneas del centro son los aspectos entre las dos cartas.`,
+      `A la izquierda está 0° de Aries. Dentro: la carta de ${a}. En el anillo exterior, en azul: la carta de ${b}. Las líneas del centro son los aspectos entre las dos cartas.`,
     keyContactsTitle: "Contactos clave",
     meaningToggle: MEANING_TOGGLE.es,
     keyContactsNote: "Los contactos más fuertes entre las dos cartas, un punto de partida para la lectura.",

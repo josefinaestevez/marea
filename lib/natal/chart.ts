@@ -22,6 +22,7 @@ import {
   TRANSIT_PLANETS,
   buildBirthDate,
   getEclipticLongitude,
+  isRetrograde,
   longitudeToPosition,
 } from "@/lib/transits/ephemeris-provider";
 import { computeAnglesAndHouses, normalizeDegrees } from "./houses";
@@ -29,27 +30,10 @@ import { northNode } from "./nodes";
 import { findNatalAspect, findNatalAspects } from "./aspects";
 import { NODE_ORB } from "./orbs";
 
-export { findNatalAspect, findNatalAspects };
+export { findNatalAspect, findNatalAspects, isRetrograde };
 
 /** Every body in the chart, Sun to Pluto. */
 export const CHART_PLANETS: Planet[] = TRANSIT_PLANETS;
-
-const RETROGRADE_STEP_MS = 6 * 3_600_000;
-
-/**
- * True when the planet's longitude is decreasing at `date`, i.e. it appears
- * to move backwards through the zodiac. The Sun and Moon never do.
- */
-export function isRetrograde(planet: Planet, date: Date): boolean {
-  if (planet === "Sun" || planet === "Moon") return false;
-  const body = PLANET_TO_BODY[planet];
-  const before = getEclipticLongitude(body, new Date(date.getTime() - RETROGRADE_STEP_MS));
-  const after = getEclipticLongitude(body, new Date(date.getTime() + RETROGRADE_STEP_MS));
-  let motion = after - before;
-  if (motion > 180) motion -= 360;
-  if (motion < -180) motion += 360;
-  return motion < 0;
-}
 
 /** Planets within NODE_ORB of either node, tightest first. */
 export function findNodeContacts(planets: { planet: Planet; longitude: number }[], north: number): NodeContact[] {

@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it } from "vitest";
 import { readingSnapshotSchema } from "@/lib/journal";
+import type { PlanetPosition } from "@/types";
 import TransitReading from "./TransitReading";
 
 it("puts an h2 between the page heading and the transit cards' h3 titles", () => {
@@ -194,4 +195,44 @@ it("places each transit in a birth house when a saved reading has them (#290)", 
   expect(without).toContain("The Moon is in Aquarius, so");
   expect(without).not.toContain("moving through");
   expect(without).not.toContain("11th house");
+});
+
+it("draws the transit wheel when the reading has the sky, and leaves it out of readings saved before it (#290)", () => {
+  const sun: PlanetPosition = { planet: "Sun", longitude: 300, sign: "Aquarius", degreeInSign: 0 };
+  const moon: PlanetPosition = { planet: "Moon", longitude: 301, sign: "Aquarius", degreeInSign: 1 };
+  const older = readingSnapshotSchema.parse({
+    version: 1,
+    transits: [
+      {
+        id: "Moon-conjunction-Sun",
+        transitPlanet: "Moon",
+        natalPlanet: "Sun",
+        aspect: { type: "conjunction", orb: 1 },
+        intensity: "strong",
+        label: "Moon conjunct natal Sun",
+        description: "Make time to reflect.",
+        transitPosition: moon,
+        natalPosition: sun,
+      },
+    ],
+    natalPositions: [sun],
+    birthTimeKnown: false,
+  });
+  const wheel = /role="img" aria-label="Two-chart wheel: the birth chart inside/;
+
+  expect(renderToStaticMarkup(<TransitReading {...older} />)).not.toMatch(wheel);
+
+  const html = renderToStaticMarkup(
+    <TransitReading
+      {...older}
+      currentPositions={[
+        { ...sun, retrograde: false },
+        { ...moon, retrograde: false },
+      ]}
+    />
+  );
+  expect(html).toMatch(wheel);
+  // No birth time: oriented on 0° Aries, with the natal Moon marked approximate.
+  expect(html).toContain("0° Aries is on the left.");
+  expect(html).toContain("the natal Moon’s place is approximate");
 });

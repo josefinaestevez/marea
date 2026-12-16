@@ -1,4 +1,4 @@
-import type { Aspect, ChartView, Planet } from "@/types";
+import type { Aspect, ChartView, Planet, PlanetPosition } from "@/types";
 import { ASPECT_STROKES, PLANET_SYMBOLS } from "@/lib/symbols";
 import { spreadLongitudes } from "@/lib/natal/wheel";
 import { forwardArc } from "@/lib/natal/angles";
@@ -24,6 +24,11 @@ const INNER_SEPARATION = 10; // the inner ring is smaller, so its glyphs need mo
 
 type Body = { key: string; longitude: number; symbol: string; retrograde: boolean; angle: boolean };
 
+/** What the wheel draws of a chart: its planets, and its angles and houses when known. */
+export type WheelChart = Pick<ChartView, "angles" | "houses"> & {
+  planets: Pick<PlanetPosition, "planet" | "longitude" | "retrograde">[];
+};
+
 /** An aspect between a planet of the outer chart and one of the inner chart, drawn as a line. */
 export interface BiWheelAspect {
   id: string;
@@ -33,8 +38,8 @@ export interface BiWheelAspect {
 }
 
 /**
- * Two charts on one wheel: a solar return around the birth chart (#22), or one person's chart around
- * another's (synastry, #21). The inner chart's planets, houses and angles inside, the outer chart's
+ * Two charts on one wheel: a solar return around the birth chart (#22), one person's chart around
+ * another's (synastry, #21), or the sky now around the birth chart (transits, #290). The inner chart's planets, houses and angles inside, the outer chart's
  * planets and angles in the outer ring, and the aspects between the two in the middle. Oriented like
  * ChartWheel, by the inner chart's Ascendant (0° Aries without one). Decorative, like ChartWheel:
  * every value is also in the lists next to it.
@@ -45,19 +50,19 @@ export default function BiWheel({
   aspects,
   label,
 }: {
-  inner: ChartView;
-  outer: ChartView;
+  inner: WheelChart;
+  outer: WheelChart;
   aspects: BiWheelAspect[];
   label: string;
 }) {
   const { point, line } = wheelProjection(inner.angles?.ascendant ?? 0);
 
-  const planets = (chart: ChartView): Body[] =>
+  const planets = (chart: WheelChart): Body[] =>
     chart.planets.map((p) => ({
       key: p.planet,
       longitude: p.longitude,
       symbol: `${PLANET_SYMBOLS[p.planet]}︎`,
-      retrograde: p.retrograde,
+      retrograde: p.retrograde ?? false,
       angle: false,
     }));
   const outerBodies: Body[] = [

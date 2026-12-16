@@ -59,8 +59,10 @@ export function useTransits({
     setResult({
       transits: saved.reading.transits,
       natalPositions: saved.reading.natalPositions,
-      currentPositions: [],
+      currentPositions: saved.reading.currentPositions ?? [],
       calculatedFor: saved.calculatedFor,
+      ...(saved.reading.natalHouses && { natalHouses: saved.reading.natalHouses }),
+      ...(saved.reading.natalAngles && { natalAngles: saved.reading.natalAngles }),
     });
     onLoaded();
   }

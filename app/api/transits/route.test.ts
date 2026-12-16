@@ -96,6 +96,7 @@ describe("with the clock fixed at 2026-06-21T12:00:00Z", () => {
         longitude: expect.any(Number),
         sign: expect.any(String),
         degreeInSign: expect.any(Number),
+        retrograde: expect.any(Boolean),
       });
     }
     const natalSun = data.natalPositions.find(({ planet }) => planet === "Sun");

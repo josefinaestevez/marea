@@ -40,6 +40,8 @@ export interface PlanetPosition {
   longitude: number; // ecliptic longitude 0–360
   sign: ZodiacSign;
   degreeInSign: number; // [0, 30) for new calculations; legacy snapshots may contain 30
+  /** Moving backward in the sky; set in transit readings since the transit wheel (#290). */
+  retrograde?: boolean;
 }
 
 // An aspect between two planetary positions
@@ -91,6 +93,8 @@ export interface TransitResult {
    * house system applies at once. Only with a birth time and place; absent in readings saved before it.
    */
   natalHouses?: Record<HouseSystem, NatalHouses>;
+  /** The birth chart's Ascendant and Midheaven, with the houses, for the transit wheel (#290). */
+  natalAngles?: NatalAngles;
 }
 
 // API request / response shapes

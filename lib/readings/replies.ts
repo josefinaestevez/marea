@@ -4,6 +4,7 @@
  */
 import * as z from "@/lib/zod";
 import {
+  anglesSchema,
   aspectTypeSchema,
   chartSchema,
   housesSchema,
@@ -23,6 +24,7 @@ const transitResult = z.object({
   currentPositions: z.array(positionSchema),
   calculatedFor: z.string(),
   natalHouses: z.optional(housesSchema),
+  natalAngles: z.optional(anglesSchema),
 });
 
 const solarReturnReading = z.object({
