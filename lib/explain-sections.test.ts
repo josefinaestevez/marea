@@ -117,30 +117,14 @@ describe("chartSection", () => {
       kind: "planets",
       hasHouses: true,
       retrograde: withTime.planets.some((p) => p.retrograde),
+      nodeType: "true",
       approximate: false,
     });
     expect(chartSection(withoutTime, { kind: "planets" })).toMatchObject({ hasHouses: false, approximate: true });
-  });
 
-  it("gives the node signs, houses and node type", () => {
-    const { north, south } = withTime.nodes;
-    const section = chartSection(withTime, { kind: "nodes" });
-    expect(section).toEqual({
-      kind: "nodes",
-      north: { sign: toZodiacDegree(north.longitude).sign, house: north.house },
-      south: { sign: toZodiacDegree(south.longitude).sign, house: south.house },
-      nodeType: "true",
-    });
-    // The nodes are always opposite each other, so their signs are six apart.
-    const signIndex = (longitude: number) => Math.floor((((longitude % 360) + 360) % 360) / 30);
-    expect((signIndex(south.longitude) - signIndex(north.longitude) + 12) % 12).toBe(6);
-
+    // The nodes close the list, so its explanation names the node type (#345).
     const mean = chartView(computeNatalChart(timed), { ...DEFAULT_SETTINGS, nodeType: "mean" });
-    expect(chartSection(mean, { kind: "nodes" })).toMatchObject({ nodeType: "mean" });
-    expect(chartSection(withoutTime, { kind: "nodes" })).toMatchObject({
-      north: { house: undefined },
-      south: { house: undefined },
-    });
+    expect(chartSection(mean, { kind: "planets" })).toMatchObject({ nodeType: "mean" });
   });
 
   it("counts the aspects and node contacts together", () => {

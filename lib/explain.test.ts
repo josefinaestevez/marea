@@ -53,26 +53,15 @@ const SECTIONS: ExplainSection[] = [
   { kind: "natalPositions", hasTransits: true, approximate: true },
   { kind: "wheel", hasHouses: true, approximate: false },
   { kind: "wheel", hasHouses: false, approximate: true },
-  { kind: "planets", hasHouses: true, retrograde: true, approximate: false },
-  { kind: "planets", hasHouses: false, retrograde: false, approximate: true },
-  { kind: "nodes", north: { sign: "Libra", house: 7 }, south: { sign: "Aries", house: 1 }, nodeType: "true" },
-  { kind: "nodes", north: { sign: "Libra" }, south: { sign: "Aries" }, nodeType: "mean" },
+  { kind: "planets", hasHouses: true, retrograde: true, nodeType: "true", approximate: false },
+  { kind: "planets", hasHouses: false, retrograde: false, nodeType: "mean", approximate: true },
   { kind: "angles", ascendant: "Libra", midheaven: "Cancer" },
   ...HOUSE_SYSTEM_IDS.map((system): ExplainSection => ({ kind: "houses", system })),
   { kind: "aspects", count: 12, approximate: true },
   { kind: "aspects", count: 0, approximate: false },
 ];
 
-const KINDS: ExplainSectionKind[] = [
-  "transit",
-  "natalPositions",
-  "wheel",
-  "planets",
-  "nodes",
-  "angles",
-  "houses",
-  "aspects",
-];
+const KINDS: ExplainSectionKind[] = ["transit", "natalPositions", "wheel", "planets", "angles", "houses", "aspects"];
 
 function parts(section: ExplainSection, language: "en" | "es", forSelf: boolean): RichText[] {
   const { what, how, points, why, approximate } = explain(section, { language, forSelf });
@@ -147,23 +136,25 @@ describe("explain", () => {
       expect(what(false)).not.toContain(cards);
     });
 
-    it("explains the list of planets once, with the retrograde entry when one is retrograde", () => {
+    it("explains the list of planets and nodes once, with the retrograde entry when one is retrograde", () => {
       const full = explain(
-        { kind: "planets", hasHouses: true, retrograde: true, approximate: false },
+        { kind: "planets", hasHouses: true, retrograde: true, nodeType: "true", approximate: false },
         { language, forSelf: true }
       );
       const text = full.points.map(plainText);
-      expect(text).toHaveLength(1);
+      expect(text).toHaveLength(2);
       expect(text[0]).toContain(define("retrograde", language));
+      expect(text[1]).toContain(define("true node", language));
+      expect(full.what.some((segment) => typeof segment !== "string" && segment.term === "lunar nodes")).toBe(true);
       expect(plainText(full.how)).toContain(language === "es" ? "la casa" : "the house");
     });
 
     it("leaves the houses out when they aren't known", () => {
       const { how, points } = explain(
-        { kind: "planets", hasHouses: false, retrograde: false, approximate: true },
+        { kind: "planets", hasHouses: false, retrograde: false, nodeType: "mean", approximate: true },
         { language, forSelf: true }
       );
-      expect(points).toHaveLength(0);
+      expect(points.map(plainText)).toEqual([expect.stringContaining(define("mean node", language))]);
       expect(plainText(how)).not.toContain(language === "es" ? "la casa" : "the house");
     });
 

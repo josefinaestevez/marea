@@ -97,12 +97,12 @@ for (const example of [
       await page.locator("summary").filter({ hasText: example.intro }).click();
       await expect(intro).toBeVisible();
 
-      // The wheel's toggle asks what it is (#293); the nodes, the angles, the houses and the aspects each have one.
+      // The wheel's toggle asks what it is (#293); the angles, the houses and the aspects each have one.
       await expect(page.locator("summary").filter({ hasText: example.wheel })).toHaveCount(1);
       const toggles = page.locator("summary").filter({ hasText: example.explain });
-      await expect(toggles).toHaveCount(4);
+      await expect(toggles).toHaveCount(3);
 
-      // The planets are explained once, for the whole list, not once per planet (#306).
+      // The planets and nodes are explained once, for the whole list, not once per row (#306, #345).
       const planets = page
         .locator("section")
         .filter({ has: page.getByRole("heading", { name: example.planets, exact: true }) });
