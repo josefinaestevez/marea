@@ -15,7 +15,7 @@ export function createAdminClient() {
   });
 }
 
-/** Whether the server can delete accounts, so My data only offers it then. Read at request time. */
+/** Whether the server can delete accounts, so the account page only offers it then. Read at request time. */
 export function isAccountDeletionConfigured() {
   return Boolean(supabaseConfig) && isSupabaseSecretKey(process.env.SUPABASE_SECRET_KEY);
 }

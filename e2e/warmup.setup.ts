@@ -5,7 +5,7 @@ import { test as setup } from "@playwright/test";
 setup("warm up pages and calculation APIs", async ({ request }) => {
   setup.setTimeout(180_000);
   const birthData = { birthDate: "1990-06-15", birthTime: "14:30", birthPlace: "Paris", lat: 48.8566, lon: 2.3522 };
-  for (const path of ["/", "/transits", "/chart", "/solar-return", "/synastry", "/journal", "/my-data"]) {
+  for (const path of ["/", "/transits", "/chart", "/solar-return", "/synastry", "/journal", "/account"]) {
     await request.get(path, { timeout: 120_000 });
   }
   for (const path of ["/api/birth-details", "/api/transits", "/api/chart", "/api/solar-return"]) {

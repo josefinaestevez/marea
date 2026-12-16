@@ -156,10 +156,20 @@ async function readSession(request: NextRequest) {
  * the sign-in page: on to its `next`, which is checked again (signInReturnPath), since anyone can write a link
  * to it. Otherwise null.
  */
+const AUTH_ERROR_PARAM = "auth_error";
+
 function sessionRedirect(request: NextRequest, state: SessionState): string | null {
   const { search, searchParams } = request.nextUrl;
   const pathname = decodedPath(request);
-  if (state === "signedOut" && isPrivatePage(pathname)) return signInHref(`${pathname}${search}`);
+  if (state === "signedOut" && isPrivatePage(pathname)) {
+    // A failed sign-in that returned here is shown by the sign-in page, not carried along in `next`.
+    const query = new URLSearchParams(search);
+    const failed = query.get(AUTH_ERROR_PARAM) === "1";
+    query.delete(AUTH_ERROR_PARAM);
+    const rest = query.toString();
+    const href = signInHref(rest ? `${pathname}?${rest}` : pathname);
+    return failed ? `${href}&${AUTH_ERROR_PARAM}=1` : href;
+  }
   if (state === "signedIn" && pathname === SIGN_IN_PATH) return signInReturnPath(searchParams.get(NEXT_PARAM));
   return null;
 }

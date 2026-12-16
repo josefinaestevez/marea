@@ -36,7 +36,7 @@ export async function signOutAndReload({ onStart, onFailed }: { onStart: () => v
 }
 
 /**
- * Deletes the reader's whole account (My data), then reloads the home page signed out. Counts as signing out
+ * Deletes the reader's whole account (the account page), then reloads the home page signed out. Counts as signing out
  * meanwhile, so the private page doesn't send the reader to sign in before home loads. `onFailed` runs if the
  * account is still there.
  */
@@ -44,7 +44,7 @@ export async function deleteAccountAndReload({ onFailed }: { onFailed: () => voi
   signingOut = true;
   const outcome = await deleteAccount();
   if (outcome !== "failed") {
-    // Deleted: home, signed out. No session any more (it ended elsewhere): sign in again, back to My data.
+    // Deleted: home, signed out. No session any more (it ended elsewhere): sign in again, back to the account page.
     const next = outcome === "deleted" ? "/" : signInHref(`${window.location.pathname}${window.location.search}`);
     window.location.assign(next);
     return;

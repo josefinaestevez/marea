@@ -49,11 +49,14 @@ export class AccountMenu {
     await expect(this.menuButton).toBeVisible();
   }
 
-  /** Opens the account menu and chooses an item: a link (My journal, My data) or Sign out. */
-  async choose(item: "My journal" | "My data" | "Sign out") {
+  /** Opens the account menu and chooses an item: a link (My journal, Your account) or Sign out. */
+  async choose(item: "My journal" | "Your account" | "Sign out") {
     await this.menuButton.click();
+    // The menu, not the account page, which has its own Sign out.
+    const menuId = await this.menuButton.getAttribute("aria-controls");
+    const menu = this.page.locator(`[id="${menuId}"]`);
     const role = item === "Sign out" ? "button" : "link";
-    await this.page.getByRole(role, { name: item, exact: true }).click();
+    await menu.getByRole(role, { name: item, exact: true }).click();
   }
 }
 

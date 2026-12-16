@@ -64,7 +64,7 @@ test("signing in before confirming says so in Spanish, and typing another email 
   if (error) throw error;
   try {
     await page.context().addCookies([{ name: LANGUAGE_COOKIE, value: "es", url: test.info().project.use.baseURL! }]);
-    await page.goto(`/sign-in?next=${encodeURIComponent("/my-data")}`);
+    await page.goto(`/sign-in?next=${encodeURIComponent("/account")}`);
     const main = page.getByRole("main");
     await main.getByRole("textbox", { name: "Correo electrónico" }).fill(email);
     await main.getByPlaceholder("Contraseña", { exact: true }).fill(password);

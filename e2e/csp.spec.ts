@@ -40,7 +40,7 @@ const pages = [
   "/glossary",
   "/feedback",
   "/journal",
-  "/my-data",
+  "/account",
 ];
 
 for (const example of [

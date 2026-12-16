@@ -4,17 +4,17 @@ import { Suspense, useEffect, useId, useRef, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
+import { accountCopy } from "@/lib/account-copy";
 import { authCopy } from "@/lib/auth-copy";
 import { journalCopy } from "@/lib/journal-copy";
 import { SIGN_IN_PATH } from "@/lib/private-pages";
-import { profilesCopy } from "@/lib/profiles-copy";
 import { supabaseConfig } from "@/lib/supabase/config";
 import SignInDialog from "./account/SignInDialog";
 import { signOutAndReload } from "./account/signOut";
 import { useLanguage } from "./LanguageProvider";
 import { useAuthUser } from "./useAuthUser";
 
-/** "Sign in", or an "Account" menu with the journal, My data and sign-out. Shown on every page. */
+/** "Sign in", or an "Account" menu with the journal, the account page and sign-out. Shown on every page. */
 export default function AccountMenu() {
   if (!supabaseConfig) return null;
   // useSearchParams needs a Suspense boundary on statically rendered pages.
@@ -148,8 +148,8 @@ function AccountDropdown({ user }: { user: User }) {
             <Link href="/journal" className={ITEM_CLASS} onClick={() => setOpen(false)}>
               {journalCopy[language].title}
             </Link>
-            <Link href="/my-data" className={ITEM_CLASS} onClick={() => setOpen(false)}>
-              {profilesCopy[language].title}
+            <Link href="/account" className={ITEM_CLASS} onClick={() => setOpen(false)}>
+              {accountCopy[language].title}
             </Link>
           </nav>
           <div className="border-t border-accent/15 pt-1">

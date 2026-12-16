@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 import { isPrivatePage, isSignInPath, signInHref } from "./private-pages";
 
 describe("isPrivatePage", () => {
-  it.each(["/journal", "/journal/abc", "/my-data", "/my-data/x"])("treats %s as private", (path) => {
+  it.each(["/journal", "/journal/abc", "/account", "/account/x"])("treats %s as private", (path) => {
     expect(isPrivatePage(path)).toBe(true);
   });
 
-  it.each(["/", "/journalist", "/my-database", "/transits", "/sign-in", "/es/chart"])("leaves %s public", (path) => {
+  it.each(["/", "/journalist", "/accounting", "/transits", "/sign-in", "/es/chart"])("leaves %s public", (path) => {
     expect(isPrivatePage(path)).toBe(false);
   });
 });

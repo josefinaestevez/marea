@@ -34,11 +34,11 @@ test("Transits asks before leaving an unsaved reading: Cancel, Don't save, Save"
   // Back on Transits the same reading is still unsaved. Save: saves it, then leaves.
   await nav.getByRole("link", { name: "Transits", exact: true }).click();
   await expect(page.getByRole("button", { name: labels.saveReading, exact: true })).toBeVisible();
-  await new AccountMenu(page).choose("My data");
+  await new AccountMenu(page).choose("Your account");
   await expect(dialog).toBeVisible();
   await dialog.getByRole("button", { name: labels.saveReading, exact: true }).click();
-  await expect(page).toHaveURL("/my-data");
-  await expect(page.getByRole("heading", { level: 1, name: "My data" })).toBeVisible();
+  await expect(page).toHaveURL("/account");
+  await expect(page.getByRole("heading", { level: 1, name: "Your account" })).toBeVisible();
   expect(await db.readings()).toEqual([expect.objectContaining({ profile_id: me })]);
 });
 
