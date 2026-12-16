@@ -100,10 +100,15 @@ export function AccountMenuSection({ user }: { user: User }) {
   const { language } = useLanguage();
   const copy = authCopy[language];
   const pathname = usePathname();
-  const { state, signOut } = useSignOut();
+  const sectionRef = useRef<HTMLDivElement>(null);
+  // The leave dialog closes the header's menu (focus leaves it): open it again to show the failure.
+  const { state, signOut } = useSignOut(() => {
+    const header = sectionRef.current?.closest("header");
+    header?.querySelector<HTMLButtonElement>('button[aria-controls][aria-expanded="false"]')?.click();
+  });
   const itemClass = "w-full";
   return (
-    <>
+    <div ref={sectionRef}>
       {user.email && <p className="break-all py-2 text-sm text-text-secondary">{user.email}</p>}
       <ul aria-label={copy.account}>
         <li>
@@ -132,7 +137,7 @@ export function AccountMenuSection({ user }: { user: User }) {
           {copy.signOutFailed}
         </p>
       )}
-    </>
+    </div>
   );
 }
 
