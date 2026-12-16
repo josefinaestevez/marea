@@ -5,27 +5,39 @@ import { Button, Dialog, TextField } from "@josefinaestevez/ui";
 import BirthForm from "@/components/BirthForm";
 import { useLanguage } from "@/components/LanguageProvider";
 import { EARLIEST_BIRTH_DATE } from "@/lib/birth-date";
-import { isDefaultMeName, profileBirthData, profileEdit, sameBirthDetails, type Profile } from "@/lib/profiles";
+import { authCopy } from "@/lib/auth-copy";
+import {
+  isDefaultMeName,
+  profileBirthData,
+  profileEdit,
+  profileFields,
+  sameBirthDetails,
+  type Profile,
+} from "@/lib/profiles";
 import { profilesCopy } from "@/lib/profiles-copy";
 import { NO_FIELD_ERRORS, afterEdit, type FieldErrors } from "@/lib/readings/field-errors";
 import { checkBirthDetails } from "@/lib/readings/requests";
-import { updateProfile } from "@/lib/supabase/profiles";
+import { insertProfile, updateProfile } from "@/lib/supabase/profiles";
 import type { BirthData } from "@/types";
 
 /**
- * Edits a saved person from the account page: name and birth details in the birth form, prefilled. Save
- * checks the details like the form does (/api/birth-details) and updates the row; Cancel, Escape
- * or closing leave it unchanged. Changing the details unlinks readings saved for the old ones, so
- * a note says so above Save.
+ * Adds or edits a saved person from the account page: name and birth details in the birth form, prefilled when
+ * editing. Save checks the details like the form does (/api/birth-details), then inserts or updates the row;
+ * Cancel, the close button, Escape leave it unchanged. Changing the details unlinks readings saved for the old
+ * ones, so a note says so above Save.
  */
 export default function EditPersonDialog({
   profile,
+  adding,
   owner,
   onSaved,
   onGone,
   onClose,
 }: {
-  profile: Profile;
+  /** The person to edit; null to add one. */
+  profile: Profile | null;
+  /** When adding: the reader's own details, or someone else's. */
+  adding?: { isSelf: boolean };
   owner: string;
   /** Saved, under this name. */
   onSaved: (name: string) => void;
@@ -35,18 +47,19 @@ export default function EditPersonDialog({
 }) {
   const { language } = useLanguage();
   const copy = profilesCopy[language];
-  const saved = profileBirthData(profile);
+  const isSelf = profile ? profile.is_self : Boolean(adding?.isSelf);
+  const saved = profile ? profileBirthData(profile) : undefined;
   // Own details saved without a name are called "Me": start empty rather than "Me".
-  const [name, setName] = useState(profile.is_self && isDefaultMeName(profile.name) ? "" : profile.name);
-  const [details, setDetails] = useState<BirthData | null>(saved);
+  const [name, setName] = useState(!profile || (profile.is_self && isDefaultMeName(profile.name)) ? "" : profile.name);
+  const [details, setDetails] = useState<BirthData | null>(saved ?? null);
   const [errors, setErrors] = useState<FieldErrors>(NO_FIELD_ERRORS);
   const { invalidField, birthDateError, birthPlaceError } = errors;
   const [checkFailed, setCheckFailed] = useState(false);
-  const [state, setState] = useState<"saving" | "failed" | "taken" | "nameMissing">();
+  const [state, setState] = useState<"saving" | "failed" | "taken" | "nameMissing" | "full" | "selfExists">();
   const nameInput = useRef<HTMLInputElement>(null);
   const content = useRef<HTMLDivElement>(null);
   // Only complete details that differ: clearing the place to search again isn't a change yet.
-  const detailsChanged = details !== null && !sameBirthDetails(saved, details);
+  const detailsChanged = saved !== undefined && details !== null && !sameBirthDetails(saved, details);
 
   // The form is disabled while saving, so Save loses focus. When a save doesn't go through, focus
   // goes to the field to fix (a taken name, a rejected time or place; BirthForm focuses a rejected
@@ -68,7 +81,7 @@ export default function EditPersonDialog({
 
   async function save(data: BirthData) {
     if (state === "saving") return;
-    const edit = profileEdit(profile, data, name);
+    const edit = profile ? profileEdit(profile, data, name) : newPerson(data, name);
     // The browser checks these first, so this rarely shows; when it does, it marks the field to fix.
     if ("invalid" in edit) {
       refocus.current = true;
@@ -98,6 +111,11 @@ export default function EditPersonDialog({
       }
     }
 
+    if (!profile) {
+      const added = await insertProfile(owner, edit.changes, isSelf);
+      if (typeof added === "object") return onSaved(edit.changes.name);
+      return setState(added === "duplicate" ? "taken" : added);
+    }
     const outcome = await updateProfile(owner, profile.id, edit.changes);
     if (outcome === "saved") return onSaved(edit.changes.name);
     if (outcome === "gone") return onGone();
@@ -112,15 +130,23 @@ export default function EditPersonDialog({
       onOpenChange={(open) => {
         if (!open && state !== "saving") onClose();
       }}
-      showCloseButton={false}
+      closeLabel={authCopy[language].close}
       closeOnBackdropClick={false}
-      title={profile.is_self ? copy.editMineTitle : copy.editTitle(profile.name)}
+      title={
+        profile
+          ? profile.is_self
+            ? copy.editMineTitle
+            : copy.editTitle(profile.name)
+          : isSelf
+            ? copy.addMineTitle
+            : copy.addTitle
+      }
       className="max-w-md"
     >
       <div ref={content}>
         <BirthForm
           initial={saved}
-          submitLabel={copy.saveChanges}
+          submitLabel={profile ? copy.saveChanges : copy.saveDetails}
           loadingLabel={copy.saving}
           onSubmit={(data) => void save(data)}
           onDetailsChange={setDetails}
@@ -138,6 +164,11 @@ export default function EditPersonDialog({
             setCheckFailed(false);
             setErrors({ invalidField: field, birthDateError: dateError, birthPlaceError: placeError });
           }}
+          cancel={
+            <Button type="button" variant="ghost" className="px-4" disabled={state === "saving"} onClick={onClose}>
+              {copy.cancel}
+            </Button>
+          }
           leading={
             <TextField
               ref={nameInput}
@@ -153,7 +184,7 @@ export default function EditPersonDialog({
               pattern=".*\S.*"
               title={copy.nameRequired}
               autoComplete="off"
-              placeholder={profile.is_self ? copy.yourNamePlaceholder : copy.namePlaceholder}
+              placeholder={isSelf ? copy.yourNamePlaceholder : copy.namePlaceholder}
               error={
                 state === "taken" || state === "nameMissing" ? (
                   <span role="alert">{state === "taken" ? copy.nameTaken : copy.nameRequired}</span>
@@ -169,23 +200,23 @@ export default function EditPersonDialog({
             </p>
             <p className="text-text-muted">{copy.storedNote}</p>
           </div>
-          {state === "failed" && (
+          {(state === "failed" || state === "full" || state === "selfExists") && (
             <p role="alert" className="text-sm text-danger">
-              {copy.editFailed}
+              {state === "full" ? copy.peopleFull : state === "selfExists" ? copy.mineAlreadySaved : copy.editFailed}
             </p>
           )}
         </BirthForm>
-        <Button
-          type="button"
-          variant="ghost"
-
-          className="mt-3 min-h-11 w-full"
-          disabled={state === "saving"}
-          onClick={onClose}
-        >
-          {copy.cancel}
-        </Button>
       </div>
     </Dialog>
   );
+}
+
+/** A new person's row, checked like an edit: every saved person needs a name and complete details. */
+function newPerson(data: BirthData, typedName: string) {
+  const fields = profileFields(data, typedName);
+  if (!fields) {
+    const invalid = !typedName.trim() ? "name" : data.lat == null || data.lon == null ? "birthPlace" : "birthDate";
+    return { invalid } as const;
+  }
+  return { changes: fields, detailsChanged: true, unchanged: false };
 }
