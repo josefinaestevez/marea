@@ -5,6 +5,17 @@ export const journalCopy = {
     intro: "Revisit the transit readings, solar returns and synastries you’ve chosen to save.",
     empty: "You haven’t saved any readings yet.",
     noMore: "No more readings here.",
+    noMatches: "No saved readings match these filters.",
+    /** The list's filters (#330); birth charts aren't saved in the journal, so they aren't a kind here. */
+    filters: {
+      kind: "Reading type",
+      all: "All",
+      transits: "Transits",
+      "solar-return": "Solar returns",
+      synastry: "Synastry",
+      person: "Person",
+      everyone: "Everyone",
+    },
     savedToday: "You saved this reading today.",
     syncFailed: "Couldn’t update the saved reading with what’s on screen now.",
     unavailable: "The journal is unavailable right now.",
@@ -28,6 +39,9 @@ export const journalCopy = {
       saveHelp:
         "Saves this comparison to your journal, with today’s date: both names as shown here and both birth charts, which include when each person was born. Anyone you typed in with a name is also added to your saved people, with their birth details. Delete either if you no longer want it kept.",
       label: (a: string, b: string) => `Synastry: ${a} and ${b}`,
+      /** In the journal list, the kind, then the two people where other rows name their person (#330). */
+      kind: "Synastry",
+      people: (a: string, b: string) => `${a} and ${b}`,
       // `label` is the comparison as the journal names it (people and date).
       deleteRow: (label: string) => `Delete ${label}`,
       // Quoted, as a title: the label may end with a person, such as “You” (#317).
@@ -79,6 +93,16 @@ export const journalCopy = {
     intro: "Vuelve a las lecturas de tránsitos, las revoluciones solares y las sinastrías que has elegido guardar.",
     empty: "Todavía no has guardado ninguna lectura.",
     noMore: "No hay más lecturas aquí.",
+    noMatches: "Ninguna lectura guardada coincide con estos filtros.",
+    filters: {
+      kind: "Tipo de lectura",
+      all: "Todas",
+      transits: "Tránsitos",
+      "solar-return": "Revoluciones solares",
+      synastry: "Sinastrías",
+      person: "Persona",
+      everyone: "Todas las personas",
+    },
     savedToday: "Has guardado esta lectura hoy.",
     syncFailed: "No hemos podido actualizar la lectura guardada con lo que ves ahora.",
     unavailable: "El diario no está disponible en este momento.",
@@ -101,6 +125,8 @@ export const journalCopy = {
       saveHelp:
         "Guarda esta comparación en tu diario, con la fecha de hoy: los dos nombres tal como aparecen aquí y las dos cartas natales, que incluyen cuándo nació cada persona. Quien hayas escrito a mano con nombre también se añade a tus personas guardadas, con sus datos de nacimiento. Borra lo que ya no quieras conservar.",
       label: (a: string, b: string) => `Sinastría: ${a} y ${b}`,
+      kind: "Sinastría",
+      people: (a: string, b: string) => `${a} y ${b}`,
       deleteRow: (label: string) => `Borrar ${label}`,
       confirmDeleteBody: (label: string) => `“${label}” se borrará de forma permanente. No se puede deshacer.`,
     },

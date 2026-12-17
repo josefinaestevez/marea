@@ -87,6 +87,39 @@ export function PlusIcon(props: IconProps) {
   );
 }
 
+/** Transits: a planet on its orbit. */
+export function TransitsIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <circle cx="12" cy="12" r="8.5" />
+      <circle cx="12" cy="12" r="1.5" />
+      <circle cx="18" cy="6" r="2.25" fill="currentColor" />
+    </Icon>
+  );
+}
+
+/** A solar return: the Sun's glyph inside an arrow coming back round. */
+export function SolarReturnIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M20.5 12a8.5 8.5 0 1 1-2.5-6" />
+      <path d="M18.5 2.5V6.5h-4" />
+      <circle cx="12" cy="12" r="3.5" />
+      <circle cx="12" cy="12" r=".75" fill="currentColor" />
+    </Icon>
+  );
+}
+
+/** A synastry: two overlapping charts. */
+export function SynastryIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <circle cx="9" cy="12" r="6" />
+      <circle cx="15" cy="12" r="6" />
+    </Icon>
+  );
+}
+
 /** A dropdown's chevron (16px grid); `open` turns it up. */
 export function ChevronIcon({ open = false, className = "" }: { open?: boolean; className?: string }) {
   return (

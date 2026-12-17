@@ -38,10 +38,10 @@ test("saves today's reading, then opens and deletes it in the journal", async ({
 
   await new AccountMenu(page).choose("My journal");
   await expect(page).toHaveURL("/journal");
-  // Saved transits are titled by their kind, like solar returns and synastries.
-  const entry = page.getByRole("link", { name: /^Transits · .* · Ada \(you\)$/ });
+  // Named like every kind (#330): what it is, whom it's for, then the day.
+  const entry = page.getByRole("link", { name: /^Transits · Ada \(you\) · \w+ \d+, \d{4}$/ });
   await expect(entry).toHaveCount(1);
-  await expect(page.getByRole("button", { name: /^Delete Transits · .* · Ada \(you\)$/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Delete Transits · Ada \(you\) · / })).toBeVisible();
   await entry.click();
 
   await expect(page).toHaveURL(`/journal/${saved.id}`);
@@ -67,6 +67,8 @@ test("saves today's reading, then opens and deletes it in the journal", async ({
   await dialog.getByRole("button", { name: "Delete reading", exact: true }).click();
   await expect(page).toHaveURL("/journal");
   await expect(page.getByText("You haven’t saved any readings yet.")).toBeVisible();
+  // Nothing to filter in an empty journal.
+  await expect(page.getByRole("group", { name: "Reading type" })).toBeHidden();
   expect(await db.readings()).toEqual([]);
   // Deleting a reading keeps the person.
   expect(await db.profiles()).toHaveLength(1);
@@ -79,6 +81,73 @@ test("a long name wraps in the list on a phone", async ({ page, db }) => {
   await page.goto("/journal");
   await expect(page.getByRole("link", { name: /N{80}/ })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
+});
+
+test("filters the journal by kind and person, grouped by month (#330)", async ({ page, db }) => {
+  const ada = await db.addProfile({ name: "Ada", is_self: true, birth_date: "1990-06-15" });
+  const bea = await db.addProfile({ name: "Bea", birth_date: "1985-03-02" });
+  const synastry = (names: [string, string]) => ({ kind: "synastry", names });
+  await db.addReading(ada, undefined, { calculatedFor: "2026-12-10T12:00:00Z" });
+  await db.addReading(null, undefined, { calculatedFor: "2026-12-01T12:00:00Z", reading: synastry(["Ada", "Bea"]) });
+  await db.addReading(bea, undefined, { calculatedFor: "2026-11-05T12:00:00Z" });
+  await db.addReading(null, undefined, { calculatedFor: "2026-10-01T12:00:00Z", reading: synastry(["Cy", "Dee"]) });
+  await db.addReading(ada, undefined, {
+    calculatedFor: "2026-06-15T10:00:00Z",
+    reading: { kind: "solar-return", year: 2026, timezone: "Europe/Madrid" },
+  });
+
+  await page.goto("/journal");
+  const rows = page.getByRole("main").getByRole("listitem").getByRole("link");
+  const months = page.getByRole("main").getByRole("heading", { level: 2 });
+  const kinds = page.getByRole("group", { name: "Reading type" });
+  const person = page.getByLabel("Person", { exact: true });
+  // Every kind named the same way, under its month.
+  await expect
+    .poll(() => rows.evaluateAll((links) => links.map((link) => link.getAttribute("aria-label"))))
+    .toEqual([
+      "Transits · Ada (you) · December 10, 2026",
+      "Synastry · Ada and Bea · December 1, 2026",
+      "Transits · Bea · November 5, 2026",
+      "Synastry · Cy and Dee · October 1, 2026",
+      "Solar return 2026 · Ada (you) · June 15, 2026",
+    ]);
+  await expect(months).toHaveText(["December 2026", "November 2026", "October 2026", "June 2026"]);
+
+  await kinds.getByRole("button", { name: "Synastry", exact: true }).click();
+  await expect(page).toHaveURL("/journal?type=synastry");
+  await expect(rows).toHaveCount(2);
+  // A synastry is found by the people it names.
+  await person.selectOption({ label: "Bea" });
+  await expect(page).toHaveURL(`/journal?type=synastry&person=${bea}`);
+  await expect(rows).toHaveAccessibleName("Synastry · Ada and Bea · December 1, 2026");
+
+  // Every kind for Bea: her transits and the synastry naming her.
+  await kinds.getByRole("button", { name: "All", exact: true }).click();
+  await expect(rows).toHaveCount(2);
+  await expect(rows.nth(1)).toHaveAccessibleName("Transits · Bea · November 5, 2026");
+
+  // Back from a reading returns to the same list.
+  await rows.nth(1).click();
+  await expect(page).toHaveURL(/\/journal\/[0-9a-f-]+$/);
+  await page.goBack();
+  await expect(page).toHaveURL(`/journal?person=${bea}`);
+  await expect(person).toHaveValue(bea);
+  await expect(rows).toHaveCount(2);
+
+  await kinds.getByRole("button", { name: "Solar returns", exact: true }).click();
+  await expect(page.getByText("No saved readings match these filters.")).toBeVisible();
+  await person.selectOption({ label: "Ada (you)" });
+  await expect(rows).toHaveAccessibleName("Solar return 2026 · Ada (you) · June 15, 2026");
+  await expect(months).toHaveText(["June 2026"]);
+
+  // In Spanish too.
+  await page.goto("/es");
+  await page.getByRole("link", { name: "Abrir mi diario", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Mi diario" })).toBeVisible();
+  await page.getByRole("group", { name: "Tipo de lectura" }).getByRole("button", { name: "Tránsitos" }).click();
+  await expect(rows).toHaveCount(2);
+  await expect(rows.first()).toHaveAccessibleName("Tránsitos · Ada (tú) · 10 de diciembre de 2026");
+  await expect(months).toHaveText(["Diciembre de 2026", "Noviembre de 2026"]);
 });
 
 test("paging moves focus to the journal heading", async ({ page, db }) => {

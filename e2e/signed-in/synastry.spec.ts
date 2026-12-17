@@ -46,7 +46,7 @@ test("saves a comparison of two saved people, then opens and deletes it in the j
   expect(await db.readings()).toHaveLength(1);
 
   await new AccountMenu(page).choose("My journal");
-  const entry = page.getByRole("link", { name: /^Synastry: Ada and Leo · / });
+  const entry = page.getByRole("link", { name: /^Synastry · Ada and Leo · / });
   await expect(entry).toHaveCount(1);
   await entry.click();
 

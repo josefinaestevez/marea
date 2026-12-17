@@ -94,16 +94,23 @@ export class Database {
     return data.id as string;
   }
 
-  /** A journal row; the tests that use it only look at the row, never render its reading. */
-  async addReading(profileId: string | null, owner = this.owner) {
+  /**
+   * A journal row; the tests that use it only look at the row, never render its reading. `reading` holds only what
+   * the list reads (a kind, a solar return's year and zone, a synastry's names).
+   */
+  async addReading(
+    profileId: string | null,
+    owner = this.owner,
+    { reading = {}, calculatedFor = new Date().toISOString() }: { reading?: object; calculatedFor?: string } = {}
+  ) {
     const { data, error } = await this.admin
       .from("phase_saved_readings")
       .insert({
         id: crypto.randomUUID(),
         user_id: owner,
         profile_id: profileId,
-        calculated_for: new Date().toISOString(),
-        reading: {},
+        calculated_for: calculatedFor,
+        reading,
       })
       .select("id")
       .single();

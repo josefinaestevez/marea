@@ -5,6 +5,7 @@
 import { loadAuthBrowserClient } from "./browser";
 import { FOREIGN_KEY_VIOLATION, ROW_LIMIT_ERROR } from "./errors";
 import type { SavedSnapshot } from "@/lib/journal";
+import { postgrestQuote, type JournalKind } from "@/lib/journal-list";
 
 const TABLE = "phase_saved_readings";
 // The person comes from phase_profiles; deleting them unlinks the reading, so no name lingers.
@@ -65,22 +66,38 @@ export async function findLatestReading(owner: string, profileId: string, signal
   }
 }
 
-/** Readings `from`–`to` (inclusive), newest first; null on failure. */
+/**
+ * What the journal list asks for (#330): one kind of reading, and one saved person. A person's readings are those
+ * linked to them, plus the synastries that name them: those keep the names as shown, not a link, so one saved
+ * before the person was renamed isn't found.
+ */
+export type ReadingsQuery = { kind?: JournalKind; person?: { id: string; name: string } };
+
+/** Readings `from`–`to` (inclusive), newest first, matching `query`; null on failure. */
 export async function listReadings(
   owner: string,
   from: number,
   to: number,
-  signal: AbortSignal
+  signal: AbortSignal,
+  { kind, person }: ReadingsQuery = {}
 ): Promise<ReadingEntry[] | null> {
   const client = await loadAuthBrowserClient();
   if (!client) return null;
   try {
-    const { data, error } = await client
+    let query = client
       .from(TABLE)
       .select(
         `id, calculated_for, kind:reading->>kind, year:reading->>year, tz:reading->>timezone, names:reading->names, ${PROFILE_EMBED}`
       )
-      .eq("user_id", owner)
+      .eq("user_id", owner);
+    // Transit readings are the ones without a kind.
+    if (kind === "transits") query = query.is("reading->>kind", null);
+    else if (kind) query = query.eq("reading->>kind", kind);
+    const named = JSON.stringify([person?.name]);
+    if (person && kind === "synastry") query = query.filter("reading->names", "cs", named);
+    else if (person && kind) query = query.eq("profile_id", person.id);
+    else if (person) query = query.or(`profile_id.eq.${person.id},reading->names.cs.${postgrestQuote(named)}`);
+    const { data, error } = await query
       .order("calculated_for", { ascending: false })
       .order("id", { ascending: false })
       .range(from, to)

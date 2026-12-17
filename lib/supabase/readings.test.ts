@@ -98,6 +98,34 @@ describe("reading the journal", () => {
     expect(rows?.[1]).toMatchObject({ year: 2026, timezone: "Europe/Madrid" });
   });
 
+  it("filters by kind and by person (#330)", async () => {
+    const person = { id: "p", name: "Ana, B." };
+    const filters = async (query: Parameters<typeof listReadings>[4]) => {
+      const { calls } = answerWith({ data: [] });
+      await listReadings("u", 0, 20, signal, query);
+      return calls.filter(([method]) => ["is", "eq", "filter", "or"].includes(method as string));
+    };
+    expect(await filters({ kind: "transits" })).toEqual([
+      ["eq", "user_id", "u"],
+      ["is", "reading->>kind", null],
+    ]);
+    expect(await filters({ kind: "solar-return", person })).toEqual([
+      ["eq", "user_id", "u"],
+      ["eq", "reading->>kind", "solar-return"],
+      ["eq", "profile_id", "p"],
+    ]);
+    // A synastry isn't linked to a person: it names them.
+    expect(await filters({ kind: "synastry", person })).toEqual([
+      ["eq", "user_id", "u"],
+      ["eq", "reading->>kind", "synastry"],
+      ["filter", "reading->names", "cs", '["Ana, B."]'],
+    ]);
+    expect(await filters({ person })).toEqual([
+      ["eq", "user_id", "u"],
+      ["or", 'profile_id.eq.p,reading->names.cs."[\\"Ana, B.\\"]"'],
+    ]);
+  });
+
   it("looks for today's transits among transit readings only", async () => {
     const { calls } = answerWith({ data: { id: "r" } });
     await findLatestReading("u", "p", signal);

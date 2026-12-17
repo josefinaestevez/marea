@@ -47,7 +47,7 @@ test("saves a solar return, then opens and deletes it in the journal", async ({ 
 
   // Today's transits aren't saved; leaving Transits doesn't ask about them (#331).
   await new AccountMenu(page).choose("My journal");
-  const entry = page.getByRole("link", { name: new RegExp(`^Solar return ${year} · .* · Ada \\(you\\)$`) });
+  const entry = page.getByRole("link", { name: new RegExp(`^Solar return ${year} · Ada \\(you\\) · `) });
   await expect(entry).toHaveCount(1);
   await entry.click();
 
