@@ -29,6 +29,12 @@ describe("upsertReading", () => {
     expect(calls.filter(([method]) => method === "upsert")[1][1]).toMatchObject({ profile_id: null });
   });
 
+  it("leaves a row that already has the ID as it is when asked to", async () => {
+    const { calls } = answerWith({});
+    expect(await upsertReading(row, { keepExisting: true })).toBe("saved");
+    expect(calls.find(([method]) => method === "upsert")?.[2]).toEqual({ onConflict: "id", ignoreDuplicates: true });
+  });
+
   it("tells a full journal from other failures", async () => {
     answerWith({ error: { code: "PH001" } });
     expect(await upsertReading(row)).toBe("full");

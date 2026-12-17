@@ -51,6 +51,11 @@ export const journalCopy = {
     /** The Saved mark in the results bar, a link to the journal (#318). */
     saveFailed: "Couldn’t save this reading. Try again.",
     journalFull: "Your journal is full. Delete a reading to save a new one.",
+    /** A save asked for before a sign-in that left the page, finished on the page they came back to (#348). */
+    afterSignInFailed:
+      "You’re signed in, but the reading you asked to save couldn’t be saved. Open it again and press Save.",
+    afterSignInFull:
+      "You’re signed in, but your journal is full, so the reading you asked to save wasn’t saved. Delete a reading, then open it again and press Save.",
     readFailed: "Couldn’t open this reading.",
     delete: "Delete reading",
     confirmDeleteTitle: "Delete this reading?",
@@ -114,6 +119,10 @@ export const journalCopy = {
     },
     saveFailed: "No hemos podido guardar esta lectura. Inténtalo de nuevo.",
     journalFull: "Tu diario está lleno. Elimina una lectura para guardar una nueva.",
+    afterSignInFailed:
+      "Has iniciado sesión, pero no hemos podido guardar la lectura que querías guardar. Ábrela de nuevo y pulsa Guardar.",
+    afterSignInFull:
+      "Has iniciado sesión, pero tu diario está lleno y no hemos podido guardar la lectura. Elimina una lectura, ábrela de nuevo y pulsa Guardar.",
     readFailed: "No hemos podido abrir esta lectura.",
     delete: "Eliminar lectura",
     confirmDeleteTitle: "¿Eliminar esta lectura?",

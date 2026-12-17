@@ -679,7 +679,17 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
               <>
                 <div className={view === "transits" ? "contents" : "hidden"}>
                   {result && opened.transits && user === null && (
-                    <SaveReadingGuest noteTarget={view === "transits" ? noteTarget : null} />
+                    <SaveReadingGuest
+                      noteTarget={view === "transits" ? noteTarget : null}
+                      // Kept for a sign-in that leaves the page (#348), with this reading's row.
+                      leavingSave={() =>
+                        submittedData && {
+                          reading: readingSnapshot(result, submittedData),
+                          calculatedFor: result.calculatedFor,
+                          id: transits.saveAttempt.getId(),
+                        }
+                      }
+                    />
                   )}
                   {result && opened.transits && user && snapshot && (
                     <SaveReading
@@ -702,7 +712,11 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
                 {/* Solar return: the return shown, kept as it is; each year and place is its own reading. */}
                 <div className={view === "solar-return" ? "contents" : "hidden"}>
                   {returnSnapshot && opened["solar-return"] && user === null && (
-                    <SaveReadingGuest kind="solar-return" noteTarget={view === "solar-return" ? noteTarget : null} />
+                    <SaveReadingGuest
+                      kind="solar-return"
+                      noteTarget={view === "solar-return" ? noteTarget : null}
+                      leavingSave={() => ({ reading: returnSnapshot, calculatedFor: returnSnapshot.moment })}
+                    />
                   )}
                   {returnSnapshot && opened["solar-return"] && user && (
                     <SaveSolarReturn
