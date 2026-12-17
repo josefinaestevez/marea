@@ -39,7 +39,7 @@ test("saves today's reading, then opens and deletes it in the journal", async ({
   await new AccountMenu(page).choose("My journal");
   await expect(page).toHaveURL("/journal");
   // Named like every kind (#330): what it is, whom it's for, then the day.
-  const entry = page.getByRole("link", { name: /^Transits · Ada \(you\) · \w+ \d+, \d{4}$/ });
+  const entry = page.getByRole("link", { name: /^Transits · Ada \(you\) · \w+ \d+, \d{4} at \d+:\d{2}\s[AP]M$/ });
   await expect(entry).toHaveCount(1);
   await expect(page.getByRole("button", { name: /^Delete Transits · Ada \(you\) · / })).toBeVisible();
   await entry.click();
@@ -105,10 +105,11 @@ test("filters the journal by kind and person, grouped by month (#330)", async ({
   await expect
     .poll(() => rows.evaluateAll((links) => links.map((link) => link.getAttribute("aria-label"))))
     .toEqual([
-      "Transits · Ada (you) · December 10, 2026",
-      "Synastry · Ada and Bea · December 1, 2026",
-      "Transits · Bea · November 5, 2026",
-      "Synastry · Cy and Dee · October 1, 2026",
+      // Named with the time where two could be saved the same day.
+      expect.stringMatching(/^Transits · Ada \(you\) · December 10, 2026 at \d/),
+      expect.stringMatching(/^Synastry · Ada and Bea · December 1, 2026 at \d/),
+      expect.stringMatching(/^Transits · Bea · November 5, 2026 at \d/),
+      expect.stringMatching(/^Synastry · Cy and Dee · October 1, 2026 at \d/),
       "Solar return 2026 · Ada (you) · June 15, 2026",
     ]);
   await expect(months).toHaveText(["December 2026", "November 2026", "October 2026", "June 2026"]);
@@ -119,12 +120,12 @@ test("filters the journal by kind and person, grouped by month (#330)", async ({
   // A synastry is found by the people it names.
   await person.selectOption({ label: "Bea" });
   await expect(page).toHaveURL(`/journal?type=synastry&person=${bea}`);
-  await expect(rows).toHaveAccessibleName("Synastry · Ada and Bea · December 1, 2026");
+  await expect(rows).toHaveAccessibleName(/^Synastry · Ada and Bea · December 1, 2026 at /);
 
   // Every kind for Bea: her transits and the synastry naming her.
   await kinds.getByRole("button", { name: "All", exact: true }).click();
   await expect(rows).toHaveCount(2);
-  await expect(rows.nth(1)).toHaveAccessibleName("Transits · Bea · November 5, 2026");
+  await expect(rows.nth(1)).toHaveAccessibleName(/^Transits · Bea · November 5, 2026 at /);
 
   // Back from a reading returns to the same list.
   await rows.nth(1).click();
@@ -146,7 +147,7 @@ test("filters the journal by kind and person, grouped by month (#330)", async ({
   await expect(page.getByRole("heading", { level: 1, name: "Mi diario" })).toBeVisible();
   await page.getByRole("group", { name: "Tipo de lectura" }).getByRole("button", { name: "Tránsitos" }).click();
   await expect(rows).toHaveCount(2);
-  await expect(rows.first()).toHaveAccessibleName("Tránsitos · Ada (tú) · 10 de diciembre de 2026");
+  await expect(rows.first()).toHaveAccessibleName(/^Tránsitos · Ada \(tú\) · 10 de diciembre de 2026 a las \d/);
   await expect(months).toHaveText(["Diciembre de 2026", "Noviembre de 2026"]);
 });
 

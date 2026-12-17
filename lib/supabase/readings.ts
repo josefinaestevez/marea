@@ -68,10 +68,10 @@ export async function findLatestReading(owner: string, profileId: string, signal
 
 /**
  * What the journal list asks for (#330): one kind of reading, and one saved person. A person's readings are those
- * linked to them, plus the synastries that name them: those keep the names as shown, not a link, so one saved
- * before the person was renamed isn't found.
+ * linked to them, plus the synastries that name them with one of `names`: those keep the names as shown, not a
+ * link, so one saved before the person was renamed isn't found, and one naming someone else of the same name is.
  */
-export type ReadingsQuery = { kind?: JournalKind; person?: { id: string; name: string } };
+export type ReadingsQuery = { kind?: JournalKind; person?: { id: string; names: string[] } };
 
 /** Readings `from`–`to` (inclusive), newest first, matching `query`; null on failure. */
 export async function listReadings(
@@ -93,10 +93,10 @@ export async function listReadings(
     // Transit readings are the ones without a kind.
     if (kind === "transits") query = query.is("reading->>kind", null);
     else if (kind) query = query.eq("reading->>kind", kind);
-    const named = JSON.stringify([person?.name]);
-    if (person && kind === "synastry") query = query.filter("reading->names", "cs", named);
+    const naming = (person?.names ?? []).map((name) => `reading->names.cs.${postgrestQuote(JSON.stringify([name]))}`);
+    if (person && kind === "synastry") query = query.or(naming.join(","));
     else if (person && kind) query = query.eq("profile_id", person.id);
-    else if (person) query = query.or(`profile_id.eq.${person.id},reading->names.cs.${postgrestQuote(named)}`);
+    else if (person) query = query.or([`profile_id.eq.${person.id}`, ...naming].join(","));
     const { data, error } = await query
       .order("calculated_for", { ascending: false })
       .order("id", { ascending: false })

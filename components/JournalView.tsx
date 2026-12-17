@@ -45,6 +45,7 @@ import { solarReturnCopy } from "@/lib/solar-return-copy";
 import type { Language } from "@/lib/language";
 import { profileLabel } from "@/components/ProfileFields";
 import { isDefaultMeName, shownStoredName } from "@/lib/profiles";
+import { profilesCopy } from "@/lib/profiles-copy";
 import { synastryCopy } from "@/lib/synastry-copy";
 import { supabaseConfig } from "@/lib/supabase/config";
 import {
@@ -141,7 +142,11 @@ function ReadingList({ owner, heading }: { owner: string; heading: Heading }) {
   const shown: JournalFilter = { kind: filter.kind, person: person?.id ?? null };
   const query: ReadingsQuery = {
     kind: shown.kind === "all" ? undefined : shown.kind,
-    person: person && { id: person.id, name: person.name },
+    // The reader's own synastries may name them "Me" or "Yo", saved before they gave a name (#317).
+    person: person && {
+      id: person.id,
+      names: [...new Set([person.name, ...(person.is_self ? [profilesCopy.en.me, profilesCopy.es.me] : [])])],
+    },
   };
   const filtered = isFiltered(shown);
 
@@ -220,16 +225,25 @@ function personLabel(profile: LinkedProfile, language: Language) {
   return profile ? profileLabel(profile, language) : undefined;
 }
 
-/** A reading's date: a day of transits or a synastry in the reader's time; a solar return on the date at its place. */
-function entryDate(entry: { calculated_for: string } & ReadingKind, locale: string) {
+/**
+ * A reading's date: a day of transits or a synastry in the reader's time; a solar return on the date at its place.
+ * `withTime` adds the time to transits and synastries, for names that must tell two saved the same day apart.
+ */
+function entryDate(entry: { calculated_for: string } & ReadingKind, locale: string, withTime = false) {
   return entry.kind === "solar-return"
     ? formatReturnDate(entry.calculated_for, entry.timezone, locale)
-    : new Date(entry.calculated_for).toLocaleDateString(locale, { dateStyle: "long" });
+    : new Date(entry.calculated_for).toLocaleString(locale, {
+        dateStyle: "long",
+        timeStyle: withTime ? "short" : undefined,
+      });
 }
 
-/** The month a journal entry is listed under: the month of its date as shown. */
-function entryMonth(entry: { calculated_for: string } & ReadingKind) {
-  return monthKey(entry.calculated_for, entry.kind === "solar-return" ? entry.timezone : undefined);
+/**
+ * The month a journal entry is listed under, in the reader's own time for every kind, so the months follow the
+ * list's order and each appears once on a page (a solar return near a month's end may show the next day's date).
+ */
+function entryMonth(entry: { calculated_for: string }) {
+  return monthKey(entry.calculated_for);
 }
 
 /** A synastry as the journal names it, with the reader's own unnamed details as "You" (#317). */
@@ -255,16 +269,16 @@ function entryPeople(entry: { profile: LinkedProfile } & ReadingKind, language: 
 }
 
 /**
- * A reading as the journal list shows it and names it to delete it, the same way for every kind (#330): what it is
- * (with a solar return's year), whom it's for, and its date. Worked out when shown, so readings saved before a kind
- * had a title get it too.
+ * A reading as the journal names it, to open or delete it, the same way for every kind (#330): what it is (with a
+ * solar return's year), whom it's for, and its date, with the time for transits and synastries, which can be saved
+ * twice a day. Worked out when shown, so readings saved before a kind had a title get it too.
  */
 function readingLabel(
   entry: { calculated_for: string; profile: LinkedProfile } & ReadingKind,
   language: Language,
   locale: string
 ) {
-  return [entryKindLabel(entry, language), entryPeople(entry, language), entryDate(entry, locale)]
+  return [entryKindLabel(entry, language), entryPeople(entry, language), entryDate(entry, locale, true)]
     .filter(Boolean)
     .join(" · ");
 }

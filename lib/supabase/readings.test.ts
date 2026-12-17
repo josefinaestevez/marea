@@ -99,7 +99,7 @@ describe("reading the journal", () => {
   });
 
   it("filters by kind and by person (#330)", async () => {
-    const person = { id: "p", name: "Ana, B." };
+    const person = { id: "p", names: ["Ana, B.", "Me"] };
     const filters = async (query: Parameters<typeof listReadings>[4]) => {
       const { calls } = answerWith({ data: [] });
       await listReadings("u", 0, 20, signal, query);
@@ -118,11 +118,11 @@ describe("reading the journal", () => {
     expect(await filters({ kind: "synastry", person })).toEqual([
       ["eq", "user_id", "u"],
       ["eq", "reading->>kind", "synastry"],
-      ["filter", "reading->names", "cs", '["Ana, B."]'],
+      ["or", 'reading->names.cs."[\\"Ana, B.\\"]",reading->names.cs."[\\"Me\\"]"'],
     ]);
     expect(await filters({ person })).toEqual([
       ["eq", "user_id", "u"],
-      ["or", 'profile_id.eq.p,reading->names.cs."[\\"Ana, B.\\"]"'],
+      ["or", 'profile_id.eq.p,reading->names.cs."[\\"Ana, B.\\"]",reading->names.cs."[\\"Me\\"]"'],
     ]);
   });
 
