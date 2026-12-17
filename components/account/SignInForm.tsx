@@ -37,7 +37,9 @@ export function signInHeading(copy: (typeof authCopy)["en"], mode: SignInMode) {
 /**
  * Google, Apple, email and password, or a password reset: the form of the sign-in window and of the sign-in page.
  * `returnTo` is the page Google, Apple and the sign-up confirmation link come back to through the auth callback (the
- * page the reader is on when left out); `onSignedIn` runs after a password sign-in.
+ * page the reader is on when left out); `onSignedIn` runs after a password sign-in, and `onLeaving` before the reader
+ * leaves for Google or Apple, or once a new account's confirmation email is sent, so the page can keep what it needs
+ * for when they come back (#348).
  */
 export default function SignInForm({
   mode,
@@ -45,12 +47,14 @@ export default function SignInForm({
   callbackFailed,
   returnTo,
   onSignedIn,
+  onLeaving,
 }: {
   mode: SignInMode;
   onModeChange: (mode: SignInMode) => void;
   callbackFailed: boolean;
   returnTo?: string;
   onSignedIn: () => void;
+  onLeaving?: (how: "provider" | "email") => void;
 }) {
   const { language } = useLanguage();
   const copy = authCopy[language];
@@ -151,6 +155,7 @@ export default function SignInForm({
       } else {
         form.reset();
         if (mode === "signUp" && !result.session) {
+          onLeaving?.("email");
           setSentTo(email);
           setMessage("checkEmail");
           setUnconfirmed(email);
@@ -197,6 +202,7 @@ export default function SignInForm({
     try {
       const client = await loadAuthBrowserClient();
       if (!client) throw new Error("The Supabase client didn't load");
+      onLeaving?.("provider");
       const { error } = await client.auth.signInWithOAuth({
         provider,
         options: { redirectTo: callbackUrl(returnTo) },

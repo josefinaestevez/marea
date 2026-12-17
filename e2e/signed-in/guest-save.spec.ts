@@ -1,4 +1,6 @@
-import { expect, test } from "./fixtures";
+import { randomUUID } from "node:crypto";
+import { LANGUAGE_COOKIE } from "../../lib/language";
+import { expect, linkInEmailTo, test, userByEmail } from "./fixtures";
 import { labels } from "../pages/account";
 import { ReadingsPage } from "../pages/readings";
 
@@ -36,4 +38,86 @@ test("a signed-out reader's Save button opens the sign-in window, and the readin
   await expect(page.getByRole("link", { name: "Saved in your journal" })).toHaveCount(0);
   await expect(save).toBeHidden();
   await expect.poll(async () => (await db.readings()).length).toBe(1);
+});
+
+// Google and Apple leave the page (#348): the reading is kept in this browser and saved once the reader is back,
+// signed in. The local stack has no Google provider, so the test stops at Supabase's authorize endpoint and comes back
+// signed in through the sign-in page instead, which lands on the same page with a session, as the auth callback does.
+test("a guest's save survives a Google sign-in that leaves the page", async ({ page, account, db }) => {
+  await page.goto("/transits");
+  const readings = new ReadingsPage(page, "en");
+  await readings.fillBirthDetails();
+  await readings.submit("transits");
+  await page.getByRole("button", { name: labels.saveReading, exact: true }).click();
+
+  let authorize: (url: URL) => void = () => {};
+  const sent = new Promise<URL>((resolve) => (authorize = resolve));
+  await page.route(
+    (url) => url.pathname.endsWith("/auth/v1/authorize"),
+    async (route) => {
+      authorize(new URL(route.request().url()));
+      await route.fulfill({ status: 200, contentType: "text/html", body: "<title>Google</title>" });
+    }
+  );
+  await page.getByRole("dialog").getByRole("button", { name: "Continue with Google", exact: true }).click();
+  expect((await sent).searchParams.get("provider")).toBe("google");
+  expect(await db.readings()).toEqual([]);
+
+  await page.goto(`/sign-in?next=${encodeURIComponent("/transits")}`);
+  const main = page.getByRole("main");
+  await main.getByRole("textbox", { name: "Email address" }).fill(account.email);
+  await main.getByPlaceholder("Password", { exact: true }).fill(account.password);
+  await main.locator("form").getByRole("button", { name: labels.signIn, exact: true }).click();
+
+  // Back signed in, the reading is saved and opened from the journal: the page came back without it.
+  await expect.poll(async () => (await db.readings()).length).toBe(1);
+  const [saved] = await db.readings();
+  await expect(page).toHaveURL(`/journal/${saved.id}`);
+  await expect(page.getByRole("heading", { level: 3, name: "A question for today" })).toBeVisible();
+
+  // Taken once: coming back to the page doesn't save it again.
+  await page.goto("/transits");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  expect(await db.readings()).toHaveLength(1);
+  await expect(page).toHaveURL("/transits");
+});
+
+test("a guest's save survives creating an account, in Spanish", async ({ page, admin }) => {
+  const email = `guest-save-${randomUUID()}@phase.test`;
+  try {
+    await page.context().addCookies([{ name: LANGUAGE_COOKIE, value: "es", url: test.info().project.use.baseURL! }]);
+    await page.goto("/es/transits");
+    const readings = new ReadingsPage(page, "es");
+    await readings.fillBirthDetails();
+    await readings.submit("transits");
+    await page.getByRole("button", { name: "Guardar lectura", exact: true }).click();
+
+    const dialog = page.getByRole("dialog");
+    await dialog.getByRole("button", { name: "Regístrate", exact: true }).click();
+    await dialog.getByRole("textbox", { name: "Correo electrónico" }).fill(email);
+    await dialog.getByPlaceholder("Contraseña", { exact: true }).fill(`pw-${randomUUID()}`);
+    await dialog.getByRole("button", { name: "Crear una cuenta", exact: true }).click();
+    await expect(dialog.getByText("Revisa tu correo", { exact: true })).toBeVisible();
+    // Closing the window keeps the save for the link.
+    await dialog.getByRole("button", { name: "Cerrar", exact: true }).first().click();
+    await expect(dialog).toBeHidden();
+
+    // The link opens in another tab of the same browser.
+    const link = await linkInEmailTo(email, /confirm/i);
+    const tab = await page.context().newPage();
+    await tab.goto(link);
+    const user = await userByEmail(admin, email);
+    const readingsOf = async () => {
+      const { data, error } = await admin.from("phase_saved_readings").select("id").eq("user_id", user!.id);
+      if (error) throw error;
+      return data;
+    };
+    await expect.poll(async () => (await readingsOf()).length).toBe(1);
+    const [saved] = await readingsOf();
+    await expect(tab).toHaveURL(new RegExp(`/journal/${saved.id}$`));
+    await expect(tab.getByRole("heading", { level: 3, name: "Una pregunta para hoy" })).toBeVisible();
+  } finally {
+    const user = await userByEmail(admin, email);
+    if (user) await admin.auth.admin.deleteUser(user.id);
+  }
 });

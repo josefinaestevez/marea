@@ -331,7 +331,11 @@ function SynastryResults({
               noteTarget={noteSlot}
             />
           ) : (
-            <SaveReadingGuest kind="synastry" noteTarget={noteSlot} />
+            <SaveReadingGuest
+              kind="synastry"
+              noteTarget={noteSlot}
+              leavingSave={() => (castAt ? { reading: snapshot, calculatedFor: castAt } : null)}
+            />
           ),
           saveSlot
         )}

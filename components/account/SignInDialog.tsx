@@ -15,6 +15,7 @@ export default function SignInDialog({
   recovering,
   onClose,
   onSignedIn,
+  onLeaving,
 }: {
   user: User | null | undefined;
   callbackFailed: boolean;
@@ -22,6 +23,8 @@ export default function SignInDialog({
   onClose: () => void;
   /** Runs when a sign-in in the window succeeds without leaving the page (email and password), before it closes. */
   onSignedIn?: () => void;
+  /** Runs before a sign-in that leaves the page: Google, Apple, or a new account's confirmation email (#348). */
+  onLeaving?: (how: "provider" | "email") => void;
 }) {
   // Closes once: a sign-in or sign-out finishing after the reader already closed the window
   // (Escape, backdrop) must not close it a second time.
@@ -76,6 +79,7 @@ export default function SignInDialog({
             mode={mode}
             onModeChange={setMode}
             callbackFailed={callbackFailed}
+            onLeaving={onLeaving}
             onSignedIn={() => {
               if (!closed.current) onSignedIn?.();
               close();
