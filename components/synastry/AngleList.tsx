@@ -1,11 +1,15 @@
 "use client";
 
+import { Disclosure } from "@josefinaestevez/ui";
 import { usePersonLanguage } from "@/components/ForSelf";
 import AspectList from "@/components/synastry/AspectList";
 import { synastryCopy } from "@/lib/synastry-copy";
 import type { ChartView, SynastryAngleContact } from "@/types";
 
-/** One person's planets on the other's Ascendant and Midheaven; nothing when that chart has no angles. */
+/**
+ * One person's planets on the other's Ascendant and Midheaven, behind one toggle with each meaning under its
+ * line (#353); nothing when that chart has no angles.
+ */
 export default function AngleList({
   from,
   to,
@@ -30,7 +34,9 @@ export default function AngleList({
     <div>
       <h4 className="mb-1 font-text text-sm text-text">{t.onAnglesOf(from.name, to.name)}</h4>
       {contacts.length > 0 ? (
-        <AspectList aspects={contacts} a={a} b={b} chartA={chartA} chartB={chartB} meanings="toggle" />
+        <Disclosure summary={t.allAngleContacts(contacts.length)}>
+          <AspectList aspects={contacts} a={a} b={b} chartA={chartA} chartB={chartB} meanings="shown" />
+        </Disclosure>
       ) : (
         <p className="font-text text-sm text-text-secondary">{t.noAngleContacts(from.name, to.name)}</p>
       )}

@@ -18,6 +18,7 @@ for (const example of [
     keyContacts: "Key contacts",
     meaningToggle: "What this can mean",
     allAspects: /^All \d+ aspects, by theme$/,
+    compositeAspects: /^(All \d+ aspects|1 aspect)$/,
     aspect: /^(Ana’s \w+) .+ (Leo’s \w+)/,
     anaInLeo: "Ana’s planets in Leo’s houses",
     leoHouses: "Leo’s houses need a birth time.",
@@ -52,6 +53,7 @@ for (const example of [
     keyContacts: "Contactos clave",
     meaningToggle: "Qué puede significar",
     allAspects: /^Los \d+ aspectos, por tema$/,
+    compositeAspects: /^(Los \d+ aspectos|1 aspecto)$/,
     aspect: /^(\S+ de Ana) .+ (\S+ de Leo)/,
     anaInLeo: "Planetas de Ana en las casas de Leo",
     leoHouses: "Las casas de Leo necesitan una hora de nacimiento.",
@@ -139,6 +141,10 @@ for (const example of [
       await expect(composite.getByRole("img")).toBeVisible();
       await expect(composite.getByRole("listitem").filter({ hasText: example.compositeSun })).toBeVisible();
       await expect(composite.getByText(example.compositeNoHouses)).toBeVisible();
+      // Its aspects sit behind one toggle too (#353), each meaning under its line; no list keeps a toggle per item.
+      await composite.getByText(example.compositeAspects).click();
+      await expect(composite.getByRole("listitem").getByRole("paragraph").first()).toHaveText(/\S{3,}.+\./);
+      await expect(page.getByText(example.meaningToggle)).toHaveCount(0);
 
       // Swapping puts Leo inside.
       await page.getByRole("button", { name: example.swap }).click();

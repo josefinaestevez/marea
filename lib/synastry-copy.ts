@@ -127,6 +127,8 @@ export const synastryCopy = {
     angleOf: (name: string, angle: string) => `${name}’s ${angle}`,
     onOpposite: (name: string, angle: string) => `on ${name}’s ${angle}`,
     onAnglesOf: (a: string, b: string) => `${a}’s planets on ${b}’s Ascendant and Midheaven`,
+    /** The toggle over each angle list (#353). */
+    allAngleContacts: (count: number) => (count === 1 ? "1 contact" : `All ${count} contacts`),
     noAngleContacts: (a: string, b: string) => `None of ${a}’s planets is close to ${b}’s Ascendant or Midheaven.`,
     inHousesOf: (a: string, b: string) => `${a}’s planets in ${b}’s houses`,
     // Without a time the time is what's missing (the forms always send a place's coordinates); with one, the place.
@@ -232,6 +234,7 @@ export const synastryCopy = {
     angleOf: (name: string, angle: string) => `${angle} de ${name}`,
     onOpposite: (name: string, angle: string) => `en el ${angle} de ${name}`,
     onAnglesOf: (a: string, b: string) => `Planetas de ${a} en el Ascendente y el Medio Cielo de ${b}`,
+    allAngleContacts: (count: number) => (count === 1 ? "1 contacto" : `Los ${count} contactos`),
     noAngleContacts: (a: string, b: string) =>
       `Ningún planeta de ${a} está cerca del Ascendente ni del Medio Cielo de ${b}.`,
     inHousesOf: (a: string, b: string) => `Planetas de ${a} en las casas de ${b}`,

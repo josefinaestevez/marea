@@ -1,5 +1,6 @@
 "use client";
 
+import { Disclosure } from "@josefinaestevez/ui";
 import ApproximateMark from "@/components/ApproximateMark";
 import ChartWheel from "@/components/ChartWheel";
 import Meaning from "@/components/readings/Meaning";
@@ -22,7 +23,7 @@ const subTitle = "mb-1 font-text text-sm text-text";
 /**
  * The composite chart (#201): the relationship read as one chart, from the midpoints of the two
  * (lib/composite.ts). Its wheel, each planet's sign (and house, with both birth times) with what that
- * planet brings, and the aspects within it.
+ * planet brings, and the aspects within it, behind one toggle with each meaning under its line (#353).
  */
 export default function CompositeChart({ composite }: { composite: ChartView }) {
   const { copy, language, locale, names, t: base } = usePersonLanguage();
@@ -86,30 +87,32 @@ export default function CompositeChart({ composite }: { composite: ChartView }) 
           {composite.aspects.length === 0 ? (
             <p className="font-text text-sm text-text-secondary">{t.noAspects}</p>
           ) : (
-            <ul className="divide-y divide-accent/10">
-              {composite.aspects.map(({ id, planetA, planetB, aspect }) => (
-                <li key={id} className="flex flex-wrap items-baseline justify-between gap-x-3 py-2 font-text text-sm">
-                  <span className="text-text/90">
-                    {names(planetA)} <AspectSign type={aspect.type} /> {names(planetB)}
-                    {chartApproximate(composite, planetA, planetB) && (
-                      <>
-                        {" "}
-                        <ApproximateMark />
-                      </>
-                    )}
-                  </span>
-                  <span className="text-xs text-text-muted">
-                    {formatOrb(aspect.orb, locale)}° {base.terms.orb}
-                  </span>
-                  <Meaning
-                    text={pairCoreText(planetA, planetB, pairTone(aspect.type, planetA, planetB), language)}
-                    toggle
-                    label={synastryCopy[language].meaningToggle}
-                    context={`${names(planetA)} ${names(aspect.type)} ${names(planetB)}`}
-                  />
-                </li>
-              ))}
-            </ul>
+            <Disclosure summary={t.allAspects(composite.aspects.length)}>
+              <ul className="divide-y divide-accent/10">
+                {composite.aspects.map(({ id, planetA, planetB, aspect }) => (
+                  <li key={id} className="flex flex-wrap items-baseline justify-between gap-x-3 py-2 font-text text-sm">
+                    <span className="text-text/90">
+                      {names(planetA)} <AspectSign type={aspect.type} /> {names(planetB)}
+                      {chartApproximate(composite, planetA, planetB) && (
+                        <>
+                          {" "}
+                          <ApproximateMark />
+                        </>
+                      )}
+                    </span>
+                    <span className="text-xs text-text-muted">
+                      {formatOrb(aspect.orb, locale)}° {base.terms.orb}
+                    </span>
+                    <Meaning
+                      text={pairCoreText(planetA, planetB, pairTone(aspect.type, planetA, planetB), language)}
+                      toggle={false}
+                      label={synastryCopy[language].meaningToggle}
+                      context={`${names(planetA)} ${names(aspect.type)} ${names(planetB)}`}
+                    />
+                  </li>
+                ))}
+              </ul>
+            </Disclosure>
           )}
         </div>
 

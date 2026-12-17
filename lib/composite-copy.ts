@@ -20,6 +20,8 @@ export const compositeCopy = {
       "0° Aries is on the left. Lines in the middle: the composite’s aspects. The small number by each glyph is its degree in its sign.",
     positionsTitle: "Positions",
     aspectsTitle: "Aspects within the composite",
+    /** The toggle over the composite's aspects (#353). */
+    allAspects: (count: number) => (count === 1 ? "1 aspect" : `All ${count} aspects`),
     noAspects: "No close aspects within the composite.",
     note: `Midpoints are taken on the shorter arc between the two positions. Aspects use the same orbs as a birth chart: up to ${luminary}° when the Sun or Moon is involved and ${other}° otherwise (${sextile.luminary}° and ${sextile.other}° for sextiles).`,
     /** For the quadrant systems (Placidus, Koch, Porphyry, Regiomontanus). */
@@ -46,6 +48,7 @@ export const compositeCopy = {
       "A la izquierda está 0° de Aries. Las líneas del centro son los aspectos de la carta compuesta. El número pequeño junto a cada símbolo es su grado en el signo.",
     positionsTitle: "Posiciones",
     aspectsTitle: "Aspectos dentro de la carta compuesta",
+    allAspects: (count: number) => (count === 1 ? "1 aspecto" : `Los ${count} aspectos`),
     noAspects: "No hay aspectos cercanos dentro de la carta compuesta.",
     note: `Los puntos medios se toman por el arco más corto entre las dos posiciones. Los aspectos usan los mismos orbes que una carta natal: hasta ${luminary}° con el Sol o la Luna y ${other}° en los demás casos (${sextile.luminary}° y ${sextile.other}° en los sextiles).`,
     housesNote:
