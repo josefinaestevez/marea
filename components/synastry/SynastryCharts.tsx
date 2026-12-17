@@ -114,34 +114,39 @@ export default function SynastryCharts({
             {overlay.aspects.length === 0 ? (
               <p className={`${panel} font-text text-sm text-text-secondary`}>{t.noAspects}</p>
             ) : (
-              <div className="space-y-4">
-                {SYNASTRY_THEMES.map((theme) => {
-                  const aspects = overlay.themes.find((group) => group.theme === theme)?.aspects ?? [];
-                  return (
-                    <section key={theme} aria-labelledby={`synastry-theme-${theme}`} className={panel}>
-                      <h4 id={`synastry-theme-${theme}`} className="font-display text-lg text-text">
-                        {t.themes[theme].title}
-                      </h4>
-                      <p className="mb-2 font-text text-xs leading-relaxed text-text-muted">
-                        {t.themes[theme].description}
-                      </p>
-                      {aspects.length === 0 ? (
-                        <p className="font-text text-sm text-text-secondary">{t.noneInTheme}</p>
-                      ) : (
-                        <AspectList
-                          aspects={aspects}
-                          a={a}
-                          b={b}
-                          chartA={overlay.a}
-                          chartB={overlay.b}
-                          meanings="toggle"
-                        />
-                      )}
-                    </section>
-                  );
-                })}
-                <p className="font-text text-xs text-text-muted">{t.themesNote}</p>
-              </div>
+              <>
+                {/* One toggle for the whole list, each meaning under its line, as All aspects (#342, #351). */}
+                <Disclosure summary={t.allAspects(overlay.aspects.length)}>
+                  <div className="space-y-4">
+                    {SYNASTRY_THEMES.map((theme) => {
+                      const aspects = overlay.themes.find((group) => group.theme === theme)?.aspects ?? [];
+                      return (
+                        <section key={theme} aria-labelledby={`synastry-theme-${theme}`} className={panel}>
+                          <h4 id={`synastry-theme-${theme}`} className="font-display text-lg text-text">
+                            {t.themes[theme].title}
+                          </h4>
+                          <p className="mb-2 font-text text-xs leading-relaxed text-text-muted">
+                            {t.themes[theme].description}
+                          </p>
+                          {aspects.length === 0 ? (
+                            <p className="font-text text-sm text-text-secondary">{t.noneInTheme}</p>
+                          ) : (
+                            <AspectList
+                              aspects={aspects}
+                              a={a}
+                              b={b}
+                              chartA={overlay.a}
+                              chartB={overlay.b}
+                              meanings="shown"
+                            />
+                          )}
+                        </section>
+                      );
+                    })}
+                  </div>
+                </Disclosure>
+                <p className="mt-3 font-text text-xs text-text-muted">{t.themesNote}</p>
+              </>
             )}
           </section>
 

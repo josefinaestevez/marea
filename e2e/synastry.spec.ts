@@ -17,6 +17,7 @@ for (const example of [
     themesTitle: "How the two charts meet",
     keyContacts: "Key contacts",
     meaningToggle: "What this can mean",
+    allAspects: /^All \d+ aspects, by theme$/,
     aspect: /^(Ana’s \w+) .+ (Leo’s \w+)/,
     anaInLeo: "Ana’s planets in Leo’s houses",
     leoHouses: "Leo’s houses need a birth time.",
@@ -50,6 +51,7 @@ for (const example of [
     themesTitle: "Cómo se encuentran las dos cartas",
     keyContacts: "Contactos clave",
     meaningToggle: "Qué puede significar",
+    allAspects: /^Los \d+ aspectos, por tema$/,
     aspect: /^(\S+ de Ana) .+ (\S+ de Leo)/,
     anaInLeo: "Planetas de Ana en las casas de Leo",
     leoHouses: "Las casas de Leo necesitan una hora de nacimiento.",
@@ -103,11 +105,12 @@ for (const example of [
       await expect(keyContacts.getByRole("listitem").getByRole("paragraph").first()).toHaveText(/\S{3,}.+\./);
       // The themes, houses and composite are under Go deeper, as on the other readings (#312).
       await readings.openGoDeeper();
-      // In the theme lists, the meaning is behind a toggle.
+      // The theme lists sit behind one closed toggle, as All aspects (#351), with each meaning under its line.
       const themes = page.getByRole("region", { name: example.themesTitle });
-      const toggle = themes.getByText(example.meaningToggle).first();
-      await toggle.click();
-      await expect(themes.locator("details[open] p").first()).toBeVisible();
+      await expect(page.getByRole("heading", { level: 4, name: example.themes[0], exact: true })).toBeHidden();
+      await themes.getByText(example.allAspects).click();
+      await expect(themes.getByRole("listitem").getByRole("paragraph").first()).toHaveText(/\S{3,}.+\./);
+      await expect(themes.getByText(example.meaningToggle)).toHaveCount(0);
       for (const theme of example.themes) {
         await expect(page.getByRole("heading", { level: 4, name: theme, exact: true })).toBeVisible();
       }
