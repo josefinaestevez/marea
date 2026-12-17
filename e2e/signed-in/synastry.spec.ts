@@ -43,7 +43,7 @@ test("saves a comparison of two saved people, then opens and deletes it in the j
   // Back to the saved order: it shows as saved.
   await page.getByRole("button", { name: "Swap inside and outside" }).click();
   await expect(page.getByRole("heading", { level: 2, name: "Ada and Leo" })).toBeVisible();
-  await expect(toast(page, "Comparison saved.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Save comparison", exact: true })).toBeHidden();
   expect(await db.readings()).toHaveLength(1);
 
   await new AccountMenu(page).choose("My journal");
@@ -105,7 +105,8 @@ test("saving a comparison adds the person typed in to the saved people", async (
   // Saving the same comparison again (back in the saved order after a swap) adds no one.
   await page.getByRole("button", { name: "Swap inside and outside" }).click();
   await page.getByRole("button", { name: "Swap inside and outside" }).click();
-  await expect(toast(page, "Comparison saved.")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Ada and Sam" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Save comparison", exact: true })).toBeHidden();
   expect(await db.profiles()).toHaveLength(2);
 
   // Next time, Sam can be picked, and is picked second.

@@ -61,7 +61,7 @@ for (const example of [
       for (const group of example.groups) {
         await expect(page.getByRole("heading", { level: 2, name: group, exact: true })).toBeVisible();
       }
-      const status = page.getByRole("status");
+      const status = page.getByRole("main").getByRole("status");
       await expect(status).toHaveText(example.total);
 
       const field = page.getByRole("searchbox", { name: example.search });

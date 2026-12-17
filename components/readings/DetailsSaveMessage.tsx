@@ -1,20 +1,14 @@
 "use client";
 
-import { useEffect } from "react";
 import { Alert } from "@josefinaestevez/ui";
 import { useLanguage } from "@/components/LanguageProvider";
-import { useConfirmation } from "@/components/useConfirmation";
 import { profilesCopy } from "@/lib/profiles-copy";
 import type { DetailsSaveStatus } from "@/lib/readings/save";
 
-/** The outcome of "Keep these birth details" ticked in the form: a toast when saved (#356), a line when not. */
+/** Why "Keep these birth details" didn't save; a save that worked is a toast from `useDetailsSave` (#356). */
 export default function DetailsSaveMessage({ status }: { status?: DetailsSaveStatus }) {
   const { language } = useLanguage();
   const copy = profilesCopy[language];
-  const confirm = useConfirmation();
-  useEffect(() => {
-    if (status === "saved") confirm(copy.saved);
-  }, [status, confirm, copy.saved]);
   if (!status || status === "saving" || status === "saved") return null;
   const text = {
     failed: copy.saveFailed,

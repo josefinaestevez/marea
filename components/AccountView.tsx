@@ -119,7 +119,7 @@ function AccountData({ user, accountDeletionEnabled }: { user: User; accountDele
           : target.is_self
             ? copy.mineDeleted
             : copy.personDeleted(profileLabel(target, language));
-      confirm(deleted, { afterDialog: true });
+      confirm(deleted);
     }
     // A deleted person's row, with the button that asked, is about to go. Otherwise closing the
     // dialog returns focus to the button.
@@ -201,7 +201,7 @@ function AccountData({ user, accountDeletionEnabled }: { user: User; accountDele
           owner={owner}
           // Adding your own details removes the button that opened the dialog, so focus goes to the section's heading.
           onSaved={(saved) => {
-            confirm(editing === "addSelf" ? copy.mineSavedNow : copy.editSaved(saved), { afterDialog: true });
+            confirm(editing === "addSelf" ? copy.mineSavedNow : copy.editSaved(saved));
             if (editing === "addSelf") setFocusAfterDelete({ heading: youHeading });
             setEditing(undefined);
             reload();
@@ -217,7 +217,7 @@ function AccountData({ user, accountDeletionEnabled }: { user: User; accountDele
           owner={owner}
           onSaved={(saved) => {
             setEditing(undefined);
-            confirm(editingProfile.is_self ? copy.mineSavedNow : copy.editSaved(saved), { afterDialog: true });
+            confirm(editingProfile.is_self ? copy.mineSavedNow : copy.editSaved(saved));
             reload();
           }}
           onGone={() => {

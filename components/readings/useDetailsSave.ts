@@ -1,6 +1,9 @@
 "use client";
 
 import { useRef, useState, type RefObject } from "react";
+import { useLanguage } from "@/components/LanguageProvider";
+import { useConfirmation } from "@/components/useConfirmation";
+import { profilesCopy } from "@/lib/profiles-copy";
 import { profileFields, type Profile } from "@/lib/profiles";
 import type { DetailsChoice, DetailsSaveStatus } from "@/lib/readings/save";
 import { insertProfile, updateProfile } from "@/lib/supabase/profiles";
@@ -22,6 +25,8 @@ export function useDetailsSave({
   // Saves run one after another: changes to a saved person are kept without asking (#281), so a
   // second save started while one is running waits for it rather than being dropped.
   const queue = useRef<Promise<unknown>>(Promise.resolve());
+  const { language } = useLanguage();
+  const confirm = useConfirmation();
 
   /** Updates `active`, or adds a new person, after any save still running. True once saved. */
   function save(choice: DetailsChoice, data: BirthData | null, active: Profile | null): Promise<boolean> {
@@ -52,7 +57,11 @@ export function useDetailsSave({
       return false;
     }
     onSaved({ id: outcome.id, added: !active, current: current() });
-    if (current()) setStatus("saved");
+    if (current()) {
+      setStatus("saved");
+      // Confirmed here, once per save, rather than from the status, which outlives it (#356).
+      confirm(profilesCopy[language].saved);
+    }
     return true;
   }
 

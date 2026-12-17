@@ -37,7 +37,7 @@ test("saves a solar return, then opens and deletes it in the journal", async ({ 
   await expectUnchanged(() => db.readings().then((rows) => rows.length), 1);
   // Back to the saved one: it shows as saved, and saving it never adds a second row.
   await readings.changeReturn({ year: String(year) });
-  await expect(toast(page, "Solar return saved.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Save solar return", exact: true })).toBeHidden();
   expect(await db.readings()).toHaveLength(1);
 
   // A return dated ahead doesn't hide today's transits: they can still be saved.
@@ -180,7 +180,8 @@ test("Solar return asks before leaving an unsaved return: Cancel, Don't save, Sa
 
   // Saved, so coming back and leaving again asks nothing.
   await nav.getByRole("link", { name: "Solar return", exact: true }).click();
-  await expect(toast(page, "Solar return saved.")).toBeVisible();
+  await expect(page.getByText("Moment of the return", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Save solar return", exact: true })).toBeHidden();
   await nav.getByRole("link", { name: "Birth chart", exact: true }).click();
   await expect(page).toHaveURL("/chart");
   await expect(dialog).toBeHidden();

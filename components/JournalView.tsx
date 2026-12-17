@@ -119,8 +119,7 @@ function ReadingList({ owner, heading }: { owner: string; heading: Heading }) {
   }
 
   function deleted(nextPage: number) {
-    // The confirm dialog has just closed (#356).
-    confirm(copy.deleted, { afterDialog: true });
+    confirm(copy.deleted);
     if (nextPage !== page) showPage(nextPage);
   }
 
@@ -558,9 +557,8 @@ function SavedReading({ owner, id, heading }: { owner: string; id: string; headi
     setDeletion("deleting");
     // The dialog stays open while leaving; on failure it closes and focus returns to Delete reading.
     if (await deleteStoredReading(owner, id)) {
-      // Closed first: an open modal would hide the toast, which stays through the move to the list (#356).
-      setConfirming(false);
-      confirm(journal.deleted, { afterDialog: true });
+      // Shown once the dialog goes with this page, and kept through the move to the list (#356).
+      confirm(journal.deleted);
       router.replace("/journal");
       return;
     }

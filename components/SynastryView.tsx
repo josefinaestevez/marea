@@ -303,17 +303,18 @@ function SynastryResults({
   );
   const keepOutcome = people.outcome?.id === savedId ? people.outcome : undefined;
   const notAdded = keepOutcome?.notAdded ?? [];
-  // The people added go in the save's toast, which this one replaces, so it says both (#356).
+  // The people added go in the save's toast, which this one replaces, so it says both (#356). Once per outcome:
+  // swapping away and back brings the same outcome back.
   const confirm = useConfirmation();
-  const added = keepOutcome?.added;
+  const confirmed = useRef<object>(undefined);
   useEffect(() => {
-    if (!added?.length || !savedId) return;
+    if (!keepOutcome?.added.length || !savedId || confirmed.current === keepOutcome) return;
+    confirmed.current = keepOutcome;
     const journal = journalCopy[language];
-    confirm(`${journal.synastry.saved} ${t.peopleAdded(added)}`, {
+    confirm(`${journal.synastry.saved} ${t.peopleAdded(keepOutcome.added)}`, {
       action: <OpenSavedLink id={savedId} label={journal.openSaved} />,
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per outcome
-  }, [added]);
+  }, [keepOutcome, savedId, language, t, confirm]);
 
   return (
     <section aria-labelledby="synastry-results" className="mt-12 space-y-10">
