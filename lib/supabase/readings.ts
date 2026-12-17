@@ -125,19 +125,24 @@ export async function getReading(owner: string, id: string, signal: AbortSignal)
  * Saves a reading under `id`, replacing what a retried save may already have stored. If the linked
  * person was deleted meanwhile (e.g. in another tab), it's saved unlinked.
  */
-export async function upsertReading(row: {
-  id: string;
-  user_id: string;
-  calculated_for: string;
-  reading: SavedSnapshot;
-  profile_id: string | null;
-}): Promise<"saved" | "full" | "failed"> {
+export async function upsertReading(
+  row: {
+    id: string;
+    user_id: string;
+    calculated_for: string;
+    reading: SavedSnapshot;
+    profile_id: string | null;
+  },
+  /** Leave a row that already has this ID as it is (its person, its date), and count it as saved. */
+  { keepExisting = false } = {}
+): Promise<"saved" | "full" | "failed"> {
   const client = await loadAuthBrowserClient();
   if (!client) return "failed";
+  const options = { onConflict: "id", ignoreDuplicates: keepExisting };
   try {
-    let { error } = await client.from(TABLE).upsert(row, { onConflict: "id" });
+    let { error } = await client.from(TABLE).upsert(row, options);
     if (error?.code === FOREIGN_KEY_VIOLATION && row.profile_id) {
-      ({ error } = await client.from(TABLE).upsert({ ...row, profile_id: null }, { onConflict: "id" }));
+      ({ error } = await client.from(TABLE).upsert({ ...row, profile_id: null }, options));
     }
     if (!error) return "saved";
     return error.code === ROW_LIMIT_ERROR ? "full" : "failed";

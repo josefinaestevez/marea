@@ -147,6 +147,7 @@ export default function SignInForm({
         // (#189).
         await client.auth.signOut({ scope: "local" });
         if (mode === "signUp") {
+          onLeaving?.("email");
           form.reset();
           setSentTo(email);
         }
@@ -184,6 +185,8 @@ export default function SignInForm({
         email: unconfirmed,
         options: { emailRedirectTo: callbackUrl(returnTo) },
       });
+      // The link sent again comes back to this page too: keep what it needs (#348).
+      if (!error) onLeaving?.("email");
       setMessage(error ? "resendFailed" : "confirmationResent");
     } catch {
       setMessage("resendFailed");

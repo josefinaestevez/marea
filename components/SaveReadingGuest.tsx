@@ -12,10 +12,13 @@ import {
   cancelPendingSave,
   forgetStoredSave,
   requestSaveAfterSignIn,
+  returnPathWithSave,
   signedInForSave,
   storeLeavingSave,
   type LeavingSave,
 } from "@/lib/pending-save";
+import { returnPath } from "@/lib/safe-redirect";
+import { randomUuid } from "@/lib/uuid";
 import { profilesCopy } from "@/lib/profiles-copy";
 import { supabaseConfig } from "@/lib/supabase/config";
 
@@ -58,6 +61,8 @@ export default function SaveReadingGuest({
   const helpId = useId();
   const user = useAuthUser();
   const [open, setOpen] = useState(false);
+  // This opening's save, kept for a sign-in that leaves the page: its nonce comes back in the address (#348).
+  const [leaving, setLeaving] = useState<{ nonce: string; returnTo: string }>();
   // Asked for on the press, so the real Save finds it however soon the page learns of the sign-in (#320).
   const asked = useRef(false);
   const signedIn = useRef(false);
@@ -85,6 +90,12 @@ export default function SaveReadingGuest({
             requestSaveAfterSignIn(kind);
             asked.current = true;
           }
+          const nonce = randomUuid();
+          setLeaving(
+            kind !== "details" && leavingSave
+              ? { nonce, returnTo: returnPathWithSave(returnPath(window.location), nonce) }
+              : undefined
+          );
           signedIn.current = false;
           emailSent.current = false;
           setOpen(true);
@@ -107,7 +118,8 @@ export default function SaveReadingGuest({
             if (asked.current && !signedIn.current) {
               asked.current = false;
               cancelPendingSave();
-              if (!emailSent.current) forgetStoredSave();
+              // Left alone while its confirmation link is due; an earlier window's save is never this one's.
+              if (leaving && !emailSent.current) forgetStoredSave(leaving.nonce);
             }
           }}
           onSignedIn={() => {
@@ -116,10 +128,11 @@ export default function SaveReadingGuest({
             // Finished here by the real Save: nothing to finish on another page.
             forgetStoredSave();
           }}
+          returnTo={leaving?.returnTo}
           onLeaving={(how) => {
-            const save = asked.current ? leavingSave?.() : null;
-            if (!save) return;
-            storeLeavingSave(save);
+            const save = asked.current && leaving ? leavingSave?.() : null;
+            if (!save || !leaving) return;
+            storeLeavingSave(save, leaving.nonce);
             if (how === "email") emailSent.current = true;
           }}
         />

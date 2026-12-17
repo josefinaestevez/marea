@@ -63,14 +63,21 @@ export type LeavingSave = { reading: SavedSnapshot; calculatedFor: string; id?: 
 /** How long a stored save waits for the sign-in: long enough to open a new account's confirmation email. */
 export const STORED_SAVE_MS = 60 * 60 * 1000;
 export const STORED_SAVE_KEY = "pendingSave";
+/**
+ * The query parameter that brings the reader back from that sign-in (Google, Apple, the confirmation link) with the
+ * stored save's nonce: only that sign-in finishes it, never someone else's later in the same browser.
+ */
+export const SAVE_PARAM = "finish_save";
 
 const storedSaveSchema = z.object({
   version: z.literal(1),
+  nonce: z.string().check(z.minLength(16), z.maxLength(64)),
   storedAt: z.number(),
   calculatedFor: z.string().check(z.maxLength(64)),
   id: z.optional(z.uuid()),
   reading: z.union([solarReturnSnapshotSchema, synastrySnapshotSchema, readingSnapshotSchema]),
 });
+type StoredSave = z.infer<typeof storedSaveSchema>;
 
 function storage(): Storage | null {
   try {
@@ -80,45 +87,36 @@ function storage(): Storage | null {
   }
 }
 
+/** The page to come back to from a sign-in that leaves it, carrying the save's nonce. */
+export function returnPathWithSave(path: string, nonce: string): string {
+  const url = new URL(path, "http://localhost");
+  url.searchParams.set(SAVE_PARAM, nonce);
+  return `${url.pathname}${url.search}${url.hash}`;
+}
+
+/** The address without the save's nonce, once it has been used. */
+export function withoutSaveParam(href: string): string {
+  const url = new URL(href, "http://localhost");
+  url.searchParams.delete(SAVE_PARAM);
+  return `${url.pathname}${url.search}${url.hash}`;
+}
+
 /**
- * The guest is leaving the page to sign in (Google, Apple) or to confirm a new account: keep the save in this browser,
- * so the page they come back to signed in can finish it (`takeStoredSave`). localStorage, as the confirmation link
- * may open in another tab.
+ * The guest is leaving the page to sign in (Google, Apple) or to confirm a new account: keep the save in this browser
+ * under `nonce`, which the page they come back to carries (`returnPathWithSave`), so it can finish it
+ * (`takeStoredSave`). localStorage, as the confirmation link may open in another tab. One at a time: a later save
+ * replaces an earlier one.
  */
-export function storeLeavingSave(save: LeavingSave, now = Date.now()) {
+export function storeLeavingSave(save: LeavingSave, nonce: string, now = Date.now()) {
   try {
-    storage()?.setItem(STORED_SAVE_KEY, JSON.stringify({ version: 1, storedAt: now, ...save }));
+    storage()?.setItem(STORED_SAVE_KEY, JSON.stringify({ version: 1, nonce, storedAt: now, ...save }));
   } catch {
     // Storage full or blocked: the sign-in still goes ahead, and the reader saves again after it.
   }
 }
 
-/** The save is finished, or no longer wanted (signed in on the page, or the window closed without signing in). */
-export function forgetStoredSave() {
-  try {
-    storage()?.removeItem(STORED_SAVE_KEY);
-  } catch {
-    // Nothing stored that can be read either.
-  }
-}
-
-/** Whether a save is waiting in this browser, without taking it: the page waits to learn who is signed in. */
-export function hasStoredSave(): boolean {
-  try {
-    return storage()?.getItem(STORED_SAVE_KEY) != null;
-  } catch {
-    return false;
-  }
-}
-
-/**
- * The stored save, taken (removed) for `owner`, who just signed in: its journal row's ID and what to write there.
- * Nothing if there is none, it is older than STORED_SAVE_MS, or it doesn't read as a save.
- */
-export function takeStoredSave(
-  owner: string,
-  now = Date.now()
-): { id: string; reading: SavedSnapshot; calculatedFor: string } | null {
+/** The stored save, if it reads as one and hasn't lapsed; anything else is removed. */
+function readStoredSave(now: number): StoredSave | null {
   let raw: string | null | undefined;
   try {
     raw = storage()?.getItem(STORED_SAVE_KEY);
@@ -126,22 +124,57 @@ export function takeStoredSave(
     return null;
   }
   if (raw == null) return null;
-  forgetStoredSave();
   let parsed: unknown;
   try {
     parsed = JSON.parse(raw);
   } catch {
-    return null;
+    parsed = null;
   }
   const result = storedSaveSchema.safeParse(parsed);
-  if (!result.success) return null;
-  const { storedAt, calculatedFor, reading } = result.data;
-  if (now - storedAt > STORED_SAVE_MS || storedAt > now) return null;
+  if (result.success && now - result.data.storedAt <= STORED_SAVE_MS && result.data.storedAt <= now) {
+    return result.data;
+  }
+  forgetStoredSave();
+  return null;
+}
+
+/**
+ * The save is finished, or no longer wanted: with `nonce`, only the save stored under it (the window that stored it
+ * closed without a sign-in), so it never drops one still waiting for an earlier confirmation link.
+ */
+export function forgetStoredSave(nonce?: string, now = Date.now()) {
+  if (nonce !== undefined && readStoredSave(now)?.nonce !== nonce) return;
+  try {
+    storage()?.removeItem(STORED_SAVE_KEY);
+  } catch {
+    // Nothing stored that can be read either.
+  }
+}
+
+/** Removes a stored save that has lapsed, so a guest's reading doesn't stay in the browser. */
+export function dropLapsedSave(now = Date.now()) {
+  readStoredSave(now);
+}
+
+/**
+ * The stored save, taken (removed) for `owner`, who came back signed in carrying `nonce`: its journal row's ID and
+ * what to write there. Nothing if there is none under that nonce, it is older than STORED_SAVE_MS, or it doesn't read
+ * as a save.
+ */
+export function takeStoredSave(
+  owner: string,
+  nonce: string,
+  now = Date.now()
+): { id: string; reading: SavedSnapshot; calculatedFor: string } | null {
+  const stored = readStoredSave(now);
+  if (!stored || stored.nonce !== nonce) return null;
+  forgetStoredSave();
+  const { calculatedFor, reading } = stored;
   const id =
     "kind" in reading
       ? reading.kind === "synastry"
         ? synastryId(owner, reading)
         : solarReturnId(owner, reading)
-      : result.data.id;
+      : stored.id;
   return id ? { id, reading, calculatedFor } : null;
 }

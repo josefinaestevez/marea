@@ -5,13 +5,16 @@ import {
   STORED_SAVE_KEY,
   STORED_SAVE_MS,
   cancelPendingSave,
+  SAVE_PARAM,
+  dropLapsedSave,
   forgetStoredSave,
-  hasStoredSave,
   requestSaveAfterSignIn,
+  returnPathWithSave,
   signedInForSave,
   storeLeavingSave,
   takePendingSave,
   takeStoredSave,
+  withoutSaveParam,
 } from "@/lib/pending-save";
 import { computeSolarReturn } from "@/lib/solar-return";
 import { computeSynastry } from "@/lib/synastry";
@@ -84,64 +87,88 @@ describe("a save kept for a sign-in that leaves the page (#348)", () => {
     timezone: "Europe/Paris",
   };
   const id = "3f1c9a52-7b1e-4c55-9d1a-2b8e4f6a7c10";
+  const nonce = "0b6f3e4a-91d2-4c1e-8f3a-5d7c2e9b1a40";
+  const transitSave = async () => {
+    const result = await getTransits(birth, new Date("2026-12-17T12:00:00Z"));
+    return { reading: readingSnapshot(result, birth), calculatedFor: result.calculatedFor, id };
+  };
+
+  it("comes back in the address, without the sign-in window's own parameters", () => {
+    const back = returnPathWithSave("/es/transits?x=1#top", nonce);
+    expect(back).toBe(`/es/transits?x=1&${SAVE_PARAM}=${nonce}#top`);
+    expect(withoutSaveParam(back)).toBe("/es/transits?x=1#top");
+  });
 
   it("finishes a transit reading on the row asked for, once, without raw birth details", async () => {
-    const result = await getTransits(birth, new Date("2026-12-17T12:00:00Z"));
-    const reading = readingSnapshot(result, birth);
-    storeLeavingSave({ reading, calculatedFor: result.calculatedFor, id }, 1000);
-    expect(hasStoredSave()).toBe(true);
+    const save = await transitSave();
+    storeLeavingSave(save, nonce, 1000);
     for (const value of ["Paris", "1990-06-15", "48.8566"]) expect(store.get(STORED_SAVE_KEY)).not.toContain(value);
 
-    expect(takeStoredSave("owner-1", 2000)).toEqual({ id, reading, calculatedFor: result.calculatedFor });
-    expect(hasStoredSave()).toBe(false);
-    expect(takeStoredSave("owner-1", 2000)).toBeNull();
+    expect(takeStoredSave("owner-1", nonce, 2000)).toEqual(save);
+    expect(store.has(STORED_SAVE_KEY)).toBe(false);
+    expect(takeStoredSave("owner-1", nonce, 2000)).toBeNull();
+  });
+
+  it("is only taken by the sign-in that stored it", async () => {
+    storeLeavingSave(await transitSave(), nonce, 1000);
+    expect(takeStoredSave("owner-1", "another-sign-in-0000", 2000)).toBeNull();
+    expect(store.has(STORED_SAVE_KEY)).toBe(true);
   });
 
   it("saves a solar return and a comparison on the signed-in account's own rows", () => {
     const solarReturn = solarReturnSnapshot(computeSolarReturn(birth, 2026, null), birth, null);
-    storeLeavingSave({ reading: solarReturn, calculatedFor: solarReturn.moment }, 1000);
-    expect(takeStoredSave("owner-1", 2000)?.id).toBe(solarReturnId("owner-1", solarReturn));
+    storeLeavingSave({ reading: solarReturn, calculatedFor: solarReturn.moment }, nonce, 1000);
+    expect(takeStoredSave("owner-1", nonce, 2000)?.id).toBe(solarReturnId("owner-1", solarReturn));
 
     const leo = { ...birth, birthDate: "1988-02-01", birthTime: undefined };
     const comparison = synastrySnapshot(computeSynastry(birth, leo), [
       { name: "Ana", birthData: birth },
       { name: "Leo", birthData: leo },
     ]);
-    storeLeavingSave({ reading: comparison, calculatedFor: "2026-12-17T12:00:00.000Z" }, 1000);
-    expect(takeStoredSave("owner-2", 2000)).toMatchObject({
+    storeLeavingSave({ reading: comparison, calculatedFor: "2026-12-17T12:00:00.000Z" }, nonce, 1000);
+    expect(takeStoredSave("owner-2", nonce, 2000)).toMatchObject({
       id: synastryId("owner-2", comparison),
       reading: comparison,
     });
   });
 
   it("lapses, and drops anything that doesn't read as a save", async () => {
-    const result = await getTransits(birth, new Date("2026-12-17T12:00:00Z"));
-    storeLeavingSave({ reading: readingSnapshot(result, birth), calculatedFor: result.calculatedFor, id }, 1000);
-    expect(takeStoredSave("owner-1", 1000 + STORED_SAVE_MS + 1)).toBeNull();
-    expect(hasStoredSave()).toBe(false);
+    const save = await transitSave();
+    storeLeavingSave(save, nonce, 1000);
+    expect(takeStoredSave("owner-1", nonce, 1000 + STORED_SAVE_MS + 1)).toBeNull();
+    expect(store.has(STORED_SAVE_KEY)).toBe(false);
+
+    // Dropped on any page once it has lapsed, so it doesn't stay in the browser.
+    storeLeavingSave(save, nonce, 1000);
+    dropLapsedSave(1000 + STORED_SAVE_MS);
+    expect(store.has(STORED_SAVE_KEY)).toBe(true);
+    dropLapsedSave(1000 + STORED_SAVE_MS + 1);
+    expect(store.has(STORED_SAVE_KEY)).toBe(false);
 
     // A transit reading needs the row it was asked for.
-    storeLeavingSave({ reading: readingSnapshot(result, birth), calculatedFor: result.calculatedFor }, 1000);
-    expect(takeStoredSave("owner-1", 2000)).toBeNull();
+    storeLeavingSave({ ...save, id: undefined }, nonce, 1000);
+    expect(takeStoredSave("owner-1", nonce, 2000)).toBeNull();
 
     store.set(STORED_SAVE_KEY, "{not json");
-    expect(takeStoredSave("owner-1", 2000)).toBeNull();
-    store.set(STORED_SAVE_KEY, JSON.stringify({ version: 1, storedAt: 1000, calculatedFor: "x", reading: {} }));
-    expect(takeStoredSave("owner-1", 2000)).toBeNull();
-    expect(hasStoredSave()).toBe(false);
+    expect(takeStoredSave("owner-1", nonce, 2000)).toBeNull();
+    store.set(STORED_SAVE_KEY, JSON.stringify({ version: 1, nonce, storedAt: 1000, calculatedFor: "x", reading: {} }));
+    expect(takeStoredSave("owner-1", nonce, 2000)).toBeNull();
+    expect(store.has(STORED_SAVE_KEY)).toBe(false);
   });
 
-  it("is forgotten once the page's own Save finishes the sign-in, or the window closes", async () => {
-    const result = await getTransits(birth, new Date("2026-12-17T12:00:00Z"));
-    const save = { reading: readingSnapshot(result, birth), calculatedFor: result.calculatedFor, id };
-    requestSaveAfterSignIn("reading");
-    storeLeavingSave(save);
-    expect(takePendingSave("reading")).toBe(true);
-    expect(hasStoredSave()).toBe(false);
+  it("is forgotten by its own window only, or once the page's own Save finishes the sign-in", async () => {
+    const save = await transitSave();
+    storeLeavingSave(save, nonce);
+    // Another window closing (Save pressed again) leaves a save waiting for its confirmation link.
+    forgetStoredSave("another-window-0000");
+    expect(store.has(STORED_SAVE_KEY)).toBe(true);
+    forgetStoredSave(nonce);
+    expect(store.has(STORED_SAVE_KEY)).toBe(false);
 
-    storeLeavingSave(save);
-    forgetStoredSave();
-    expect(hasStoredSave()).toBe(false);
+    requestSaveAfterSignIn("reading");
+    storeLeavingSave(save, nonce);
+    expect(takePendingSave("reading")).toBe(true);
+    expect(store.has(STORED_SAVE_KEY)).toBe(false);
   });
 
   it("does without storage when the browser blocks it", () => {
@@ -150,8 +177,8 @@ describe("a save kept for a sign-in that leaves the page (#348)", () => {
         throw new Error("blocked");
       },
     });
-    expect(() => storeLeavingSave({ reading: {} as never, calculatedFor: "", id })).not.toThrow();
-    expect(hasStoredSave()).toBe(false);
-    expect(takeStoredSave("owner-1")).toBeNull();
+    expect(() => storeLeavingSave({ reading: {} as never, calculatedFor: "", id }, nonce)).not.toThrow();
+    expect(() => forgetStoredSave()).not.toThrow();
+    expect(takeStoredSave("owner-1", nonce)).toBeNull();
   });
 });

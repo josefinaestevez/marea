@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { LANGUAGE_COOKIE } from "../../lib/language";
-import { expect, linkInEmailTo, test, userByEmail } from "./fixtures";
-import { labels } from "../pages/account";
+import { expect, expectUnchanged, linkInEmailTo, test, userByEmail } from "./fixtures";
+import { AccountMenu, labels } from "../pages/account";
 import { ReadingsPage } from "../pages/readings";
 
 test("a signed-out reader's Save button opens the sign-in window, and the reading is saved once signed in", async ({
@@ -41,8 +41,8 @@ test("a signed-out reader's Save button opens the sign-in window, and the readin
 });
 
 // Google and Apple leave the page (#348): the reading is kept in this browser and saved once the reader is back,
-// signed in. The local stack has no Google provider, so the test stops at Supabase's authorize endpoint and comes back
-// signed in through the sign-in page instead, which lands on the same page with a session, as the auth callback does.
+// signed in. The local stack has no Google provider, so the test stops at Supabase's authorize endpoint, signs in with
+// a password instead, and then opens the page the auth callback would have come back to.
 test("a guest's save survives a Google sign-in that leaves the page", async ({ page, account, db }) => {
   await page.goto("/transits");
   const readings = new ReadingsPage(page, "en");
@@ -50,25 +50,35 @@ test("a guest's save survives a Google sign-in that leaves the page", async ({ p
   await readings.submit("transits");
   await page.getByRole("button", { name: labels.saveReading, exact: true }).click();
 
-  let authorize: (url: URL) => void = () => {};
-  const sent = new Promise<URL>((resolve) => (authorize = resolve));
+  let caught: (url: URL) => void = () => {};
+  const sent = new Promise<URL>((resolve) => (caught = resolve));
   await page.route(
     (url) => url.pathname.endsWith("/auth/v1/authorize"),
     async (route) => {
-      authorize(new URL(route.request().url()));
+      caught(new URL(route.request().url()));
       await route.fulfill({ status: 200, contentType: "text/html", body: "<title>Google</title>" });
     }
   );
   await page.getByRole("dialog").getByRole("button", { name: "Continue with Google", exact: true }).click();
-  expect((await sent).searchParams.get("provider")).toBe("google");
+  const authorize = await sent;
+  expect(authorize.searchParams.get("provider")).toBe("google");
+  // Back to the same page, carrying the save's nonce: only this sign-in finishes it.
+  const next = new URL(authorize.searchParams.get("redirect_to")!).searchParams.get("next")!;
+  expect(next).toMatch(/^\/transits\?finish_save=[0-9a-f-]{36}$/);
   expect(await db.readings()).toEqual([]);
 
+  // Signing in without it (from the header, say) saves nothing.
   await page.goto(`/sign-in?next=${encodeURIComponent("/transits")}`);
   const main = page.getByRole("main");
   await main.getByRole("textbox", { name: "Email address" }).fill(account.email);
   await main.getByPlaceholder("Password", { exact: true }).fill(account.password);
   await main.locator("form").getByRole("button", { name: labels.signIn, exact: true }).click();
+  await expect(page).toHaveURL("/transits");
+  await expect(new AccountMenu(page).menuButton).toBeVisible();
+  await expectUnchanged(() => db.readings().then((rows) => rows.length), 0);
 
+  // Coming back from Google: the auth callback lands on `next` signed in.
+  await page.goto(next);
   // Back signed in, the reading is saved and opened from the journal: the page came back without it.
   await expect.poll(async () => (await db.readings()).length).toBe(1);
   const [saved] = await db.readings();
@@ -76,9 +86,10 @@ test("a guest's save survives a Google sign-in that leaves the page", async ({ p
   await expect(page.getByRole("heading", { level: 3, name: "A question for today" })).toBeVisible();
 
   // Taken once: coming back to the page doesn't save it again.
-  await page.goto("/transits");
-  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  expect(await db.readings()).toHaveLength(1);
+  await page.goto(next);
+  await expect(new AccountMenu(page).menuButton).toBeVisible();
+  await expectUnchanged(() => db.readings().then((rows) => rows.length), 1);
+  // The nonce, used, leaves the address.
   await expect(page).toHaveURL("/transits");
 });
 

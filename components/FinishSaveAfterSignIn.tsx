@@ -5,15 +5,15 @@ import type { User } from "@supabase/supabase-js";
 import { useRouter } from "next/navigation";
 import { useLanguage } from "@/components/LanguageProvider";
 import { journalCopy } from "@/lib/journal-copy";
-import { hasStoredSave, takeStoredSave } from "@/lib/pending-save";
+import { SAVE_PARAM, dropLapsedSave, takeStoredSave, withoutSaveParam } from "@/lib/pending-save";
 import { upsertReading } from "@/lib/supabase/readings";
 
 /**
  * Finishes a guest's save after a sign-in that left the page (#348): back from Google or Apple, or from a new
  * account's confirmation link, signed in, the reading they pressed Save on is saved to their journal and opened there,
- * as the page they come back to no longer has it. Only for whoever is signed in when the page loads: a guest who
- * signs in later on it does so in the window, where the page's own Save finishes it (#320). In the site header, so
- * every page the sign-in can come back to has it.
+ * as the page they come back to no longer has it. Only when the address carries that save's nonce, so a sign-in by
+ * anyone else in the same browser never takes it. A reading already in the journal (the same solar return or
+ * comparison) is opened as it is. In the site header, so every page the sign-in can come back to has it.
  */
 export default function FinishSaveAfterSignIn({ user }: { user: User | null | undefined }) {
   const { language } = useLanguage();
@@ -24,19 +24,19 @@ export default function FinishSaveAfterSignIn({ user }: { user: User | null | un
   useEffect(() => {
     if (done.current || user === undefined) return;
     done.current = true;
-    // A guest's save stays stored, for when they come back signed in; it lapses after a while.
-    if (!user || !hasStoredSave()) return;
-    const save = takeStoredSave(user.id);
-    if (!save) return;
-    void upsertReading({
-      id: save.id,
-      user_id: user.id,
-      calculated_for: save.calculatedFor,
-      reading: save.reading,
-      profile_id: null,
-    }).then((result) => {
-      if (result === "saved") router.replace(`/journal/${save.id}`);
-      else setOutcome(result);
+    const nonce = new URLSearchParams(window.location.search).get(SAVE_PARAM);
+    if (!nonce) return dropLapsedSave();
+    const clean = withoutSaveParam(`${window.location.pathname}${window.location.search}${window.location.hash}`);
+    // Signed out (the sign-in failed): the save stays stored until it lapses.
+    const save = user && takeStoredSave(user.id, nonce);
+    if (!save) return router.replace(clean, { scroll: false });
+    void upsertReading(
+      { id: save.id, user_id: user.id, calculated_for: save.calculatedFor, reading: save.reading, profile_id: null },
+      { keepExisting: true }
+    ).then((result) => {
+      if (result === "saved") return router.replace(`/journal/${save.id}`);
+      setOutcome(result);
+      router.replace(clean, { scroll: false });
     });
   }, [user, router]);
 
