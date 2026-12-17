@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Alert } from "@josefinaestevez/ui";
 import type { User } from "@supabase/supabase-js";
 import { useRouter } from "next/navigation";
 import { useLanguage } from "@/components/LanguageProvider";
@@ -43,8 +44,8 @@ export default function FinishSaveAfterSignIn({ user }: { user: User | null | un
   if (!outcome) return null;
   const copy = journalCopy[language];
   return (
-    <p role="alert" className="mx-auto max-w-2xl px-4 pt-4 text-sm text-danger">
+    <Alert appearance="inline" className="mx-auto max-w-2xl px-4 pt-4">
       {outcome === "full" ? copy.afterSignInFull : copy.afterSignInFailed}
-    </p>
+    </Alert>
   );
 }

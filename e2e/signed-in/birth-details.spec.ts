@@ -1,5 +1,6 @@
 import { expect, expectUnchanged, PARIS, test } from "./fixtures";
 import { AccountMenu, labels, longDate, SignedInReadings } from "../pages/account";
+import { toast } from "../pages/toast";
 
 test.beforeEach(async ({ page, account }) => {
   await page.goto("/");
@@ -15,7 +16,7 @@ test("saves new details as Mine, then opens them on arrival", async ({ page, db 
   await readings.name.fill("Ada");
   await readings.submit("transits");
 
-  await expect(page.getByText(labels.detailsSaved, { exact: true })).toBeVisible();
+  await expect(toast(page, labels.detailsSaved)).toBeVisible();
   await expect(page.getByRole("heading", { level: 1, name: /^Your transits for / })).toBeVisible();
   await expect.poll(() => readings.shownPerson()).toBe("Ada (you)");
   expect(await db.profiles()).toEqual([
@@ -60,7 +61,7 @@ test("keeps someone else's details only when asked", async ({ page, db }) => {
   await page.getByRole("checkbox", { name: labels.keep, exact: true }).check();
   await readings.submit("chart");
 
-  await expect(page.getByText(labels.detailsSaved, { exact: true })).toBeVisible();
+  await expect(toast(page, labels.detailsSaved)).toBeVisible();
   await expect.poll(() => readings.shownPerson()).toBe("Bea");
   expect(await db.profiles()).toEqual([
     expect.objectContaining({
@@ -88,7 +89,7 @@ test("changing the reader's own or someone else's details updates them", async (
   await expect(page.getByRole("checkbox", { name: labels.keep, exact: true })).toBeHidden();
   await readings.birthDate.fill("1990-06-16");
   await readings.submit("chart");
-  await expect(page.getByText(labels.detailsSaved, { exact: true })).toBeVisible();
+  await expect(toast(page, labels.detailsSaved)).toBeVisible();
   await expect(readings.resultsDetails).toHaveText(longDate("1990-06-16"));
 
   await readings.changeDetails.click();
@@ -97,7 +98,7 @@ test("changing the reader's own or someone else's details updates them", async (
   await expect(page.getByText(labels.changesUpdate("Bea"))).toBeVisible();
   await readings.birthTime.fill("08:05");
   await readings.submit("chart");
-  await expect(page.getByText(labels.detailsSaved, { exact: true })).toBeVisible();
+  await expect(toast(page, labels.detailsSaved)).toBeVisible();
   await expect.poll(() => readings.shownPerson()).toBe("Bea");
 
   expect(await db.profiles()).toEqual([
@@ -119,7 +120,7 @@ test("submitting a saved person's details unchanged leaves them as saved", async
   await readings.submit("chart");
 
   await expect.poll(() => readings.shownPerson()).toBe("Ada (you)");
-  await expect(page.getByText(labels.detailsSaved, { exact: true })).toBeHidden();
+  await expect(toast(page, labels.detailsSaved)).toBeHidden();
   await expectUnchanged(() => db.profiles(), [before]);
 });
 
@@ -144,7 +145,7 @@ test("a new person with the reader's birth details but another name isn't labell
   await readings.name.fill("Dana");
   await page.getByRole("checkbox", { name: labels.keep, exact: true }).check();
   await readings.submit("chart");
-  await expect(page.getByText(labels.detailsSaved, { exact: true })).toBeVisible();
+  await expect(toast(page, labels.detailsSaved)).toBeVisible();
   await expect.poll(() => readings.shownPerson()).toBe("Dana");
   await expect(page.getByRole("heading", { level: 1, name: "Birth chart" })).toBeVisible();
 

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type RefObject } from "react";
 import type { User } from "@supabase/supabase-js";
-import { Button, Card, buttonVariants } from "@josefinaestevez/ui";
+import { Alert, Button, Card, buttonVariants } from "@josefinaestevez/ui";
 import Link from "next/link";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import EditPersonDialog from "@/components/EditPersonDialog";
@@ -13,6 +13,7 @@ import { profileLabel } from "@/components/ProfileFields";
 import { useAuthUser, useSignInWhenSignedOut } from "@/components/useAuthUser";
 import SignInSettings from "@/components/account/SignInSettings";
 import { deleteAccountAndReload } from "@/components/account/signOut";
+import { useConfirmation } from "@/components/useConfirmation";
 import { useProfiles } from "@/components/useProfiles";
 import { accountCopy } from "@/lib/account-copy";
 import { journalCopy } from "@/lib/journal-copy";
@@ -61,10 +62,10 @@ function AccountData({ user, accountDeletionEnabled }: { user: User; accountDele
   const owner = user.id;
   const { profiles, reload } = useProfiles(owner);
   const [busy, setBusy] = useState<string>();
-  // "failed:<key>" says which action failed, and "saved:<id>" who was edited, so the message shows next to it.
+  // "failed:<key>" says which action failed, so the message shows next to it. Saves and deletes are confirmed in a
+  // toast (#356).
   const [message, setMessage] = useState<RowMessage>();
-  // The name an edit was saved under, for its message (the list shows it once reloaded).
-  const [savedName, setSavedName] = useState("");
+  const confirm = useConfirmation();
   // A saved person's id, or a new person to add: your own details or someone else's.
   const [editing, setEditing] = useState<string | "addSelf" | "addOther">();
   const adding = editing === "addSelf" || editing === "addOther";
@@ -108,9 +109,18 @@ function AccountData({ user, accountDeletionEnabled }: { user: User; accountDele
     const key = target === "all" ? "all" : target.id;
     setBusy(key);
     const ok = target === "all" ? await deleteMyData() : await deleteProfile(owner, target.id);
-    setMessage(ok ? (target === "all" ? "deletedAll" : undefined) : `failed:${key}`);
+    setMessage(ok ? undefined : `failed:${key}`);
     setBusy(undefined);
     setConfirming(undefined);
+    if (ok) {
+      const deleted =
+        target === "all"
+          ? copy.deletedAll
+          : target.is_self
+            ? copy.mineDeleted
+            : copy.personDeleted(profileLabel(target, language));
+      confirm(deleted, { afterDialog: true });
+    }
     // A deleted person's row, with the button that asked, is about to go. Otherwise closing the
     // dialog returns focus to the button.
     if (ok && target !== "all") setFocusAfterDelete({ heading: target.is_self ? youHeading : peopleHeading });
@@ -127,7 +137,6 @@ function AccountData({ user, accountDeletionEnabled }: { user: User; accountDele
       <PersonRow
         profile={profile}
         message={message}
-        savedName={savedName}
         busy={busy}
         onEdit={() => {
           setMessage(undefined);
@@ -149,11 +158,7 @@ function AccountData({ user, accountDeletionEnabled }: { user: User; accountDele
             {copy.loading}
           </p>
         )}
-        {message === "editGone" && (
-          <p role="alert" className="text-sm text-danger">
-            {copy.editGone}
-          </p>
-        )}
+        {message === "editGone" && <Alert appearance="inline">{copy.editGone}</Alert>}
         {profiles === "error" && (
           <LoadFailed
             message={copy.loadFailed}
@@ -194,9 +199,9 @@ function AccountData({ user, accountDeletionEnabled }: { user: User; accountDele
           profile={null}
           adding={{ isSelf: editing === "addSelf" }}
           owner={owner}
-          // The new row is the confirmation: no "… saved." line (#324). Adding your own details removes the button
-          // that opened the dialog, so focus goes to the section's heading.
-          onSaved={() => {
+          // Adding your own details removes the button that opened the dialog, so focus goes to the section's heading.
+          onSaved={(saved) => {
+            confirm(editing === "addSelf" ? copy.mineSavedNow : copy.editSaved(saved), { afterDialog: true });
             if (editing === "addSelf") setFocusAfterDelete({ heading: youHeading });
             setEditing(undefined);
             reload();
@@ -212,8 +217,7 @@ function AccountData({ user, accountDeletionEnabled }: { user: User; accountDele
           owner={owner}
           onSaved={(saved) => {
             setEditing(undefined);
-            setSavedName(saved);
-            setMessage(`saved:${editingProfile.id}`);
+            confirm(editingProfile.is_self ? copy.mineSavedNow : copy.editSaved(saved), { afterDialog: true });
             reload();
           }}
           onGone={() => {
@@ -249,16 +253,7 @@ function AccountData({ user, accountDeletionEnabled }: { user: User; accountDele
             {copy.deleteAll}
           </Button>
           <p className="text-xs text-text-secondary">{copy.deleteAllHelp}</p>
-          {message === "deletedAll" && (
-            <p role="status" className="text-sm text-text-secondary">
-              {copy.deletedAll}
-            </p>
-          )}
-          {message === "failed:all" && (
-            <p role="alert" className="text-sm text-danger">
-              {copy.deleteFailed}
-            </p>
-          )}
+          {message === "failed:all" && <Alert appearance="inline">{copy.deleteFailed}</Alert>}
         </div>
         {accountDeletionEnabled && (
           <div className="space-y-2">
@@ -266,11 +261,7 @@ function AccountData({ user, accountDeletionEnabled }: { user: User; accountDele
               {copy.deleteAccount}
             </Button>
             <p className="text-xs text-text-secondary">{copy.deleteAccountHelp}</p>
-            {message === "failed:account" && (
-              <p role="alert" className="text-sm text-danger">
-                {copy.deleteAccountFailed}
-              </p>
-            )}
+            {message === "failed:account" && <Alert appearance="inline">{copy.deleteAccountFailed}</Alert>}
           </div>
         )}
       </section>
@@ -306,20 +297,18 @@ function AccountData({ user, accountDeletionEnabled }: { user: User; accountDele
   );
 }
 
-type RowMessage = `failed:${string}` | `saved:${string}` | "editGone" | "deletedAll" | undefined;
+type RowMessage = `failed:${string}` | "editGone" | undefined;
 
 /** One saved person, yours or someone else's: links to their transits and birth chart, Edit and Delete. */
 function PersonRow({
   profile,
   message,
-  savedName,
   busy,
   onEdit,
   onDelete,
 }: {
   profile: Profile;
   message: RowMessage;
-  savedName: string;
   busy: string | undefined;
   onEdit: () => void;
   onDelete: () => void;
@@ -334,19 +323,14 @@ function PersonRow({
       <div className="min-w-0 wrap-anywhere">
         <p className="text-text">{name}</p>
         {message === `failed:${profile.id}` && (
-          <p role="alert" className="text-xs text-danger">
+          <Alert appearance="inline" className="text-xs">
             {copy.deleteFailed}
-          </p>
+          </Alert>
         )}
         <p className="text-xs text-text-secondary">
           {copy.born}: {born}
           {profile.birth_time && ` · ${formatTime(profile.birth_time, locale)}`} · {profile.birth_place}
         </p>
-        {message === `saved:${profile.id}` && (
-          <p role="status" className="text-xs text-accent">
-            {profile.is_self ? copy.mineSavedNow : copy.editSaved(savedName)}
-          </p>
-        )}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-x-6">
         {/* Straight to their readings, opened for them (lib/readings/person-link.ts). */}

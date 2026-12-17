@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useEffectEvent, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { Button, TextField } from "@josefinaestevez/ui";
+import { Alert, Button, TextField } from "@josefinaestevez/ui";
 import { EARLIEST_BIRTH_DATE, spelledBirthDate, type BirthDateRangeError } from "@/lib/birth-date";
 import PlaceSearch from "./PlaceSearch";
 import { useLanguage } from "./LanguageProvider";
@@ -224,11 +224,7 @@ export default function BirthForm({
 
         {children}
 
-        {checkFailed && (
-          <p role="alert" className="text-sm text-danger">
-            {copy.birthDetailsCheckFailed}
-          </p>
-        )}
+        {checkFailed && <Alert appearance="inline">{copy.birthDetailsCheckFailed}</Alert>}
         {cancel ? (
           <div className="sticky bottom-0 -mx-1 flex gap-3 bg-surface px-1 py-2">
             {cancel}

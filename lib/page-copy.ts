@@ -9,6 +9,9 @@ const en = {
   mainNav: "Main",
   /** The phone header's menu button. */
   menu: "Menu",
+  /** The toast area's name and its close button, for the confirmations after an action (#356). */
+  notifications: "Notifications",
+  dismiss: "Dismiss",
   siteDescription:
     "Read today’s transits, your birth chart, your solar return and how two charts meet, explained in plain language.",
   /** Each reading page's search title and description (#248); the title is followed by the full app name. */
@@ -169,6 +172,8 @@ export const pageCopy: Record<Language, typeof en> = {
     transits: "Tránsitos",
     mainNav: "Principal",
     menu: "Menú",
+    notifications: "Avisos",
+    dismiss: "Cerrar",
     siteDescription:
       "Lee los tránsitos de hoy, tu carta natal, tu revolución solar y cómo se cruzan dos cartas, con explicaciones claras.",
     meta: {

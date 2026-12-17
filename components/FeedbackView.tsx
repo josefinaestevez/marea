@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { Button, TextField, inputVariants } from "@josefinaestevez/ui";
+import { Alert, Button, inputVariants, TextField } from "@josefinaestevez/ui";
 import { useLanguage } from "@/components/LanguageProvider";
 import SiteHeader from "@/components/SiteHeader";
 import { feedbackCopy } from "@/lib/feedback-copy";
@@ -145,11 +145,7 @@ export default function FeedbackView() {
                 onChange={(event) => setEmail(event.target.value)}
               />
 
-              {status === "error" && (
-                <p role="alert" className="text-sm text-danger">
-                  {copy.error}
-                </p>
-              )}
+              {status === "error" && <Alert appearance="inline">{copy.error}</Alert>}
 
               <Button type="submit" isLoading={status === "sending"}>
                 {status === "sending" ? copy.sending : copy.submit}

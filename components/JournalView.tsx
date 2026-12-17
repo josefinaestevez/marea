@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type RefObject } from "react";
-import { Button, Card, inputVariants, SegmentedControl } from "@josefinaestevez/ui";
+import { Alert, Button, Card, inputVariants, SegmentedControl } from "@josefinaestevez/ui";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLanguage } from "@/components/LanguageProvider";
@@ -12,6 +12,7 @@ import SynastryCharts from "@/components/synastry/SynastryCharts";
 import TransitReading from "@/components/TransitReading";
 import { useAuthUser, useSignInWhenSignedOut } from "@/components/useAuthUser";
 import ConfirmDialog from "@/components/ConfirmDialog";
+import { useConfirmation } from "@/components/useConfirmation";
 import LoadFailed from "@/components/LoadFailed";
 import { SolarReturnIcon, SynastryIcon, TransitsIcon } from "@/components/icons";
 import { useProfiles } from "@/components/useProfiles";
@@ -103,13 +104,10 @@ function ReadingList({ owner, heading }: { owner: string; heading: Heading }) {
   const { profiles } = useProfiles(owner);
   // Whether the journal has any reading at all: the filters are left out of an empty one.
   const [hasReadings, setHasReadings] = useState(true);
-  // Rendered in the current language, so switching mid-delete doesn't announce in the old one.
-  const [announced, setAnnounced] = useState(false);
   const [focusHeading, setFocusHeading] = useState(0);
-  const announceTimer = useRef<number>(undefined);
+  const confirm = useConfirmation();
   const personId = useId();
 
-  useEffect(() => () => window.clearTimeout(announceTimer.current), []);
   useEffect(() => {
     if (focusHeading) heading.current?.focus();
   }, [focusHeading, heading]);
@@ -121,10 +119,8 @@ function ReadingList({ owner, heading }: { owner: string; heading: Heading }) {
   }
 
   function deleted(nextPage: number) {
-    // Cleared first, so a second deletion in a row is announced again.
-    setAnnounced(false);
-    window.clearTimeout(announceTimer.current);
-    announceTimer.current = window.setTimeout(() => setAnnounced(true), 100);
+    // The confirm dialog has just closed (#356).
+    confirm(copy.deleted, { afterDialog: true });
     if (nextPage !== page) showPage(nextPage);
   }
 
@@ -153,9 +149,6 @@ function ReadingList({ owner, heading }: { owner: string; heading: Heading }) {
   return (
     <>
       <p className="text-text-secondary">{copy.intro}</p>
-      <p role="status" className="sr-only">
-        {announced ? copy.deleted : ""}
-      </p>
       {(hasReadings || filtered) && (
         <div className="flex flex-wrap items-end justify-between gap-4">
           <SegmentedControl
@@ -481,9 +474,9 @@ function ReadingPage({
                       </button>
                     </div>
                     {failedId === row.id && (
-                      <p role="alert" className="px-4 pb-4 text-sm text-danger">
+                      <Alert appearance="inline" className="px-4 pb-4">
                         {copy.deleteFailed}
-                      </p>
+                      </Alert>
                     )}
                   </Card>
                 </li>
@@ -529,6 +522,7 @@ function SavedReading({ owner, id, heading }: { owner: string; id: string; headi
   const { language, locale } = base;
   const journal = journalCopy[language];
   const router = useRouter();
+  const confirm = useConfirmation();
   const [snapshot, setSnapshot] = useState<SavedView | "error">();
   const [deletion, setDeletion] = useState<"deleting" | "failed">();
   const [confirming, setConfirming] = useState(false);
@@ -564,6 +558,9 @@ function SavedReading({ owner, id, heading }: { owner: string; id: string; headi
     setDeletion("deleting");
     // The dialog stays open while leaving; on failure it closes and focus returns to Delete reading.
     if (await deleteStoredReading(owner, id)) {
+      // Closed first: an open modal would hide the toast, which stays through the move to the list (#356).
+      setConfirming(false);
+      confirm(journal.deleted, { afterDialog: true });
       router.replace("/journal");
       return;
     }
@@ -635,11 +632,7 @@ function SavedReading({ owner, id, heading }: { owner: string; id: string; headi
               >
                 {journal.delete}
               </Button>
-              {deletion === "failed" && (
-                <p role="alert" className="text-danger">
-                  {journal.deleteFailed}
-                </p>
-              )}
+              {deletion === "failed" && <Alert appearance="inline">{journal.deleteFailed}</Alert>}
             </div>
             {confirming && (
               <ConfirmDialog

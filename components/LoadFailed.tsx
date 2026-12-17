@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@josefinaestevez/ui";
+import { Alert, Button } from "@josefinaestevez/ui";
 import { useLanguage } from "@/components/LanguageProvider";
 
 /**
@@ -10,13 +10,15 @@ import { useLanguage } from "@/components/LanguageProvider";
 export default function LoadFailed({ message, onRetry }: { message: string; onRetry: () => void }) {
   const { t } = useLanguage();
   return (
-    <div className="flex flex-wrap items-center gap-3">
-      <p role="alert" className="text-sm text-danger">
-        {message}
-      </p>
-      <Button type="button" variant="ghost" size="sm" className="min-h-11" onClick={onRetry}>
-        {t.chart.retry}
-      </Button>
-    </div>
+    <Alert
+      appearance="inline"
+      action={
+        <Button type="button" variant="ghost" size="sm" className="min-h-11" onClick={onRetry}>
+          {t.chart.retry}
+        </Button>
+      }
+    >
+      {message}
+    </Alert>
   );
 }

@@ -2,13 +2,13 @@
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type RefObject } from "react";
 import { createPortal } from "react-dom";
-import { Button } from "@josefinaestevez/ui";
+import { Alert, Button } from "@josefinaestevez/ui";
 import { ForSelfContext, usePersonLanguage } from "@/components/ForSelf";
 import { EditIcon } from "@/components/icons";
 import { useLanguage } from "@/components/LanguageProvider";
 import LoadingSpinner from "@/components/LoadingSpinner";
 import SiteHeader from "@/components/SiteHeader";
-import SaveReading from "@/components/SaveReading";
+import SaveReading, { OpenSavedLink } from "@/components/SaveReading";
 import SaveReadingGuest from "@/components/SaveReadingGuest";
 import ReadingAbout from "@/components/readings/ReadingAbout";
 import ReadingIntro from "@/components/readings/ReadingIntro";
@@ -18,9 +18,11 @@ import PersonStep, { detailsLine, type Rejection, type SynastryPerson } from "@/
 import SynastryCharts from "@/components/synastry/SynastryCharts";
 import { useKeepTypedPeople } from "@/components/synastry/useKeepTypedPeople";
 import { useAuthUser } from "@/components/useAuthUser";
+import { useConfirmation } from "@/components/useConfirmation";
 import { useProfiles } from "@/components/useProfiles";
 import { GLOSSARY } from "@/lib/glossary";
 import { createReadingSaveAttempt, synastryId, synastrySnapshot } from "@/lib/journal";
+import { journalCopy } from "@/lib/journal-copy";
 import { isDefaultMeName, profileBirthData, profileFields, type Profile } from "@/lib/profiles";
 import { profilesCopy } from "@/lib/profiles-copy";
 import { isSynastryReading, isSynastryRejection } from "@/lib/readings/replies";
@@ -301,6 +303,17 @@ function SynastryResults({
   );
   const keepOutcome = people.outcome?.id === savedId ? people.outcome : undefined;
   const notAdded = keepOutcome?.notAdded ?? [];
+  // The people added go in the save's toast, which this one replaces, so it says both (#356).
+  const confirm = useConfirmation();
+  const added = keepOutcome?.added;
+  useEffect(() => {
+    if (!added?.length || !savedId) return;
+    const journal = journalCopy[language];
+    confirm(`${journal.synastry.saved} ${t.peopleAdded(added)}`, {
+      action: <OpenSavedLink id={savedId} label={journal.openSaved} />,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per outcome
+  }, [added]);
 
   return (
     <section aria-labelledby="synastry-results" className="mt-12 space-y-10">
@@ -343,15 +356,10 @@ function SynastryResults({
         noteSlot &&
         createPortal(
           <>
-            {keepOutcome.added.length > 0 && (
-              <p role="status" className="text-xs text-text-secondary">
-                {t.peopleAdded(keepOutcome.added)}
-              </p>
-            )}
             {notAdded.map(({ name, reason }) => (
-              <p key={name} role="alert" className="text-sm text-danger">
+              <Alert key={name} appearance="inline">
                 {t.personNotAdded(name, reason)}
-              </p>
+              </Alert>
             ))}
             {notAdded.some(({ reason }) => reason === "failed") && savedId && (
               <Button

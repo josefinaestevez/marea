@@ -2,10 +2,13 @@
 
 import { useEffect, useImperativeHandle, useMemo, useRef, useState, type ReactNode, type Ref } from "react";
 import { createPortal } from "react-dom";
+import Link from "next/link";
+import { Alert } from "@josefinaestevez/ui";
 import { SaveIcon } from "@/components/icons";
 import { useLanguage } from "@/components/LanguageProvider";
 import { focusChangeDetails, resultsBarOf } from "@/components/readings/ResultsBar";
 import RoundButton from "@/components/readings/RoundButton";
+import { useConfirmation } from "@/components/useConfirmation";
 import { authCopy } from "@/lib/auth-copy";
 import { journalCopy } from "@/lib/journal-copy";
 import type { ReadingSaveAttempt, SavedSnapshot } from "@/lib/journal";
@@ -19,6 +22,18 @@ export type SaveReadingHandle = {
   /** Why the last save attempt failed, if it did; a save declined (already saving, disabled) isn't one. */
   failure: () => "failed" | "full" | undefined;
 };
+
+/** The toast's link to a reading just saved, in the journal. */
+export function OpenSavedLink({ id, label }: { id: string; label: string }) {
+  return (
+    <Link
+      href={`/journal/${id}`}
+      className="inline-flex min-h-11 items-center rounded-sm px-2 font-medium text-accent underline underline-offset-4 focus-ring"
+    >
+      {label}
+    </Link>
+  );
+}
 
 export default function SaveReading({
   ref,
@@ -76,9 +91,14 @@ export default function SaveReading({
     };
   });
 
-  // How the reading came to be saved here, for the confirmation: pressed, or finished after signing in from the
-  // guest's Save (#320). Neither when it was already in the journal.
-  const [savedHere, setSavedHere] = useState<"pressed" | "afterSignIn">();
+  // Saved here, by pressing Save or finished after signing in from the guest's Save (#320), the toast confirms it
+  // (#356); a reading already in the journal isn't confirmed again.
+  const confirm = useConfirmation();
+  function confirmSaved(id: string, how: "pressed" | "afterSignIn") {
+    // Saved straight after signing in, the reader hasn't seen what the journal keeps: say it now.
+    const message = how === "afterSignIn" ? `${authCopy[language].signedIn} ${words.saved} ${words.help}` : words.saved;
+    confirm(message, { action: <OpenSavedLink id={id} label={copy.openSaved} /> });
+  }
   // Saved, the button goes (#324): when it had focus, focus moves on to the bar's Change details (#302). The bar, read
   // when Save is pressed, while the button is still in it.
   const focusAfterSave = useRef<Element | null>(null);
@@ -100,7 +120,7 @@ export default function SaveReading({
     });
     if (outcome === "saved") {
       setState({ status: "saved", id, version });
-      setSavedHere(how);
+      confirmSaved(id, how);
       return true;
     }
     failure.current = outcome;
@@ -159,24 +179,10 @@ export default function SaveReading({
   }, [state, version, disabled, saveAttempt]);
 
   // Rendered into the results bar (a wrapping flex row): the button sits beside Change details until the reading is
-  // saved, with what it keeps in its tooltip (#333); error lines take a row of their own below, and the confirmation
-  // is announced only.
+  // saved, with what it keeps in its tooltip (#333); error lines take a row of their own below. The confirmation is a
+  // toast (#356).
   return (
     <>
-      {/* The confirmation, announced, not shown: Save going is the visible sign (#324). The region is there before
-          the save, empty, so screen readers announce the text when it arrives. */}
-      {note(
-        <div role="status" className="sr-only">
-          {state.status === "saved" && (
-            <>
-              {savedHere === "afterSignIn" && <>{authCopy[language].signedIn} </>}
-              {words.saved}
-              {/* Saved straight after signing in, the reader hasn't heard what the journal keeps: say it now. */}
-              {savedHere === "afterSignIn" && <> {words.help}</>}
-            </>
-          )}
-        </div>
-      )}
       {state.status !== "saved" && (
         <RoundButton
           primary
@@ -193,18 +199,10 @@ export default function SaveReading({
         />
       )}
       {(state.status === "failed" || state.status === "full") &&
-        note(
-          <p role="alert" className="text-sm text-danger">
-            {state.status === "full" ? copy.journalFull : copy.saveFailed}
-          </p>
-        )}
+        note(<Alert appearance="inline">{state.status === "full" ? copy.journalFull : copy.saveFailed}</Alert>)}
       {state.status === "saved" &&
         state.failedVersion === version &&
-        note(
-          <p role="alert" className="text-sm text-danger">
-            {copy.syncFailed}
-          </p>
-        )}
+        note(<Alert appearance="inline">{copy.syncFailed}</Alert>)}
     </>
   );
 }

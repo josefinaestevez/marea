@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Button, Dialog } from "@josefinaestevez/ui";
+import { Alert, Button, Dialog } from "@josefinaestevez/ui";
 import type { User } from "@supabase/supabase-js";
 import { useLanguage } from "@/components/LanguageProvider";
 import { authCopy } from "@/lib/auth-copy";
@@ -100,16 +100,8 @@ export default function SignInDialog({
           </div>
         )}
         {/* The form shows a failed callback itself; signed in, it shows here. */}
-        {callbackFailed && user && !showForm && (
-          <p role="alert" className="text-sm text-danger">
-            {copy.callbackFailed}
-          </p>
-        )}
-        {signOutFailed && (
-          <p role="alert" className="text-sm text-danger">
-            {copy.signOutFailed}
-          </p>
-        )}
+        {callbackFailed && user && !showForm && <Alert appearance="inline">{copy.callbackFailed}</Alert>}
+        {signOutFailed && <Alert appearance="inline">{copy.signOutFailed}</Alert>}
       </div>
     </Dialog>
   );
