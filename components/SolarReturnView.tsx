@@ -10,7 +10,7 @@ import LoadingSpinner from "@/components/LoadingSpinner";
 import { AnglesAndHouses, Aspects, ChartExplainContext, Planets, Terms } from "@/components/NatalChartView";
 import AgainstBirthChart from "@/components/readings/AgainstBirthChart";
 import ReturnAtAGlance from "@/components/readings/ReturnAtAGlance";
-import StartHere, { GoDeeper } from "@/components/readings/StartHere";
+import { GoDeeper } from "@/components/readings/StartHere";
 import { useReadingRequest } from "@/components/readings/useReadingRequest";
 import { birthDetailsKey } from "@/lib/journal";
 import { chartView } from "@/lib/natal/view";
@@ -259,7 +259,6 @@ export function SolarReturnChart({
           <AgainstBirthChart chart={chart} comparison={comparison} settings={settings} />
         ) : (
           <>
-            <StartHere chart={chart} />
             <WheelOrTable
               chart={chart}
               idPrefix="solar-return"

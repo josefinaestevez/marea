@@ -16,6 +16,12 @@ for (const example of [
     birthplace: "(birthplace)",
     moment: "Moment of the return",
     startHere: "Start here",
+    glance: "The year at a glance",
+    question: "A question to sit with",
+    wheel: /^Chart wheel of the solar return/,
+    planets: "Planets and nodes",
+    readList: "How to read this list",
+    yearList: "at the moment of your solar return",
     intro: "What is a solar return?",
     introText: "A solar return is the chart for the exact moment",
     chartTitle: "Your birth chart",
@@ -54,6 +60,12 @@ for (const example of [
     birthplace: "(lugar de nacimiento)",
     moment: "Momento del retorno",
     startHere: "Para empezar",
+    glance: "El año de un vistazo",
+    question: "Una pregunta para pensar",
+    wheel: /^Rueda de la revolución solar/,
+    planets: "Planetas y nodos",
+    readList: "Cómo leer esta lista",
+    yearList: "en el momento de tu revolución solar",
     intro: "¿Qué es una revolución solar?",
     introText: "La revolución solar es la carta del momento exacto",
     chartTitle: "Tu carta natal",
@@ -93,7 +105,22 @@ for (const example of [
       await expect(page.getByRole("heading", { level: 1, name: example.title })).toBeVisible();
       await expect(page.getByText(example.moment, { exact: true })).toBeVisible();
       await expect(page.getByText(example.birthplace)).toBeVisible();
-      await expect(page.getByRole("heading", { name: example.startHere, exact: true })).toBeVisible();
+      // Like the birth chart (#347): the wheel, then one opening, the year at a glance, closed by the question.
+      const glance = page.getByRole("region", { name: example.glance, exact: true });
+      await expect(glance).toBeVisible();
+      await expect(glance.getByRole("heading", { name: example.question, exact: true })).toBeVisible();
+      await expect(page.getByRole("heading", { name: example.startHere, exact: true })).toHaveCount(0);
+      const wheel = await page.getByRole("img", { name: example.wheel }).boundingBox();
+      expect(wheel!.y).toBeLessThan((await glance.boundingBox())!.y);
+      // Planets and nodes: one How to read this list, worded for the year.
+      await readings.openGoDeeper();
+      const planets = page
+        .locator("section")
+        .filter({ has: page.getByRole("heading", { name: example.planets, exact: true }) });
+      const readList = planets.locator("summary").filter({ hasText: example.readList });
+      await expect(readList).toHaveCount(1);
+      await readList.click();
+      await expect(planets.locator("details[open]")).toContainText(example.yearList);
       // What a solar return is waits, closed, at the top (#293).
       await expect(page.getByText(example.introText)).toBeHidden();
       await page.locator("summary").filter({ hasText: example.intro }).click();
@@ -149,7 +176,7 @@ for (const example of [
       const thisYear = page.getByRole("button", { name: example.thisYear, exact: true });
       const against = page.getByRole("button", { name: example.against, exact: true });
       await expect(thisYear).toHaveAttribute("aria-pressed", "true");
-      await expect(page.getByRole("heading", { name: example.startHere, exact: true })).toBeVisible();
+      await expect(page.getByRole("region", { name: example.glance, exact: true })).toBeVisible();
       await expect(page.getByRole("region", { name: example.compareTitle })).toBeHidden();
 
       await against.click();
@@ -157,7 +184,7 @@ for (const example of [
       const compare = page.getByRole("region", { name: example.compareTitle });
       await expect(compare.getByRole("img", { name: example.biWheel })).toBeVisible();
       await expect(page.getByRole("img", { name: /^Chart wheel of the solar return/ })).toBeHidden();
-      await expect(page.getByRole("heading", { name: example.startHere, exact: true })).toBeHidden();
+      await expect(page.getByRole("region", { name: example.glance, exact: true })).toBeHidden();
 
       const highlights = compare.getByRole("region", { name: example.highlights });
       await expect(highlights).toContainText(example.focusText);
@@ -188,7 +215,7 @@ for (const example of [
       await expect(moonMercury.getByText(meaning)).toBeVisible();
 
       await thisYear.click();
-      await expect(page.getByRole("heading", { name: example.startHere, exact: true })).toBeVisible();
+      await expect(page.getByRole("region", { name: example.glance, exact: true })).toBeVisible();
     });
 
     test("explains that the birth chart's houses need a birth time, and still ranks the key contacts", async ({

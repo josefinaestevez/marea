@@ -1,20 +1,18 @@
 /**
- * "Start here" (the beginner-first opening of the solar return and the transits): two or three plain-language
- * takeaways and, on the reader's own chart, a question to reflect on. The birth chart's opening, its Big Three
- * readings, sits in At a glance (chartOpening, #339). Rule-based and
+ * "Start here" (the beginner-first opening of the transits): two or three plain-language takeaways and, on the
+ * reader's own chart, a question to reflect on. The birth chart's opening, its Big Three readings, sits in its At a
+ * glance (chartOpening, #339), and the solar return's in the year at a glance (returnOpening, #347). Rule-based and
  * browser-safe: worked out from the chart shown, so it follows the house system and saved returns get it.
  * Copy is in lib/start-here-copy.ts.
  */
-import { balanceCopy } from "@/lib/balance-copy";
 import { bigThreeText, moonAlternativeSign, type BigThreePoint } from "@/lib/big-three";
 import { bigThreeCopy } from "@/lib/big-three-copy";
-import { ELEMENT_QUALITIES, MOON_NEED, SIGN_STYLES } from "@/lib/glossary";
+import { MOON_NEED } from "@/lib/glossary";
 import type { Language } from "@/lib/language";
 import { chartBalance, dominant, ELEMENTS, type Element } from "@/lib/natal/balance";
-import { houseTheme, ordinal } from "@/lib/natal/interpretations";
+import { houseTheme } from "@/lib/natal/interpretations";
 import { bigThree } from "@/lib/natal/overview";
 import { names } from "@/lib/page-copy";
-import { solarReturnCopy } from "@/lib/solar-return-copy";
 import { returnGlance } from "@/lib/solar-return-glance";
 import { chartPrompt, startHereCopy } from "@/lib/start-here-copy";
 import { pickReflectionPrompt } from "@/lib/reflection-prompt";
@@ -55,12 +53,6 @@ export function leaningElement(chart: ChartView): Element | null {
   return top.length === 1 ? top[0] : null;
 }
 
-function leanTakeaway(element: Element, language: Language, year: boolean): Takeaway {
-  const t = startHereCopy[language];
-  const label = balanceCopy[language].elements[element];
-  return { label: t.leanLabel(element), text: t.lean(label, ELEMENT_QUALITIES[element][language], year) };
-}
-
 /**
  * The opening of the birth chart, in At a glance (#339): the Sun, Moon and, with a birth time, the Ascendant, each
  * with its full reading, and on the reader's own chart a question to reflect on.
@@ -92,47 +84,29 @@ export function chartOpening(
 }
 
 /**
- * The solar return: where the year's Sun and Moon fall and the tone its Ascendant sets. Without the
- * year's houses (no birth time or place) the return Moon's sign and the year's element lean instead.
+ * What the solar return's At a glance adds to its own sections (#347): without the year's houses (no birth time or
+ * place), the return Moon's sign, and on the reader's own chart a question to reflect on. With the houses, At a
+ * glance already reads the year's Ascendant and its Sun and Moon houses, so only the question is added.
  */
-export function returnStart(chart: ChartView, language: Language, forSelf: boolean): StartHere {
+export function returnOpening(
+  chart: ChartView,
+  language: Language,
+  forSelf: boolean
+): { moon: Takeaway | null; prompt: string | null } {
   const t = startHereCopy[language];
-  const name = names[language];
   const glance = returnGlance(chart);
-  const theme = (house: number) => houseTheme(house, language, forSelf);
-  const house = (n: number) => ordinal(n, language);
-  const takeaways: Takeaway[] = [];
-
-  if (glance.sunHouse !== null && glance.moonHouse !== null) {
-    takeaways.push({ label: t.sunHouseLabel(house(glance.sunHouse)), text: t.yearFocus(theme(glance.sunHouse)) });
-    if (glance.ascendant) {
-      takeaways.push({
-        label: solarReturnCopy[language].glance.ascendantHeading(name(glance.ascendant)),
-        text: t.yearTone(SIGN_STYLES[glance.ascendant][language], forSelf),
-      });
-    }
-    // Both in one house: the focus line already names it.
-    if (glance.moonHouse !== glance.sunHouse) {
-      takeaways.push({
-        label: t.moonHouseLabel(house(glance.moonHouse)),
-        text: t.yearFeelings(theme(glance.moonHouse)),
-      });
-    }
-    return {
-      takeaways,
-      prompt: forSelf ? t.yearPrompt(houseTheme(glance.sunHouse, language, true)) : null,
-    };
+  if (glance.sunHouse !== null) {
+    return { moon: null, prompt: forSelf ? t.yearPrompt(houseTheme(glance.sunHouse, language, true)) : null };
   }
-
   const { moon } = bigThree(chart);
-  takeaways.push({
-    label: t.yearMoonLabel(name(moon)),
-    text: t.yearMoon(MOON_NEED[moon][language], forSelf),
-    ...(moonAlternativeSign(chart) && { approximate: true }),
-  });
-  const lean = leaningElement(chart);
-  if (lean) takeaways.push(leanTakeaway(lean, language, true));
-  return { takeaways, prompt: forSelf ? t.yearPromptNoHouses : null };
+  return {
+    moon: {
+      label: t.yearMoonLabel(names[language](moon)),
+      text: t.yearMoon(MOON_NEED[moon][language], forSelf),
+      ...(moonAlternativeSign(chart) && { approximate: true }),
+    },
+    prompt: forSelf ? t.yearPromptNoHouses : null,
+  };
 }
 
 /**

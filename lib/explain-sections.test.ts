@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { chartApproximate, chartSection, natalPositionsSection, transitSection } from "./explain-sections";
+import {
+  chartApproximate,
+  chartSection,
+  natalPositionsSection,
+  returnPlanetsSection,
+  transitSection,
+} from "./explain-sections";
 import { computeNatalChart } from "@/lib/natal/chart";
 import { toZodiacDegree } from "@/lib/natal/format";
 import { chartView, DEFAULT_SETTINGS } from "@/lib/natal/view";
@@ -125,6 +131,11 @@ describe("chartSection", () => {
     // The nodes close the list, so its explanation names the node type (#345).
     const mean = chartView(computeNatalChart(timed), { ...DEFAULT_SETTINGS, nodeType: "mean" });
     expect(chartSection(mean, { kind: "planets" })).toMatchObject({ nodeType: "mean" });
+  });
+
+  it("reads a solar return's list for the year, with its houses only with a birth time (#347)", () => {
+    expect(returnPlanetsSection(withTime)).toMatchObject({ kind: "planets", year: true, hasHouses: true });
+    expect(returnPlanetsSection(withoutTime)).toMatchObject({ year: true, hasHouses: false, approximate: false });
   });
 
   it("counts the aspects and node contacts together", () => {

@@ -5,13 +5,17 @@ import { useContext, useMemo } from "react";
 import { cardVariants } from "@josefinaestevez/ui";
 import GlossaryLink from "@/components/GlossaryLink";
 import { ForSelfContext, usePersonLanguage } from "@/components/ForSelf";
+import ApproximateMark from "@/components/ApproximateMark";
 import { BalanceBars } from "@/components/readings/AtAGlance";
+import { ReflectionQuestion } from "@/components/readings/StartHere";
 import { bigThreeText } from "@/lib/big-three";
 import { balanceLines, chartCopy } from "@/lib/chart-copy";
 import { PLANET_ROLES } from "@/lib/glossary";
 import { houseTheme, ordinal } from "@/lib/natal/interpretations";
 import { solarReturnCopy } from "@/lib/solar-return-copy";
 import { returnGlance } from "@/lib/solar-return-glance";
+import { returnOpening } from "@/lib/start-here";
+import { startHereCopy } from "@/lib/start-here-copy";
 import { PLANET_SYMBOLS, SIGN_SYMBOLS } from "@/lib/symbols";
 import type { ChartView } from "@/types";
 import { sectionTitle } from "@/components/readings/styles";
@@ -19,16 +23,18 @@ import { sectionTitle } from "@/components/readings/styles";
 const heading = "mb-2 font-text text-xs font-medium text-text-secondary";
 
 /**
- * The solar return's year at a glance (#207): the return Ascendant with its text read for the year, the
- * ruler of the year, the angular planets, the houses the year leans on and its element and modality
- * balance. Worked out in the browser from the return shown, so it follows the house system and saved
- * returns get it too.
+ * The solar return's opening, the year at a glance (#207): the return Ascendant with its text read for the year, the
+ * ruler of the year, the angular planets, the houses the year leans on (or, without them, the year's Moon) and its
+ * element and modality balance, then on the reader's own return a question to reflect on. It took in the separate
+ * Start here (#347), as the birth chart's At a glance did (#339). Worked out in the browser from the return shown, so
+ * it follows the house system and saved returns get it too.
  */
 export default function ReturnAtAGlance({ chart }: { chart: ChartView }) {
   const { language, locale, names } = usePersonLanguage();
   const forSelf = useContext(ForSelfContext);
   const t = solarReturnCopy[language].glance;
   const glance = useMemo(() => returnGlance(chart), [chart]);
+  const opening = useMemo(() => returnOpening(chart, language, forSelf), [chart, language, forSelf]);
   const { ascendant, ruler, angular, sunHouse, moonHouse, emphasised, balance } = glance;
   const house = (n: number) => ordinal(n, language);
   const theme = (n: number) => houseTheme(n, language, forSelf);
@@ -176,6 +182,23 @@ export default function ReturnAtAGlance({ chart }: { chart: ChartView }) {
           </div>
         )}
 
+        {opening.moon && (
+          <div>
+            <h3 className={heading}>
+              {opening.moon.label}
+              {opening.moon.approximate && (
+                <>
+                  {" "}
+                  <ApproximateMark />
+                </>
+              )}
+            </h3>
+            <p lang={language} className="text-base leading-relaxed text-text">
+              {opening.moon.text}
+            </p>
+          </div>
+        )}
+
         <div>
           <h3 className={heading}>{t.balance}</h3>
           <BalanceBars balance={balance} />
@@ -186,6 +209,15 @@ export default function ReturnAtAGlance({ chart }: { chart: ChartView }) {
           </ul>
           <p className="mt-2 text-xs leading-relaxed text-text-muted">{chartCopy[language].balanceNote}</p>
         </div>
+
+        {opening.prompt && (
+          <ReflectionQuestion
+            id="solar-return-at-a-glance-prompt"
+            title={startHereCopy[language].promptTitle}
+            prompt={opening.prompt}
+            className="border-t border-accent/10 pt-5"
+          />
+        )}
       </div>
     </section>
   );

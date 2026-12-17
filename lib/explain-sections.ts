@@ -44,6 +44,21 @@ export const chartApproximate = (chart: ChartView, ...bodies: string[]) =>
 /** Which part of the birth chart an "Explain this" is for. */
 export type ChartSectionTarget = { kind: "wheel" | "planets" | "angles" | "houses" | "aspects" };
 
+/**
+ * The solar return's list of planets (#347), read for the year. Its houses count only with a birth time, as in the
+ * lines under the rows; the page's own note covers a missing birth time, since the shared ≈ note is about the natal Moon.
+ */
+export function returnPlanetsSection(chart: ChartView): ExplainSection {
+  return {
+    kind: "planets",
+    hasHouses: Boolean(chart.houses) && chart.birthTimeKnown,
+    retrograde: chart.planets.some((planet) => planet.retrograde),
+    nodeType: chart.nodeType,
+    approximate: false,
+    year: true,
+  };
+}
+
 /** A birth chart section, or undefined when the chart doesn't have it (no planet, no houses). */
 export function chartSection(chart: ChartView, target: ChartSectionTarget): ExplainSection | undefined {
   switch (target.kind) {

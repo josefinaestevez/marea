@@ -158,6 +158,22 @@ describe("explain", () => {
       expect(plainText(how)).not.toContain(language === "es" ? "la casa" : "the house");
     });
 
+    it("reads a solar return's list for the year, not for a birth (#347)", () => {
+      const section: ExplainSection = {
+        kind: "planets",
+        hasHouses: true,
+        retrograde: false,
+        nodeType: "true",
+        approximate: false,
+      };
+      const year = explain({ ...section, year: true }, { language, forSelf: true });
+      const birth = explain(section, { language, forSelf: true });
+      expect(plainText(year.what)).toContain(language === "es" ? "revolución solar" : "solar return");
+      expect(plainText(year.what)).not.toContain(language === "es" ? "naciste" : "born");
+      expect(plainText(year.why)).toContain(language === "es" ? "doce meses" : "twelve months");
+      expect(plainText(year.how)).toBe(plainText(birth.how));
+    });
+
     it("describes a transit from its planets, aspect and orb", () => {
       const { what, how, points } = explain(SECTIONS[0], { language, forSelf: true });
       expect(what).toContainEqual(expect.objectContaining({ term: "Mars" }));
