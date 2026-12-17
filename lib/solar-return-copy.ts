@@ -105,7 +105,7 @@ export const solarReturnCopy = {
     },
     glance: {
       title: "The year at a glance",
-      intro: "What a solar return is read by first.",
+      intro: "The heart of the year in plain words. The details are further down.",
       ascendant: "The year’s Ascendant",
       /** "Capricorn rising this year". */
       ascendantHeading: (sign: string) => `${sign} rising this year`,
@@ -234,7 +234,7 @@ export const solarReturnCopy = {
     },
     glance: {
       title: "El año de un vistazo",
-      intro: "Lo primero que se mira en una revolución solar.",
+      intro: "Lo esencial del año, en palabras sencillas. Los detalles están más abajo.",
       ascendant: "El Ascendente del año",
       ascendantHeading: (sign: string) => `Ascendente en ${sign} este año`,
       ascendantLead: (forSelf: boolean) =>

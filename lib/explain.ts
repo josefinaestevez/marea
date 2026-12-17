@@ -44,7 +44,15 @@ export type ExplainSection =
   | { kind: "wheel"; hasHouses: boolean; approximate: boolean }
   /** The list of planets as a whole (#306): one explanation for the list, not one per row. */
   /** The nodes close the list, so their node type is explained here too (#345). */
-  | { kind: "planets"; hasHouses: boolean; retrograde: boolean; nodeType: NodeType; approximate: boolean }
+  /** `year`: a solar return's list, read for the year (#347). */
+  | {
+      kind: "planets";
+      hasHouses: boolean;
+      retrograde: boolean;
+      nodeType: NodeType;
+      approximate: boolean;
+      year?: boolean;
+    }
   | { kind: "angles"; ascendant: ZodiacSign; midheaven: ZodiacSign }
   | { kind: "houses"; system: HouseSystem }
   | { kind: "aspects"; count: number; approximate: boolean };
@@ -133,6 +141,7 @@ function texts(section: ExplainSection, { language, forSelf }: ExplainOptions): 
       return copy.planets(
         {
           hasHouses: section.hasHouses,
+          year: Boolean(section.year),
           points: [
             ...(section.retrograde ? [point("retrograde", `${entryName("retrograde")} (℞)`)] : []),
             point(nodeTerm, entryName(nodeTerm)),

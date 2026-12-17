@@ -2,9 +2,10 @@ import type { Language } from "@/lib/language";
 import type { Element } from "@/lib/natal/balance";
 
 /**
- * Copy for "Start here", the plain-language opening of the solar return and the transits (and the birth chart's question to reflect on, in At a glance): two or
- * three takeaways and a question to reflect on, before the full chart (lib/start-here.ts picks them).
- * The sign phrases (MOON_NEED and the others in lib/glossary.ts) carry no "you"/tú, so the same tables serve the reader's chart and someone else's;
+ * Copy for "Start here", the plain-language opening of the transits, and for the parts of it the birth chart's and the
+ * solar return's At a glance took in (#339, #347): the year's Moon without houses and the question to reflect on
+ * (lib/start-here.ts picks them). The sign phrases (MOON_NEED and the others in lib/glossary.ts) carry no "you"/tú,
+ * so the same tables serve the reader's chart and someone else's;
  * the sentences around them change with whose chart it is. Tendencies, never verdicts.
  */
 
@@ -29,22 +30,8 @@ const CHART_PROMPTS: Record<Language, Record<Element | "even", string>> = {
 export const startHereCopy = {
   en: {
     title: "Start here",
-    returnIntro: "The heart of the year in plain words. The details are further down.",
     dayIntro: "The day’s main transits in plain words. The details are further down.",
     promptTitle: "A question to sit with",
-    /** Label: "Leaning toward fire". */
-    leanLabel: (element: Element) => `Leaning toward ${element}`,
-    /** "The chart leans toward fire signs, for spirit and drive." */
-    lean: (element: string, quality: string, year: boolean) =>
-      `${year ? "The year" : "The chart"} leans toward ${element.toLowerCase()} signs, for ${quality}.`,
-    /** Solar return: "Sun in the 6th house". */
-    sunHouseLabel: (house: string) => `Sun in the ${house} house`,
-    moonHouseLabel: (house: string) => `Moon in the ${house} house`,
-    /** "This year's focus may fall on daily work, routines and health." */
-    yearFocus: (theme: string) => `This year’s focus may fall on ${theme}.`,
-    yearFeelings: (theme: string) => `Feelings may gather around ${theme}.`,
-    /** "You may meet this year gently and imaginatively." */
-    yearTone: (style: string, forSelf: boolean) => `${forSelf ? "You" : "They"} may meet this year ${style}.`,
     /** Without the year's houses: "Moon in Leo this year". */
     yearMoonLabel: (sign: string) => `Moon in ${sign} this year`,
     yearMoon: (need: string, forSelf: boolean) => `This year, ${forSelf ? "you" : "they"} may need ${need}.`,
@@ -56,19 +43,8 @@ export const startHereCopy = {
   },
   es: {
     title: "Para empezar",
-    returnIntro: "Lo esencial del año, en palabras sencillas. Los detalles están más abajo.",
     dayIntro: "Los tránsitos principales del día, en palabras sencillas. Los detalles están más abajo.",
     promptTitle: "Una pregunta para pensar",
-    leanLabel: (element: Element) =>
-      `Predomina ${{ fire: "el fuego", earth: "la tierra", air: "el aire", water: "el agua" }[element]}`,
-    lean: (element: string, quality: string, year: boolean) =>
-      `${year ? "El año" : "La carta"} se inclina hacia los signos de ${element.toLowerCase()}, con ${quality}.`,
-    sunHouseLabel: (house: string) => `Sol en la casa ${house}`,
-    moonHouseLabel: (house: string) => `Luna en la casa ${house}`,
-    yearFocus: (theme: string) => `El foco de este año puede estar en ${theme}.`,
-    yearFeelings: (theme: string) => `Las emociones pueden girar en torno a ${theme}.`,
-    yearTone: (style: string, forSelf: boolean) =>
-      `Quizá ${forSelf ? "recibas" : "reciba"} este año con un estilo ${style}.`,
     yearMoonLabel: (sign: string) => `Luna en ${sign} este año`,
     yearMoon: (need: string, forSelf: boolean) => `Este año quizá ${forSelf ? "necesites" : "necesite"} ${need}.`,
     yearPrompt: (theme: string) =>

@@ -12,7 +12,12 @@ import KeyAspects, { AspectRow } from "@/components/readings/KeyAspects";
 import { useReadingRequest } from "@/components/readings/useReadingRequest";
 import type { ChartContext } from "@/lib/aspect-meaning-copy";
 import { aspectPatternsCopy } from "@/lib/aspect-patterns-copy";
-import { chartApproximate as approximate, chartSection, type ChartSectionTarget } from "@/lib/explain-sections";
+import {
+  chartApproximate as approximate,
+  chartSection,
+  returnPlanetsSection,
+  type ChartSectionTarget,
+} from "@/lib/explain-sections";
 import { explainCopy } from "@/lib/explain-copy";
 import LoadingSpinner from "@/components/LoadingSpinner";
 import { define, type GlossaryTerm } from "@/lib/glossary";
@@ -140,8 +145,13 @@ export function Planets({
       <h2 id={`${idPrefix}-planets`} className={sectionTitle}>
         {t.planets}
       </h2>
-      {/* One explanation for the whole list, nodes included, rather than one per row (#306, #345). */}
-      <ChartExplain chart={chart} toggle={explainCopy[language].readList} target={{ kind: "planets" }} />
+      {/* One explanation for the whole list, nodes included, rather than one per row (#306, #345); the solar
+          return's is read for the year (#347). */}
+      {placements === "year" ? (
+        <ExplainThis section={returnPlanetsSection(chart)} toggle={explainCopy[language].readList} />
+      ) : (
+        <ChartExplain chart={chart} toggle={explainCopy[language].readList} target={{ kind: "planets" }} />
+      )}
       <ul className="divide-y divide-accent/10">
         {chart.planets.map((planet) => {
           const position = toZodiacDegree(planet.longitude);

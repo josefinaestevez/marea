@@ -20,6 +20,7 @@ for (const example of [
     placement: /^This year’s Sun in Gemini in the 4th house: /,
     placementNoTime: /^This year’s Sun in Gemini: /,
     needsBirthTime: "Without a birth time the return could be off by up to half a day",
+    yearMoon: /^Moon in \S+ this year/,
   },
   {
     language: "es",
@@ -37,6 +38,7 @@ for (const example of [
     placement: /^Sol del año en Géminis en la casa 4\.ª: /,
     placementNoTime: /^Sol del año en Géminis: /,
     needsBirthTime: "Sin hora de nacimiento, el retorno puede desviarse hasta medio día",
+    yearMoon: /^Luna en \S+ este año/,
   },
 ] as const) {
   test.describe(`Solar return at a glance (${example.language})`, () => {
@@ -72,6 +74,8 @@ for (const example of [
       const panel = page.getByRole("region", { name: example.title, exact: true });
       await expect(panel.getByRole("note").filter({ hasText: example.needsBirthTime })).toBeVisible();
       await expect(panel.getByRole("heading", { name: example.balance })).toBeVisible();
+      // The year's Moon stands in for the houses (Start here's line, #347).
+      await expect(panel.getByRole("heading", { name: example.yearMoon })).toBeVisible();
       await expect(panel.getByRole("link", { name: new RegExp(`^${example.rulerLink}`) })).toHaveCount(0);
       await expect(panel.getByRole("link", { name: new RegExp(`^${example.angularLink}`) })).toHaveCount(0);
       // Nor are the houses in the planets' lines below.

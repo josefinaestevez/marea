@@ -41,6 +41,8 @@ export interface TransitVars {
 export interface PlanetsVars {
   /** Whether the planets have houses (a birth time was given). */
   hasHouses: boolean;
+  /** A solar return's planets (#347): where they were when the Sun came back, read for the year. */
+  year: boolean;
   points: string[];
 }
 
@@ -117,10 +119,16 @@ const en = {
   }),
 
   planets: (v: PlanetsVars, self: boolean): ExplanationText => ({
-    what: `Each row shows where a planet was when ${self ? "you were" : "this person was"} born: its sign and degree${v.hasHouses ? ", and its house" : ""}. The line under it puts them into one sentence. The last two rows are the [lunar nodes](lunar nodes): points, not planets, always exactly opposite each other.`,
+    what: `${
+      v.year
+        ? `Each row shows where a planet was at the moment of ${self ? "your" : "this"} solar return: its sign and degree${v.hasHouses ? ", and its house in the year’s chart" : ""}. The line under it puts them into one sentence for the year.`
+        : `Each row shows where a planet was when ${self ? "you were" : "this person was"} born: its sign and degree${v.hasHouses ? ", and its house" : ""}. The line under it puts them into one sentence.`
+    } The last two rows are the [lunar nodes](lunar nodes): points, not planets, always exactly opposite each other.`,
     how: `Read each row in layers: the planet says what part of life is involved, the sign how it’s expressed${v.hasHouses ? ", and the house where in life it tends to show up" : ""}. Each planet and sign has its own entry in the glossary. A planet close to either node is listed among the aspects as a [conjunction](conjunction).`,
     points: v.points,
-    why: `Together, planet, sign${v.hasHouses ? " and house" : ""} make one sentence about ${self ? "you" : "this person"}: a tendency to explore, not a rule about who ${self ? "you must" : "they must"} be.`,
+    why: v.year
+      ? `Together, planet, sign${v.hasHouses ? " and house" : ""} make one sentence about the year ahead: a tendency for these twelve months, not a forecast.`
+      : `Together, planet, sign${v.hasHouses ? " and house" : ""} make one sentence about ${self ? "you" : "this person"}: a tendency to explore, not a rule about who ${self ? "you must" : "they must"} be.`,
   }),
 
   angles: (v: AngleVars, self: boolean): ExplanationText => ({
@@ -202,10 +210,16 @@ const es: ExplainCopy = {
   }),
 
   planets: (v, self) => ({
-    what: `Cada fila muestra dónde estaba un planeta cuando ${self ? "naciste" : "nació esta persona"}: su signo y su grado${v.hasHouses ? ", y su casa" : ""}. La línea de debajo lo reúne en una sola frase. Las dos últimas filas son los [nodos lunares](lunar nodes): puntos, no planetas, siempre exactamente opuestos.`,
+    what: `${
+      v.year
+        ? `Cada fila muestra dónde estaba un planeta en el momento de ${self ? "tu" : "esta"} revolución solar: su signo y su grado${v.hasHouses ? ", y su casa en la carta del año" : ""}. La línea de debajo lo reúne en una sola frase sobre el año.`
+        : `Cada fila muestra dónde estaba un planeta cuando ${self ? "naciste" : "nació esta persona"}: su signo y su grado${v.hasHouses ? ", y su casa" : ""}. La línea de debajo lo reúne en una sola frase.`
+    } Las dos últimas filas son los [nodos lunares](lunar nodes): puntos, no planetas, siempre exactamente opuestos.`,
     how: `Léela por capas: el planeta indica qué área de la vida entra en juego; el signo, cómo se expresa${v.hasHouses ? "; y la casa, en qué ámbito de la vida suele aparecer" : ""}. Cada planeta y cada signo tiene su propia entrada en el glosario. Un planeta cerca de cualquiera de los nodos aparece entre los aspectos como [conjunción](conjunction).`,
     points: v.points,
-    why: `Juntos, el planeta${v.hasHouses ? ", el signo y la casa" : " y el signo"} forman una frase sobre ${self ? "ti" : "esta persona"}: una tendencia para explorar, no una regla sobre quién ${self ? "tienes" : "tiene"} que ser.`,
+    why: v.year
+      ? `Juntos, el planeta${v.hasHouses ? ", el signo y la casa" : " y el signo"} forman una frase sobre el año que empieza: una tendencia para estos doce meses, no un pronóstico.`
+      : `Juntos, el planeta${v.hasHouses ? ", el signo y la casa" : " y el signo"} forman una frase sobre ${self ? "ti" : "esta persona"}: una tendencia para explorar, no una regla sobre quién ${self ? "tienes" : "tiene"} que ser.`,
   }),
 
   angles: (v, self) => ({

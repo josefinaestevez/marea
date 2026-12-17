@@ -5,22 +5,10 @@ import { Card, Disclosure } from "@josefinaestevez/ui";
 import ApproximateMark from "@/components/ApproximateMark";
 import { sectionTitle } from "@/components/readings/styles";
 import { ForSelfContext, usePersonLanguage } from "@/components/ForSelf";
-import { returnStart, transitStart, type StartHere as StartHereContent } from "@/lib/start-here";
+import { transitStart, type StartHere as StartHereContent } from "@/lib/start-here";
 import { reflectionPromptTitle } from "@/lib/reflection-prompts";
 import { startHereCopy } from "@/lib/start-here-copy";
-import type { ChartView, Transit } from "@/types";
-
-/**
- * The plain-language opening of the solar return: two or three takeaways, each under the placement it comes from,
- * and on the reader's own chart a question to reflect on. The birth chart's opening is in At a glance (#339).
- */
-export default function StartHere({ chart }: { chart: ChartView }) {
-  const { language } = usePersonLanguage();
-  const forSelf = useContext(ForSelfContext);
-  const t = startHereCopy[language];
-  const start = useMemo(() => returnStart(chart, language, forSelf), [chart, language, forSelf]);
-  return <StartHereBox id="solar-return-start-here" intro={t.returnIntro} start={start} promptTitle={t.promptTitle} />;
-}
+import type { Transit } from "@/types";
 
 /** Transits' opening (#290): the main transits in plain words, and on the reader's own the day's question. */
 export function TransitStartHere({
@@ -104,7 +92,7 @@ function StartHereBox({
   );
 }
 
-/** The question to reflect on, at the end of an opening: Start here, or the birth chart's At a glance (#339). */
+/** The question to reflect on, at the end of an opening: Start here, or the birth chart's or year's At a glance. */
 export function ReflectionQuestion({
   id,
   title,

@@ -5,7 +5,7 @@ import { computeSolarReturn } from "@/lib/solar-return";
 import { bigThreeText } from "@/lib/big-three";
 import { MOON_NEED } from "@/lib/glossary";
 import { startHereCopy } from "@/lib/start-here-copy";
-import { chartOpening, returnStart, transitStart } from "@/lib/start-here";
+import { chartOpening, returnOpening, transitStart } from "@/lib/start-here";
 import { pickReflectionPrompt } from "@/lib/reflection-prompt";
 import { translations } from "@/lib/translations";
 import { ZODIAC_SIGNS } from "@/lib/zodiac";
@@ -46,14 +46,6 @@ describe("sign phrases", () => {
   });
 });
 
-describe("startHereCopy", () => {
-  it("gives each element its article in Spanish", () => {
-    expect(startHereCopy.es.leanLabel("earth")).toBe("Predomina la tierra");
-    expect(startHereCopy.es.leanLabel("water")).toBe("Predomina el agua");
-    expect(startHereCopy.en.leanLabel("earth")).toBe("Leaning toward earth");
-  });
-});
-
 describe("chartOpening", () => {
   it("reads the Sun, Moon and Ascendant with their full texts, said once (#339)", () => {
     const { bigThree, prompt } = chartOpening(natal(birth), "en", true);
@@ -89,30 +81,25 @@ describe("chartOpening", () => {
   });
 });
 
-describe("returnStart", () => {
-  it("reads the year's Sun and Moon houses and its Ascendant", () => {
-    const { takeaways, prompt } = returnStart(year(birth, { lat: -34.6037, lon: -58.3816 }), "en", true);
-    expect(takeaways.map((t) => t.label)).toEqual([
-      "Sun in the 6th house",
-      "Capricorn rising this year",
-      "Moon in the 1st house",
-    ]);
-    expect(takeaways[0].text).toBe(startHereCopy.en.yearFocus("daily work, routines and health"));
-    expect(prompt).toContain("daily work, routines and health");
+describe("returnOpening", () => {
+  it("adds only the question when At a glance has the year's houses", () => {
+    const { moon, prompt } = returnOpening(year(birth, { lat: -34.6037, lon: -58.3816 }), "en", true);
+    expect(moon).toBeNull();
+    expect(prompt).toBe(startHereCopy.en.yearPrompt("daily work, routines and health"));
   });
 
-  it("falls back to the year's Moon and lean without a birth time", () => {
-    const { takeaways, prompt } = returnStart(year(noTime, null), "es", true);
-    expect(takeaways[0].label).toMatch(/^Luna en .+ este año$/);
+  it("reads the year's Moon without a birth time", () => {
+    const { moon, prompt } = returnOpening(year(noTime, null), "es", true);
+    expect(moon?.label).toMatch(/^Luna en .+ este año$/);
     expect(prompt).toBe(startHereCopy.es.yearPromptNoHouses);
   });
 
   it("leaves out the question and the reader's wording on someone else's year", () => {
     for (const language of LANGUAGES) {
       for (const chart of [year(birth, { lat: -34.6037, lon: -58.3816 }), year(noTime, null)]) {
-        const { takeaways, prompt } = returnStart(chart, language, false);
+        const { moon, prompt } = returnOpening(chart, language, false);
         expect(prompt).toBeNull();
-        for (const { text } of takeaways) expect(text).not.toMatch(ADDRESSES_READER[language]);
+        if (moon) expect(moon.text).not.toMatch(ADDRESSES_READER[language]);
       }
     }
   });
