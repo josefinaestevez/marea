@@ -77,6 +77,8 @@ export const synastryCopy = {
     deeper: "Go deeper: aspects by theme, houses and the composite chart",
     deeperHint: "Every close contact between the two charts, with the orbs astrologers use.",
     themesTitle: "How the two charts meet",
+    /** The toggle over the themes list (#351), as All aspects on the other readings. */
+    allAspects: (count: number) => `All ${count} aspects, by theme`,
     themesNote: `Aspects between one person’s planets and the other’s, grouped by theme, tightest first. The themes are a rough guide: one contact can be read more than one way. Orbs up to ${luminary}° when the Sun or Moon is involved and ${other}° otherwise (${sextile.luminary}° and ${sextile.other}° for sextiles).`,
     themes: {
       attraction: {
@@ -187,6 +189,7 @@ export const synastryCopy = {
     deeper: "Para profundizar: aspectos por tema, casas y carta compuesta",
     deeperHint: "Todos los contactos cercanos entre las dos cartas, con los orbes que usan los astrólogos.",
     themesTitle: "Cómo se encuentran las dos cartas",
+    allAspects: (count: number) => `Los ${count} aspectos, por tema`,
     themesNote: `Aspectos entre los planetas de una persona y los de la otra, agrupados por tema, primero los más exactos. Los temas son una guía orientativa: un mismo contacto puede leerse de más de una manera. Orbes de hasta ${luminary}° con el Sol o la Luna y de ${other}° en los demás casos (${sextile.luminary}° y ${sextile.other}° en los sextiles).`,
     themes: {
       attraction: {

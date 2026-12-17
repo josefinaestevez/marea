@@ -54,6 +54,11 @@ test("saves a comparison of two saved people, then opens and deletes it in the j
   await expect(page.getByRole("heading", { level: 2, name: "Synastry: Ada and Leo" })).toBeVisible();
   await expect(page.getByRole("img", { name: /Two-chart wheel: Ada’s chart inside, Leo’s/ })).toBeVisible();
   await new ReadingsPage(page, "en").openGoDeeper();
+  // The themes are behind one toggle, as All aspects (#351).
+  await page
+    .getByRole("region", { name: "How the two charts meet" })
+    .getByText(/^All \d+ aspects, by theme$/)
+    .click();
   await expect(page.getByRole("heading", { level: 4, name: "Attraction", exact: true })).toBeVisible();
   // Key contacts are ranked from the saved aspects, so a saved comparison shows them too.
   await expect(page.getByRole("region", { name: "Key contacts" }).getByRole("listitem").first()).toContainText(
