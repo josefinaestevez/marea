@@ -83,7 +83,9 @@ test("a guest's save survives a Google sign-in that leaves the page", async ({ p
   await expect.poll(async () => (await db.readings()).length).toBe(1);
   const [saved] = await db.readings();
   await expect(page).toHaveURL(`/journal/${saved.id}`);
-  await expect(page.getByRole("heading", { level: 3, name: "A question for today" })).toBeVisible();
+  // The saved reading, open: not linked to a person, so worded for anyone.
+  await expect(page.getByRole("heading", { level: 2, name: /^Transits for / })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Delete reading", exact: true })).toBeVisible();
 
   // Taken once: coming back to the page doesn't save it again.
   await page.goto(next);
@@ -126,7 +128,7 @@ test("a guest's save survives creating an account, in Spanish", async ({ page, a
     await expect.poll(async () => (await readingsOf()).length).toBe(1);
     const [saved] = await readingsOf();
     await expect(tab).toHaveURL(new RegExp(`/journal/${saved.id}$`));
-    await expect(tab.getByRole("heading", { level: 3, name: "Una pregunta para hoy" })).toBeVisible();
+    await expect(tab.getByRole("button", { name: "Eliminar lectura", exact: true })).toBeVisible();
   } finally {
     const user = await userByEmail(admin, email);
     if (user) await admin.auth.admin.deleteUser(user.id);
