@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, type RefObject } from "react";
-import { Button, Card } from "@josefinaestevez/ui";
+import { useEffect, useId, useRef, useState, type RefObject } from "react";
+import { Button, Card, inputVariants, SegmentedControl } from "@josefinaestevez/ui";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLanguage } from "@/components/LanguageProvider";
@@ -13,6 +13,8 @@ import TransitReading from "@/components/TransitReading";
 import { useAuthUser, useSignInWhenSignedOut } from "@/components/useAuthUser";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import LoadFailed from "@/components/LoadFailed";
+import { SolarReturnIcon, SynastryIcon, TransitsIcon } from "@/components/icons";
+import { useProfiles } from "@/components/useProfiles";
 import {
   afterReadingDeleted,
   journalPage,
@@ -26,6 +28,16 @@ import {
   type SynastrySnapshot,
 } from "@/lib/journal";
 import { journalCopy } from "@/lib/journal-copy";
+import {
+  groupByMonth,
+  isFiltered,
+  JOURNAL_KINDS,
+  journalFilterFromSearch,
+  journalFilterSearch,
+  monthHeading,
+  monthKey,
+  type JournalFilter,
+} from "@/lib/journal-list";
 import { ChartSettingsSummary } from "@/components/readings/ChartSettings";
 import { useChartSettings } from "@/components/readings/useChartSettings";
 import { formatReturnDate } from "@/lib/readings/solar-return";
@@ -33,6 +45,7 @@ import { solarReturnCopy } from "@/lib/solar-return-copy";
 import type { Language } from "@/lib/language";
 import { profileLabel } from "@/components/ProfileFields";
 import { isDefaultMeName, shownStoredName } from "@/lib/profiles";
+import { profilesCopy } from "@/lib/profiles-copy";
 import { synastryCopy } from "@/lib/synastry-copy";
 import { supabaseConfig } from "@/lib/supabase/config";
 import {
@@ -42,6 +55,7 @@ import {
   type LinkedProfile,
   type ReadingEntry,
   type ReadingKind,
+  type ReadingsQuery,
 } from "@/lib/supabase/readings";
 
 const PAGE_SIZE = 20;
@@ -83,10 +97,17 @@ function ReadingList({ owner, heading }: { owner: string; heading: Heading }) {
   const { language } = useLanguage();
   const copy = journalCopy[language];
   const [page, setPage] = useState(0);
+  // Kept in the address, so Back from a reading returns to the same list. Only rendered once signed in, in the
+  // browser, so the address can be read here.
+  const [filter, setFilter] = useState<JournalFilter>(() => journalFilterFromSearch(window.location.search));
+  const { profiles } = useProfiles(owner);
+  // Whether the journal has any reading at all: the filters are left out of an empty one.
+  const [hasReadings, setHasReadings] = useState(true);
   // Rendered in the current language, so switching mid-delete doesn't announce in the old one.
   const [announced, setAnnounced] = useState(false);
   const [focusHeading, setFocusHeading] = useState(0);
   const announceTimer = useRef<number>(undefined);
+  const personId = useId();
 
   useEffect(() => () => window.clearTimeout(announceTimer.current), []);
   useEffect(() => {
@@ -107,13 +128,95 @@ function ReadingList({ owner, heading }: { owner: string; heading: Heading }) {
     if (nextPage !== page) showPage(nextPage);
   }
 
+  function changeFilter(next: JournalFilter) {
+    setFilter(next);
+    setPage(0);
+    const { pathname } = window.location;
+    window.history.replaceState(window.history.state, "", `${pathname}${journalFilterSearch(next)}`);
+  }
+
+  const people = Array.isArray(profiles) ? profiles : [];
+  // A person no longer saved (or another account's) filters nothing; the people load before the list asks for one.
+  const person = filter.person ? people.find((profile) => profile.id === filter.person) : undefined;
+  const waitingForPerson = filter.person !== null && profiles === "loading";
+  const shown: JournalFilter = { kind: filter.kind, person: person?.id ?? null };
+  const query: ReadingsQuery = {
+    kind: shown.kind === "all" ? undefined : shown.kind,
+    // The reader's own synastries may name them "Me" or "Yo", saved before they gave a name (#317).
+    person: person && {
+      id: person.id,
+      names: [...new Set([person.name, ...(person.is_self ? [profilesCopy.en.me, profilesCopy.es.me] : [])])],
+    },
+  };
+  const filtered = isFiltered(shown);
+
   return (
     <>
       <p className="text-text-secondary">{copy.intro}</p>
       <p role="status" className="sr-only">
         {announced ? copy.deleted : ""}
       </p>
-      <ReadingPage key={page} owner={owner} page={page} heading={heading} onPage={showPage} onDeleted={deleted} />
+      {(hasReadings || filtered) && (
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <SegmentedControl
+            appearance="chips"
+            label={copy.filters.kind}
+            options={(["all", ...JOURNAL_KINDS] as const).map((kind) => ({ value: kind, label: copy.filters[kind] }))}
+            value={shown.kind}
+            onChange={(kind) => changeFilter({ ...shown, kind })}
+          />
+          {people.length > 0 && (
+            <div className="w-full sm:w-56">
+              <label htmlFor={personId} className="mb-1.5 block font-text text-sm text-text-secondary">
+                {copy.filters.person}
+              </label>
+              <div className="relative">
+                <select
+                  id={personId}
+                  value={shown.person ?? ""}
+                  onChange={(event) => changeFilter({ ...shown, person: event.target.value || null })}
+                  // The native arrow ignores the dark theme, so it's replaced by the chevron below.
+                  className={inputVariants({ className: "cursor-pointer appearance-none pr-11" })}
+                >
+                  <option value="">{copy.filters.everyone}</option>
+                  {people.map((profile) => (
+                    <option key={profile.id} value={profile.id}>
+                      {profileLabel(profile, language)}
+                    </option>
+                  ))}
+                </select>
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  className="pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2 stroke-current text-text-secondary"
+                >
+                  <path d="m4 6 4 4 4-4" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" />
+                </svg>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+      {waitingForPerson ? (
+        <p role="status" className="text-text-secondary">
+          {copy.loading}
+        </p>
+      ) : (
+        <ReadingPage
+          key={`${page}${journalFilterSearch(shown)}`}
+          owner={owner}
+          page={page}
+          query={query}
+          filtered={filtered}
+          heading={heading}
+          onPage={showPage}
+          onDeleted={deleted}
+          onLoaded={(empty) => {
+            if (page === 0 && !filtered) setHasReadings(!empty);
+          }}
+        />
+      )}
     </>
   );
 }
@@ -122,11 +225,25 @@ function personLabel(profile: LinkedProfile, language: Language) {
   return profile ? profileLabel(profile, language) : undefined;
 }
 
-/** A reading's date: a day of transits in the reader's time; a solar return on the date at its place. */
-function entryDate(entry: { calculated_for: string } & ReadingKind, locale: string) {
+/**
+ * A reading's date: a day of transits or a synastry in the reader's time; a solar return on the date at its place.
+ * `withTime` adds the time to transits and synastries, for names that must tell two saved the same day apart.
+ */
+function entryDate(entry: { calculated_for: string } & ReadingKind, locale: string, withTime = false) {
   return entry.kind === "solar-return"
     ? formatReturnDate(entry.calculated_for, entry.timezone, locale)
-    : new Date(entry.calculated_for).toLocaleString(locale, { dateStyle: "long", timeStyle: "short" });
+    : new Date(entry.calculated_for).toLocaleString(locale, {
+        dateStyle: "long",
+        timeStyle: withTime ? "short" : undefined,
+      });
+}
+
+/**
+ * The month a journal entry is listed under, in the reader's own time for every kind, so the months follow the
+ * list's order and each appears once on a page (a solar return near a month's end may show the next day's date).
+ */
+function entryMonth(entry: { calculated_for: string }) {
+  return monthKey(entry.calculated_for);
 }
 
 /** A synastry as the journal names it, with the reader's own unnamed details as "You" (#317). */
@@ -134,26 +251,42 @@ function synastryLabel([a, b]: readonly [string, string], language: Language) {
   return journalCopy[language].synastry.label(shownStoredName(a, language), shownStoredName(b, language));
 }
 
-/** What a journal entry is, before its date: transits, a solar return's year, or a synastry's two people. */
+/** What a journal entry is: transits, a solar return's year, or a synastry. */
 function entryKindLabel(entry: ReadingKind, language: Language) {
   if (entry.kind === "solar-return") return journalCopy[language].solarReturn.label(entry.year);
-  if (entry.kind === "synastry") return synastryLabel(entry.names, language);
+  if (entry.kind === "synastry") return journalCopy[language].synastry.kind;
   return journalCopy[language].transits.label;
 }
 
+/** Whom a journal entry is for: its saved person, or a synastry's two people. */
+function entryPeople(entry: { profile: LinkedProfile } & ReadingKind, language: Language) {
+  if (entry.kind === "synastry")
+    return journalCopy[language].synastry.people(
+      shownStoredName(entry.names[0], language),
+      shownStoredName(entry.names[1], language)
+    );
+  return personLabel(entry.profile, language);
+}
+
 /**
- * A reading as the journal list shows it and names it to delete it: a day of transits by its date
- * and time, a solar return by its year and date, a synastry by its people and date, each after its
- * kind; then the person. Worked out when shown, so readings saved before a kind had a title get it too.
+ * A reading as the journal names it, to open or delete it, the same way for every kind (#330): what it is (with a
+ * solar return's year), whom it's for, and its date, with the time for transits and synastries, which can be saved
+ * twice a day. Worked out when shown, so readings saved before a kind had a title get it too.
  */
 function readingLabel(
   entry: { calculated_for: string; profile: LinkedProfile } & ReadingKind,
   language: Language,
   locale: string
 ) {
-  const date = entryDate(entry, locale);
-  const title = `${entryKindLabel(entry, language)} · ${date}`;
-  return entry.profile ? `${title} · ${personLabel(entry.profile, language)}` : title;
+  return [entryKindLabel(entry, language), entryPeople(entry, language), entryDate(entry, locale, true)]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+/** A journal entry's kind as a small icon, beside its name. */
+function KindIcon({ kind }: { kind: ReadingKind["kind"] }) {
+  const Icon = kind === "solar-return" ? SolarReturnIcon : kind === "synastry" ? SynastryIcon : TransitsIcon;
+  return <Icon className="mt-0.5 shrink-0 text-accent" />;
 }
 
 /** The journal copy for deleting an entry of this kind. */
@@ -165,18 +298,34 @@ function deleteCopy(entry: ReadingKind, language: Language) {
 function ReadingPage({
   owner,
   page,
+  query,
+  filtered,
   heading,
   onPage,
   onDeleted,
+  onLoaded,
 }: {
   owner: string;
   page: number;
+  /** Which readings to list; a new query mounts a new page (it's in the key). */
+  query: ReadingsQuery;
+  /** Whether a filter is on, to say so when nothing matches. */
+  filtered: boolean;
   heading: Heading;
   onPage: (page: number) => void;
   /** Called after a delete, with the page to show next. */
   onDeleted: (page: number) => void;
+  /** Called with whether the page is empty, each time it loads. */
+  onLoaded: (empty: boolean) => void;
 }) {
   const { language, locale } = useLanguage();
+  const monthIds = useId();
+  // Read when loading, not a dependency: the key mounts a new page for a new query.
+  const queryRef = useRef(query);
+  const loadedRef = useRef(onLoaded);
+  useEffect(() => {
+    loadedRef.current = onLoaded;
+  });
   const copy = journalCopy[language];
   const [list, setList] = useState<JournalPage<ReadingEntry> | "error">();
   // The list as last rendered, for a delete that finishes after a reload replaced it.
@@ -210,8 +359,9 @@ function ReadingPage({
     const started = deletes.current;
     // Superseded: aborted, or a delete began meanwhile (a successful one loads again after it).
     const stale = () => controller.signal.aborted || deletes.current !== started;
-    void listReadings(owner, first, first + PAGE_SIZE, controller.signal).then((rows) => {
+    void listReadings(owner, first, first + PAGE_SIZE, controller.signal, queryRef.current).then((rows) => {
       if (stale()) return;
+      if (rows) loadedRef.current(rows.length === 0);
       if (rows) setList(journalPage(rows, PAGE_SIZE));
       // A failed reload after a delete keeps the list on screen: it's up to date, and still offers
       // the next page if there was one (afterReadingDeleted).
@@ -271,63 +421,77 @@ function ReadingPage({
 
   return (
     <>
-      {rows.length === 0 && <p className="text-text-secondary">{page === 0 ? copy.empty : copy.noMore}</p>}
-      <ul className="space-y-3">
-        {rows.slice(0, PAGE_SIZE).map((row) => {
-          const label = readingLabel(row, language, locale);
-          return (
-            <li key={row.id}>
-              <Card className="p-0 sm:p-0">
-                <div className="flex items-center">
-                  <Link
-                    href={`/journal/${row.id}`}
-                    className="block min-w-0 flex-1 break-words rounded-xl p-4 text-text hover:text-accent focus-ring"
-                  >
-                    <span>{entryKindLabel(row, language)} · </span>
-                    <time dateTime={row.calculated_for}>{entryDate(row, locale)}</time>
-                    {row.profile && (
-                      <span className="text-text-secondary"> · {personLabel(row.profile, language)}</span>
+      {rows.length === 0 && (
+        <p className="text-text-secondary">{page > 0 ? copy.noMore : filtered ? copy.noMatches : copy.empty}</p>
+      )}
+      {groupByMonth(rows.slice(0, PAGE_SIZE), entryMonth).map((group) => (
+        <section key={group.month} aria-labelledby={`${monthIds}-${group.month}`} className="space-y-3">
+          <h2 id={`${monthIds}-${group.month}`} className="font-display text-xl text-text">
+            {monthHeading(group.month, locale)}
+          </h2>
+          <ul className="space-y-3">
+            {group.rows.map((row) => {
+              const label = readingLabel(row, language, locale);
+              const people = entryPeople(row, language);
+              return (
+                <li key={row.id}>
+                  <Card className="p-0 sm:p-0">
+                    <div className="flex items-center">
+                      <Link
+                        href={`/journal/${row.id}`}
+                        aria-label={label}
+                        className="flex min-w-0 flex-1 items-start gap-3 break-words rounded-xl p-4 text-text hover:text-accent focus-ring"
+                      >
+                        <KindIcon kind={row.kind} />
+                        <span className="min-w-0">
+                          <span className="block">{entryKindLabel(row, language)}</span>
+                          <span className="block text-sm text-text-secondary">
+                            {people && `${people} · `}
+                            <time dateTime={row.calculated_for}>{entryDate(row, locale)}</time>
+                          </span>
+                        </span>
+                      </Link>
+                      <button
+                        type="button"
+                        ref={(button) => {
+                          if (button) deleteButtons.current.set(row.id, button);
+                          else deleteButtons.current.delete(row.id);
+                        }}
+                        aria-label={deleteCopy(row, language).deleteRow(label)}
+                        title={deleteCopy(row, language).deleteRow(label)}
+                        onClick={() => {
+                          setFailedId(undefined);
+                          setConfirming(row);
+                        }}
+                        className="mr-2 flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-md text-text-secondary transition-colors hover:text-danger focus-ring"
+                      >
+                        <svg
+                          aria-hidden
+                          viewBox="0 0 16 16"
+                          width={16}
+                          height={16}
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth={1.5}
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
+                          <path d="M2.5 4h11M6 4V2.5h4V4M4 4l.75 9.5h6.5L12 4M6.75 6.5v4.5M9.25 6.5v4.5" />
+                        </svg>
+                      </button>
+                    </div>
+                    {failedId === row.id && (
+                      <p role="alert" className="px-4 pb-4 text-sm text-danger">
+                        {copy.deleteFailed}
+                      </p>
                     )}
-                  </Link>
-                  <button
-                    type="button"
-                    ref={(button) => {
-                      if (button) deleteButtons.current.set(row.id, button);
-                      else deleteButtons.current.delete(row.id);
-                    }}
-                    aria-label={deleteCopy(row, language).deleteRow(label)}
-                    title={deleteCopy(row, language).deleteRow(label)}
-                    onClick={() => {
-                      setFailedId(undefined);
-                      setConfirming(row);
-                    }}
-                    className="mr-2 flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-md text-text-secondary transition-colors hover:text-danger focus-ring"
-                  >
-                    <svg
-                      aria-hidden
-                      viewBox="0 0 16 16"
-                      width={16}
-                      height={16}
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth={1.5}
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d="M2.5 4h11M6 4V2.5h4V4M4 4l.75 9.5h6.5L12 4M6.75 6.5v4.5M9.25 6.5v4.5" />
-                    </svg>
-                  </button>
-                </div>
-                {failedId === row.id && (
-                  <p role="alert" className="px-4 pb-4 text-sm text-danger">
-                    {copy.deleteFailed}
-                  </p>
-                )}
-              </Card>
-            </li>
-          );
-        })}
-      </ul>
+                  </Card>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
       {confirming && (
         <ConfirmDialog
           title={copy.confirmDeleteTitle}
