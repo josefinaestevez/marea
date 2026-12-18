@@ -1,11 +1,17 @@
 import { localizedHref } from "@/lib/localized-href";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+import { expectNoSeriousViolations } from "./fixtures/axe";
+
+/** The intro's Start button: a first visit on a device opens on it (#366). */
+const startButton = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 
 for (const example of [
   {
     language: "en",
     locale: "en-US",
     hero: "What’s moving in your sky",
+    start: "Start",
+    choose: "Where would you like to start?",
     readings: {
       "/transits": "Your transits",
       "/chart": "Your birth chart",
@@ -23,6 +29,8 @@ for (const example of [
     language: "es",
     locale: "es-AR",
     hero: "Qué se mueve en tu cielo",
+    start: "Empezar",
+    choose: "¿Por dónde quieres empezar?",
     readings: {
       "/transits": "Tus tránsitos",
       "/chart": "Tu carta natal",
@@ -40,13 +48,19 @@ for (const example of [
   test.describe(`Guest home (${example.language})`, () => {
     test.use({ locale: example.locale });
 
-    test("shows the localized home page and a card for each reading", async ({ page }) => {
+    test("opens on the intro, and Start shows a card for each reading", async ({ page }) => {
       const response = await page.goto("/");
 
       expect(response?.ok()).toBe(true);
       await expect(page.locator("html")).toHaveAttribute("lang", example.language);
       await expect(page.getByRole("heading", { level: 1, name: example.hero })).toBeVisible();
-      const cards = page.getByRole("list", { name: example.readingsLabel }).getByRole("link");
+      const list = page.getByRole("list", { name: example.readingsLabel });
+      await expect(list).toHaveCount(0);
+
+      await startButton(page, example.start).click();
+      // Focus follows to the new heading, for keyboard and screen reader users.
+      await expect(page.getByRole("heading", { level: 1, name: example.choose })).toBeFocused();
+      const cards = list.getByRole("link");
       await expect(cards).toHaveCount(Object.keys(example.readings).length);
       for (const [path, name] of Object.entries(example.readings)) {
         const card = cards.filter({ has: page.getByText(name, { exact: true }) });
@@ -54,9 +68,25 @@ for (const example of [
         await expect(card).toHaveAccessibleName(name);
         await expect(card).toHaveAttribute("href", localizedHref(path, example.language));
       }
+
+      // Later visits on this device open on the readings.
+      await page.reload();
+      await expect(page.getByRole("heading", { level: 1, name: example.choose })).toBeVisible();
+      await expect(startButton(page, example.start)).toHaveCount(0);
+      await expect(cards).toHaveCount(Object.keys(example.readings).length);
     });
 
-    test("fits a 13-inch laptop's browser window without scrolling", async ({ page }) => {
+    test("shows the readings at once after Start with reduced motion, without serious axe violations", async ({
+      page,
+    }, testInfo) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.goto("/");
+      await startButton(page, example.start).click();
+      await expect(page.getByRole("heading", { level: 1, name: example.choose })).toBeFocused();
+      await expectNoSeriousViolations(page, testInfo, `home readings (${example.language})`);
+    });
+
+    test("fits a 13-inch laptop's browser window without scrolling, before and after Start", async ({ page }) => {
       // A 13-inch MacBook (1440 × 900) leaves about 780px for the page under the browser's toolbars. These tests run
       // without Supabase, so the note under the cards is the one-line "No account needed."; in production a guest's
       // note, with its Create account link, takes two lines (21px more), which the page's smaller bottom padding on
@@ -65,9 +95,14 @@ for (const example of [
       await page.setViewportSize({ width: 1440, height });
       await page.goto("/");
       await page.evaluate(() => document.fonts.ready);
-
-      await expect(page.getByRole("contentinfo")).toBeInViewport({ ratio: 1 });
-      expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(height);
+      for (const view of ["intro", "readings"]) {
+        if (view === "readings") {
+          await startButton(page, example.start).click();
+          await expect(page.getByRole("heading", { level: 1, name: example.choose })).toBeVisible();
+        }
+        await expect(page.getByRole("contentinfo"), view).toBeInViewport({ ratio: 1 });
+        expect(await page.evaluate(() => document.documentElement.scrollHeight), view).toBeLessThanOrEqual(height);
+      }
     });
 
     test("switches language from the footer's compact switcher", async ({ page }) => {
