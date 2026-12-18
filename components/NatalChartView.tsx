@@ -20,7 +20,7 @@ import {
 } from "@/lib/explain-sections";
 import { explainCopy } from "@/lib/explain-copy";
 import LoadingSpinner from "@/components/LoadingSpinner";
-import { define, type GlossaryTerm } from "@/lib/glossary";
+import { define, GLOSSARY, type GlossaryTerm } from "@/lib/glossary";
 import GlossaryLink from "@/components/GlossaryLink";
 import { formatDegree, formatOrb, toZodiacDegree } from "@/lib/natal/format";
 import { houseTheme, ordinal } from "@/lib/natal/interpretations";
@@ -421,16 +421,26 @@ const TERMS = [
   "opposition",
 ] as const satisfies readonly GlossaryTerm[];
 
-export function Terms() {
+/**
+ * The words a reading uses, defined once at its end (#362): the birth chart's list by default, or the terms a reading
+ * passes, such as the transits shown.
+ */
+export function Terms({ terms = TERMS }: { terms?: readonly GlossaryTerm[] }) {
   const { language, names, t } = usePersonLanguage();
+  const label = (term: GlossaryTerm) =>
+    term === "natal" || term === "orb"
+      ? t.terms[term]
+      : term === "transit"
+        ? GLOSSARY.transit[language].name
+        : names(term as Parameters<typeof names>[0]);
   return (
     <Disclosure variant="card" summary={t.terms.toggle}>
       <dl className="space-y-2 text-xs">
-        {TERMS.map((term) => (
+        {terms.map((term) => (
           <div key={term}>
             <dt className="font-medium capitalize text-text/80">
               <GlossaryLink term={term} inline>
-                {term === "natal" || term === "orb" ? t.terms[term] : names(term)}
+                {label(term)}
               </GlossaryLink>
             </dt>
             <dd className="leading-relaxed text-text-secondary">{define(term, language)}</dd>

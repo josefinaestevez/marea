@@ -5,23 +5,17 @@
 import type { ExplainSection } from "@/lib/explain";
 import { toZodiacDegree } from "@/lib/natal/format";
 import { dependsOnBirthTime } from "@/lib/readings/birth-time";
-import { transitIntensity } from "@/lib/transits/rank";
 import type { ChartView, Planet, PlanetPosition, Transit } from "@/types";
 
-/** A transit card's section. `birthTimeKnown` false marks transits to the time-sensitive bodies. */
-/** `house`: the birth house the moving planet is passing through, when the houses are known (#290). */
-export function transitSection(transit: Transit, birthTimeKnown?: boolean, house?: number): ExplainSection {
+/**
+ * The transit cards as a whole (#362), for the one "How to read a transit" above them. `birthTimeKnown` false marks
+ * it approximate when a card is to a time-sensitive natal body.
+ */
+export function transitsSection(transits: Transit[], hasHouses: boolean, birthTimeKnown?: boolean): ExplainSection {
   return {
-    kind: "transit",
-    transitPlanet: transit.transitPlanet,
-    natalPlanet: transit.natalPlanet,
-    aspect: transit.aspect.type,
-    orb: transit.aspect.orb,
-    // From the score that orders the cards, so saved readings show the current badge too (#305).
-    intensity: transitIntensity(transit, birthTimeKnown !== false),
-    approximate: birthTimeKnown === false && dependsOnBirthTime(transit.natalPlanet),
-    sign: transit.transitPosition.sign,
-    ...(house !== undefined && { house }),
+    kind: "transits",
+    hasHouses,
+    approximate: birthTimeKnown === false && transits.some((transit) => dependsOnBirthTime(transit.natalPlanet)),
   };
 }
 

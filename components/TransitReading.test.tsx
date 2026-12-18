@@ -87,8 +87,8 @@ it("marks the natal Moon and transits to it as approximate without a birth time,
   });
 
   const html = renderToStaticMarkup(<TransitReading {...reading} />);
-  // One badge on the transit to the Moon, one mark on it in Start here, one on the natal Moon; none for the Sun.
-  expect(html.match(/≈<\/span>/g)).toHaveLength(3);
+  // One badge on the transit to the Moon and one mark on the natal Moon; none for the Sun (no Start here, #361).
+  expect(html.match(/≈<\/span>/g)).toHaveLength(2);
   expect(html).toContain("Approximate");
   expect(html).toContain("approximate, depends on the birth time");
   expect(html).toContain("results marked ≈");

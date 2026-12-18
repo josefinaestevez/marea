@@ -1,16 +1,15 @@
 /**
  * Static "Explain this" content for each section of a reading (#23): what the section is, how to read
- * it and why it matters, for readers new to astrology. Per-item text (a planet, a transit) is put
+ * it and why it matters, for readers new to astrology. Per-item text (a planet, the angles) is put
  * together from the data, the glossary's definitions (lib/glossary.ts, the single source of terms) and
  * the framing in lib/explain-copy.ts, so no definition is written twice.
  */
-import { formatOrb } from "@/lib/natal/format";
-import { GLOSSARY, define, whyItMatters, type GlossaryTerm, type HouseTerm } from "@/lib/glossary";
+import { GLOSSARY, define, whyItMatters, type GlossaryTerm } from "@/lib/glossary";
 import { explainCopy, type ExplanationText } from "@/lib/explain-copy";
 import type { Language } from "@/lib/language";
 import { names } from "@/lib/page-copy";
 import { translations } from "@/lib/translations";
-import type { AspectType, HouseSystem, NodeType, Planet, TransitIntensity, ZodiacSign } from "@/types";
+import type { AspectType, HouseSystem, NodeType, ZodiacSign } from "@/types";
 
 /** Plain text, or text linking to a glossary entry. */
 export type Segment = string | { text: string; term: GlossaryTerm };
@@ -28,18 +27,8 @@ export interface Explanation {
 
 /** Every section that has an "Explain this". The data in each is all its text depends on. */
 export type ExplainSection =
-  | {
-      kind: "transit";
-      transitPlanet: Planet;
-      natalPlanet: Planet;
-      aspect: AspectType;
-      orb: number;
-      intensity: TransitIntensity;
-      approximate: boolean;
-      /** The moving planet's sign now and, with a birth time, the birth house it is moving through (#290). */
-      sign?: ZodiacSign;
-      house?: number;
-    }
+  /** The transit cards as a whole (#362): one explanation above the list, not one per card. */
+  | { kind: "transits"; hasHouses: boolean; approximate: boolean }
   | { kind: "natalPositions"; hasTransits: boolean; approximate: boolean }
   | { kind: "wheel"; hasHouses: boolean; approximate: boolean }
   /** The list of planets as a whole (#306): one explanation for the list, not one per row. */
@@ -93,7 +82,6 @@ export function plainText(text: RichText): string {
 
 const link = (term: GlossaryTerm, text: string) => `[${text}](${term})`;
 const capitalize = (text: string) => text.charAt(0).toLocaleUpperCase() + text.slice(1);
-const houseTerm = (house: number) => `house-${house}` as HouseTerm;
 const ASPECT_TYPES: AspectType[] = ["conjunction", "sextile", "square", "trine", "opposition"];
 
 function texts(section: ExplainSection, { language, forSelf }: ExplainOptions): ExplanationText {
@@ -107,31 +95,11 @@ function texts(section: ExplainSection, { language, forSelf }: ExplainOptions): 
     `${link(term, capitalize(shown))}${role ? ` (${role})` : ""}. ${define(term, language, forSelf)}`;
 
   switch (section.kind) {
-    case "transit": {
-      const { transitPlanet, natalPlanet, aspect, sign, house } = section;
-      const orb = formatOrb(section.orb, language === "es" ? "es" : "en-US");
-      return copy.transit(
-        {
-          theTransit: copy.thePlanet(transitPlanet, named(transitPlanet)),
-          theNatal: copy.thePlanet(natalPlanet, named(natalPlanet)),
-          natal: name(natalPlanet),
-          anAspect: copy.anAspect(aspect, named(aspect)),
-          orb,
-          intensity: name(section.intensity).toLocaleLowerCase(language),
-          transitWhy: whyItMatters("transit", language, forSelf),
-          hasHouse: house !== undefined,
-          points: [
-            point(transitPlanet, name(transitPlanet), copy.roles.today),
-            point(natalPlanet, name(natalPlanet), copy.roles.natal),
-            point(aspect, name(aspect), copy.roles.aspect),
-            `${link("orb", copy.orbPoint(orb))}. ${define("orb", language, forSelf)}`,
-            ...(sign ? [point(sign, name(sign), copy.roles.sign)] : []),
-            ...(house ? [point(houseTerm(house), copy.houseName(house), copy.roles.house)] : []),
-          ],
-        },
+    case "transits":
+      return copy.transits(
+        { hasHouses: section.hasHouses, transitWhy: whyItMatters("transit", language, forSelf) },
         forSelf
       );
-    }
     case "natalPositions":
       return copy.natalPositions(forSelf, section.hasTransits);
     case "wheel":

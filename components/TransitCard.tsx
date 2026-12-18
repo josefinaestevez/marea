@@ -1,9 +1,7 @@
-import { Card, Disclosure } from "@josefinaestevez/ui";
+import { Card } from "@josefinaestevez/ui";
 import { formatOrb } from "@/lib/natal/format";
 import type { Planet, Transit, TransitIntensity, TransitTiming } from "@/types";
 import type { Translations } from "@/lib/translations";
-import { define, type GlossaryTerm } from "@/lib/glossary";
-import GlossaryLink from "@/components/GlossaryLink";
 import { useContext } from "react";
 import { useLanguage } from "@/components/LanguageProvider";
 import { ForSelfContext } from "@/components/ForSelf";
@@ -12,8 +10,6 @@ import { houseOf } from "@/lib/natal/angles";
 import { transitContactText } from "@/lib/interpretations/chart-pairs";
 import { formatTransitDegree, transitDay, transitTime, transitWhen } from "@/lib/transits/format";
 import ApproximateMark from "@/components/ApproximateMark";
-import ExplainThis from "@/components/ExplainThis";
-import { transitSection } from "@/lib/explain-sections";
 import { ASPECT_COLORS, ASPECT_SYMBOLS, PLANET_SYMBOLS } from "@/lib/symbols";
 import { transitIntensity } from "@/lib/transits/rank";
 
@@ -49,15 +45,6 @@ export default function TransitCard({ transit, approximate = false, calculatedFo
   const placement = transitPlacement({ transitPlanet, sign, transitHouse, natalPlanet, natalHouse }, language, forSelf);
   const meaning = transitContactText(transitPlanet, natalPlanet, aspect.type, language, forSelf);
   const aspectColor = ASPECT_COLORS[aspect.type];
-  const terms = new Map<GlossaryTerm, string>([
-    [transitPlanet, names(transitPlanet)],
-    [aspect.type, names(aspect.type)],
-    [natalPlanet, names(natalPlanet)],
-    ["natal", t.terms.natal],
-    ["orb", t.terms.orb],
-    [sign, names(sign)],
-    ...(transitHouse ? ([["house", t.chart.house]] as const) : []),
-  ]);
 
   return (
     <Card as="article">
@@ -117,36 +104,6 @@ export default function TransitCard({ transit, approximate = false, calculatedFo
           calculatedFor={calculatedFor}
         />
       )}
-
-      <ExplainThis
-        className="mt-3"
-        context={label}
-        // `approximate` already means "no birth time, and this transit depends on it".
-        section={transitSection(transit, !approximate, transitHouse)}
-      />
-
-      <Disclosure
-        className="mt-1"
-        summary={
-          <>
-            {t.terms.toggle}
-            <span className="sr-only"> ({label})</span>
-          </>
-        }
-      >
-        <dl className="space-y-2 text-xs">
-          {[...terms].map(([term, name]) => (
-            <div key={term}>
-              <dt className="font-medium capitalize text-text/80">
-                <GlossaryLink term={term} inline>
-                  {name}
-                </GlossaryLink>
-              </dt>
-              <dd className="leading-relaxed text-text-secondary">{define(term, language)}</dd>
-            </div>
-          ))}
-        </dl>
-      </Disclosure>
 
       {/* Footer metadata */}
       <div className="mt-4 flex flex-wrap items-baseline gap-x-4 gap-y-1.5 font-text text-xs text-text-secondary">

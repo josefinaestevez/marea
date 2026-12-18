@@ -4,7 +4,7 @@ import {
   chartSection,
   natalPositionsSection,
   returnPlanetsSection,
-  transitSection,
+  transitsSection,
 } from "./explain-sections";
 import { computeNatalChart } from "@/lib/natal/chart";
 import { toZodiacDegree } from "@/lib/natal/format";
@@ -43,26 +43,22 @@ const transit = (natalPlanet: Planet): Transit => ({
   natalPosition: position(natalPlanet),
 });
 
-describe("transitSection", () => {
-  it("copies the transit's planets, aspect, orb and intensity", () => {
-    expect(transitSection(transit("Sun"), true)).toEqual({
-      kind: "transit",
-      transitPlanet: "Saturn",
-      natalPlanet: "Sun",
-      aspect: "square",
-      orb: 1.2,
-      intensity: "strong",
+describe("transitsSection", () => {
+  it("says whether the cards have houses", () => {
+    expect(transitsSection([transit("Sun")], true, true)).toEqual({
+      kind: "transits",
+      hasHouses: true,
       approximate: false,
-      sign: expect.any(String),
     });
+    expect(transitsSection([transit("Sun")], false, true)).toMatchObject({ hasHouses: false });
   });
 
-  it("is approximate only for a time-sensitive natal body without a birth time", () => {
-    expect(transitSection(transit("Moon"), false)).toMatchObject({ approximate: true });
-    expect(transitSection(transit("Sun"), false)).toMatchObject({ approximate: false });
-    expect(transitSection(transit("Moon"), true)).toMatchObject({ approximate: false });
+  it("is approximate only when a card is to a time-sensitive natal body without a birth time", () => {
+    expect(transitsSection([transit("Sun"), transit("Moon")], false, false)).toMatchObject({ approximate: true });
+    expect(transitsSection([transit("Sun")], false, false)).toMatchObject({ approximate: false });
+    expect(transitsSection([transit("Moon")], true, true)).toMatchObject({ approximate: false });
     // Unknown (e.g. an older saved reading) isn't flagged.
-    expect(transitSection(transit("Moon"))).toMatchObject({ approximate: false });
+    expect(transitsSection([transit("Moon")], true)).toMatchObject({ approximate: false });
   });
 });
 
