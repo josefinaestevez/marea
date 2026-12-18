@@ -1,13 +1,13 @@
 "use client";
 
-import { Button, cardVariants } from "@josefinaestevez/ui";
+import { buttonVariants, cardVariants } from "@josefinaestevez/ui";
 import Link from "next/link";
-import { useEffect, useId, useRef, useState } from "react";
+import { type MouseEvent, useEffect, useId, useRef, useState } from "react";
 import HomeSky from "@/components/HomeSky";
 import { useLanguage } from "@/components/LanguageProvider";
 import SiteHeader from "@/components/SiteHeader";
 import { useAuthUser } from "@/components/useAuthUser";
-import { introSeenCookie } from "@/lib/home-intro";
+import { introSeenCookie, introWasSeen, START_PARAM } from "@/lib/home-intro";
 import { signUpHref } from "@/lib/private-pages";
 import { supabaseConfig } from "@/lib/supabase/config";
 import { ASPECT_SYMBOLS, PLANET_SYMBOLS } from "@/lib/symbols";
@@ -34,15 +34,21 @@ export default function HomeView({ intro }: { intro: boolean }) {
   const signedIn = Boolean(useAuthUser());
   const [started, setStarted] = useState(false);
   const [leaving, setLeaving] = useState(false);
-  // A guest who signs in from the intro's header knows the app: they skip to the readings too.
-  const showIntro = intro && !started && !signedIn;
+  // Skipped for good once seen: Back to this page replays the server's first answer, which the cookie set since
+  // overrules, and a guest who signs in from the intro's header knows the app, even if they sign out again.
+  const [skipped, setSkipped] = useState(() => typeof document !== "undefined" && introWasSeen(document.cookie));
+  if (signedIn && !skipped) setSkipped(true);
+  const showIntro = intro && !started && !skipped && !signedIn;
 
   // Once the readings show, later visits skip the intro.
   useEffect(() => {
     if (!showIntro) document.cookie = introSeenCookie;
   }, [showIntro]);
 
-  function start() {
+  function start(event: MouseEvent<HTMLAnchorElement>) {
+    // Start is a link to the readings, which a click before the script runs follows; here they show in place.
+    event.preventDefault();
+    if (leaving) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) setStarted(true);
     else {
       setLeaving(true);
@@ -59,8 +65,8 @@ export default function HomeView({ intro }: { intro: boolean }) {
   );
 }
 
-function Intro({ leaving, onStart }: { leaving: boolean; onStart: () => void }) {
-  const { copy } = useLanguage();
+function Intro({ leaving, onStart }: { leaving: boolean; onStart: (event: MouseEvent<HTMLAnchorElement>) => void }) {
+  const { copy, href } = useLanguage();
   const { homeIntro } = copy;
   // Each line rises in a little after the one above it.
   const rise = "motion-safe:animate-home-rise";
@@ -86,9 +92,13 @@ function Intro({ leaving, onStart }: { leaving: boolean; onStart: () => void }) 
           {homeIntro.lead}
         </p>
         <div className={`${rise} [animation-delay:800ms]`}>
-          <Button size="lg" className="min-w-36" onClick={onStart} disabled={leaving}>
+          <a
+            href={`${href("/")}?${START_PARAM}`}
+            onClick={onStart}
+            className={buttonVariants({ size: "lg", className: "min-w-36" })}
+          >
             {homeIntro.start}
-          </Button>
+          </a>
         </div>
         <p className={`mt-5 font-text text-sm text-text-muted ${rise} [animation-delay:1000ms]`}>{homeIntro.fine}</p>
       </section>

@@ -2,8 +2,8 @@ import { localizedHref } from "@/lib/localized-href";
 import { expect, test, type Page } from "@playwright/test";
 import { expectNoSeriousViolations } from "./fixtures/axe";
 
-/** The intro's Start button: a first visit on a device opens on it (#366). */
-const startButton = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
+/** The intro's Start, a link to the readings: a first visit on a device opens on it (#366). */
+const startButton = (page: Page, name: string) => page.getByRole("link", { name, exact: true });
 
 for (const example of [
   {
@@ -74,6 +74,30 @@ for (const example of [
       await expect(page.getByRole("heading", { level: 1, name: example.choose })).toBeVisible();
       await expect(startButton(page, example.start)).toHaveCount(0);
       await expect(cards).toHaveCount(Object.keys(example.readings).length);
+    });
+
+    test("keeps the readings on Back from a reading opened after Start", async ({ page }) => {
+      await page.goto("/");
+      await startButton(page, example.start).click();
+      await page.getByRole("link", { name: example.readings["/chart"], exact: true }).click();
+      await expect(page).toHaveURL(localizedHref("/chart", example.language));
+      // Back replays the server's first answer, the intro; the cookie set since overrules it.
+      await page.goBack();
+      await expect(page.getByRole("heading", { level: 1, name: example.choose })).toBeVisible();
+      await expect(startButton(page, example.start)).toHaveCount(0);
+    });
+
+    test.describe("without JavaScript", () => {
+      test.use({ javaScriptEnabled: false });
+
+      test("Start still leads to the readings, as a crawler follows it", async ({ page }) => {
+        await page.goto("/");
+        await startButton(page, example.start).click();
+        await expect(page.getByRole("heading", { level: 1, name: example.choose })).toBeVisible();
+        const cards = page.getByRole("list", { name: example.readingsLabel }).getByRole("link");
+        await expect(cards).toHaveCount(Object.keys(example.readings).length);
+        await expect(cards.first()).toHaveAttribute("href", localizedHref("/transits", example.language));
+      });
     });
 
     test("shows the readings at once after Start with reduced motion, without serious axe violations", async ({

@@ -13,7 +13,7 @@ export type Section = "transits" | "chart" | "solar-return" | "synastry" | null;
 /**
  * Every page's header (#311): the wordmark, the four readings and the account menu. On a phone the readings sit
  * behind a menu button; Glossary and Feedback are only in the footer (#365). Home passes `home`: its cards
- * already offer the readings, so its bar has only the wordmark and the account menu. Signed in on a phone, the account
+ * (or, on a first visit, its intro's Start) lead to the readings, so its bar has only the wordmark and the account menu. Signed in on a phone, the account
  * links are in the same menu, under the readings (#332), so there's one menu, not two. Below it, a guest's save is
  * finished once they come back signed in from Google, Apple or a confirmation email (#348).
  */

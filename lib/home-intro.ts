@@ -9,6 +9,15 @@ export const INTRO_SEEN_COOKIE = "phase-intro-seen";
 
 const ONE_YEAR = 60 * 60 * 24 * 365;
 
+/** The address Start links to: the readings without the intro, for a click before the page's script runs and for
+ * crawlers, which then find the four reading pages. With the script, Start shows them in place instead. */
+export const START_PARAM = "start";
+
+/** Whether a `Cookie` header (or `document.cookie`) says the intro was seen. */
+export function introWasSeen(cookieHeader: string): boolean {
+  return cookieHeader.split(";").some((cookie) => cookie.trim().split("=")[0] === INTRO_SEEN_COOKIE);
+}
+
 /** The `document.cookie` assignment that remembers the intro was seen, for a year. */
 export const introSeenCookie = `${INTRO_SEEN_COOKIE}=1; Path=/; Max-Age=${ONE_YEAR}; SameSite=Lax`;
 
@@ -18,7 +27,6 @@ export const introSeenCookie = `${INTRO_SEEN_COOKIE}=1; Path=/; Max-Age=${ONE_YE
  * Supabase, where there are no accounts.
  */
 export function showsHomeIntro(cookieHeader: string, supabaseUrl: string | null): boolean {
-  const seen = cookieHeader.split(";").some((cookie) => cookie.trim().split("=")[0] === INTRO_SEEN_COOKIE);
-  if (seen) return false;
+  if (introWasSeen(cookieHeader)) return false;
   return !(supabaseUrl && hasAuthSessionCookie(cookieHeader, supabaseUrl));
 }

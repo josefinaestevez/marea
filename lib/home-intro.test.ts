@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { INTRO_SEEN_COOKIE, introSeenCookie, showsHomeIntro } from "@/lib/home-intro";
+import { INTRO_SEEN_COOKIE, introSeenCookie, introWasSeen, showsHomeIntro } from "@/lib/home-intro";
 
 const url = "https://abcdefgh.supabase.co";
 
@@ -31,5 +31,14 @@ describe("showsHomeIntro", () => {
 describe("introSeenCookie", () => {
   it("is kept a year for the whole site", () => {
     expect(introSeenCookie).toBe(`${INTRO_SEEN_COOKIE}=1; Path=/; Max-Age=31536000; SameSite=Lax`);
+  });
+});
+
+describe("introWasSeen", () => {
+  it("reads the cookie from a header or document.cookie", () => {
+    expect(introWasSeen(`${INTRO_SEEN_COOKIE}=1`)).toBe(true);
+    expect(introWasSeen(`a=b;${INTRO_SEEN_COOKIE}=1`)).toBe(true);
+    expect(introWasSeen("")).toBe(false);
+    expect(introWasSeen(`${INTRO_SEEN_COOKIE}x=1`)).toBe(false);
   });
 });
