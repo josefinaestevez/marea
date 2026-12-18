@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useTransition, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { Footer, LanguageSwitcher, ToastProvider, type LinkProps } from "@josefinaestevez/ui";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -122,6 +122,24 @@ export function AppFooter() {
       await saveLanguage(choice);
       showIn(router, choice);
     });
+  // On Windows and Linux a closed select changes on arrow keys and typing, so a keyboard choice waits for Enter or
+  // for focus to leave, instead of reloading the page in another language on the first key (WCAG 3.2.2).
+  const [pending, setPending] = useState<Language | null>(null);
+  const lastKey = useRef<string | null>(null);
+  const shown = pending ?? language;
+  const apply = () => {
+    if (pending && pending !== language) switchTo(pending);
+    setPending(null);
+  };
+  const choose = (choice: Language) => {
+    const key = lastKey.current;
+    lastKey.current = null;
+    if (key && key !== "Enter" && key !== " ") setPending(choice);
+    else {
+      setPending(null);
+      if (choice !== language) switchTo(choice);
+    }
+  };
   return (
     <Footer
       linkComponent={FooterAnchor}
@@ -132,13 +150,25 @@ export function AppFooter() {
       ]}
     >
       {/* A globe and the current code, so the footer fits one line on a phone (#359). */}
-      <LanguageSwitcher
-        variant="compact"
-        languages={languages}
-        value={language}
-        onChange={switchTo}
-        label={copy.language}
-      />
+      <span
+        className="contents"
+        onPointerDownCapture={() => (lastKey.current = null)}
+        onKeyDownCapture={(event) => {
+          lastKey.current = event.key;
+          if (event.key === "Enter") apply();
+          else if (event.key === "Escape") setPending(null);
+        }}
+        onBlur={apply}
+      >
+        <LanguageSwitcher
+          variant="compact"
+          languages={languages}
+          value={shown}
+          onChange={choose}
+          // The visible code is part of the name, so "EN" or "ES" said aloud finds the control (WCAG 2.5.3).
+          label={`${copy.language} (${shown.toUpperCase()})`}
+        />
+      </span>
     </Footer>
   );
 }

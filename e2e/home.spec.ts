@@ -74,7 +74,11 @@ for (const example of [
       await page.goto("/");
       // A globe and the current code (#359), over a select named by the label, showing the language's name.
       const footer = page.getByRole("contentinfo");
-      const switcher = footer.getByRole("combobox", { name: example.languageLabel, exact: true });
+      // The visible code is part of the name.
+      const switcher = footer.getByRole("combobox", {
+        name: `${example.languageLabel} (${example.language.toUpperCase()})`,
+        exact: true,
+      });
       await expect(switcher.locator("option:checked")).toHaveText(example.current);
       await expect(footer.getByText(example.language.toUpperCase(), { exact: true })).toBeVisible();
 
@@ -87,6 +91,25 @@ for (const example of [
       await expect(page.locator("html")).toHaveAttribute("lang", example.otherLanguage);
       await expect(page.getByRole("heading", { level: 1, name: example.otherHero })).toBeVisible();
       await expect(footer.getByRole("combobox").locator("option:checked")).toHaveText(example.other);
+    });
+
+    test("waits for Enter before switching language from the keyboard", async ({ page }) => {
+      await page.goto("/");
+      await page.waitForFunction(() => {
+        const select = document.querySelector("footer select");
+        return Boolean(select && Object.keys(select).some((key) => key.startsWith("__reactProps")));
+      });
+      const switcher = page.getByRole("contentinfo").getByRole("combobox");
+      await switcher.focus();
+      // Arrow keys change a closed select on Windows and Linux; that only picks the language.
+      await page.keyboard.press(example.language === "en" ? "ArrowDown" : "ArrowUp");
+      await expect(switcher.locator("option:checked")).toHaveText(example.other);
+      await expect(page.locator("html")).toHaveAttribute("lang", example.language);
+      await expect(page.getByRole("heading", { level: 1, name: example.hero })).toBeVisible();
+
+      await page.keyboard.press("Enter");
+      await expect(page.locator("html")).toHaveAttribute("lang", example.otherLanguage);
+      await expect(page.getByRole("heading", { level: 1, name: example.otherHero })).toBeVisible();
     });
 
     test("fits the footer on one line on a phone", async ({ page }) => {
