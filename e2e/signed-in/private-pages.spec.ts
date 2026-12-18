@@ -40,6 +40,8 @@ test("a guest's Create account link on the home page leads through sign-in to th
   account,
 }) => {
   await page.goto("/");
+  // A first visit opens on the intro (#366); the note is under the readings it leads to.
+  await page.getByRole("link", { name: "Start", exact: true }).click();
   await page.getByRole("link", { name: "Create account", exact: true }).click();
   await expect(page).toHaveURL(`/sign-in?next=${encodeURIComponent("/journal")}&mode=signUp`);
   // It opens on Create an account (#358); an existing account switches to Sign in.
@@ -58,6 +60,7 @@ test("a Spanish guest's Create account link on the home page keeps Spanish throu
   account,
 }) => {
   await page.goto("/es");
+  await page.getByRole("link", { name: "Empezar", exact: true }).click();
   await page.getByRole("link", { name: "Crear cuenta", exact: true }).click();
   await expect(page).toHaveURL(`/sign-in?next=${encodeURIComponent("/journal")}&mode=signUp`);
   await expect(page.getByRole("heading", { level: 1, name: "Crear una cuenta" })).toBeVisible();
@@ -66,6 +69,24 @@ test("a Spanish guest's Create account link on the home page keeps Spanish throu
   await signInOnPage(page, account, { email: "Correo electrónico", password: "Contraseña", signIn: "Iniciar sesión" });
   await expect(page).toHaveURL("/journal");
   await expect(page.getByRole("heading", { level: 1, name: "Mi diario" })).toBeVisible();
+  await expectUnchanged(() => db.readings(), []);
+});
+
+test("a guest who signs in on the home page's intro goes on to the readings, and later visits skip it", async ({
+  page,
+  db,
+  account,
+}) => {
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: "Start", exact: true })).toBeVisible();
+  await new AccountMenu(page).signIn(account);
+  // An account means they know the app (#366): the intro gives way to the readings.
+  await expect(page.getByRole("heading", { level: 1, name: "Where would you like to start?" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Open my journal", exact: true })).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 1, name: "Where would you like to start?" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Start", exact: true })).toHaveCount(0);
   await expectUnchanged(() => db.readings(), []);
 });
 

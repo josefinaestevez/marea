@@ -63,7 +63,8 @@ for (const example of [
   },
 ] as const) {
   test.describe(`Accessibility (${example.language})`, () => {
-    test.use({ locale: example.locale });
+    // Without motion, so axe checks the home page's intro as it rests, not halfway through rising in (#366).
+    test.use({ locale: example.locale, reducedMotion: "reduce" });
 
     for (const { path, heading } of [
       { path: "/", heading: example.home },

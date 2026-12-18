@@ -58,6 +58,33 @@
 }
 
 /*
+ * The home page's motion (#366): the sky's zodiac ring turns and its tide lines drift (components/HomeSky.tsx), and
+ * the intro and the reading cards rise into place. Used behind `motion-safe:`, so reduced motion keeps them still.
+ */
+@theme {
+  --animate-home-spin: home-spin 240s linear infinite;
+  --animate-home-drift: home-drift 40s linear infinite;
+  --animate-home-rise: home-rise 0.9s ease-out both;
+
+  @keyframes home-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes home-drift {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @keyframes home-rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+}
+
+/*
  * iOS Safari draws date and time inputs natively: their own width (which can spill out of the form),
  * a collapsed height while empty and centred text. Make them look like the other fields (#120).
  */

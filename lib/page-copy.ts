@@ -39,7 +39,16 @@ const en = {
   },
   heroStart: "What’s moving",
   heroEnd: "in your sky",
-  heroIntro: "Today’s sky, read against the moment you were born.",
+  /** The home page's intro, which a guest sees once on each device before the readings (#366). */
+  homeIntro: {
+    eyebrow: "Astrology in plain words",
+    lead: `${APP_NAME} reads the planets against the moment you were born and tells you what they mean, without jargon: your chart, your day, your year and the people close to you.`,
+    start: "Start",
+    fine: "Free, and no account needed.",
+  },
+  /** Above the readings, after Start or on a later visit. */
+  chooseTitle: "Where would you like to start?",
+  chooseIntro: "Each reading starts from your birth date, time and place.",
   readingsLabel: "Readings",
   readings: {
     transits: {
@@ -205,7 +214,14 @@ export const pageCopy: Record<Language, typeof en> = {
     },
     heroStart: "Qué se mueve",
     heroEnd: "en tu cielo",
-    heroIntro: "El cielo de hoy, leído junto al momento en que naciste.",
+    homeIntro: {
+      eyebrow: "Astrología con palabras simples",
+      lead: `${APP_NAME} lee los planetas junto al momento en que naciste y te cuenta qué significan, sin tecnicismos: tu carta, tu día, tu año y las personas cercanas.`,
+      start: "Empezar",
+      fine: "Gratis y sin necesidad de cuenta.",
+    },
+    chooseTitle: "¿Por dónde quieres empezar?",
+    chooseIntro: "Cada lectura parte de tu fecha, hora y lugar de nacimiento.",
     readingsLabel: "Lecturas",
     readings: {
       transits: {
