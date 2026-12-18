@@ -93,10 +93,10 @@ function useSignOut(onFailed?: () => void) {
 }
 
 /**
- * The account part of the header's phone menu (#332): the email, then the journal, the account page and Sign out,
- * styled like the menu's links above it. Wider screens use the Account dropdown instead.
+ * The account part of the header's phone menu (#332): the journal, the account page and Sign out, styled like the
+ * menu's links above it, without the email (#364), which the account page shows. Wider screens use the Account dropdown instead.
  */
-export function AccountMenuSection({ user }: { user: User }) {
+export function AccountMenuSection() {
   const { language } = useLanguage();
   const copy = authCopy[language];
   const pathname = usePathname();
@@ -109,7 +109,6 @@ export function AccountMenuSection({ user }: { user: User }) {
   const itemClass = "w-full";
   return (
     <div ref={sectionRef}>
-      {user.email && <p className="break-all py-2 text-sm text-text-secondary">{user.email}</p>}
       <ul aria-label={copy.account}>
         <li>
           <NavLink href="/journal" linkComponent={Link} className={itemClass} active={pathname.startsWith("/journal")}>

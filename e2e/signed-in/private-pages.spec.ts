@@ -34,10 +34,17 @@ test("a signed-out visitor of a private page signs in on the sign-in page and co
   await expectUnchanged(() => db.profiles().then((rows) => rows.length), 1);
 });
 
-test("a guest's journal link on the home page leads through sign-in to the journal", async ({ page, db, account }) => {
+test("a guest's Create account link on the home page leads through sign-in to the journal", async ({
+  page,
+  db,
+  account,
+}) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "Open my journal", exact: true }).click();
-  await expect(page).toHaveURL(`/sign-in?next=${encodeURIComponent("/journal")}`);
+  await page.getByRole("link", { name: "Create account", exact: true }).click();
+  await expect(page).toHaveURL(`/sign-in?next=${encodeURIComponent("/journal")}&mode=signUp`);
+  // It opens on Create an account (#358); an existing account switches to Sign in.
+  await expect(page.getByRole("heading", { level: 1, name: "Create an account" })).toBeVisible();
+  await page.getByRole("main").getByRole("button", { name: "Sign in", exact: true, pressed: false }).click();
 
   await signInOnPage(page, account);
   await expect(page).toHaveURL("/journal");
@@ -45,11 +52,16 @@ test("a guest's journal link on the home page leads through sign-in to the journ
   await expectUnchanged(() => db.readings(), []);
 });
 
-test("a Spanish guest's journal link on the home page keeps Spanish through sign-in", async ({ page, db, account }) => {
+test("a Spanish guest's Create account link on the home page keeps Spanish through sign-in", async ({
+  page,
+  db,
+  account,
+}) => {
   await page.goto("/es");
-  await page.getByRole("link", { name: "Abrir mi diario", exact: true }).click();
-  await expect(page).toHaveURL(`/sign-in?next=${encodeURIComponent("/journal")}`);
-  await expect(page.getByRole("heading", { level: 1, name: "Qué bueno verte de nuevo" })).toBeVisible();
+  await page.getByRole("link", { name: "Crear cuenta", exact: true }).click();
+  await expect(page).toHaveURL(`/sign-in?next=${encodeURIComponent("/journal")}&mode=signUp`);
+  await expect(page.getByRole("heading", { level: 1, name: "Crear una cuenta" })).toBeVisible();
+  await page.getByRole("main").getByRole("button", { name: "Iniciar sesión", exact: true, pressed: false }).click();
 
   await signInOnPage(page, account, { email: "Correo electrónico", password: "Contraseña", signIn: "Iniciar sesión" });
   await expect(page).toHaveURL("/journal");

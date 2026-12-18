@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isPrivatePage, isSignInPath, signInHref } from "./private-pages";
+import { isPrivatePage, isSignInPath, signInHref, signUpHref } from "./private-pages";
 
 describe("isPrivatePage", () => {
   it.each(["/journal", "/journal/abc", "/account", "/account/x"])("treats %s as private", (path) => {
@@ -17,6 +17,15 @@ describe("signInHref", () => {
     expect(url.pathname).toBe("/sign-in");
     expect(url.searchParams.get("next")).toBe("/journal/abc?page=2&x=a b");
     expect([...url.searchParams.keys()]).toEqual(["next"]);
+  });
+});
+
+describe("signUpHref", () => {
+  it("opens the sign-in page on Create an account, with the page to return to", () => {
+    const url = new URL(signUpHref("/journal"), "http://localhost");
+    expect(url.pathname).toBe("/sign-in");
+    expect(url.searchParams.get("next")).toBe("/journal");
+    expect(url.searchParams.get("mode")).toBe("signUp");
   });
 });
 

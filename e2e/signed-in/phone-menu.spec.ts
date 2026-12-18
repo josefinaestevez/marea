@@ -38,7 +38,7 @@ for (const example of examples) {
   test.describe(`Phone header menu (${example.language})`, () => {
     test.use({ locale: example.locale });
 
-    test("has the email and account links under the readings, and no Account menu", async ({ page, account }) => {
+    test("has the account links under the readings, no email and no Account menu", async ({ page, account }) => {
       await signInFirst(page, account);
       await page.goto(example.path);
       await expect(page.getByRole("button", { name: example.account, exact: true })).toBeHidden();
@@ -46,7 +46,7 @@ for (const example of examples) {
       const menuButton = page.getByRole("button", { name: example.menu, exact: true });
       await menuButton.click();
       const menu = page.locator(`[id="${await menuButton.getAttribute("aria-controls")}"]`);
-      await expect(menu.getByText(account.email, { exact: true })).toBeVisible();
+      await expect(menu.getByText(account.email, { exact: true })).toHaveCount(0);
       const items = menu.locator("a, button");
       await expect(items.first()).toHaveText(example.transits);
       await expect(items.nth(-3)).toHaveText(example.journal);

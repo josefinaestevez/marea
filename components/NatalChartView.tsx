@@ -66,7 +66,7 @@ export default function NatalChartView({ birthData, settings }: { birthData: Bir
         wheel={
           <figure>
             <ChartWheel chart={chart} label={chart.houses ? t.wheelLabel : t.wheelLabelNoHouses} />
-            <figcaption className="mt-3 text-center font-text text-xs text-text-muted">
+            <figcaption className="mt-3 font-text text-xs text-text-muted">
               {chart.angles ? t.wheelLegend : t.wheelLegendNoHouses}
             </figcaption>
           </figure>

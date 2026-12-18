@@ -80,7 +80,7 @@ export default function SynastryCharts({
             }))}
             label={t.wheelLabel(nameA, nameB)}
           />
-          <figcaption className="mt-3 text-center font-text text-xs text-text-muted">
+          <figcaption className="mt-3 font-text text-xs text-text-muted">
             {overlay.a.angles
               ? t.wheelLegend(nameA, nameB)
               : overlay.b.angles
