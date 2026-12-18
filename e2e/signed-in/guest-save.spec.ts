@@ -3,6 +3,7 @@ import { LANGUAGE_COOKIE } from "../../lib/language";
 import { expect, expectUnchanged, linkInEmailTo, test, userByEmail } from "./fixtures";
 import { AccountMenu, labels } from "../pages/account";
 import { ReadingsPage } from "../pages/readings";
+import { toast } from "../pages/toast";
 
 test("a signed-out reader's Save button opens the sign-in window, and the reading is saved once signed in", async ({
   page,
@@ -30,10 +31,8 @@ test("a signed-out reader's Save button opens the sign-in window, and the readin
   // The reading on screen stays, and the save asked for is finished without pressing Save again (#320).
   await expect(page.getByRole("heading", { name: "Your natal positions", exact: true })).toBeVisible();
   await expect(page.getByText("Sign in or create an account to save this reading to your journal.")).toBeHidden();
-  // Announced, not shown (#324).
-  await expect(page.getByRole("status").filter({ hasText: /^You’re signed in\. Reading saved\. / })).toHaveClass(
-    /\bsr-only\b/
-  );
+  // Confirmed in a toast, with what the journal keeps and a link to the saved reading (#356).
+  await expect(toast(page, /^You’re signed in\. Reading saved\. /)).toBeVisible();
   // The line is the confirmation: no link to the journal takes Save's place (#324).
   await expect(page.getByRole("link", { name: "Saved in your journal" })).toHaveCount(0);
   await expect(save).toBeHidden();

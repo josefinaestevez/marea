@@ -22,6 +22,8 @@ export const journalCopy = {
     loading: "Loading your journal…",
     save: "Save reading",
     saved: "Reading saved.",
+    /** The link in the toast after a save, to the saved reading in the journal. */
+    openSaved: "Open",
     saveHelp:
       "Saves these transits to your journal, with today’s date. It includes the planet positions at birth, which can reveal the birth date, so delete the reading too if you no longer want it kept.",
     saveSignIn: "Sign in or create an account to save this reading to your journal.",
@@ -109,6 +111,7 @@ export const journalCopy = {
     loading: "Cargando tu diario…",
     save: "Guardar lectura",
     saved: "Lectura guardada.",
+    openSaved: "Abrir",
     saveHelp:
       "Guarda estos tránsitos en tu diario, con la fecha de hoy. Incluye las posiciones de los planetas al nacer, que pueden revelar la fecha de nacimiento: elimina también la lectura si ya no quieres guardarla.",
     saveSignIn: "Inicia sesión o crea una cuenta para guardar esta lectura en tu diario.",

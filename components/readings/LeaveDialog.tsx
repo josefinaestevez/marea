@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Button, Dialog, TextField } from "@josefinaestevez/ui";
+import { Alert, Button, Dialog, TextField } from "@josefinaestevez/ui";
 import { useLanguage } from "@/components/LanguageProvider";
 import { journalCopy } from "@/lib/journal-copy";
 import { profileLabel, type Profile } from "@/lib/profiles";
@@ -124,9 +124,9 @@ export default function LeaveDialog({
           </div>
         )}
         {(failed || kind === "chart") && error && (
-          <p role="alert" className="mb-4 text-sm text-danger">
+          <Alert appearance="inline" className="mb-4">
             {error}
-          </p>
+          </Alert>
         )}
         <div className="flex flex-wrap justify-end gap-2">
           <Button

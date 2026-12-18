@@ -1,27 +1,24 @@
 "use client";
 
+import { Alert } from "@josefinaestevez/ui";
 import { useLanguage } from "@/components/LanguageProvider";
 import { profilesCopy } from "@/lib/profiles-copy";
 import type { DetailsSaveStatus } from "@/lib/readings/save";
 
-/** The outcome of "Keep these birth details" ticked in the form. */
+/** Why "Keep these birth details" didn't save; a save that worked is a toast from `useDetailsSave` (#356). */
 export default function DetailsSaveMessage({ status }: { status?: DetailsSaveStatus }) {
   const { language } = useLanguage();
   const copy = profilesCopy[language];
-  if (!status || status === "saving") return null;
+  if (!status || status === "saving" || status === "saved") return null;
   const text = {
-    saved: copy.saved,
     failed: copy.saveFailed,
     duplicate: copy.duplicateName,
     selfExists: copy.selfExists,
     full: copy.peopleFull,
   }[status];
   return (
-    <p
-      role={status === "saved" ? "status" : "alert"}
-      className={`mb-6 text-center text-sm ${status === "saved" ? "text-text-secondary" : "text-danger"}`}
-    >
+    <Alert appearance="inline" className="mb-6 justify-center text-center">
       {text}
-    </p>
+    </Alert>
   );
 }

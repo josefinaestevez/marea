@@ -1,6 +1,7 @@
 import { expect, expectUnchanged, test } from "./fixtures";
 import { AccountMenu, labels, SignedInReadings } from "../pages/account";
 import { ReadingsPage } from "../pages/readings";
+import { toast } from "../pages/toast";
 
 test.beforeEach(async ({ page, account }) => {
   await page.goto("/");
@@ -20,7 +21,7 @@ test("saves a solar return, then opens and deletes it in the journal", async ({ 
   await expect(page.getByText(new RegExp(`June 1[45], ${year}`))).toBeVisible();
 
   await page.getByRole("button", { name: "Save solar return", exact: true }).click();
-  await expect(page.getByText("Solar return saved.")).toBeVisible();
+  await expect(toast(page, "Solar return saved.")).toBeVisible();
 
   const [saved] = await db.readings();
   expect(await db.readings()).toEqual([expect.objectContaining({ profile_id: me })]);
@@ -36,7 +37,7 @@ test("saves a solar return, then opens and deletes it in the journal", async ({ 
   await expectUnchanged(() => db.readings().then((rows) => rows.length), 1);
   // Back to the saved one: it shows as saved, and saving it never adds a second row.
   await readings.changeReturn({ year: String(year) });
-  await expect(page.getByText("Solar return saved.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Save solar return", exact: true })).toBeHidden();
   expect(await db.readings()).toHaveLength(1);
 
   // A return dated ahead doesn't hide today's transits: they can still be saved.
@@ -71,10 +72,12 @@ test("a return already in the journal shows as saved after a reload", async ({ p
 
   await page.goto("/solar-return");
   await page.getByRole("button", { name: "Save solar return", exact: true }).click();
-  await expect(page.getByText("Solar return saved.")).toBeVisible();
+  await expect(toast(page, "Solar return saved.")).toBeVisible();
 
+  // Saved, the page offers no Save.
   await page.reload();
-  await expect(page.getByText("Solar return saved.")).toBeVisible();
+  await expect(page.getByText("Moment of the return", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Save solar return", exact: true })).toBeHidden();
   expect(await db.readings()).toHaveLength(1);
 });
 
@@ -89,13 +92,13 @@ test("a saved return, opened again, reads against the birth chart with its key c
   await readings.changeReturn({ year: "2025" });
   await expect(page.getByText(/June 1[45], 2025/)).toBeVisible();
   await page.getByRole("button", { name: "Save solar return", exact: true }).click();
-  await expect(page.getByText("Solar return saved.")).toBeVisible();
+  await expect(toast(page, "Solar return saved.")).toBeVisible();
   const [saved] = await db.readings();
   expect(await db.readingSnapshot(saved.id)).toMatchObject({ kind: "solar-return", year: 2025 });
 
   await page.reload();
   await readings.changeReturn({ year: "2025" });
-  await expect(page.getByText("Solar return saved.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Save solar return", exact: true })).toBeHidden();
   await page.getByRole("button", { name: "Against my birth chart", exact: true }).click();
   const compare = page.getByRole("region", { name: "The year against the birth chart" });
   await expect(compare.getByRole("region", { name: "Key contacts" }).getByRole("listitem").first()).toContainText(
@@ -113,12 +116,13 @@ test("a return saved before its person is linked to them when opened again", asy
 
   await page.goto("/solar-return");
   await page.getByRole("button", { name: "Save solar return", exact: true }).click();
-  await expect(page.getByText("Solar return saved.")).toBeVisible();
+  await expect(toast(page, "Solar return saved.")).toBeVisible();
   const [saved] = await db.readings();
   await db.unlinkReading(saved.id);
 
   await page.reload();
-  await expect(page.getByText("Solar return saved.")).toBeVisible();
+  await expect(page.getByText("Moment of the return", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Save solar return", exact: true })).toBeHidden();
   await expect.poll(() => db.readings()).toEqual([expect.objectContaining({ id: saved.id, profile_id: me })]);
 });
 
@@ -127,13 +131,13 @@ test("a saved transit reading is still found when a solar return is saved after 
 
   await page.goto("/transits");
   await page.getByRole("button", { name: labels.saveReading, exact: true }).click();
-  await expect(page.getByText(labels.readingSaved)).toBeVisible();
+  await expect(toast(page, labels.readingSaved)).toBeVisible();
   const [transitReading] = await db.readings();
 
   await page.goto("/solar-return");
   await new ReadingsPage(page, "en").changeReturn({ year: String(new Date().getUTCFullYear() + 2) });
   await page.getByRole("button", { name: "Save solar return", exact: true }).click();
-  await expect(page.getByText("Solar return saved.")).toBeVisible();
+  await expect(toast(page, "Solar return saved.")).toBeVisible();
   expect(await db.readings()).toHaveLength(2);
 
   // Opening Transits again still shows today's saved reading, though the return is dated later.
@@ -176,7 +180,8 @@ test("Solar return asks before leaving an unsaved return: Cancel, Don't save, Sa
 
   // Saved, so coming back and leaving again asks nothing.
   await nav.getByRole("link", { name: "Solar return", exact: true }).click();
-  await expect(page.getByText("Solar return saved.")).toBeVisible();
+  await expect(page.getByText("Moment of the return", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Save solar return", exact: true })).toBeHidden();
   await nav.getByRole("link", { name: "Birth chart", exact: true }).click();
   await expect(page).toHaveURL("/chart");
   await expect(dialog).toBeHidden();
@@ -193,7 +198,7 @@ test.describe("the place picked for a solar return (#184)", () => {
     const me = await db.addProfile({ name: "Ada", is_self: true, birth_date: "1990-06-15" });
     const readings = new ReadingsPage(page, "en");
     const save = page.getByRole("button", { name: "Save solar return", exact: true });
-    const saved = page.getByText("Solar return saved.", { exact: true });
+    const saved = toast(page, "Solar return saved.");
 
     await page.goto("/solar-return");
     await expect(page.getByText("Moment of the return", { exact: true })).toBeVisible();
@@ -201,8 +206,6 @@ test.describe("the place picked for a solar return (#184)", () => {
     await save.focus();
     await page.keyboard.press("Enter");
     await expect(saved).toBeVisible();
-    // Announced, not shown: Save going is the visible sign (#324).
-    await expect(saved).toHaveClass(/\bsr-only\b/);
     await expect(save).toBeHidden();
     await expect(page.getByRole("button", { name: "Change details", exact: true })).toBeFocused();
     expect(await db.readings()).toHaveLength(1);
@@ -222,7 +225,7 @@ test.describe("the place picked for a solar return (#184)", () => {
     await page.reload();
     await expect(page.getByText("Moment of the return", { exact: true })).toBeVisible();
     await expect(page.getByText("(birthplace)")).toBeHidden();
-    await expect(saved).toBeVisible();
+    await expect(save).toBeHidden();
 
     // Emptied on the form, the place is the birthplace again, for next time too.
     await readings.changeReturn({ place: null });
@@ -242,7 +245,7 @@ test.describe("the place picked for a solar return (#184)", () => {
     await page.reload();
     await expect(page.getByText(place, { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Guardar revolución solar", exact: true }).click();
-    await expect(page.getByText("Revolución solar guardada.", { exact: true })).toBeVisible();
+    await expect(toast(page, "Revolución solar guardada.")).toBeVisible();
     await expect.poll(() => db.readings().then((rows) => rows.length)).toBe(1);
   });
 });

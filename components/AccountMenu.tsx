@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense, useEffect, useId, useRef, useState } from "react";
-import { NavLink } from "@josefinaestevez/ui";
+import { Alert, NavLink } from "@josefinaestevez/ui";
 import type { User } from "@supabase/supabase-js";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -133,9 +133,9 @@ export function AccountMenuSection({ user }: { user: User }) {
         </li>
       </ul>
       {state === "failed" && (
-        <p role="alert" className="py-1 text-xs text-danger">
+        <Alert appearance="inline" className="py-1 text-xs">
           {copy.signOutFailed}
-        </p>
+        </Alert>
       )}
     </div>
   );
@@ -216,9 +216,9 @@ function AccountDropdown({ user }: { user: User }) {
             </button>
           </div>
           {signOutState === "failed" && (
-            <p role="alert" className="px-3 py-1 text-xs text-danger">
+            <Alert appearance="inline" className="px-3 py-1 text-xs">
               {copy.signOutFailed}
-            </p>
+            </Alert>
           )}
         </div>
       )}

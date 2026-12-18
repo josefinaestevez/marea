@@ -2,6 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 import { PARIS, expect, expectUnchanged, signInFirst, test } from "./fixtures";
 import { localSupabase } from "./local-supabase";
 import { AccountMenu, labels, SignedInReadings } from "../pages/account";
+import { toast } from "../pages/toast";
 
 test("Delete my data removes every saved person and reading, and only the reader's", async ({
   page,
@@ -44,7 +45,7 @@ test("Delete my data removes every saved person and reading, and only the reader
   await deleteAll.click();
   await expect(dialog).toContainText("This can’t be undone.");
   await dialog.getByRole("button", { name: "Delete my data", exact: true }).click();
-  await expect(page.getByText("All your saved people and readings were deleted.")).toBeVisible();
+  await expect(toast(page, "All your saved people and readings were deleted.")).toBeVisible();
   await expect(page.getByText("Your birth details aren’t saved yet.", { exact: false })).toBeVisible();
   await expect(page.getByText("You haven’t saved anyone else yet.", { exact: false })).toBeVisible();
   await expect(mine).toHaveCount(0);
@@ -169,7 +170,7 @@ test.describe("Changing the password", () => {
 
     await form.getByRole("textbox", { name: "Confirm new password", exact: true }).fill(newPassword);
     await form.getByRole("button", { name: "Save new password" }).click();
-    await expect(page.getByText("Your password was changed.", { exact: false })).toBeVisible();
+    await expect(toast(page, "Your password was changed.")).toBeVisible();
     await expect(form).toBeHidden();
     await expect(change).toBeFocused();
 

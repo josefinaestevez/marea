@@ -1,5 +1,6 @@
 import { expect, expectUnchanged, test } from "./fixtures";
 import { AccountMenu, labels, SignedInReadings } from "../pages/account";
+import { toast } from "../pages/toast";
 
 test.beforeEach(async ({ page, account }) => {
   await page.goto("/");
@@ -12,7 +13,7 @@ test("saves today's reading, then opens and deletes it in the journal", async ({
   const before = Date.now();
   await page.goto("/transits");
   await page.getByRole("button", { name: labels.saveReading, exact: true }).click();
-  await expect(page.getByText(labels.readingSaved)).toBeVisible();
+  await expect(toast(page, labels.readingSaved)).toBeVisible();
 
   const [saved] = await db.readings();
   expect(await db.readings()).toEqual([expect.objectContaining({ profile_id: me })]);
@@ -182,7 +183,7 @@ test("saved transits stay saved after Change details and back (#291)", async ({ 
   await page.goto("/transits");
   const save = page.getByRole("button", { name: labels.saveReading, exact: true });
   await save.click();
-  await expect(page.getByText(labels.readingSaved)).toBeVisible();
+  await expect(toast(page, labels.readingSaved)).toBeVisible();
   await expect.poll(() => db.readings().then((rows) => rows.length)).toBe(1);
 
   const changeDetails = page.getByRole("button", { name: labels.changeDetails, exact: true });
@@ -193,7 +194,6 @@ test("saved transits stay saved after Change details and back (#291)", async ({ 
     await goBack();
     await expect(changeDetails).toBeVisible();
     // Still saved: no Save button, and no second journal row.
-    await expect(page.getByText(labels.readingSaved)).toBeAttached();
     await expect(save).toBeHidden();
     await expectUnchanged(() => db.readings().then((rows) => rows.length), 1);
   }
@@ -223,12 +223,12 @@ test("each person's transits keep their own saved state on Back, Forward and aft
   const bea = await db.addProfile({ name: "Bea", birth_date: "1985-03-02" });
   const readings = new SignedInReadings(page);
   const save = page.getByRole("button", { name: labels.saveReading, exact: true });
-  const saved = page.getByText(labels.readingSaved);
+  const saved = toast(page, labels.readingSaved);
   const people = () => db.readings().then((rows) => rows.map((row) => row.profile_id).sort());
 
   await page.goto("/transits");
   await save.click();
-  await expect(saved).toBeAttached();
+  await expect(saved).toBeVisible();
   await readings.switchTo("Bea");
   await expect.poll(() => readings.shownPerson()).toBe("Bea");
   await expect(save).toBeVisible();
@@ -236,20 +236,18 @@ test("each person's transits keep their own saved state on Back, Forward and aft
   // Back to Ada: still saved, and Bea's unsaved reading didn't unmark it.
   await page.goBack();
   await expect.poll(() => readings.shownPerson()).toBe("Ada (you)");
-  await expect(saved).toBeAttached();
   await expect(save).toBeHidden();
   // Forward to Bea: still unsaved, and Ada's saved reading didn't mark it.
   await page.goForward();
   await expect.poll(() => readings.shownPerson()).toBe("Bea");
   await expect(save).toBeVisible();
   await save.click();
-  await expect(saved).toBeAttached();
+  await expect(saved).toBeVisible();
   await expect.poll(people).toEqual([ada, bea].sort());
 
   // Back to Ada: shown as saved, and Bea's journal entry isn't overwritten with Ada's reading.
   await page.goBack();
   await expect.poll(() => readings.shownPerson()).toBe("Ada (you)");
-  await expect(saved).toBeAttached();
   await expect(save).toBeHidden();
   await expectUnchanged(people, [ada, bea].sort());
 
@@ -258,7 +256,6 @@ test("each person's transits keep their own saved state on Back, Forward and aft
   await expect(page).toHaveURL("/journal");
   await page.goBack();
   await expect.poll(() => readings.shownPerson()).toBe("Ada (you)");
-  await expect(saved).toBeAttached();
   await expect(save).toBeHidden();
 });
 
@@ -267,7 +264,7 @@ test("today's saved reading deleted elsewhere is offered to save again after Bac
   const save = page.getByRole("button", { name: labels.saveReading, exact: true });
   await page.goto("/transits");
   await save.click();
-  await expect(page.getByText(labels.readingSaved)).toBeAttached();
+  await expect(toast(page, labels.readingSaved)).toBeVisible();
   const [row] = await db.readings();
   await page.clock.setFixedTime(new Date(row.calculated_for));
   await page.reload();
@@ -286,6 +283,6 @@ test("today's saved reading deleted elsewhere is offered to save again after Bac
   await expect(save).toBeVisible();
   await expect(savedNote).toBeHidden();
   await save.click();
-  await expect(page.getByText(labels.readingSaved)).toBeAttached();
+  await expect(toast(page, labels.readingSaved)).toBeVisible();
   await expect.poll(() => db.readings()).toEqual([expect.objectContaining({ id: row.id })]);
 });

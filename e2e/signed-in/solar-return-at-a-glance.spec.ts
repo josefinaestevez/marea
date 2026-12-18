@@ -1,6 +1,7 @@
 import { expect, test } from "./fixtures";
 import { AccountMenu } from "../pages/account";
 import { ReadingsPage } from "../pages/readings";
+import { toast } from "../pages/toast";
 
 test.beforeEach(async ({ page, account }) => {
   await page.goto("/");
@@ -14,7 +15,7 @@ test("a saved solar return shows the year at a glance in the journal", async ({ 
   await new ReadingsPage(page, "en").changeReturn({ year: "2025" });
   await expect(page.getByText(/June 1[45], 2025/)).toBeVisible();
   await page.getByRole("button", { name: "Save solar return", exact: true }).click();
-  await expect(page.getByText("Solar return saved.")).toBeVisible();
+  await expect(toast(page, "Solar return saved.")).toBeVisible();
 
   const [saved] = await db.readings();
   expect(await db.readingSnapshot(saved.id)).toMatchObject({ kind: "solar-return", year: 2025 });

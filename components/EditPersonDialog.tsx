@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Button, Dialog, TextField } from "@josefinaestevez/ui";
+import { Alert, Button, Dialog, TextField } from "@josefinaestevez/ui";
 import BirthForm from "@/components/BirthForm";
 import { useLanguage } from "@/components/LanguageProvider";
 import { EARLIEST_BIRTH_DATE } from "@/lib/birth-date";
@@ -201,9 +201,9 @@ export default function EditPersonDialog({
             <p className="text-text-muted">{copy.storedNote}</p>
           </div>
           {(state === "failed" || state === "full" || state === "selfExists") && (
-            <p role="alert" className="text-sm text-danger">
+            <Alert appearance="inline">
               {state === "full" ? copy.peopleFull : state === "selfExists" ? copy.mineAlreadySaved : copy.editFailed}
-            </p>
+            </Alert>
           )}
         </BirthForm>
       </div>

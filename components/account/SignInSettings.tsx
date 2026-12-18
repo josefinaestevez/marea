@@ -2,7 +2,7 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import type { User } from "@supabase/supabase-js";
-import { Button, TextField } from "@josefinaestevez/ui";
+import { Alert, Button, TextField, useToast } from "@josefinaestevez/ui";
 import { useLanguage } from "@/components/LanguageProvider";
 import { accountCopy } from "@/lib/account-copy";
 import { authCopy } from "@/lib/auth-copy";
@@ -11,8 +11,8 @@ import { signInMethods } from "@/lib/sign-in-methods";
 import { loadAuthBrowserClient } from "@/lib/supabase/browser";
 import { signOutAndReload } from "./signOut";
 
-type PasswordMessage =
-  "passwordChanged" | "currentPasswordWrong" | "passwordRejected" | "passwordReauthenticate" | "passwordFailed";
+/** Why a password change failed; a change that worked is confirmed in a toast (#356). */
+type PasswordMessage = "currentPasswordWrong" | "passwordRejected" | "passwordReauthenticate" | "passwordFailed";
 
 /** The account page's Sign-in section: the email, how the account signs in, a password change, and sign out. */
 export default function SignInSettings({ user }: { user: User }) {
@@ -62,11 +62,7 @@ export default function SignInSettings({ user }: { user: User }) {
           >
             {auth.signOut}
           </Button>
-          {signOutState === "failed" && (
-            <p role="alert" className="text-sm text-danger">
-              {auth.signOutFailed}
-            </p>
-          )}
+          {signOutState === "failed" && <Alert appearance="inline">{auth.signOutFailed}</Alert>}
         </div>
       </div>
     </div>
@@ -86,11 +82,12 @@ function ChangePassword({ email }: { email: string }) {
   const [mismatch, setMismatch] = useState(false);
   const [message, setMessage] = useState<PasswordMessage>();
   const toggle = useRef<HTMLButtonElement>(null);
+  const { toast } = useToast();
 
-  function close(after?: PasswordMessage) {
+  function close() {
     setOpen(false);
     setMismatch(false);
-    setMessage(after);
+    setMessage(undefined);
     // The form and its buttons go away: back to the button that opened it.
     requestAnimationFrame(() => toggle.current?.focus());
   }
@@ -110,12 +107,13 @@ function ChangePassword({ email }: { email: string }) {
     setPending(true);
     const outcome = await changePassword(email, current, password);
     setPending(false);
-    if (outcome === "passwordChanged") close(outcome);
-    else setMessage(outcome);
+    if (outcome !== "passwordChanged") return setMessage(outcome);
+    close();
+    toast(copy.passwordChanged);
   }
 
   return (
-    <div className={`space-y-3 ${open || message === "passwordChanged" ? "basis-full" : ""}`}>
+    <div className={`space-y-3 ${open ? "basis-full" : ""}`}>
       {!open && (
         <Button
           ref={toggle}
@@ -158,11 +156,7 @@ function ChangePassword({ email }: { email: string }) {
             disabled={pending}
             error={mismatch ? auth.passwordsMismatch : undefined}
           />
-          {message && message !== "currentPasswordWrong" && (
-            <p role="alert" className="text-sm text-danger">
-              {copy[message]}
-            </p>
-          )}
+          {message && message !== "currentPasswordWrong" && <Alert appearance="inline">{copy[message]}</Alert>}
           <div className="flex flex-wrap gap-2">
             <Button type="submit" isLoading={pending}>
               {auth.savePassword}
@@ -173,17 +167,16 @@ function ChangePassword({ email }: { email: string }) {
           </div>
         </form>
       )}
-      {!open && message === "passwordChanged" && (
-        <p role="status" className="text-sm text-text-secondary">
-          {copy.passwordChanged}
-        </p>
-      )}
     </div>
   );
 }
 
 /** Checks the current password, then sets the new one for the signed-in account, and says how it went. */
-async function changePassword(email: string, current: string, password: string): Promise<PasswordMessage> {
+async function changePassword(
+  email: string,
+  current: string,
+  password: string
+): Promise<PasswordMessage | "passwordChanged"> {
   try {
     const client = await loadAuthBrowserClient();
     if (!client) return "passwordFailed";

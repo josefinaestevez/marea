@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useTransition, type ReactNode } from "react";
-import { Footer, LanguageSwitcher, type LinkProps } from "@josefinaestevez/ui";
+import { Footer, LanguageSwitcher, ToastProvider, type LinkProps } from "@josefinaestevez/ui";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { saveLanguage } from "@/app/language-action";
@@ -72,7 +72,15 @@ export function LanguageProvider({
     if (shown === language) moving = null;
     else if (isLocalizedPath(path) && shown !== moving) window.location.reload();
   }, [pathname, language]);
-  return <LanguageContext.Provider value={language}>{children}</LanguageContext.Provider>;
+  const copy = pageCopy[language];
+  return (
+    <LanguageContext.Provider value={language}>
+      {/* One place for the confirmations after an action (#356); errors stay next to what failed. */}
+      <ToastProvider label={copy.notifications} dismissLabel={copy.dismiss}>
+        {children}
+      </ToastProvider>
+    </LanguageContext.Provider>
+  );
 }
 
 export function useLanguage() {

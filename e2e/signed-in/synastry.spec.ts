@@ -1,6 +1,7 @@
 import { expect, PARIS, test } from "./fixtures";
 import { AccountMenu } from "../pages/account";
 import { ReadingsPage } from "../pages/readings";
+import { toast } from "../pages/toast";
 
 test.beforeEach(async ({ page, account }) => {
   await page.goto("/");
@@ -21,7 +22,7 @@ test("saves a comparison of two saved people, then opens and deletes it in the j
   await expect(page.getByRole("heading", { level: 2, name: "Ada and Leo" })).toBeVisible();
 
   await page.getByRole("button", { name: "Save comparison", exact: true }).click();
-  await expect(page.getByText("Comparison saved.")).toBeVisible();
+  await expect(toast(page, "Comparison saved.")).toBeVisible();
 
   const [saved] = await db.readings();
   expect(await db.readings()).toEqual([expect.objectContaining({ profile_id: null })]);
@@ -42,7 +43,7 @@ test("saves a comparison of two saved people, then opens and deletes it in the j
   // Back to the saved order: it shows as saved.
   await page.getByRole("button", { name: "Swap inside and outside" }).click();
   await expect(page.getByRole("heading", { level: 2, name: "Ada and Leo" })).toBeVisible();
-  await expect(page.getByText("Comparison saved.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Save comparison", exact: true })).toBeHidden();
   expect(await db.readings()).toHaveLength(1);
 
   await new AccountMenu(page).choose("My journal");
@@ -90,8 +91,8 @@ test("saving a comparison adds the person typed in to the saved people", async (
   await expect(page.getByRole("heading", { level: 2, name: "Ada and Sam" })).toBeVisible();
 
   await page.getByRole("button", { name: "Save comparison", exact: true }).click();
-  await expect(page.getByText("Comparison saved.")).toBeVisible();
-  await expect(page.getByText("Sam was added to your saved people, so you can pick them next time.")).toBeVisible();
+  await expect(toast(page, "Comparison saved.")).toBeVisible();
+  await expect(toast(page, "Sam was added to your saved people, so you can pick them next time.")).toBeVisible();
 
   // Sam is saved with the details typed in; Ada isn't saved twice.
   await expect.poll(async () => (await db.profiles()).map((p) => p.name).sort()).toEqual(["Ada", "Sam"]);
@@ -104,7 +105,8 @@ test("saving a comparison adds the person typed in to the saved people", async (
   // Saving the same comparison again (back in the saved order after a swap) adds no one.
   await page.getByRole("button", { name: "Swap inside and outside" }).click();
   await page.getByRole("button", { name: "Swap inside and outside" }).click();
-  await expect(page.getByText("Comparison saved.")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Ada and Sam" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Save comparison", exact: true })).toBeHidden();
   expect(await db.profiles()).toHaveLength(2);
 
   // Next time, Sam can be picked, and is picked second.
@@ -125,11 +127,11 @@ test("saving a comparison leaves out someone typed in without a name", async ({ 
   await expect(page.getByRole("heading", { level: 2, name: "Ada and Person 2" })).toBeVisible();
 
   await page.getByRole("button", { name: "Save comparison", exact: true }).click();
-  await expect(page.getByText("Comparison saved.")).toBeVisible();
+  await expect(toast(page, "Comparison saved.")).toBeVisible();
   expect(await db.readings()).toHaveLength(1);
   // No "Person 2" among the saved people, and nothing said about adding anyone.
   expect((await db.profiles()).map((p) => p.name)).toEqual(["Ada"]);
-  await expect(page.getByText(/added to your saved people/)).toBeHidden();
+  await expect(toast(page, /added to your saved people/)).toBeHidden();
 });
 
 test("the reader's own details saved without a name are You, never a name in the reading (#317)", async ({

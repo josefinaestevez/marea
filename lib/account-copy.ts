@@ -17,7 +17,7 @@ export const accountCopy = {
     currentPassword: "Current password",
     currentPasswordWrong: "That isn’t your current password.",
     noPassword: (methods: string) => `You sign in with ${methods}, so there’s no password to change here.`,
-    passwordChanged: "Your password was changed. Use it next time you sign in.",
+    passwordChanged: "Your password was changed.",
     passwordRejected: "Try a stronger password, one you haven’t used for this account before.",
     passwordReauthenticate: "For your security, sign out and sign in again, then change your password.",
     passwordFailed: "Couldn’t change your password. Try again.",
@@ -44,7 +44,7 @@ export const accountCopy = {
     currentPasswordWrong: "Esa no es tu contraseña actual.",
     noPassword: (methods: string) =>
       `Inicias sesión con ${methods}, así que aquí no hay ninguna contraseña que cambiar.`,
-    passwordChanged: "Se ha cambiado tu contraseña. Úsala la próxima vez que inicies sesión.",
+    passwordChanged: "Se ha cambiado tu contraseña.",
     passwordRejected: "Prueba con una contraseña más segura que no hayas usado antes en esta cuenta.",
     passwordReauthenticate: "Por tu seguridad, cierra sesión y vuelve a iniciarla; después cambia la contraseña.",
     passwordFailed: "No hemos podido cambiar tu contraseña. Inténtalo de nuevo.",

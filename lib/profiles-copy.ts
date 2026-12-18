@@ -55,6 +55,8 @@ export const profilesCopy = {
     delete: "Delete",
     editSaved: (name: string) => `${name}’s details were saved.`,
     mineSavedNow: "Your details were saved.",
+    mineDeleted: "Your details were deleted.",
+    personDeleted: (name: string) => `${name}’s details were deleted.`,
     readingsUnlinked: "Readings saved for the old details will stay in your journal without this person’s name.",
     nameTaken: "You already saved someone with that name.",
     nameRequired: "Add a name to save these details.",
@@ -148,6 +150,8 @@ export const profilesCopy = {
     delete: "Eliminar",
     editSaved: (name: string) => `Se han guardado los datos de ${name}.`,
     mineSavedNow: "Se han guardado tus datos.",
+    mineDeleted: "Se han eliminado tus datos.",
+    personDeleted: (name: string) => `Se han eliminado los datos de ${name}.`,
     readingsUnlinked:
       "Las lecturas guardadas con los datos anteriores seguirán en tu diario, sin el nombre de esta persona.",
     nameTaken: "Ya has guardado a alguien con ese nombre.",

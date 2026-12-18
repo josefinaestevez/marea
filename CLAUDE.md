@@ -7,7 +7,7 @@ Astrology reflection app: today's planetary transits against the user's natal ch
 ## Stack
 
 - Next.js 16 (App Router), React 19, TypeScript (strict)
-- Tailwind CSS v4; the shared theme and components from `@josefinaestevez/ui` 0.9 (shared with Veyra), with this app's palette set on its colour roles in `app/globals.css`
+- Tailwind CSS v4; the shared theme and components from `@josefinaestevez/ui` 0.11 (shared with Veyra), with this app's palette set on its colour roles in `app/globals.css`
 - `astronomy-engine` for ephemeris calculations, `geo-tz` for timezones, Zod Mini for validation (import `* as z` from `lib/zod.ts`)
 - Supabase (auth + Postgres with RLS) for optional accounts; Upstash Redis (optional) for rate limits shared across instances. No AI: every reading is rule-based, with hand-written copy (the Gemini summaries were removed in #234; the last version is commit `be4beb0`)
 - Vitest for unit and API tests, Playwright for browser smoke tests; GitHub Actions CI
@@ -59,6 +59,7 @@ CI (`.github/workflows/ci.yml`) runs lint, type check, Vitest with coverage (sum
 - Styling is Tailwind utility classes with the theme's role tokens (`surface`, `text`, `text-secondary`, `text-muted`, `accent`, `danger`, `font-display`, `font-text`), never the deprecated `arcana-*` colours, `font-serif` or `font-sans`, which a later ui release removes; hard-coded colors only for third-party brand marks (e.g. the Google logo, and the Apple sign-in button, whose black-or-white colors Apple's guidelines require) and the images drawn with `next/og` (`lib/share-image.tsx`, `lib/chart-image.tsx`), which can't read the CSS and copy the palette from `app/globals.css`
 - User-facing copy follows the [voice and tone guide](https://github.com/josefinaestevez/veyra/blob/main/docs/voice.md) shared with Veyra (in the Veyra repo)
 - User-facing strings go through `lib/translations.ts` or the copy modules (`lib/page-copy.ts`, `auth-copy.ts`, `journal-copy.ts`, `account-copy.ts`, `solar-return-copy.ts`, `profiles-copy.ts`, `glossary-copy.ts`, `explain-copy.ts`, `big-three-copy.ts`, `reading-about-copy.ts`, `transit-reading-copy.ts`, `start-here-copy.ts`, `transit-glance-copy.ts`, `chart-image-copy.ts`), in English and Spanish. Term definitions live only in `lib/glossary.ts`; other copy (e.g. "What this means" in `lib/explain.ts`) reuses them rather than restating them
+- An action that worked is confirmed in a toast through `useConfirmation` (`components/useConfirmation.ts`, on the ui `ToastProvider` in `LanguageProvider`), never an inline "… saved." line; an error stays next to what failed, in the ui `Alert` (`appearance="inline"`) (#356)
 - Calculations run server-side in API routes, not in the client bundle
 - Pull requests are squash-merged and the PR title is the commit title, written as a conventional commit (`feat:`, `fix:`, `chore:`, `ci:`, `docs:`) in the imperative; the branch commits go in the body (from `project-template`)
 
