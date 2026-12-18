@@ -1,7 +1,7 @@
 import type { Language } from "@/lib/language";
 
 /**
- * Copy for Transits' "The day at a glance" (#290; lib/transits/glance.ts picks what it says). Planet names come in
+ * Copy for Transits' "Your energy for the day", once "The day at a glance" (#290; lib/transits/glance.ts picks what it says). Planet names come in
  * already translated; what a planet stands for comes from PLANET_ROLES in lib/glossary.ts. "The day" rather than
  * "today", as a saved reading in the journal shows it too. Tendencies, never verdicts.
  */
@@ -16,7 +16,8 @@ const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 
 export const transitGlanceCopy = {
   en: {
-    title: "The day at a glance",
+    /** Named for whose reading it is (#362); "the day", not "today", since saved readings show it too. */
+    title: (self: boolean) => (self ? "Your energy for the day" : "The day’s energy"),
     intro: "What stands out across the day’s transits.",
     weight: "Where the weight falls",
     /** "Saturn is in 2 of the day's transits, bringing structure, commitment and responsibility." */
@@ -53,7 +54,7 @@ export const transitGlanceCopy = {
       `: ${list}, so ${plural(n, "its transits", "their transits")} may linger or come back.`,
   },
   es: {
-    title: "El día de un vistazo",
+    title: (self: boolean) => (self ? "Tu energía del día" : "La energía del día"),
     intro: "Lo que destaca entre los tránsitos del día.",
     weight: "Dónde recae el peso",
     lead: (planet: string, roles: string, count: string, n: number) =>

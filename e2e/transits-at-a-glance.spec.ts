@@ -8,7 +8,7 @@ for (const example of [
     locale: "en-US",
     startHere: "Start here",
     prompt: "A question for today",
-    glance: "The day at a glance",
+    glance: "Your energy for the day",
     headings: ["Where the weight falls", "Easy or tense", "Slow and quick"],
     cards: /^(Main themes|Active transits)$/,
     howToRead: "What are transits?",
@@ -20,7 +20,7 @@ for (const example of [
     locale: "es-AR",
     startHere: "Para empezar",
     prompt: "Una pregunta para hoy",
-    glance: "El día de un vistazo",
+    glance: "Tu energía del día",
     headings: ["Dónde recae el peso", "Fluido o tenso", "Lentos y rápidos"],
     cards: /^(Lo principal|Tránsitos activos)$/,
     howToRead: "¿Qué son los tránsitos?",
@@ -28,23 +28,14 @@ for (const example of [
     wheelLegend: /^Dentro: la carta natal, del Sol a Saturno, con sus casas/,
   },
 ] as const) {
-  test.describe(`Transits: Start here and the day at a glance (${example.language})`, () => {
+  test.describe(`Transits: the day at a glance (${example.language})`, () => {
     test.use({ locale: example.locale });
 
-    test("open the reading in plain words before the cards", async ({ page }) => {
+    test("open the reading with one glance, ending on the day's question, before the cards", async ({ page }) => {
       const readings = new ReadingsPage(page, example.language);
       await page.goto(example.language === "es" ? "/es/transits" : "/transits");
       await readings.fillBirthDetails();
       await readings.submit("transits");
-
-      const start = page.getByRole("region", { name: example.startHere, exact: true });
-      await expect(start).toBeVisible();
-      // The main themes, each under its card's label, and the day's question.
-      const takeaways = start.getByRole("listitem");
-      expect(await takeaways.count()).toBeGreaterThanOrEqual(1);
-      expect(await takeaways.count()).toBeLessThanOrEqual(3);
-      const prompt = start.getByRole("region", { name: example.prompt, exact: true });
-      await expect(prompt.getByText(/\?$/)).toBeVisible();
 
       // The wheel: today's sky around the birth chart, with its houses and angles (the details have a birth time).
       const wheel = page.getByRole("img", { name: example.wheel });
@@ -56,12 +47,15 @@ for (const example of [
         // A heading that links to the glossary also names where the link opens.
         await expect(glance.getByRole("heading", { level: 3, name: new RegExp(`^${name}`) })).toBeVisible();
       }
+      // One opening, not two (#361): no Start here, and the day's question closes the glance.
+      await expect(page.getByRole("region", { name: example.startHere, exact: true })).toHaveCount(0);
+      const prompt = glance.getByRole("region", { name: example.prompt, exact: true });
+      await expect(prompt.getByText(/\?$/)).toBeVisible();
 
-      // What transits are, Start here, the wheel, the day at a glance, then the cards.
+      // What transits are, the wheel, the day at a glance, then the cards.
       const tops = await Promise.all(
         [
           page.getByText(example.howToRead, { exact: true }),
-          start,
           wheel,
           glance,
           page.getByRole("heading", { level: 2, name: example.cards }),

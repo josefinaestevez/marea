@@ -11,7 +11,10 @@ import { TransitStartHere } from "@/components/readings/StartHere";
 import TransitsAtAGlance from "@/components/readings/TransitsAtAGlance";
 import TransitWheel from "@/components/readings/TransitWheel";
 import { sectionTitle } from "@/components/readings/styles";
-import { natalPositionsSection } from "@/lib/explain-sections";
+import { Terms } from "@/components/NatalChartView";
+import { explainCopy } from "@/lib/explain-copy";
+import { natalPositionsSection, transitsSection } from "@/lib/explain-sections";
+import { transitTerms } from "@/lib/transits/terms";
 import { dependsOnBirthTime } from "@/lib/readings/birth-time";
 import { formatTransitDegree } from "@/lib/transits/format";
 import { MAIN_THEMES, rankTransits } from "@/lib/transits/rank";
@@ -50,7 +53,7 @@ export default function TransitReading({
   /** "What are transits?" on top; off on the transits page, where it sits under the page title (#340). */
   howToRead?: boolean;
 }) {
-  const { copy, t, locale, names } = usePersonLanguage();
+  const { copy, t, language, locale, names } = usePersonLanguage();
   const approximate = birthTimeKnown === false;
   // In the house system the reader picked for every chart, so the cards agree with the birth chart.
   const [{ houseSystem }] = useChartSettings();
@@ -62,6 +65,7 @@ export default function TransitReading({
   const grouped = ranked.length > MAIN_THEMES + 1;
   const main = grouped ? ranked.slice(0, MAIN_THEMES) : ranked;
   const more = grouped ? ranked.slice(MAIN_THEMES) : [];
+  const terms = useMemo(() => transitTerms(ranked, Boolean(cusps)), [ranked, cusps]);
   const card = (transit: Transit) => (
     <TransitCard
       key={transit.id}
@@ -84,8 +88,8 @@ export default function TransitReading({
   );
 
   return (
-    // Like the birth chart and the solar return (#290): what transits are, Start here, the wheel, the day at a glance,
-    // then the cards.
+    // Like the birth chart (#339): what transits are, the wheel, then one day at a glance, ending on the day's
+    // question, and the cards (#361). The main cards say the main transits in full, so no Start here repeats them.
     <div className="space-y-10">
       {transits.length === 0 ? (
         <>
@@ -99,7 +103,6 @@ export default function TransitReading({
       ) : (
         <>
           {howToRead && <HowToRead />}
-          <TransitStartHere ranked={ranked} birthTimeKnown={birthTimeKnown !== false} />
           {wheel}
           <TransitsAtAGlance ranked={ranked} birthTimeKnown={birthTimeKnown !== false} calculatedFor={calculatedFor} />
           <div>
@@ -111,6 +114,12 @@ export default function TransitReading({
             </div>
             {/* The cards' h3 titles sit under these headings, not straight under the page's h1. */}
             <h2 className={sectionTitle}>{grouped ? copy.mainThemes : t.transitList.title}</h2>
+            {/* How to read a card, once above them all, as the birth chart does for its lists (#362). */}
+            <ExplainThis
+              className="mb-3"
+              section={transitsSection(ranked, Boolean(cusps), birthTimeKnown)}
+              toggle={explainCopy[language].readTransits}
+            />
             <div className="space-y-3">{main.map(card)}</div>
             {more.length > 0 && (
               <Disclosure
@@ -150,8 +159,8 @@ export default function TransitReading({
           </div>
           <ExplainThis
             className="mt-2"
-            context={copy.natalPositions}
             section={natalPositionsSection(transits, natalPositions, birthTimeKnown)}
+            toggle={explainCopy[language].readList}
           />
         </Card>
         {onOpenChart && (
@@ -164,6 +173,9 @@ export default function TransitReading({
           </button>
         )}
       </section>
+
+      {/* The words the cards use, defined once at the end, like the birth chart (#362). */}
+      {terms.length > 0 && <Terms terms={terms} />}
 
       {birthTimeKnown !== undefined && !(approximate && timeNoticeShown) && (
         <p className="text-center font-text text-xs text-text-muted">

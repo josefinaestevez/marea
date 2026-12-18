@@ -17,7 +17,8 @@ for (const example of [
     what: "What it is.",
     why: "Why it matters.",
     // Explanations link terms to the glossary, so these stop short of the links.
-    transitText: "This card is a",
+    readTransits: "How to read a transit",
+    transitText: "Each card is a",
     readList: "How to read this list",
     planetText: "Each row shows where a planet was",
     born: "when you were born",
@@ -35,7 +36,8 @@ for (const example of [
     introText: "Tu carta natal es un mapa del cielo",
     what: "Qué es.",
     why: "Por qué importa.",
-    transitText: "Esta tarjeta muestra un",
+    readTransits: "Cómo leer un tránsito",
+    transitText: "Cada tarjeta es un",
     readList: "Cómo leer esta lista",
     planetText: "Cada fila muestra dónde estaba un planeta",
     born: "cuando naciste",
@@ -56,35 +58,35 @@ for (const example of [
       await expect(page.getByRole("heading", { name: heading, exact: true })).toBeVisible();
     }
 
-    test("opens and closes What this means on transit cards and the natal positions", async ({ page }) => {
+    test("explains the transit cards once above them, and the natal positions as a list", async ({ page }) => {
       await showResults(page, "transits");
 
-      const card = page.getByRole("article").first();
-      const toggle = card.locator("summary").filter({ hasText: example.explain });
+      // One "How to read a transit" above the cards, none on each card (#362).
+      const toggle = page.locator("summary").filter({ hasText: example.readTransits });
       await expect(toggle).toHaveCount(1);
-      const text = card.getByText(example.transitText);
+      const explanation = page.locator("details").filter({ has: toggle });
+      const text = explanation.getByText(example.transitText);
       await expect(text).toBeHidden();
       await toggle.click();
       await expect(text).toBeVisible();
-      await expect(card.locator("details[open]")).toContainText(example.born);
-      await expect(card.getByText(example.what, { exact: true })).toBeVisible();
-      await expect(card.getByText(example.why, { exact: true })).toBeVisible();
+      await expect(explanation).toContainText(example.born);
+      await expect(explanation.getByText(example.what, { exact: true })).toBeVisible();
+      await expect(explanation.getByText(example.why, { exact: true })).toBeVisible();
       // Terms link to their glossary entries.
       await expect(
-        card.locator(`details[open] a[href^="${localizedHref("/glossary", example.language)}#"]`).first()
+        explanation.locator(`a[href^="${localizedHref("/glossary", example.language)}#"]`).first()
       ).toBeVisible();
+      expect((await toggle.boundingBox())!.y).toBeLessThan((await page.getByRole("article").first().boundingBox())!.y);
       await toggle.click();
       await expect(text).toBeHidden();
 
-      // Every card has its own, named for screen readers after the transit.
       await new ReadingsPage(page, example.language).showAllTransits();
-      const cards = await page.getByRole("article").count();
-      await expect(page.locator("article summary").filter({ hasText: example.explain })).toHaveCount(cards);
+      await expect(page.locator("article summary")).toHaveCount(0);
 
       const positions = page
         .locator("section")
         .filter({ has: page.getByRole("heading", { name: example.natalPositions, exact: true }) });
-      await positions.locator("summary").filter({ hasText: example.explain }).click();
+      await positions.locator("summary").filter({ hasText: example.readList }).click();
       await expect(positions.locator("details[open]")).toContainText(example.what);
     });
 

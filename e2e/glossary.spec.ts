@@ -29,7 +29,7 @@ for (const example of [
     footer: "Glossary",
     howToRead: "What are transits?",
     open: "Open the glossary (opens in a new tab)",
-    terms: "Words used here",
+    terms: "Glossary for this reading",
   },
   {
     language: "es",
@@ -47,7 +47,7 @@ for (const example of [
     footer: "Glosario",
     howToRead: "¿Qué son los tránsitos?",
     open: "Abrir el glosario (se abre en una pestaña nueva)",
-    terms: "Palabras de esta lectura",
+    terms: "Glosario de esta lectura",
   },
 ] as const) {
   test.describe(`Glossary (${example.language})`, () => {
@@ -102,10 +102,11 @@ for (const example of [
       await expect(open).toHaveAttribute("href", localizedHref("/glossary", example.language));
       await expect(open).toHaveAttribute("target", "_blank");
 
+      // The words of the reading, once at its end (#362).
       const card = page.getByRole("article").first();
-      // The toggle also names its transit, visually hidden.
-      await card.locator("summary").filter({ hasText: example.terms }).click();
-      const orb = card.getByRole("link", { name: new RegExp(`^${example.orb} `, "i") });
+      const terms = page.locator("details").filter({ has: page.locator("summary", { hasText: example.terms }) });
+      await terms.locator("summary").click();
+      const orb = terms.getByRole("link", { name: new RegExp(`^${example.orb} `, "i") });
       await expect(orb).toHaveAttribute("href", localizedHref("/glossary#orb", example.language));
 
       const [tab] = await Promise.all([context.waitForEvent("page"), orb.click()]);

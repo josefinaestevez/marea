@@ -11,43 +11,14 @@ import {
 import { explainCopy } from "./explain-copy";
 import { define, GLOSSARY, GLOSSARY_TERMS, glossaryAnchor } from "./glossary";
 import { HOUSE_SYSTEM_IDS } from "./natal/view";
-import { ASPECTS } from "./transits/ephemeris-provider";
-import type { AspectType } from "@/types";
 
 const LANGUAGES = ["en", "es"] as const;
 const WORDINGS = [true, false] as const;
 
 /** At least one of each kind, with the variants that change the text. */
 const SECTIONS: ExplainSection[] = [
-  ...ASPECTS.map(({ type }): ExplainSection => ({
-    kind: "transit",
-    transitPlanet: "Mars",
-    natalPlanet: "Moon",
-    aspect: type,
-    orb: 1.5,
-    intensity: "strong",
-    approximate: true,
-  })),
-  {
-    kind: "transit",
-    transitPlanet: "Sun",
-    natalPlanet: "Venus",
-    aspect: "trine",
-    orb: 4.2,
-    intensity: "moderate",
-    approximate: false,
-  },
-  {
-    kind: "transit",
-    transitPlanet: "Saturn",
-    natalPlanet: "Sun",
-    aspect: "square",
-    orb: 0.8,
-    intensity: "strong",
-    approximate: false,
-    sign: "Pisces",
-    house: 10,
-  },
+  { kind: "transits", hasHouses: true, approximate: false },
+  { kind: "transits", hasHouses: false, approximate: true },
   { kind: "natalPositions", hasTransits: true, approximate: false },
   { kind: "natalPositions", hasTransits: false, approximate: false },
   { kind: "natalPositions", hasTransits: true, approximate: true },
@@ -61,7 +32,7 @@ const SECTIONS: ExplainSection[] = [
   { kind: "aspects", count: 0, approximate: false },
 ];
 
-const KINDS: ExplainSectionKind[] = ["transit", "natalPositions", "wheel", "planets", "angles", "houses", "aspects"];
+const KINDS: ExplainSectionKind[] = ["transits", "natalPositions", "wheel", "planets", "angles", "houses", "aspects"];
 
 function parts(section: ExplainSection, language: "en" | "es", forSelf: boolean): RichText[] {
   const { what, how, points, why, approximate } = explain(section, { language, forSelf });
@@ -174,23 +145,18 @@ describe("explain", () => {
       expect(plainText(year.how)).toBe(plainText(birth.how));
     });
 
-    it("describes a transit from its planets, aspect and orb", () => {
-      const { what, how, points } = explain(SECTIONS[0], { language, forSelf: true });
-      expect(what).toContainEqual(expect.objectContaining({ term: "Mars" }));
-      expect(what).toContainEqual(expect.objectContaining({ term: "Moon" }));
-      expect(what).toContainEqual(expect.objectContaining({ term: "conjunction" }));
-      expect(plainText(how)).toContain(language === "es" ? "1,5°" : "1.5°");
-      expect(points.map(plainText)[2]).toContain(define("conjunction", language));
-    });
-
-    it("adds the moving planet's sign and birth house when the card shows them (#290)", () => {
-      const section = SECTIONS.find((s) => s.kind === "transit" && s.house)!;
-      const { how, points } = explain(section, { language, forSelf: true });
-      expect(how).toContainEqual(expect.objectContaining({ term: "house" }));
-      expect(points).toHaveLength(6);
-      expect(points[4]).toContainEqual(expect.objectContaining({ term: "Pisces" }));
-      expect(points[5]).toContainEqual(expect.objectContaining({ term: "house-10" }));
-      const without = explain(SECTIONS[0], { language, forSelf: true });
+    it("explains the transit cards once, with the house only when they show one (#362)", () => {
+      const withHouses = explain(
+        { kind: "transits", hasHouses: true, approximate: false },
+        { language, forSelf: true }
+      );
+      for (const term of ["transit", "aspect", "natal"]) {
+        expect(withHouses.what).toContainEqual(expect.objectContaining({ term }));
+      }
+      expect(withHouses.how).toContainEqual(expect.objectContaining({ term: "house" }));
+      expect(withHouses.how).toContainEqual(expect.objectContaining({ term: "orb" }));
+      expect(withHouses.points).toEqual([]);
+      const without = explain({ kind: "transits", hasHouses: false, approximate: false }, { language, forSelf: true });
       expect(without.how).not.toContainEqual(expect.objectContaining({ term: "house" }));
     });
   });
@@ -214,30 +180,6 @@ describe("explain", () => {
     }
     expect(plainText(explain(SECTIONS[0], { language: "en", forSelf: true }).what)).toContain("when you were born");
     expect(plainText(explain(SECTIONS[0], { language: "es", forSelf: true }).what)).toContain("cuando naciste");
-  });
-
-  it("uses the right article for each planet and aspect", () => {
-    const what = (section: ExplainSection, language: "en" | "es") =>
-      plainText(explain(section, { language, forSelf: true }).what);
-    const transit = (aspect: AspectType): ExplainSection => ({
-      kind: "transit",
-      transitPlanet: "Sun",
-      natalPlanet: "Moon",
-      aspect,
-      orb: 1,
-      intensity: "strong",
-      approximate: false,
-    });
-    expect(what(transit("opposition"), "en")).toContain(
-      "the Sun in today’s sky forms an opposition with the spot where the Moon was"
-    );
-    expect(what(transit("square"), "en")).toContain("forms a square");
-    expect(what(transit("square"), "es")).toContain(
-      "el Sol en el cielo de hoy forma una cuadratura con el punto donde estaba la Luna"
-    );
-    expect(what(transit("trine"), "es")).toContain("forma un trígono");
-    expect(what(transit("sextile"), "es")).toContain("forma un sextil");
-    expect(what(transit("conjunction"), "es")).toContain("forma una conjunción");
   });
 
   it("names the house system shown", () => {

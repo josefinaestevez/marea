@@ -1,6 +1,4 @@
 import type { Language } from "@/lib/language";
-import { ordinal } from "@/lib/natal/interpretations";
-import type { AspectType, Planet } from "@/types";
 
 import { APP_NAME } from "@/lib/brand";
 /**
@@ -21,21 +19,11 @@ export interface ExplanationText {
   why: string;
 }
 
-export interface TransitVars {
-  /** The moving planet, linked, with an article where the language needs one ("the Sun", "Mars"). */
-  theTransit: string;
-  theNatal: string;
-  /** The natal planet's name, without an article or link (the link is on `theNatal`). */
-  natal: string;
-  /** The aspect with its article: "a [square](square)", "una [cuadratura](square)". */
-  anAspect: string;
-  orb: string;
-  intensity: string;
+export interface TransitsVars {
+  /** Whether the cards place each transit in a birth house (a birth time is known). */
+  hasHouses: boolean;
   /** The glossary's why for transits, worded for whose details these are. */
   transitWhy: string;
-  /** Whether the card places the transit in a birth house (a birth time is known). */
-  hasHouse: boolean;
-  points: string[];
 }
 
 export interface PlanetsVars {
@@ -61,37 +49,23 @@ const en = {
   toggle: "What this means",
   /** The toggle for a list explained as a whole, such as the planets (#306). */
   readList: "How to read this list",
+  /** The one toggle above the transit cards (#362). */
+  readTransits: "How to read a transit",
   what: "What it is",
   how: "How to read it",
   why: "Why it matters",
   /** The wheel's toggle, a question like the reading intros' (#293). */
   wheelToggle: "What is a chart wheel?",
-  roles: {
-    today: "today",
-    natal: "natal",
-    aspect: "the aspect",
-    planet: "the planet",
-    sign: "the sign",
-    house: "the house",
-  },
-  /** "the [Sun](Sun)", "[Mars](Mars)": the Sun and Moon take an article. */
-  thePlanet: (planet: Planet, linked: string) => (planet === "Sun" || planet === "Moon" ? `the ${linked}` : linked),
-  /** "a [square](square)", "an [opposition](opposition)". */
-  anAspect: (aspect: AspectType, linked: string) => `${aspect === "opposition" ? "an" : "a"} ${linked}`,
-  /** A house's name in running text, from its ordinal: "7th house". */
-  houseName: (house: number) => `${ordinal(house, "en")} house`,
-  orbPoint: (orb: string) => `Orb (${orb}°)`,
   rising: (sign: string) => `${sign} rising`,
   midheavenIn: (sign: string) => `Midheaven in ${sign}`,
   /** `moon` and `birthTime` are the glossary's texts on the Moon's speed and on a missing birth time. */
   approximate: (moon: string, birthTime: string) =>
     `Marked ≈: this involves the [natal](natal) [Moon](Moon), so it’s approximate. ${moon} ${birthTime} See [birth time accuracy](birth time accuracy).`,
 
-  transit: (v: TransitVars, self: boolean): ExplanationText => ({
-    what: `This card is a [transit](transit): ${v.theTransit} in today’s sky forms ${v.anAspect} with the spot where ${v.theNatal} was when ${self ? "you were" : "this person was"} born, ${self ? "your" : "their"} [natal](natal) ${v.natal}.`,
-    how: `Read it as two parts of life meeting: the moving planet is what’s active today, and the natal planet is the part of ${self ? "you" : "this person"} it touches. The aspect says how they meet${v.hasHouse ? `, and the [house](house) the moving planet is passing through in ${self ? "your" : "this person’s"} birth chart says where in life it’s likely to show up` : ""}. The [orb](orb) is ${v.orb}°, and ${APP_NAME} rates it ${v.intensity}.`,
-    points: v.points,
-    why: `${v.transitWhy} Take this as a cue for what to notice, not as a forecast.`,
+  transits: (v: TransitsVars, self: boolean): ExplanationText => ({
+    what: `Each card is a [transit](transit): a planet in today’s sky forms an [aspect](aspect) with the spot where a planet was when ${self ? "you were" : "this person was"} born, ${self ? "your" : "their"} [natal](natal) planet.`,
+    how: `Read each one as two parts of life meeting: the moving planet is what’s active today, and the natal planet is the part of ${self ? "you" : "this person"} it touches. The aspect says how they meet${v.hasHouses ? `, and the [house](house) the moving planet is passing through in ${self ? "your" : "this person’s"} birth chart says where in life it’s likely to show up` : ""}. The [orb](orb) is how far the aspect is from exact: the smaller it is, the stronger the transit, and the label on each card says how much ${APP_NAME} thinks it counts. The strongest come first.`,
+    why: `${v.transitWhy} Take each one as a cue for what to notice, not as a forecast.`,
   }),
 
   natalPositions: (self: boolean, hasTransits: boolean): ExplanationText => ({
@@ -157,34 +131,21 @@ type ExplainCopy = typeof en;
 const es: ExplainCopy = {
   toggle: "Qué significa esto",
   readList: "Cómo leer esta lista",
+  readTransits: "Cómo leer un tránsito",
   what: "Qué es",
   how: "Cómo leerlo",
   why: "Por qué importa",
   wheelToggle: "¿Qué es la rueda de la carta?",
-  roles: {
-    today: "hoy",
-    natal: "natal",
-    aspect: "el aspecto",
-    planet: "el planeta",
-    sign: "el signo",
-    house: "la casa",
-  },
-  thePlanet: (planet, linked) => (planet === "Sun" ? `el ${linked}` : planet === "Moon" ? `la ${linked}` : linked),
-  anAspect: (aspect, linked) => `${aspect === "trine" || aspect === "sextile" ? "un" : "una"} ${linked}`,
-  houseName: (house) => `casa ${house}`,
-  orbPoint: (orb) => `Orbe (${orb}°)`,
   rising: (sign) => `Ascendente en ${sign}`,
   midheavenIn: (sign) => `Medio Cielo en ${sign}`,
   approximate: (moon, birthTime) =>
     `Marcado con ≈: involucra la [Luna](Moon) [natal](natal), así que es aproximado. ${moon} ${birthTime} Más información en [precisión de la hora de nacimiento](birth time accuracy).`,
 
-  transit: (v, self) => ({
-    what: `Esta tarjeta muestra un [tránsito](transit): ${v.theTransit} en el cielo de hoy forma ${v.anAspect} con el punto donde estaba ${v.theNatal} cuando ${self ? "naciste, es decir, tu" : "nació esta persona, es decir, su"} ${v.natal} [natal](natal).`,
-    how: `Léelo como dos áreas de la vida que se encuentran: el planeta en movimiento es lo que se activa hoy, y el planeta natal, la parte ${self ? "de ti" : "de esta persona"} que recibe el contacto. El aspecto indica cómo se encuentran${v.hasHouse ? `, y la [casa](house) de ${self ? "tu" : "su"} carta natal por la que pasa el planeta en movimiento, en qué área de la vida es más probable que se note` : ""}. El [orbe](orb) es de ${v.orb}°, y ${APP_NAME} lo considera ${v.intensity}.`,
-    points: v.points,
+  transits: (v, self) => ({
+    what: `Cada tarjeta es un [tránsito](transit): un planeta del cielo de hoy forma un [aspecto](aspect) con el punto donde estaba un planeta cuando ${self ? "naciste, es decir, con tu" : "nació esta persona, es decir, con su"} planeta [natal](natal).`,
+    how: `Lee cada una como dos áreas de la vida que se encuentran: el planeta en movimiento es lo que se activa hoy, y el planeta natal, la parte ${self ? "de ti" : "de esta persona"} que recibe el contacto. El aspecto indica cómo se encuentran${v.hasHouses ? `, y la [casa](house) de ${self ? "tu" : "su"} carta natal por la que pasa el planeta en movimiento, en qué área de la vida es más probable que se note` : ""}. El [orbe](orb) es cuánto le falta al aspecto para ser exacto: cuanto menor, más fuerte el tránsito, y la etiqueta de cada tarjeta indica cuánto cuenta para ${APP_NAME}. Los más fuertes van primero.`,
     why: `${v.transitWhy} Tómalo como una pista de qué observar, no como un pronóstico.`,
   }),
-
   natalPositions: (self, hasTransits) => ({
     what: self
       ? `Estas son tus posiciones [natales](natal): el signo en el que estaba cada planeta cuando naciste. No cambian nunca${hasTransits ? ", y cada tarjeta de tránsito de arriba se mide en relación con ellas" : ""}.`

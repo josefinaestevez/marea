@@ -12,14 +12,18 @@ import { transitGlanceCopy } from "@/lib/transit-glance-copy";
 import { transitWhen } from "@/lib/transits/format";
 import { dayGlance } from "@/lib/transits/glance";
 import { PLANET_SYMBOLS } from "@/lib/symbols";
+import { ReflectionQuestion } from "@/components/readings/StartHere";
+import { pickReflectionPrompt } from "@/lib/reflection-prompt";
+import { reflectionPromptTitle } from "@/lib/reflection-prompts";
 import type { Transit } from "@/types";
 
 const heading = "mb-2 font-text text-xs font-medium text-text-secondary";
 
 /**
- * "The day at a glance" on Transits (#290), like the birth chart's and the solar return's: which planets carry the
- * day, how easy or tense it leans, what is building or fading, and what is slow or quick. Worked out in the browser
- * from the transits shown, so saved readings get it too.
+ * "Your energy for the day" on Transits (#290, renamed from "The day at a glance" in #362), like the birth chart's and the solar return's: which planets carry the
+ * day, how easy or tense it leans, what is building or fading, and what is slow or quick, then, on the reader's own,
+ * the day's question, which Start here used to hold (#361). Worked out in the browser from the transits shown, so
+ * saved readings get it too.
  */
 export default function TransitsAtAGlance({
   ranked,
@@ -37,6 +41,7 @@ export default function TransitsAtAGlance({
   const t = transitGlanceCopy[language];
   const now = useMemo(() => (calculatedFor ? new Date(calculatedFor) : new Date()), [calculatedFor]);
   const glance = useMemo(() => dayGlance(ranked, birthTimeKnown, now), [ranked, birthTimeKnown, now]);
+  const prompt = useMemo(() => (forSelf ? pickReflectionPrompt(ranked, language) : null), [forSelf, ranked, language]);
   const { lead, focus, tones, motion, pace, retrograde } = glance;
   const number = (n: number) => n.toLocaleString(locale);
   // Only conjunctions: nothing flows or rubs, so no line about the mix.
@@ -47,7 +52,7 @@ export default function TransitsAtAGlance({
   return (
     <section aria-labelledby="transits-at-a-glance">
       <h2 id="transits-at-a-glance" className={sectionTitle}>
-        {t.title}
+        {t.title(forSelf)}
       </h2>
       <div
         className={cardVariants({
@@ -137,6 +142,15 @@ export default function TransitsAtAGlance({
             </p>
           )}
         </div>
+
+        {prompt && (
+          <ReflectionQuestion
+            id="transits-at-a-glance-prompt"
+            title={reflectionPromptTitle[language]}
+            prompt={prompt}
+            className="border-t border-accent/10 pt-5"
+          />
+        )}
       </div>
     </section>
   );

@@ -121,7 +121,7 @@ export const translations: Record<Language, Translations> = {
         "The most important come first, marked strong, moderate or mild: slower planets touching the more central parts of the chart, close to exact. Each card says whether it’s building or fading, and when it’s exact. Treat them as cues for what to notice, not as forecasts.",
     },
     terms: {
-      toggle: "Words used here",
+      toggle: "Glossary for this reading",
       natal: "natal",
       orb: "orb",
     },
@@ -250,7 +250,7 @@ export const translations: Record<Language, Translations> = {
       intensity:
         "Lo más importante va primero, marcado como fuerte, moderado o leve: planetas más lentos que tocan las partes más centrales de la carta, cerca de ser exactos. Cada tarjeta dice si el tránsito se acerca o se aleja, y cuándo es exacto. Tómalos como pistas para reflexionar, no como pronósticos.",
     },
-    terms: { toggle: "Palabras de esta lectura", natal: "natal", orb: "orbe" },
+    terms: { toggle: "Glosario de esta lectura", natal: "natal", orb: "orbe" },
     transitCard: {
       label: ({ transitPlanet, aspect, natalPlanet }) =>
         `${names.es(transitPlanet)} en ${names.es(aspect.type)} con ${names.es(natalPlanet)} natal`,
