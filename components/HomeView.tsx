@@ -58,7 +58,6 @@ export default function HomeView() {
             {supabaseConfig ? (
               <>
                 {signedIn ? note.signedIn : note.guest}{" "}
-                {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- see above */}
                 <a
                   href={signedIn ? "/journal" : signUpHref("/journal")}
                   className="focus-ring rounded-sm text-accent underline-offset-4 hover:underline"
