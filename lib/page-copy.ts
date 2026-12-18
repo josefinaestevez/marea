@@ -64,8 +64,9 @@ const en = {
   homeNote: {
     /** Without Supabase there are no accounts, so no journal to offer. */
     noAccounts: "No account needed.",
-    guest: "No account needed. With one, you can keep your readings in a journal only you can see.",
-    guestLink: "Start a journal",
+    guest:
+      "You don’t need to create an account. But with one, you could keep your readings in a journal only you can see.",
+    guestLink: "Create account",
     signedIn: "Everything you save stays in your journal, which only you can see.",
     signedInLink: "Open my journal",
   },
@@ -225,8 +226,9 @@ export const pageCopy: Record<Language, typeof en> = {
     },
     homeNote: {
       noAccounts: "No necesitas cuenta.",
-      guest: "No necesitas cuenta. Con una, puedes guardar tus lecturas en un diario que solo tú ves.",
-      guestLink: "Empezar un diario",
+      guest:
+        "No necesitas crear una cuenta. Pero con una, podrías guardar tus lecturas en un diario visible solo para ti.",
+      guestLink: "Crear cuenta",
       signedIn: "Todo lo que guardes queda en tu diario, que solo tú puedes ver.",
       signedInLink: "Abrir mi diario",
     },

@@ -25,6 +25,15 @@ export function signInHref(returnTo: string): string {
   return `${SIGN_IN_PATH}?${new URLSearchParams({ [NEXT_PARAM]: returnTo })}`;
 }
 
+/** The sign-in page's parameter that opens it on Create an account: `mode=signUp`. */
+export const SIGN_UP_PARAM = "mode";
+export const SIGN_UP_VALUE = "signUp";
+
+/** The sign-in page opened on Create an account, going on to `returnTo` once the account is made. */
+export function signUpHref(returnTo: string): string {
+  return `${signInHref(returnTo)}&${new URLSearchParams({ [SIGN_UP_PARAM]: SIGN_UP_VALUE })}`;
+}
+
 /** Whether a path (query allowed) is the sign-in page. */
 export function isSignInPath(path: string): boolean {
   return new URL(path, "http://localhost").pathname === SIGN_IN_PATH;

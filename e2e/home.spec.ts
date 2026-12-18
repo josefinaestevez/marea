@@ -56,9 +56,10 @@ for (const example of [
 
     test("fits a 13-inch laptop's browser window without scrolling", async ({ page }) => {
       // A 13-inch MacBook (1440 × 900) leaves about 780px for the page under the browser's toolbars. These tests run
-      // without Supabase, so the note under the cards is the short "No account needed."; in production a guest's note,
-      // with its journal link, still takes one line at this width (#358).
-      const height = 780;
+      // without Supabase, so the note under the cards is the one-line "No account needed."; in production a guest's
+      // note, with its Create account link, takes two lines (21px more), which the page's smaller bottom padding on
+      // wide screens makes room for (#358).
+      const height = 780 - 21;
       await page.setViewportSize({ width: 1440, height });
       await page.goto("/");
       await page.evaluate(() => document.fonts.ready);

@@ -90,7 +90,7 @@ export default function AgainstBirthChart({
           }))}
           label={t.wheelLabel}
         />
-        <figcaption className="mt-3 text-center font-text text-xs text-text-muted">
+        <figcaption className="mt-3 font-text text-xs text-text-muted">
           {natal.angles ? t.wheelLegend : chart.angles ? t.wheelLegendReturnAngles : t.wheelLegendNoHouses}
         </figcaption>
       </figure>

@@ -42,7 +42,7 @@ export default function TransitWheel({
         }))}
         label={t.label}
       />
-      <figcaption className="mt-3 text-center font-text text-xs text-text-muted">
+      <figcaption className="mt-3 font-text text-xs text-text-muted">
         {angles ? t.legend : t.legendNoAngles}
         {approximate && ` ${t.approximateMoon}`}
       </figcaption>

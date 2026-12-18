@@ -40,7 +40,7 @@ export default function CompositeChart({ composite }: { composite: ChartView }) 
 
         <figure>
           <ChartWheel chart={composite} label={t.wheelLabel} nodes={false} />
-          <figcaption className="mt-3 text-center font-text text-xs text-text-muted">
+          <figcaption className="mt-3 font-text text-xs text-text-muted">
             {composite.angles ? t.wheelLegend : t.wheelLegendNoHouses}
           </figcaption>
         </figure>

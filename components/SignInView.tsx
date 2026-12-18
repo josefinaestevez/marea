@@ -16,12 +16,21 @@ import { sessionState } from "@/lib/supabase/session-state";
  * the reader to `returnTo`. Google, Apple and the sign-up confirmation link come back to this page through the auth callback,
  * which passes a success on to `returnTo` (proxy.ts) and shows a failure here.
  */
-export default function SignInView({ returnTo, callbackFailed }: { returnTo: string; callbackFailed: boolean }) {
+export default function SignInView({
+  returnTo,
+  callbackFailed,
+  startSignUp = false,
+}: {
+  returnTo: string;
+  callbackFailed: boolean;
+  /** Open on Create an account rather than Sign in. */
+  startSignUp?: boolean;
+}) {
   const { language } = useLanguage();
   const copy = authCopy[language];
   const router = useRouter();
   const user = useAuthUser();
-  const [mode, setMode] = useState<SignInMode>("signIn");
+  const [mode, setMode] = useState<SignInMode>(startSignUp ? "signUp" : "signIn");
   const heading = signInHeading(copy, mode);
 
   // Move on once the server accepts the session. The session the browser reports first comes from the cookie,
