@@ -1,14 +1,13 @@
 import { expect, test } from "./fixtures/providers";
 import { ReadingsPage } from "./pages/readings";
 
-/** Waits until React has hydrated the footer's language buttons, so a key press isn't lost. */
-async function languageButton(page: import("@playwright/test").Page, name: "EN English" | "ES Español") {
-  await page.waitForFunction(() =>
-    [...document.querySelectorAll("footer button")].some((button) =>
-      Object.keys(button).some((key) => key.startsWith("__reactProps"))
-    )
-  );
-  return page.getByRole("button", { name, exact: true });
+/** Picks a language in the footer's switcher once React has hydrated it, so the choice isn't lost (#359). */
+async function chooseLanguage(page: import("@playwright/test").Page, language: "en" | "es") {
+  await page.waitForFunction(() => {
+    const select = document.querySelector("footer select");
+    return Boolean(select && Object.keys(select).some((key) => key.startsWith("__reactProps")));
+  });
+  await page.getByRole("contentinfo").getByRole("combobox").selectOption(language);
 }
 
 test.describe("Spanish addresses", () => {
@@ -42,13 +41,13 @@ test.describe("Spanish addresses", () => {
     expect(new URL(canonical!).pathname).toBe("/chart");
   });
 
-  test("the language buttons move between /chart and /es/chart and keep the details entered", async ({ page }) => {
+  test("the language switcher moves between /chart and /es/chart and keep the details entered", async ({ page }) => {
     await page.goto("/chart");
     const readings = new ReadingsPage(page, "en");
     await readings.waitForHydration();
     await readings.birthDate.fill("1990-05-15");
 
-    await (await languageButton(page, "ES Español")).press("Enter");
+    await chooseLanguage(page, "es");
     await expect(page).toHaveURL(/\/es\/chart$/);
     await expect(page.locator("html")).toHaveAttribute("lang", "es");
     await expect(page.getByRole("heading", { level: 1, name: "Tu carta natal" })).toBeVisible();
@@ -58,7 +57,7 @@ test.describe("Spanish addresses", () => {
     await page.goto("/chart");
     await expect(page).toHaveURL(/\/es\/chart$/);
 
-    await (await languageButton(page, "EN English")).press("Enter");
+    await chooseLanguage(page, "en");
     await expect(page).toHaveURL(/\/chart$/);
     await expect(page).not.toHaveURL(/\/es\//);
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
@@ -69,7 +68,7 @@ test.describe("Spanish addresses", () => {
     await page.goto("/transits");
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await page.goto("/chart");
-    await (await languageButton(page, "ES Español")).press("Enter");
+    await chooseLanguage(page, "es");
     await expect(page).toHaveURL(/\/es\/chart$/);
     await expect(page.locator("html")).toHaveAttribute("lang", "es");
 
