@@ -13,8 +13,9 @@ for (const example of [
       "/synastry": "Synastry",
     },
     readingsLabel: "Readings",
-    languageButton: "EN English",
-    otherLanguageButton: "ES Español",
+    languageLabel: "Language",
+    current: "English",
+    other: "Español",
     otherLanguage: "es",
     otherHero: "Qué se mueve en tu cielo",
   },
@@ -29,8 +30,9 @@ for (const example of [
       "/synastry": "Sinastría",
     },
     readingsLabel: "Lecturas",
-    languageButton: "ES Español",
-    otherLanguageButton: "EN English",
+    languageLabel: "Idioma",
+    current: "Español",
+    other: "English",
     otherLanguage: "en",
     otherHero: "What’s moving in your sky",
   },
@@ -68,25 +70,32 @@ for (const example of [
       expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(height);
     });
 
-    test("names the language buttons by their visible code and switches language", async ({ page }) => {
+    test("switches language from the footer's compact switcher", async ({ page }) => {
       await page.goto("/");
-      const current = page.getByRole("button", { name: example.languageButton, exact: true });
-      const other = page.getByRole("button", { name: example.otherLanguageButton, exact: true });
-      await expect(current).toHaveAttribute("aria-pressed", "true");
+      // A globe and the current code (#359), over a select named by the label, showing the language's name.
+      const footer = page.getByRole("contentinfo");
+      const switcher = footer.getByRole("combobox", { name: example.languageLabel, exact: true });
+      await expect(switcher.locator("option:checked")).toHaveText(example.current);
+      await expect(footer.getByText(example.language.toUpperCase(), { exact: true })).toBeVisible();
 
-      // A key press before hydration would be lost.
-      await page.waitForFunction(
-        (name) => {
-          const button = [...document.querySelectorAll("footer button")].find((b) => b.textContent?.startsWith(name));
-          return Boolean(button && Object.keys(button).some((key) => key.startsWith("__reactProps")));
-        },
-        example.otherLanguageButton.slice(0, 2)
-      );
-      // By keyboard: in development the Next.js dev tools button can cover the footer's first button.
-      await other.press("Enter");
+      // A choice before hydration would be lost.
+      await page.waitForFunction(() => {
+        const select = document.querySelector("footer select");
+        return Boolean(select && Object.keys(select).some((key) => key.startsWith("__reactProps")));
+      });
+      await switcher.selectOption(example.otherLanguage);
       await expect(page.locator("html")).toHaveAttribute("lang", example.otherLanguage);
       await expect(page.getByRole("heading", { level: 1, name: example.otherHero })).toBeVisible();
-      await expect(other).toHaveAttribute("aria-pressed", "true");
+      await expect(footer.getByRole("combobox").locator("option:checked")).toHaveText(example.other);
+    });
+
+    test("fits the footer on one line on a phone", async ({ page }) => {
+      await page.setViewportSize({ width: 375, height: 812 });
+      await page.goto("/");
+      const footer = page.getByRole("contentinfo");
+      const box = (await footer.boundingBox())!;
+      // One row of 44px targets plus the footer's 8px padding top and bottom (and its border).
+      expect(box.height).toBeLessThanOrEqual(44 + 16 + 1);
     });
   });
 }

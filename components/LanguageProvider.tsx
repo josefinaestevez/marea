@@ -131,7 +131,14 @@ export function AppFooter() {
         ...(SUPPORT_URL ? [{ href: SUPPORT_URL, label: t.supportLink }] : []),
       ]}
     >
-      <LanguageSwitcher languages={languages} value={language} onChange={switchTo} label={copy.language} />
+      {/* A globe and the current code, so the footer fits one line on a phone (#359). */}
+      <LanguageSwitcher
+        variant="compact"
+        languages={languages}
+        value={language}
+        onChange={switchTo}
+        label={copy.language}
+      />
     </Footer>
   );
 }
