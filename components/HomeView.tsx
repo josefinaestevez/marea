@@ -23,11 +23,12 @@ export default function HomeView() {
   const { copy, href } = useLanguage();
   // "No account needed" is for guests (#328); the server renders it until a signed-in reader is known.
   const signedIn = Boolean(useAuthUser());
+  const note = copy.homeNote;
   return (
     <>
       {/* The same bar as every page (#311), without the readings' links: the cards below are them. */}
       <SiteHeader active={null} home />
-      <main className="relative flex flex-1 flex-col items-center px-4 pb-8 pt-12 text-center sm:pt-10 lg:pt-8">
+      <main className="relative flex flex-1 flex-col items-center px-4 pb-14 pt-12 text-center sm:pt-10 lg:pt-8">
         <div className="relative w-full max-w-3xl">
           {/* Headline: two lines on phones and tablets, one on wider screens so the page fits a laptop screen */}
           <h1 className="mb-5 font-display font-light text-5xl sm:text-6xl leading-tight text-text">
@@ -48,20 +49,21 @@ export default function HomeView() {
             ))}
           </ul>
 
-          {/* Accounts only: a guest's link goes through the sign-in page to the journal. A plain link, so proxy.ts
-            decides on each visit: the client router would keep a guest's redirect to the sign-in page for /journal,
-            and send the reader back there after signing in. */}
-          {supabaseConfig && (
-            <p className="mx-auto mt-6 max-w-md font-text text-sm lg:max-w-3xl text-text-secondary">
-              {copy.journalNote} {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- see above */}
-              <a href="/journal" className="focus-ring rounded-sm text-accent underline-offset-4 hover:underline">
-                {copy.journalLink}
-              </a>
-            </p>
-          )}
-
-          <p className="mx-auto mt-4 max-w-lg font-text text-xs lg:mt-3 lg:max-w-3xl text-text-secondary">
-            {signedIn ? copy.privacySignedIn : copy.privacy}
+          {/* One note under the cards, for the reader's sign-in state (#358). A guest's link goes through the sign-in
+            page to the journal. A plain link, so proxy.ts decides on each visit: the client router would keep a
+            guest's redirect to the sign-in page for /journal, and send the reader back there after signing in. */}
+          <p className="mx-auto mt-6 max-w-md font-text text-sm lg:max-w-3xl text-text-secondary">
+            {supabaseConfig ? (
+              <>
+                {signedIn ? note.signedIn : note.guest}{" "}
+                {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- see above */}
+                <a href="/journal" className="focus-ring rounded-sm text-accent underline-offset-4 hover:underline">
+                  {signedIn ? note.signedInLink : note.guestLink}
+                </a>
+              </>
+            ) : (
+              note.noAccounts
+            )}
           </p>
         </div>
       </main>

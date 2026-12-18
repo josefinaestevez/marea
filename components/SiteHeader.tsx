@@ -7,20 +7,18 @@ import FinishSaveAfterSignIn from "@/components/FinishSaveAfterSignIn";
 import { useLanguage } from "@/components/LanguageProvider";
 import { useAuthUser } from "@/components/useAuthUser";
 import Wordmark from "@/components/Wordmark";
-import { feedbackCopy } from "@/lib/feedback-copy";
-import { glossaryCopy } from "@/lib/glossary-copy";
 
 export type Section = "transits" | "chart" | "solar-return" | "synastry" | null;
 
 /**
  * Every page's header (#311): the wordmark, the four readings and the account menu. On a phone the readings sit
- * behind a menu button, with Glossary and Feedback (in the footer on wider screens). Home passes `home`: its cards
+ * behind a menu button; Glossary and Feedback are only in the footer (#365). Home passes `home`: its cards
  * already offer the readings, so its bar has only the wordmark and the account menu. Signed in on a phone, the account
  * links are in the same menu, under the readings (#332), so there's one menu, not two. Below it, a guest's save is
  * finished once they come back signed in from Google, Apple or a confirmation email (#348).
  */
 export default function SiteHeader({ active, home = false }: { active: Section; home?: boolean }) {
-  const { copy, href, language } = useLanguage();
+  const { copy, href } = useLanguage();
   const user = useAuthUser();
   return (
     <>
@@ -39,11 +37,9 @@ export default function SiteHeader({ active, home = false }: { active: Section; 
                 { href: href("/chart"), label: copy.birthChart, active: active === "chart" },
                 { href: href("/solar-return"), label: copy.solarReturn, active: active === "solar-return" },
                 { href: href("/synastry"), label: copy.synastry, active: active === "synastry" },
-                { href: href("/glossary"), label: glossaryCopy[language].link, menuOnly: true },
-                { href: "/feedback", label: feedbackCopy[language].link, menuOnly: true },
               ]
         }
-        menuContent={user ? <AccountMenuSection user={user} /> : undefined}
+        menuContent={user ? <AccountMenuSection /> : undefined}
         actions={<AccountMenu user={user} />}
       />
       <FinishSaveAfterSignIn user={user} />

@@ -82,7 +82,10 @@ for (const example of [
       await expect(last).toBeHidden();
       await menu.click();
       await expect(menu).toHaveAttribute("aria-expanded", "true");
-      await expect(page.getByRole("navigation", { name: example.nav, exact: true })).toBeVisible();
+      const nav = page.getByRole("navigation", { name: example.nav, exact: true });
+      await expect(nav).toBeVisible();
+      // The readings only: Glossary and Feedback are in the footer (#365).
+      await expect(nav.getByRole("link").last()).toHaveText(example.last);
       await expect(last).toBeInViewport();
       expect(await pageWidth(page)).toBe(375);
       await last.click();

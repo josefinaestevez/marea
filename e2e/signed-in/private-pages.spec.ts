@@ -36,7 +36,7 @@ test("a signed-out visitor of a private page signs in on the sign-in page and co
 
 test("a guest's journal link on the home page leads through sign-in to the journal", async ({ page, db, account }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "Open my journal", exact: true }).click();
+  await page.getByRole("link", { name: "Start a journal", exact: true }).click();
   await expect(page).toHaveURL(`/sign-in?next=${encodeURIComponent("/journal")}`);
 
   await signInOnPage(page, account);
@@ -47,7 +47,7 @@ test("a guest's journal link on the home page leads through sign-in to the journ
 
 test("a Spanish guest's journal link on the home page keeps Spanish through sign-in", async ({ page, db, account }) => {
   await page.goto("/es");
-  await page.getByRole("link", { name: "Abrir mi diario", exact: true }).click();
+  await page.getByRole("link", { name: "Empezar un diario", exact: true }).click();
   await expect(page).toHaveURL(`/sign-in?next=${encodeURIComponent("/journal")}`);
   await expect(page.getByRole("heading", { level: 1, name: "Qué bueno verte de nuevo" })).toBeVisible();
 

@@ -60,17 +60,21 @@ const en = {
       description: "Two birth charts side by side: where you click and where you clash.",
     },
   },
-  journalNote: "The readings, solar returns and synastries you save are kept in your journal.",
-  journalLink: "Open my journal",
+  /** The one note under the home page's cards, by sign-in state (#358). */
+  homeNote: {
+    /** Without Supabase there are no accounts, so no journal to offer. */
+    noAccounts: "No account needed.",
+    guest: "No account needed. With one, you can keep your readings in a journal only you can see.",
+    guestLink: "Start a journal",
+    signedIn: "Everything you save stays in your journal, which only you can see.",
+    signedInLink: "Open my journal",
+  },
   birthChart: "Birth chart",
   solarReturn: "Solar return",
   synastry: "Synastry",
   chartIntro: "Enter your birth details to cast your birth chart: where every planet was when you were born.",
   solarReturnIntro:
     "Enter your birth details to cast your solar return: the chart for the moment the Sun comes back to where it was when you were born.",
-  privacy: "No account needed. If you sign in, we keep your email. Readings are saved only if you save them.",
-  /** Instead of `privacy` once signed in (#328). */
-  privacySignedIn: "Only you can see your journal and saved people. Readings are saved only when you save them.",
   title: "Your transits for today",
   intro: "Enter your birth details to see what’s active in your sky right now.",
   calculating: "Calculating your planetary transits…",
@@ -219,8 +223,13 @@ export const pageCopy: Record<Language, typeof en> = {
         description: "Dos cartas natales lado a lado: dónde hay sintonía y dónde hay roce.",
       },
     },
-    journalNote: "Las lecturas, revoluciones solares y sinastrías que guardes se quedan en tu diario.",
-    journalLink: "Abrir mi diario",
+    homeNote: {
+      noAccounts: "No necesitas cuenta.",
+      guest: "No necesitas cuenta. Con una, puedes guardar tus lecturas en un diario que solo tú ves.",
+      guestLink: "Empezar un diario",
+      signedIn: "Todo lo que guardes queda en tu diario, que solo tú puedes ver.",
+      signedInLink: "Abrir mi diario",
+    },
     birthChart: "Carta natal",
     solarReturn: "Revolución solar",
     synastry: "Sinastría",
@@ -228,10 +237,6 @@ export const pageCopy: Record<Language, typeof en> = {
       "Introduce tus datos de nacimiento para calcular tu revolución solar: la carta del momento en que el Sol vuelve a donde estaba cuando naciste.",
     chartIntro:
       "Introduce tus datos de nacimiento para calcular tu carta natal: dónde estaba cada planeta cuando naciste.",
-    privacy:
-      "No necesitas cuenta. Si inicias sesión, guardamos tu correo. Las lecturas solo se guardan si las guardas.",
-    privacySignedIn:
-      "Solo tú puedes ver tu diario y tus personas guardadas. Las lecturas solo se guardan si las guardas.",
     title: "Tus tránsitos de hoy",
     intro: "Introduce tus datos de nacimiento para ver qué está pasando en tu cielo ahora.",
     calculating: "Calculando tus tránsitos planetarios…",
