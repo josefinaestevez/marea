@@ -15,6 +15,7 @@ import SiteHeader from "@/components/SiteHeader";
 import DetailsSaveMessage from "@/components/readings/DetailsSaveMessage";
 import ErrorActions from "@/components/readings/ErrorActions";
 import LeaveDialog from "@/components/readings/LeaveDialog";
+import { FORM_PAGE_WIDTH } from "@/components/readings/FormWithAbout";
 import ReadingAbout from "@/components/readings/ReadingAbout";
 import ReadingForm from "@/components/readings/ReadingForm";
 import RoundButton from "@/components/readings/RoundButton";
@@ -778,7 +779,10 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
           />
         )}
 
-        <div className="mx-auto max-w-2xl px-4 py-12">
+        {/* Wider with the form shown, for its About beside it on desktop (#395). */}
+        <div
+          className={`mx-auto max-w-2xl px-4 py-12 ${pageState === "form" && !awaitingArrival ? FORM_PAGE_WIDTH : ""}`}
+        >
           {/* FORM */}
           {awaitingArrival && <LoadingSpinner label={arrivalLabel} />}
           {(pageState === "form" || pageState === "loading") && (
@@ -803,13 +807,10 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
                     ? { value: returnDraft, onChange: setReturnDraft, keptPlace: formKeptPlace }
                     : undefined
                 }
+                // What the reading is, with the form only (#249).
+                about={<ReadingAbout page={view === "solar-return" ? "solarReturn" : view} />}
               />
             </div>
-          )}
-
-          {/* What the reading is, under the form only (#249). */}
-          {pageState === "form" && !awaitingArrival && (
-            <ReadingAbout page={view === "solar-return" ? "solarReturn" : view} />
           )}
 
           {/* LOADING */}

@@ -10,6 +10,7 @@ import LoadingSpinner from "@/components/LoadingSpinner";
 import SiteHeader from "@/components/SiteHeader";
 import SaveReading, { OpenSavedLink } from "@/components/SaveReading";
 import SaveReadingGuest from "@/components/SaveReadingGuest";
+import FormWithAbout, { FORM_PAGE_WIDTH } from "@/components/readings/FormWithAbout";
 import ReadingAbout from "@/components/readings/ReadingAbout";
 import ReadingIntro from "@/components/readings/ReadingIntro";
 import RoundButton from "@/components/readings/RoundButton";
@@ -172,6 +173,25 @@ function Synastry({
 
   const [a, b] = people;
   const comparing = editing === null && a !== null && b !== null;
+  const heading = (
+    <div className="mb-8">
+      <h1 className={`${comparing ? "mb-1" : "mb-2"} font-display font-light text-3xl text-text`}>{t.title}</h1>
+      {/* With results shown, the intro folds away as on the other readings (#312), right under the title (#340). */}
+      {comparing ? (
+        <ReadingIntro summary={t.introTitle}>
+          <p className="font-text text-sm leading-relaxed text-text-secondary">
+            {GLOSSARY.synastry[language].definition} {t.intro}
+          </p>
+        </ReadingIntro>
+      ) : (
+        <p className="font-text text-text-secondary">
+          {GLOSSARY.synastry[language].definition} {t.intro}
+        </p>
+      )}
+    </div>
+  );
+  // Stays in view while comparing: Save also adds the people typed in.
+  const privacy = <p className="mt-4 text-center font-text text-xs text-text-muted">{t.privacy}</p>;
   return (
     // Names are free text: one long word wraps instead of widening the page on a phone (#253).
     <main className="wrap-anywhere">
@@ -179,56 +199,47 @@ function Synastry({
       {comparing && (
         <SynastryBar people={[a, b]} onChange={change} saveSlotRef={setSaveSlot} noteSlotRef={setNoteSlot} />
       )}
-      <div className="mx-auto max-w-2xl px-4 py-12">
-        <div className="mb-8">
-          <h1 className={`${comparing ? "mb-1" : "mb-2"} font-display font-light text-3xl text-text`}>{t.title}</h1>
-          {/* With results shown, the intro folds away as on the other readings (#312), right under the title (#340). */}
-          {comparing ? (
-            <ReadingIntro summary={t.introTitle}>
-              <p className="font-text text-sm leading-relaxed text-text-secondary">
-                {GLOSSARY.synastry[language].definition} {t.intro}
-              </p>
-            </ReadingIntro>
-          ) : (
-            <p className="font-text text-text-secondary">
-              {GLOSSARY.synastry[language].definition} {t.intro}
-            </p>
-          )}
-        </div>
-        {!comparing && (
-          <div className="space-y-4">
-            {([0, 1] as const).map((index) => (
-              <PersonStep
-                key={index}
-                index={index}
-                person={people[index]}
-                other={people[index === 0 ? 1 : 0]}
-                editing={editing === index}
-                rejection={rejections[index]}
-                headingRef={headings[index]}
-                saved={saved}
-                // Until both who is signed in and their people are known, so the form isn't swapped for
-                // the saved people while the reader types.
-                peopleLoading={!authKnown || (Boolean(owner) && profiles === "loading")}
-                onChoose={(person) => choose(index, person)}
-                onReady={(person) => ready(index, person)}
-                onChange={() => change(index)}
-                onRename={rename}
-              />
-            ))}
-            {/* The charts' settings, in one line; synastry shows no nodes. */}
-            <ChartSettingsLine nodes={false} idPrefix="synastry-form" />
-            {/* With saved people, both are picked at once; details typed in compare from their own form. */}
-            {saved.length > 0 && a && b && (
-              <Button className="w-full" onClick={compare}>
-                {t.compare}
-              </Button>
-            )}
-          </div>
+      {/* Wider with the form shown, for its About beside it on desktop (#395). */}
+      <div className={`mx-auto max-w-2xl px-4 py-12 ${comparing ? "" : FORM_PAGE_WIDTH}`}>
+        {comparing ? (
+          <>
+            {heading}
+            {privacy}
+          </>
+        ) : (
+          <FormWithAbout heading={heading} about={<ReadingAbout page="synastry" />}>
+            <div className="space-y-4">
+              {([0, 1] as const).map((index) => (
+                <PersonStep
+                  key={index}
+                  index={index}
+                  person={people[index]}
+                  other={people[index === 0 ? 1 : 0]}
+                  editing={editing === index}
+                  rejection={rejections[index]}
+                  headingRef={headings[index]}
+                  saved={saved}
+                  // Until both who is signed in and their people are known, so the form isn't swapped for
+                  // the saved people while the reader types.
+                  peopleLoading={!authKnown || (Boolean(owner) && profiles === "loading")}
+                  onChoose={(person) => choose(index, person)}
+                  onReady={(person) => ready(index, person)}
+                  onChange={() => change(index)}
+                  onRename={rename}
+                />
+              ))}
+              {/* The charts' settings, in one line; synastry shows no nodes. */}
+              <ChartSettingsLine nodes={false} idPrefix="synastry-form" />
+              {/* With saved people, both are picked at once; details typed in compare from their own form. */}
+              {saved.length > 0 && a && b && (
+                <Button className="w-full" onClick={compare}>
+                  {t.compare}
+                </Button>
+              )}
+            </div>
+            {privacy}
+          </FormWithAbout>
         )}
-        {/* Stays in view while comparing: Save also adds the people typed in. */}
-        <p className="mt-4 text-center font-text text-xs text-text-muted">{t.privacy}</p>
-        {!comparing && <ReadingAbout page="synastry" />}
 
         {comparing && (
           // Worded for the reader when the first person is them.

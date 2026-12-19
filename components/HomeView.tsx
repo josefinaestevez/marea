@@ -251,17 +251,19 @@ function Details({
   }
 
   return (
-    <section className="relative isolate flex flex-1 flex-col items-center overflow-hidden px-4 pb-14 pt-10 sm:pt-12">
+    // On desktop the whole step, Submit included, fits one screen (#394): a wider column keeps the Spanish title and
+    // the field hints to fewer lines, with a smaller title and less space around it. Phones are unchanged.
+    <section className="relative isolate flex flex-1 flex-col items-center overflow-hidden px-4 pb-14 pt-10 sm:pb-8 sm:pt-8">
       <HomeSky dim />
-      <div className="w-full max-w-md">
+      <div className="w-full max-w-md sm:max-w-xl">
         <h1
           ref={heading}
           tabIndex={-1}
-          className="mb-3 text-balance font-display text-4xl font-light leading-tight text-text outline-hidden sm:text-5xl"
+          className="mb-3 text-balance font-display text-4xl font-light leading-tight text-text outline-hidden"
         >
           {homeSky.detailsTitle}
         </h1>
-        <p className="mb-8 font-text text-base text-text-secondary">{homeSky.detailsIntro}</p>
+        <p className="mb-8 font-text text-base text-text-secondary sm:mb-6">{homeSky.detailsIntro}</p>
         <div className={cardVariants({ variant: "default" })}>
           <BirthForm
             idPrefix="home-"
