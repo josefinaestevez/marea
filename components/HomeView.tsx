@@ -2,12 +2,11 @@
 
 import { buttonVariants, cardVariants } from "@josefinaestevez/ui";
 import Link from "next/link";
-import { type MouseEvent, useEffect, useId, useRef, useState } from "react";
+import { type MouseEvent, type RefObject, useId, useRef } from "react";
 import HomeSky from "@/components/HomeSky";
 import { useLanguage } from "@/components/LanguageProvider";
 import SiteHeader from "@/components/SiteHeader";
 import { useAuthUser } from "@/components/useAuthUser";
-import { introSeenCookie, introWasSeen, START_PARAM } from "@/lib/home-intro";
 import { signUpHref } from "@/lib/private-pages";
 import { supabaseConfig } from "@/lib/supabase/config";
 import { ASPECT_SYMBOLS, PLANET_SYMBOLS } from "@/lib/symbols";
@@ -22,62 +21,51 @@ const READINGS: { key: ReadingKey; path: string; glyph: string }[] = [
   { key: "synastry", path: "/synastry", glyph: ASPECT_SYMBOLS.conjunction },
 ];
 
-/** How long the intro takes to fade out after Start, before the readings rise in. */
-const LEAVE_MS = 400;
-
 /**
- * The home page. A guest's first visit on a device opens on an intro, the moving sky and one Start button, and Start
- * shows the readings (#366); later visits, and readers with an account, open on the readings. The server decides
- * from the cookies (lib/home-intro.ts), so `intro` is right from the first paint.
+ * The home page. A guest opens on an intro, the moving sky and one Start button, with the readings right below it;
+ * Start scrolls down to them (#366, #372). Readers with an account open on the readings. The server decides from the
+ * session cookie (lib/home-intro.ts), so `intro` is right from the first paint.
  */
 export default function HomeView({ intro }: { intro: boolean }) {
   const signedIn = Boolean(useAuthUser());
-  const [started, setStarted] = useState(false);
-  const [leaving, setLeaving] = useState(false);
-  // Skipped for good once seen: Back to this page replays the server's first answer, which the cookie set since
-  // overrules, and a guest who signs in from the intro's header knows the app, even if they sign out again.
-  const [skipped, setSkipped] = useState(() => typeof document !== "undefined" && introWasSeen(document.cookie));
-  if (signedIn && !skipped) setSkipped(true);
-  const showIntro = intro && !started && !skipped && !signedIn;
-
-  // Once the readings show, later visits skip the intro.
-  useEffect(() => {
-    if (!showIntro) document.cookie = introSeenCookie;
-  }, [showIntro]);
+  // A guest who signs in from the intro's header knows the app: the readings move up.
+  const showIntro = intro && !signedIn;
+  const heading = useRef<HTMLHeadingElement>(null);
 
   function start(event: MouseEvent<HTMLAnchorElement>) {
-    // Start is a link to the readings, which a click before the script runs follows; here they show in place.
+    // Start is a link to the readings' heading, which works without the script; here it scrolls smoothly, unless
+    // the reader prefers less motion, and moves focus there for keyboard and screen reader users.
     event.preventDefault();
-    if (leaving) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) setStarted(true);
-    else {
-      setLeaving(true);
-      setTimeout(() => setStarted(true), LEAVE_MS);
-    }
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    heading.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    heading.current?.focus({ preventScroll: true });
   }
 
   return (
     <>
       {/* The same bar as every page (#311), without the readings' links: the cards are them. */}
       <SiteHeader active={null} home />
-      {showIntro ? <Intro leaving={leaving} onStart={start} /> : <Readings signedIn={signedIn} afterStart={started} />}
+      <main className="flex flex-1 flex-col">
+        {showIntro && <Intro onStart={start} />}
+        <Readings signedIn={signedIn} belowIntro={showIntro} heading={heading} />
+      </main>
     </>
   );
 }
 
-function Intro({ leaving, onStart }: { leaving: boolean; onStart: (event: MouseEvent<HTMLAnchorElement>) => void }) {
-  const { copy, href } = useLanguage();
+/** The id of the readings' heading, which Start links to. */
+const READINGS_ID = "readings";
+
+function Intro({ onStart }: { onStart: (event: MouseEvent<HTMLAnchorElement>) => void }) {
+  const { copy } = useLanguage();
   const { homeIntro } = copy;
   // Each line rises in a little after the one above it.
   const rise = "motion-safe:animate-home-rise";
   return (
-    <main className="relative isolate flex flex-1 flex-col items-center justify-center overflow-hidden px-5 pb-16 pt-10 text-center">
+    // One screen tall, under the header, so the readings start just below the fold.
+    <section className="relative isolate flex min-h-[calc(100svh-3.5rem)] flex-col items-center justify-center overflow-hidden px-5 pb-16 pt-10 text-center">
       <HomeSky />
-      <section
-        className={`flex max-w-2xl flex-col items-center transition duration-400 ease-in ${
-          leaving ? "-translate-y-6 opacity-0" : ""
-        }`}
-      >
+      <div className="flex max-w-2xl flex-col items-center">
         <p className={`arcana-eyebrow tracking-[0.16em] ${rise}`}>{homeIntro.eyebrow}</p>
         <h1
           className={`mb-6 mt-5 font-display text-5xl font-light leading-[1.05] text-text sm:text-7xl ${rise} [animation-delay:250ms]`}
@@ -93,56 +81,59 @@ function Intro({ leaving, onStart }: { leaving: boolean; onStart: (event: MouseE
         </p>
         <div className={`${rise} [animation-delay:800ms]`}>
           <a
-            href={`${href("/")}?${START_PARAM}`}
+            href={`#${READINGS_ID}`}
             onClick={onStart}
             className={buttonVariants({ size: "lg", className: "min-w-36" })}
           >
             {homeIntro.start}
+            <span aria-hidden>↓</span>
           </a>
         </div>
         <p className={`mt-5 font-text text-sm text-text-muted ${rise} [animation-delay:1000ms]`}>{homeIntro.fine}</p>
-      </section>
-    </main>
+      </div>
+    </section>
   );
 }
 
-function Readings({ signedIn, afterStart }: { signedIn: boolean; afterStart: boolean }) {
+function Readings({
+  signedIn,
+  belowIntro,
+  heading,
+}: {
+  signedIn: boolean;
+  belowIntro: boolean;
+  heading: RefObject<HTMLHeadingElement | null>;
+}) {
   const { copy, href } = useLanguage();
   const note = copy.homeNote;
-  const heading = useRef<HTMLHeadingElement>(null);
-  // After Start, focus moves to the new heading, so keyboard and screen reader users carry on from there.
-  useEffect(() => {
-    if (afterStart) heading.current?.focus();
-  }, [afterStart]);
-  // The cards rise in one after another after Start; on a visit that opens here they're simply there.
-  const rise = afterStart ? "motion-safe:animate-home-rise" : "";
-  const delays = ["", "[animation-delay:100ms]", "[animation-delay:200ms]", "[animation-delay:300ms]"];
+  // Under the intro, its heading is the page's h1 and this one a section heading.
+  const Heading = belowIntro ? "h2" : "h1";
   return (
-    <main className="relative isolate flex flex-1 flex-col items-center overflow-hidden px-4 pb-14 pt-10 text-center sm:pt-12 lg:pb-11 lg:pt-10">
-      <HomeSky dim />
+    <section
+      aria-labelledby={READINGS_ID}
+      className={`relative isolate flex flex-1 flex-col items-center overflow-hidden px-4 pb-14 text-center ${
+        belowIntro ? "pt-16 sm:pt-20" : "pt-10 sm:pt-12 lg:pb-11 lg:pt-10"
+      }`}
+    >
+      {!belowIntro && <HomeSky dim />}
       <div className="w-full max-w-3xl">
-        <h1
+        <Heading
           ref={heading}
+          id={READINGS_ID}
           tabIndex={-1}
-          className={`mb-3 text-balance font-display text-4xl font-light leading-tight text-text outline-hidden sm:text-5xl ${rise}`}
+          className="mb-3 scroll-mt-8 text-balance font-display text-4xl font-light leading-tight text-text outline-hidden sm:text-5xl"
         >
           {copy.chooseTitle}
-        </h1>
-        <p className={`mx-auto mb-8 max-w-xl text-balance font-text text-base text-text-secondary sm:text-lg ${rise}`}>
+        </Heading>
+        <p className="mx-auto mb-8 max-w-xl text-balance font-text text-base text-text-secondary sm:text-lg">
           {copy.chooseIntro}
         </p>
 
         {/* The readings: each card is one link, named by its title. role="list" keeps the list in Safari, which drops
           it from lists styled without bullets. */}
         <ul role="list" aria-label={copy.readingsLabel} className="grid gap-4 text-left sm:grid-cols-2">
-          {READINGS.map(({ key, path, glyph }, i) => (
-            <ReadingCard
-              key={key}
-              href={href(path)}
-              glyph={glyph}
-              className={`${rise} ${afterStart ? delays[i] : ""}`}
-              {...copy.readings[key]}
-            />
+          {READINGS.map(({ key, path, glyph }) => (
+            <ReadingCard key={key} href={href(path)} glyph={glyph} {...copy.readings[key]} />
           ))}
         </ul>
 
@@ -166,7 +157,7 @@ function Readings({ signedIn, afterStart }: { signedIn: boolean; afterStart: boo
           )}
         </p>
       </div>
-    </main>
+    </section>
   );
 }
 

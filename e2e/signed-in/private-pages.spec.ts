@@ -40,7 +40,7 @@ test("a guest's Create account link on the home page leads through sign-in to th
   account,
 }) => {
   await page.goto("/");
-  // A first visit opens on the intro (#366); the note is under the readings it leads to.
+  // A guest opens on the intro (#366); the note is under the readings below it.
   await page.getByRole("link", { name: "Start", exact: true }).click();
   await page.getByRole("link", { name: "Create account", exact: true }).click();
   await expect(page).toHaveURL(`/sign-in?next=${encodeURIComponent("/journal")}&mode=signUp`);
@@ -72,7 +72,7 @@ test("a Spanish guest's Create account link on the home page keeps Spanish throu
   await expectUnchanged(() => db.readings(), []);
 });
 
-test("a guest who signs in on the home page's intro goes on to the readings, and later visits skip it", async ({
+test("a guest who signs in on the home page's intro goes on to the readings, and later visits skip the intro", async ({
   page,
   db,
   account,
