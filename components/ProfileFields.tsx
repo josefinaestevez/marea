@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { TextField, inputVariants } from "@josefinaestevez/ui";
+import { Checkbox, TextField, inputVariants } from "@josefinaestevez/ui";
 import { CheckIcon, ChevronIcon, PlusIcon } from "@/components/icons";
 import { useLanguage } from "@/components/LanguageProvider";
 import { profilesCopy } from "@/lib/profiles-copy";
@@ -326,16 +326,12 @@ export function KeepFields({ self, selected, defaultIsMe, value, onChange }: Kee
   return (
     <div className="space-y-3">
       {!alwaysKept && (
-        <label className="flex min-h-11 items-center gap-2 font-text text-sm text-text">
-          <input
-            type="checkbox"
-            checked={value.keep}
-            aria-describedby={value.keep ? noteId : undefined}
-            onChange={(event) => onChange({ ...value, keep: event.target.checked })}
-            className="h-4 w-4 shrink-0 accent-accent"
-          />
-          <span className="wrap-anywhere">{copy.offer}</span>
-        </label>
+        <Checkbox
+          label={copy.offer}
+          checked={value.keep}
+          aria-describedby={value.keep ? noteId : undefined}
+          onChange={(event) => onChange({ ...value, keep: event.target.checked })}
+        />
       )}
       {selected ? (
         <p className="wrap-anywhere font-text text-xs text-text-muted">
