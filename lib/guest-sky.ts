@@ -4,7 +4,9 @@ import type { BirthData } from "@/types";
  * A guest's own birth details, entered once after the home page's Start (#374), so the home page shows "Your sky"
  * and each reading opens on their results. Josefina chose memory only (2026-12-19): like the readings' drafts
  * (`lib/reading-history.ts`), the details live in this document and nowhere else, not in the URL, a cookie or
- * browser storage, so a reload clears them. "Your sky" invites the guest to create an account to keep them.
+ * browser storage, so a reload clears them. "Your sky" invites the guest to create an account to keep them; that
+ * button alone hands them over to the new account's page through the browser for up to an hour
+ * (`lib/guest-sky-handover.ts`, #385, her choice too).
  */
 export interface GuestSky {
   birthData: BirthData;
