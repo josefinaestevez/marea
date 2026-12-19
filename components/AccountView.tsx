@@ -280,6 +280,7 @@ function AccountData({ user, accountDeletionEnabled }: { user: User; accountDele
               <li key={line}>{line}</li>
             ))}
           </ul>
+          <p className="text-sm">{copy.analytics}</p>
         </div>
         <div className="space-y-2">
           <Button variant="danger" isLoading={busy === "all"} onClick={() => ask("all")}>
