@@ -31,36 +31,8 @@ export function readingEntryKey(): string | undefined {
   return typeof key === "string" ? key : undefined;
 }
 
-let keepingKey: History["replaceState"] | undefined;
-
-/**
- * Next.js rewrites the current entry's state when a navigation commits again (for example once a
- * page's dynamic data arrives), and that write drops keys it doesn't own. Carry this entry's key
- * over such a write while the URL's path stays the same, so Back and Forward still find the reading.
- * Wraps the router's own patched `replaceState`, once.
- */
-function keepKeyAcrossRouterWrites() {
-  const { history } = window;
-  if (keepingKey && history.replaceState === keepingKey) return;
-  const replaceState = history.replaceState;
-  keepingKey = function (...args: Parameters<History["replaceState"]>) {
-    const [data, , url] = args;
-    const key = readingEntryKey();
-    const routerWrite = typeof data === "object" && data !== null && "__NA" in data && !(HISTORY_KEY in data);
-    if (key && routerWrite && samePath(url)) args[0] = { ...data, [HISTORY_KEY]: key };
-    return replaceState.apply(history, args);
-  };
-  history.replaceState = keepingKey;
-}
-
-function samePath(url: string | URL | null | undefined) {
-  if (!url) return true;
-  return new URL(url, window.location.href).pathname === window.location.pathname;
-}
-
 /** Mark the current entry without changing its URL or Next.js router state. */
 export function markReadingEntry(): string {
-  keepKeyAcrossRouterWrites();
   const existing = readingEntryKey();
   if (existing) return existing;
   const key = randomUuid();
