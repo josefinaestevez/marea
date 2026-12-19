@@ -129,29 +129,15 @@ export default function LeaveDialog({
           </Alert>
         )}
         <div className="flex flex-wrap justify-end gap-2">
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-
-            className="min-h-11"
-            onClick={() => close(false)}
-          >
+          <Button type="button" variant="ghost" size="sm" onClick={() => close(false)}>
             {copy.leaveCancel}
           </Button>
           {!saveOnly && (
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-
-              className="min-h-11"
-              onClick={() => close(true)}
-            >
+            <Button type="button" variant="ghost" size="sm" onClick={() => close(true)}>
               {copy.leaveDiscard}
             </Button>
           )}
-          <Button type="submit" size="sm" className="min-h-11" disabled={saveDisabled} isLoading={saving}>
+          <Button type="submit" size="sm" disabled={saveDisabled} isLoading={saving}>
             {saveLabel}
           </Button>
         </div>

@@ -94,7 +94,7 @@ export default function SignInDialog({
           <div className="space-y-3 text-center text-sm">
             <p>{copy.signedIn}</p>
             {user.email && <p className="break-all text-sm text-text-secondary">{user.email}</p>}
-            <Button variant="ghost" className="min-h-11 w-full cursor-pointer" isLoading={pending} onClick={signOut}>
+            <Button variant="ghost" className="w-full" isLoading={pending} onClick={signOut}>
               {copy.signOut}
             </Button>
           </div>

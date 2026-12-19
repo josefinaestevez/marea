@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { Alert, Button, inputVariants, TextField } from "@josefinaestevez/ui";
+import { Alert, Button, TextAreaField, TextField } from "@josefinaestevez/ui";
 import { useLanguage } from "@/components/LanguageProvider";
 import SiteHeader from "@/components/SiteHeader";
 import { feedbackCopy } from "@/lib/feedback-copy";
@@ -98,42 +98,29 @@ export default function FeedbackView() {
                 </div>
               </fieldset>
 
-              <div>
-                <label htmlFor="feedback-message" className="mb-2 block text-sm text-text-secondary">
-                  {copy.message}
-                </label>
-                <textarea
-                  ref={messageInput}
-                  id="feedback-message"
-                  value={message}
-                  onChange={(event) => {
-                    setMessage(event.target.value);
-                    setMessageError(false);
-                  }}
-                  onInvalid={(event) => {
-                    // An empty message: show the same error as a too short one, not the browser's bubble.
-                    event.preventDefault();
-                    setMessageError(true);
-                    event.currentTarget.focus();
-                  }}
-                  aria-invalid={messageError || undefined}
-                  aria-describedby="feedback-message-hint"
-                  rows={5}
-                  maxLength={MAX_FEEDBACK_LENGTH}
-                  required
-                  className={inputVariants({ className: "min-h-11 resize-y rounded-xl p-4 leading-relaxed" })}
-                />
-                {/* Sized like the TextField hints, such as the email one below (#314). */}
-                {messageError ? (
-                  <p id="feedback-message-hint" role="alert" className="mt-1.5 font-text text-sm text-danger">
-                    {copy.messageError}
-                  </p>
-                ) : (
-                  <p id="feedback-message-hint" className="mt-1.5 font-text text-xs text-text-muted">
-                    {copy.messageHint}
-                  </p>
-                )}
-              </div>
+              <TextAreaField
+                ref={messageInput}
+                id="feedback-message"
+                label={copy.message}
+                value={message}
+                onChange={(event) => {
+                  setMessage(event.target.value);
+                  setMessageError(false);
+                }}
+                onInvalid={(event) => {
+                  // An empty message: show the same error as a too short one, not the browser's bubble.
+                  event.preventDefault();
+                  setMessageError(true);
+                  event.currentTarget.focus();
+                }}
+                // In an alert, so the error is announced when it appears, as before. It replaces the hint.
+                error={messageError ? <span role="alert">{copy.messageError}</span> : undefined}
+                hint={messageError ? undefined : copy.messageHint}
+                rows={5}
+                maxLength={MAX_FEEDBACK_LENGTH}
+                required
+                textareaClassName="resize-y"
+              />
 
               <TextField
                 id="feedback-email"

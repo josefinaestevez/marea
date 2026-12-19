@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, buttonVariants } from "@josefinaestevez/ui";
+import { ErrorState } from "@josefinaestevez/ui";
 import Link from "next/link";
 import { useLanguage } from "@/components/LanguageProvider";
 
@@ -8,15 +8,17 @@ export default function ErrorPage({ retry }: { retry: () => void }) {
   const { copy, href } = useLanguage();
 
   return (
-    <main className="mx-auto flex w-full max-w-lg flex-1 flex-col items-center justify-center px-4 py-12 text-center">
-      <h1 className="font-display text-4xl text-text">{copy.errorTitle}</h1>
-      <p className="mt-3 text-text-secondary">{copy.pageError}</p>
-      <div className="mt-6 flex flex-wrap justify-center gap-3">
-        <Button onClick={retry}>{copy.retryPage}</Button>
-        <Link href={href("/")} className={buttonVariants({ variant: "ghost" })}>
-          {copy.backHome}
-        </Link>
-      </div>
+    <main className="flex w-full flex-1 flex-col justify-center">
+      <ErrorState
+        title={copy.errorTitle}
+        message={copy.pageError}
+        retryLabel={copy.retryPage}
+        onRetry={retry}
+        homeHref={href("/")}
+        homeLabel={copy.backHome}
+        linkComponent={Link}
+        className="max-w-lg px-4 py-12"
+      />
     </main>
   );
 }

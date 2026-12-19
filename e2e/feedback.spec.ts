@@ -69,7 +69,7 @@ for (const example of [
       await waitForHydration(page);
       for (const control of [
         page.getByRole("radio", { name: example.idea, exact: true }).locator(".."),
-        page.getByLabel(example.message, { exact: true }),
+        page.getByRole("textbox", { name: example.message, exact: true }),
         page.getByLabel(example.email, { exact: true }),
         submit,
       ]) {
@@ -77,7 +77,7 @@ for (const example of [
       }
 
       // Send stays enabled (#307): pressed too early, it says what's missing and sends nothing.
-      const message = page.getByLabel(example.message, { exact: true });
+      const message = page.getByRole("textbox", { name: example.message, exact: true });
       await message.fill("Hi");
       await submit.click();
       await expect(page.locator("main").getByRole("alert")).toHaveText(example.tooShort);
@@ -106,7 +106,7 @@ for (const example of [
         (route) => route.fulfill({ status: 503, json: { error: "Feedback not configured" } })
       );
       await page.goto("/feedback");
-      const message = page.getByLabel(example.message, { exact: true });
+      const message = page.getByRole("textbox", { name: example.message, exact: true });
       await waitForHydration(page);
       await message.fill("Please keep this text.");
       await page.getByRole("button", { name: example.submit, exact: true }).click();
