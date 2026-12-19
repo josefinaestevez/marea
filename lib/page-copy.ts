@@ -83,6 +83,7 @@ const en = {
   homeDay: {
     title: "Your day",
     loading: "Opening your day…",
+    detailsError: "We couldn’t load your saved details just now.",
     todayTitle: "Today in your sky",
     todayIntro: "The three transits that weigh most for you right now.",
     quiet: "A quiet sky for you today: no transit stands out.",
@@ -302,6 +303,7 @@ export const pageCopy: Record<Language, typeof en> = {
     homeDay: {
       title: "Tu día",
       loading: "Abriendo tu día…",
+      detailsError: "No hemos podido cargar tus datos guardados ahora mismo.",
       todayTitle: "Hoy en tu cielo",
       todayIntro: "Los tres tránsitos que más pesan para ti ahora mismo.",
       quiet: "Un cielo tranquilo para ti hoy: ningún tránsito destaca.",

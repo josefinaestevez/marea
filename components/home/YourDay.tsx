@@ -2,10 +2,10 @@
 
 import { Alert, buttonVariants, cardVariants } from "@josefinaestevez/ui";
 import Link from "next/link";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { BigThreeChips, ReadingCard, READINGS, useSky } from "@/components/home/sky";
 import HomeSky from "@/components/HomeSky";
-import { entryDate, entryKindLabel, entryPeople, KindIcon, readingLabel } from "@/components/JournalView";
+import { entryDate, entryKindLabel, entryPeople, KindIcon, readingLabel } from "@/components/journal/entry";
 import { useLanguage } from "@/components/LanguageProvider";
 import { useProfiles } from "@/components/useProfiles";
 import { profileBirthData } from "@/lib/profiles";
@@ -26,10 +26,12 @@ const subscribeNever = () => () => {};
  * latest readings in their journal.
  */
 export default function YourDay({ owner }: { owner: string }) {
-  const { copy, href, locale } = useLanguage();
+  const { copy, href, locale, t } = useLanguage();
   const { homeDay } = copy;
-  const { profiles } = useProfiles(owner);
+  const { profiles, reload } = useProfiles(owner);
   const own = Array.isArray(profiles) ? ownDetails(profiles) : undefined;
+  // One object per saved profile, so the chart and transits are only asked for again when the details change.
+  const birthData = useMemo(() => own && profileBirthData(own), [own]);
   // Today in the reader's own time and words, read in the browser only.
   const today = useSyncExternalStore(
     subscribeNever,
@@ -48,8 +50,16 @@ export default function YourDay({ owner }: { owner: string }) {
           <p aria-live="polite" className="font-text text-sm text-text-muted">
             {homeDay.loading}
           </p>
-        ) : own ? (
-          <DaySky birthData={profileBirthData(own)} />
+        ) : profiles === "error" ? (
+          // Not "Add your details": they may well be saved.
+          <Alert appearance="inline" className="mx-auto mb-8 max-w-md text-left">
+            {homeDay.detailsError}{" "}
+            <button type="button" onClick={reload} className={linkClass}>
+              {t.chart.retry}
+            </button>
+          </Alert>
+        ) : birthData ? (
+          <DaySky birthData={birthData} />
         ) : (
           <>
             <NoDetails />
@@ -61,7 +71,8 @@ export default function YourDay({ owner }: { owner: string }) {
           </>
         )}
 
-        <Journal owner={owner} />
+        {/* Keyed by the account, so another account never sees this one's rows while its own load. */}
+        <Journal key={owner} owner={owner} />
       </div>
     </section>
   );
