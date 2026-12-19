@@ -1,5 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { deleteMyData, deleteProfile, insertProfile, listProfiles, updateProfile } from "./profiles";
+import {
+  deleteMyData,
+  deleteProfile,
+  insertProfile,
+  listProfiles,
+  saveSolarReturnPlace,
+  updateProfile,
+} from "./profiles";
 import { fakeClient } from "./test-client";
 
 const create = vi.hoisted(() => vi.fn());
@@ -68,4 +75,36 @@ it("does nothing without Supabase configured", async () => {
   expect(await updateProfile("u", "p", fields)).toBe("failed");
   expect(await deleteProfile("u", "p")).toBe(false);
   expect(await deleteMyData()).toBe(false);
+});
+
+describe("saveSolarReturnPlace", () => {
+  const place = { displayName: "Lima, Peru", lat: -12.05, lon: -77.04, extra: "dropped" };
+
+  it("keeps only the place's name and coordinates, on the owner's row", async () => {
+    const fake = answerWith({ data: [{ id: "p" }] });
+    expect(await saveSolarReturnPlace("u", "p", place)).toBe(true);
+    expect(fake.calls).toContainEqual([
+      "update",
+      { solar_return_place: { displayName: "Lima, Peru", lat: -12.05, lon: -77.04 } },
+    ]);
+    expect(fake.calls).toContainEqual(["eq", "id", "p"]);
+    expect(fake.calls).toContainEqual(["eq", "user_id", "u"]);
+  });
+
+  it("clears it back to the birthplace with null", async () => {
+    const fake = answerWith({ data: [{ id: "p" }] });
+    expect(await saveSolarReturnPlace("u", "p", null)).toBe(true);
+    expect(fake.calls).toContainEqual(["update", { solar_return_place: null }]);
+  });
+
+  it("fails when the person is gone, the write fails, the connection drops or Supabase is off", async () => {
+    answerWith({ data: [] });
+    expect(await saveSolarReturnPlace("u", "p", null)).toBe(false);
+    answerWith({ error: {} });
+    expect(await saveSolarReturnPlace("u", "p", null)).toBe(false);
+    answerWith(new Error("offline"));
+    expect(await saveSolarReturnPlace("u", "p", null)).toBe(false);
+    create.mockReturnValue(null);
+    expect(await saveSolarReturnPlace("u", "p", null)).toBe(false);
+  });
 });
