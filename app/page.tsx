@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import HomeView from "@/components/HomeView";
-import JsonLd from "@/components/JsonLd";
+import { JsonLd } from "@josefinaestevez/ui";
 import { APP_FULL_NAME } from "@/lib/brand";
 import { languageAlternates, localizedHref } from "@/lib/localized-href";
 import { socialMetadata } from "@/lib/page-metadata";

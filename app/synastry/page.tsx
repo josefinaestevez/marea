@@ -1,4 +1,4 @@
-import JsonLd from "@/components/JsonLd";
+import { JsonLd } from "@josefinaestevez/ui";
 import SynastryView from "@/components/SynastryView";
 import { pageMetadata } from "@/lib/page-metadata";
 import { pageCopy } from "@/lib/page-copy";

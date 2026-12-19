@@ -397,7 +397,6 @@ function SynastryResults({
               <Button
                 variant="ghost"
                 size="sm"
-                className="min-h-11"
                 onClick={() => {
                   const failed = notAdded.filter(({ reason }) => reason === "failed").map(({ name }) => name);
                   void keep(

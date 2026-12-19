@@ -352,7 +352,6 @@ function PersonRow({
             variant="link"
             tone="muted"
             size="sm"
-            className="min-h-11"
             aria-label={profile.is_self ? copy.editMine : copy.editPerson(name)}
             aria-haspopup="dialog"
             // Not while a delete runs: the person may be about to go.
@@ -365,7 +364,6 @@ function PersonRow({
             variant="link"
             tone="danger"
             size="sm"
-            className="min-h-11"
             aria-label={profile.is_self ? copy.deleteMine : copy.deletePerson(name)}
             isLoading={busy === profile.id}
             onClick={onDelete}

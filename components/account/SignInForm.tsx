@@ -377,7 +377,7 @@ export default function SignInForm({
             disabled={pending}
           />
         )}
-        <Button className="min-h-11 w-full cursor-pointer" type="submit" isLoading={pending}>
+        <Button className="w-full" type="submit" isLoading={pending}>
           {mode === "recover" ? copy.sendResetLink : copy[mode]}
         </Button>
         {mode !== "signUp" && (

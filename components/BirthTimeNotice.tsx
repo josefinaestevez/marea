@@ -121,18 +121,10 @@ export default function BirthTimeNotice({
           )}
           {signedIn && <p className="text-xs text-text-muted">{copy.newReading}</p>}
           <div className="flex flex-wrap gap-2">
-            <Button type="submit" size="sm" className="min-h-11" isLoading={busy}>
+            <Button type="submit" size="sm" isLoading={busy}>
               {copy.recalculate}
             </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-
-              className="min-h-11"
-              disabled={busy}
-              onClick={close}
-            >
+            <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={close}>
               {copy.cancel}
             </Button>
           </div>
@@ -143,7 +135,7 @@ export default function BirthTimeNotice({
           variant="ghost"
           size="sm"
 
-          className="mt-4 min-h-11"
+          className="mt-4"
           onClick={() => {
             focusNext.current = "time";
             setOpen(true);

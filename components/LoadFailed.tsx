@@ -13,7 +13,7 @@ export default function LoadFailed({ message, onRetry }: { message: string; onRe
     <Alert
       appearance="inline"
       action={
-        <Button type="button" variant="ghost" size="sm" className="min-h-11" onClick={onRetry}>
+        <Button type="button" variant="ghost" size="sm" onClick={onRetry}>
           {t.chart.retry}
         </Button>
       }

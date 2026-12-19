@@ -90,7 +90,7 @@ export default function SynastryCharts({
           </figcaption>
           {onSwap && (
             <div className="mt-2 text-center">
-              <Button variant="ghost" size="sm" className="min-h-11" onClick={onSwap}>
+              <Button variant="ghost" size="sm" onClick={onSwap}>
                 {t.swap}
               </Button>
             </div>

@@ -1,5 +1,5 @@
 import GlossaryView from "@/components/GlossaryView";
-import JsonLd from "@/components/JsonLd";
+import { JsonLd } from "@josefinaestevez/ui";
 import { glossaryCopy } from "@/lib/glossary-copy";
 import { pageMetadata } from "@/lib/page-metadata";
 import { getRequestLanguage } from "@/lib/request-language";
