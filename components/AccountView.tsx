@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 import type { User } from "@supabase/supabase-js";
 import { Alert, Button, Card, buttonVariants } from "@josefinaestevez/ui";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import EditPersonDialog from "@/components/EditPersonDialog";
 import { useLanguage } from "@/components/LanguageProvider";
@@ -16,6 +17,8 @@ import { deleteAccountAndReload } from "@/components/account/signOut";
 import { useConfirmation } from "@/components/useConfirmation";
 import { useProfiles } from "@/components/useProfiles";
 import { accountCopy } from "@/lib/account-copy";
+import type { GuestSky } from "@/lib/guest-sky";
+import { SKY_PARAM, storedSkyFor, takeStoredSky, withoutSkyParam } from "@/lib/guest-sky-handover";
 import { journalCopy } from "@/lib/journal-copy";
 import type { Profile } from "@/lib/profiles";
 import { formatTime } from "@/lib/readings/format";
@@ -85,6 +88,30 @@ function AccountData({ user, accountDeletionEnabled }: { user: User; accountDele
   const loaded = Array.isArray(profiles) ? profiles : undefined;
   const self = loaded?.find((profile) => profile.is_self);
   const others = loaded?.filter((profile) => !profile.is_self);
+
+  // A guest who pressed "Create a free account" on their sky comes back here with its nonce (#385): once the saved
+  // details have loaded, the add-your-details form opens filled in with it, unless their own details are already
+  // saved. Only rendered in the browser (signed in), so the address can be read here.
+  const router = useRouter();
+  const [skyNonce] = useState(() => new URLSearchParams(window.location.search).get(SKY_PARAM));
+  const [skyChecked, setSkyChecked] = useState(false);
+  const [prefill, setPrefill] = useState<GuestSky>();
+  if (skyNonce && loaded && !skyChecked) {
+    setSkyChecked(true);
+    const kept = self ? null : storedSkyFor(skyNonce);
+    if (kept) {
+      setPrefill(kept);
+      setEditing("addSelf");
+    }
+  }
+  // Then the copy is removed either way, and the nonce dropped from the address.
+  useEffect(() => {
+    if (!skyNonce || !skyChecked) return;
+    takeStoredSky(skyNonce);
+    router.replace(withoutSkyParam(`${window.location.pathname}${window.location.search}${window.location.hash}`), {
+      scroll: false,
+    });
+  }, [skyNonce, skyChecked, router]);
 
   function ask(target: Profile | "all" | "account") {
     if (busy) return;
@@ -198,16 +225,22 @@ function AccountData({ user, accountDeletionEnabled }: { user: User; accountDele
           key={editing}
           profile={null}
           adding={{ isSelf: editing === "addSelf" }}
+          prefill={editing === "addSelf" ? prefill : undefined}
           owner={owner}
           // Adding your own details removes the button that opened the dialog, so focus goes to the section's heading.
           onSaved={(saved) => {
             confirm(editing === "addSelf" ? copy.mineSavedNow : copy.editSaved(saved));
             if (editing === "addSelf") setFocusAfterDelete({ heading: youHeading });
+            setPrefill(undefined);
             setEditing(undefined);
             reload();
           }}
           onGone={() => setEditing(undefined)}
-          onClose={() => setEditing(undefined)}
+          onClose={() => {
+            // Cancelled: "Add your details" opens empty from now on, like any other time.
+            setPrefill(undefined);
+            setEditing(undefined);
+          }}
         />
       )}
       {editingProfile && (

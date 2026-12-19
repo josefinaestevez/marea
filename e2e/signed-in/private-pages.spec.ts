@@ -1,5 +1,6 @@
+import { randomUUID } from "node:crypto";
 import type { Page } from "@playwright/test";
-import { expect, expectUnchanged, test } from "./fixtures";
+import { expect, expectUnchanged, linkInEmailTo, test, userByEmail } from "./fixtures";
 import { expectNoSeriousViolations } from "../fixtures/axe";
 import { AccountMenu } from "../pages/account";
 import { ReadingsPage } from "../pages/readings";
@@ -51,7 +52,12 @@ async function openYourSky(page: Page, language: "en" | "es") {
   await expect(page.getByRole("heading", { level: 1, name: labels.sky })).toBeVisible();
 }
 
-test("a guest's Create account link under their sky leads through sign-in to the account page", async ({
+/** The sign-in page the sky's Create account link opens: back to the account page with the kept sky's nonce. */
+const SIGN_UP_FROM_SKY = new RegExp(
+  `/sign-in\\?next=${encodeURIComponent("/account?keep_sky=")}[0-9a-f-]{36}&mode=signUp$`
+);
+
+test("a guest's Create account link under their sky leads through sign-in to their details, filled in", async ({
   page,
   db,
   account,
@@ -61,15 +67,31 @@ test("a guest's Create account link under their sky leads through sign-in to the
   await openYourSky(page, "en");
   await expect(page.getByRole("heading", { level: 2, name: "Keep your sky" })).toBeVisible();
   await page.getByRole("link", { name: "Create a free account", exact: true }).click();
-  // The account page, where they add their details once (the sky in memory doesn't survive the page load).
-  await expect(page).toHaveURL(`/sign-in?next=${encodeURIComponent("/account")}&mode=signUp`);
+  // The details are kept in this browser for the account page (#385).
+  await expect(page).toHaveURL(SIGN_UP_FROM_SKY);
+  expect(await page.evaluate(() => localStorage.getItem("pendingSky"))).toContain("1990-06-15");
   // It opens on Create an account (#358); an existing account switches to Sign in.
   await expect(page.getByRole("heading", { level: 1, name: "Create an account" })).toBeVisible();
   await page.getByRole("main").getByRole("button", { name: "Sign in", exact: true, pressed: false }).click();
 
   await signInOnPage(page, account);
-  await expect(page).toHaveURL(/^[^?]*\/account(\?|$)/);
-  await expect(page.getByRole("heading", { level: 1, name: "Your account" })).toBeVisible();
+  // The account page opens on "Add your birth details", filled in; the nonce and the stored copy are gone.
+  const dialog = page.getByRole("dialog", { name: "Add your birth details" });
+  await expect(dialog).toBeVisible();
+  await expect(page).toHaveURL(/\/account$/);
+  await expect(dialog.getByLabel("Birth date")).toHaveValue("1990-06-15");
+  await expect(dialog.getByLabel(/^Birth time/)).toHaveValue("14:30");
+  expect(await page.evaluate(() => localStorage.getItem("pendingSky"))).toBeNull();
+  await dialog.getByRole("textbox", { name: "Name" }).fill("Ada");
+  await dialog.getByRole("button", { name: "Save details", exact: true }).click();
+  await expect(page.getByText("Your details were saved.", { exact: true })).toBeVisible();
+  await expect(dialog).toHaveCount(0);
+
+  await expect
+    .poll(() => db.profiles())
+    .toEqual([
+      expect.objectContaining({ name: "Ada", is_self: true, birth_date: "1990-06-15", birth_time: "14:30:00" }),
+    ]);
   await expectUnchanged(() => db.readings(), []);
 });
 
@@ -81,14 +103,68 @@ test("a Spanish guest's Create account link under their sky keeps Spanish throug
   await page.goto("/es");
   await openYourSky(page, "es");
   await page.getByRole("link", { name: "Crear una cuenta gratuita", exact: true }).click();
-  await expect(page).toHaveURL(`/sign-in?next=${encodeURIComponent("/account")}&mode=signUp`);
+  await expect(page).toHaveURL(SIGN_UP_FROM_SKY);
   await expect(page.getByRole("heading", { level: 1, name: "Crear una cuenta" })).toBeVisible();
   await page.getByRole("main").getByRole("button", { name: "Iniciar sesión", exact: true, pressed: false }).click();
 
   await signInOnPage(page, account, { email: "Correo electrónico", password: "Contraseña", signIn: "Iniciar sesión" });
-  await expect(page).toHaveURL(/^[^?]*\/account(\?|$)/);
   await expect(page.getByRole("heading", { level: 1, name: "Tu cuenta" })).toBeVisible();
+  // Cancel leaves nothing saved, and the form doesn't come back on a reload.
+  const dialog = page.getByRole("dialog", { name: "Añade tus datos de nacimiento" });
+  await dialog.getByRole("button", { name: "Cancelar", exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page).toHaveURL(/\/account$/);
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 1, name: "Tu cuenta" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Añadir tus datos" })).toBeVisible();
+  await expect(dialog).toHaveCount(0);
+  await expectUnchanged(() => db.profiles(), []);
   await expectUnchanged(() => db.readings(), []);
+});
+
+test("a new email account made from the sky finds the details filled in after its confirmation link", async ({
+  page,
+  admin,
+}) => {
+  const email = `sky-reader-${randomUUID()}@phase.test`;
+  try {
+    await page.goto("/");
+    await openYourSky(page, "en");
+    await page.getByRole("link", { name: "Create a free account", exact: true }).click();
+    const main = page.getByRole("main");
+    await main.getByRole("textbox", { name: "Email address" }).fill(email);
+    await main.getByPlaceholder("Password", { exact: true }).fill(`pw-${randomUUID()}`);
+    await main.getByRole("button", { name: "Create an account", exact: true }).click();
+    await expect(main.getByText("Check your email", { exact: true })).toBeFocused();
+
+    // The link leaves for the auth callback and comes back to the account page, in another load of the app.
+    await page.goto(await linkInEmailTo(email, /confirm/i));
+    const dialog = page.getByRole("dialog", { name: "Add your birth details" });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByLabel("Birth date")).toHaveValue("1990-06-15");
+    await expect(page).toHaveURL(/\/account$/);
+  } finally {
+    const user = await userByEmail(admin, email);
+    if (user) await admin.auth.admin.deleteUser(user.id);
+  }
+});
+
+test("a reader whose own details are saved isn't asked again by a sky kept for sign-up", async ({
+  page,
+  db,
+  account,
+}) => {
+  await db.addProfile({ name: "Ada", is_self: true, birth_date: "1985-01-01" });
+  await page.goto("/");
+  await openYourSky(page, "en");
+  await page.getByRole("link", { name: "Create a free account", exact: true }).click();
+  await page.getByRole("main").getByRole("button", { name: "Sign in", exact: true, pressed: false }).click();
+  await signInOnPage(page, account);
+  await expect(page.getByText("Ada (you)", { exact: true })).toBeVisible();
+  await expect(page).toHaveURL(/\/account$/);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem("pendingSky"))).toBeNull();
+  await expectUnchanged(() => db.profiles().then((rows) => rows.map((row) => row.birth_date)), ["1985-01-01"]);
 });
 
 test("a guest who signs in on the home page's intro goes on to the readings, and later visits skip the intro", async ({

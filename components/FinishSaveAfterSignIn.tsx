@@ -6,6 +6,7 @@ import type { User } from "@supabase/supabase-js";
 import { useRouter } from "next/navigation";
 import { useLanguage } from "@/components/LanguageProvider";
 import { journalCopy } from "@/lib/journal-copy";
+import { dropLapsedSky } from "@/lib/guest-sky-handover";
 import { SAVE_PARAM, dropLapsedSave, takeStoredSave, withoutSaveParam } from "@/lib/pending-save";
 import { upsertReading } from "@/lib/supabase/readings";
 
@@ -25,6 +26,8 @@ export default function FinishSaveAfterSignIn({ user }: { user: User | null | un
   useEffect(() => {
     if (done.current || user === undefined) return;
     done.current = true;
+    // A guest's sky kept for sign-up (#385) doesn't outstay its hour either; the account page takes it.
+    dropLapsedSky();
     const nonce = new URLSearchParams(window.location.search).get(SAVE_PARAM);
     if (!nonce) return dropLapsedSave();
     const clean = withoutSaveParam(`${window.location.pathname}${window.location.search}${window.location.hash}`);
