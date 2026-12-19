@@ -71,8 +71,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           {children}
           <AppFooter />
         </LanguageProvider>
-        {/* Vercel Web Analytics: anonymous page views, no cookies (#397). Its script and events are same-origin
-            (/_vercel/insights), which only exists on Vercel, so it's left out locally and in CI. */}
+        {/* Vercel Web Analytics and Speed Insights: anonymous page views and load times, no cookies (#397, #406). Their
+            scripts and events are same-origin (/_vercel/insights, /_vercel/speed-insights), which only exists on Vercel, so it's left out locally and in CI. */}
         {(process.env.VERCEL_ENV === "production" || process.env.VERCEL_ENV === "preview") && <VercelAnalytics />}
       </body>
     </html>
