@@ -23,7 +23,9 @@ import { journalCopy } from "@/lib/journal-copy";
 import type { Profile } from "@/lib/profiles";
 import { formatTime } from "@/lib/readings/format";
 import { personHref } from "@/lib/readings/person-link";
+import { privacyCopy } from "@/lib/privacy-copy";
 import { profilesCopy } from "@/lib/profiles-copy";
+import { localizedHref } from "@/lib/localized-href";
 import { supabaseConfig } from "@/lib/supabase/config";
 import { deleteMyData, deleteProfile } from "@/lib/supabase/profiles";
 
@@ -281,6 +283,11 @@ function AccountData({ user, accountDeletionEnabled }: { user: User; accountDele
             ))}
           </ul>
           <p className="text-sm">{copy.analytics}</p>
+          <p className="text-sm">
+            <Link href={localizedHref("/privacy", language)} className="text-accent underline underline-offset-4">
+              {privacyCopy[language].accountLink}
+            </Link>
+          </p>
         </div>
         <div className="space-y-2">
           <Button variant="danger" isLoading={busy === "all"} onClick={() => ask("all")}>
