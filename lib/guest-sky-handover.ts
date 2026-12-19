@@ -6,8 +6,9 @@ import * as z from "@/lib/zod";
  * creating an account leaves the page (the sign-in page, Google, Apple, a new account's confirmation link), so
  * "Create a free account" on Your sky keeps them in this browser under a nonce that the account page's address carries
  * back. There the add-your-details form opens filled in, and one press saves them. Josefina chose this over memory
- * only for this one step (2026-12-19): it's stored only when that button is pressed, for at most STORED_SKY_MS, and
- * removed once used, forgotten, or lapsed. The same hand-over as a guest's Save (`lib/pending-save.ts`, #348).
+ * only for this one step (2026-12-19): it's stored only when that button is pressed, read for at most STORED_SKY_MS,
+ * and removed once used or forgotten, or by the first page of the app opened after it lapses (nothing runs to remove it
+ * if the site is never opened again). The same hand-over as a guest's Save (`lib/pending-save.ts`, #348).
  */
 
 /** Long enough to open a new account's confirmation email, as for a guest's Save. */
