@@ -253,8 +253,9 @@ function Details({
   return (
     // On desktop the whole step fits one screen with the header and footer, down to 1280x720 (#394, #417): a wider
     // column keeps the title and the field hints to fewer lines, with a smaller title, less padding and less space.
-    // Phones are unchanged.
-    <section className="relative isolate flex flex-1 flex-col items-center overflow-hidden px-4 pb-14 pt-10 sm:pb-4 sm:pt-5">
+    // Phones are unchanged. Not overflow-hidden: the sky clips itself, and the place suggestions can open past the
+    // section's bottom edge.
+    <section className="relative isolate flex flex-1 flex-col items-center px-4 pb-14 pt-10 sm:pb-4 sm:pt-5">
       <HomeSky dim />
       <div className="w-full max-w-md sm:max-w-2xl">
         <h1
