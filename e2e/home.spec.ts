@@ -33,6 +33,11 @@ for (const example of [
     forget: "Forget my details",
     transitsTitle: /^Your transits for /,
     secondPerson: "Second person",
+    yourName: "Your name",
+    person1: "Person 1",
+    name: "Name",
+    useDetails: "Use these details",
+    results: "Ada and Leo",
     readings: {
       "/transits": "Your transits",
       "/chart": "Your birth chart",
@@ -63,6 +68,11 @@ for (const example of [
     forget: "Olvidar mis datos",
     transitsTitle: /^Tus tránsitos (para|del|de) /,
     secondPerson: "Segunda persona",
+    yourName: "Tu nombre",
+    person1: "Persona 1",
+    name: "Nombre",
+    useDetails: "Usar estos datos",
+    results: "Ada y Leo",
     readings: {
       "/transits": "Tus tránsitos",
       "/chart": "Tu carta natal",
@@ -128,6 +138,15 @@ for (const example of [
       await cards.filter({ has: page.getByText(example.readings["/synastry"], { exact: true }) }).click();
       await expect(page.getByRole("heading", { level: 2, name: example.secondPerson })).toBeVisible();
       await expect(form.birthDate).toHaveCount(1);
+      // They can't be "You" in the reading ("You's Sun"): they can give their name, or are "Person 1" (#383).
+      const ownName = page.getByRole("textbox", { name: new RegExp(`^${example.yourName}`) });
+      await expect(ownName).toHaveValue("");
+      await expect(ownName).toHaveAttribute("placeholder", example.person1);
+      await ownName.fill("Ada");
+      await page.getByRole("textbox", { name: new RegExp(`^${example.name}`) }).fill("Leo");
+      await form.fillBirthDetails("1985-01-02", "");
+      await page.getByRole("button", { name: example.useDetails, exact: true }).click();
+      await expect(page.getByRole("heading", { level: 2, name: example.results })).toBeVisible();
       await page.goBack();
 
       // A reload clears it (memory only).
@@ -155,6 +174,59 @@ for (const example of [
 
       await page.getByRole("button", { name: example.forget, exact: true }).click();
       await expect(page.getByRole("heading", { level: 1, name: example.hero })).toBeVisible();
+    });
+
+    test("Back and Forward step between the intro, the details and your sky (#377)", async ({ page }) => {
+      await page.goto(localizedHref("/glossary", example.language));
+      await page.goto("/");
+      const home = page.url();
+      const form = new ReadingsPage(page, example.language);
+      await waitForStart(page);
+      await startButton(page, example.start).click();
+      await expect(page.getByRole("heading", { level: 1, name: example.details })).toBeVisible();
+
+      // Back returns to the intro, on the home page, and Forward to the form.
+      await page.goBack();
+      await expect(page.getByRole("heading", { level: 1, name: example.hero })).toBeVisible();
+      expect(page.url()).toBe(home);
+      await page.goForward();
+      await expect(page.getByRole("heading", { level: 1, name: example.details })).toBeVisible();
+
+      await form.fillBirthDetails();
+      await page.getByRole("button", { name: example.submit, exact: true }).click();
+      await expect(page.getByRole("heading", { level: 1, name: example.sky })).toBeVisible();
+
+      // Change my details is a step of its own: Back returns to the sky.
+      await page.getByRole("button", { name: example.change, exact: true }).click();
+      await expect(page.getByRole("heading", { level: 1, name: example.details })).toBeVisible();
+      await page.goBack();
+      await expect(page.getByRole("heading", { level: 1, name: example.sky })).toBeVisible();
+      expect(page.url()).toBe(home);
+
+      // From the sky, Back leaves the home page: the form isn't a step to return to once it's done.
+      await page.goBack();
+      await expect(page).toHaveURL(new RegExp(`${localizedHref("/glossary", example.language)}$`));
+    });
+
+    test("a reload on Change my details doesn't bring the form back later", async ({ page }) => {
+      await page.goto("/");
+      const form = new ReadingsPage(page, example.language);
+      await waitForStart(page);
+      await startButton(page, example.start).click();
+      await form.fillBirthDetails();
+      await page.getByRole("button", { name: example.submit, exact: true }).click();
+      await page.getByRole("button", { name: example.change, exact: true }).click();
+      await expect(page.getByRole("heading", { level: 1, name: example.details })).toBeVisible();
+
+      // The reload clears the details and opens on the intro; the entry it's on opens nothing any more, so
+      // finishing the form again lands on the sky, not back on that form.
+      await page.reload();
+      await waitForStart(page);
+      await startButton(page, example.start).click();
+      await form.fillBirthDetails();
+      await page.getByRole("button", { name: example.submit, exact: true }).click();
+      await expect(page.getByRole("heading", { level: 1, name: example.sky })).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1, name: example.details })).toHaveCount(0);
     });
 
     test.describe("without JavaScript", () => {

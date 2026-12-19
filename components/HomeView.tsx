@@ -18,6 +18,16 @@ import { checkBirthDetails } from "@/lib/readings/requests";
 import { supabaseConfig } from "@/lib/supabase/config";
 import type { BirthData, BirthPlaceError, TransitInputField } from "@/types";
 
+/** The history entries the home page adds: the details form after Start, and again from "Change my details". */
+type HomeStepEntry = "details" | "edit";
+const HOME_STEP_KEY = "phaseHomeStep";
+
+/** Which step the current history entry opened, if it's one of the home page's own. */
+function homeStepEntry(): HomeStepEntry | undefined {
+  const entry: unknown = window.history.state?.[HOME_STEP_KEY];
+  return entry === "details" || entry === "edit" ? entry : undefined;
+}
+
 /**
  * The home page. A guest opens on an intro, the moving sky and one Start button. Start asks for their birth details
  * once, then shows "Your sky": their Sun, Moon and Ascendant and the four readings, each with a line about them
@@ -34,6 +44,31 @@ export default function HomeView({ intro }: { intro: boolean }) {
   const [started, setStarted] = useState(false);
   // "Change my details" shows the form again over the sky, filled in.
   const [editing, setEditing] = useState(false);
+  // Each step has its own history entry (#377), so Back returns to the step before instead of leaving the page.
+  useEffect(() => {
+    // An entry marked before this page loaded (a reload, or back from another page) opens nothing now: unmark it,
+    // so leaving a form later doesn't land on it and open it again.
+    if (homeStepEntry()) window.history.replaceState({ ...window.history.state, [HOME_STEP_KEY]: undefined }, "");
+    const onPopState = () => {
+      const entry = homeStepEntry();
+      setStarted(entry === "details");
+      setEditing(entry === "edit");
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+  /** Opens the details form on a new history entry. */
+  const openForm = (entry: HomeStepEntry) => {
+    window.history.pushState({ [HOME_STEP_KEY]: entry }, "");
+    if (entry === "details") setStarted(true);
+    else setEditing(true);
+  };
+  /** Leaves the details form: back to the entry it opened from, which shows the step before. */
+  const closeForm = () => {
+    setEditing(false);
+    if (homeStepEntry()) window.history.back();
+    else setStarted(false);
+  };
   // A guest who signs in from the intro's header knows the app: the readings move up.
   const guest = intro && !signedIn;
   const step = !guest ? "readings" : sky && !editing ? "sky" : started || editing ? "details" : "intro";
@@ -59,20 +94,20 @@ export default function HomeView({ intro }: { intro: boolean }) {
       {/* The same bar as every page (#311), without the readings' links: the cards are them. */}
       <SiteHeader active={null} home />
       <main className="flex flex-1 flex-col">
-        {step === "intro" && <Intro onStart={() => setStarted(true)} />}
+        {step === "intro" && <Intro onStart={() => openForm("details")} />}
         {step === "details" && (
           <Details
             heading={heading}
             initial={editing ? sky?.birthData : undefined}
-            onDone={() => setEditing(false)}
-            onCancel={editing ? () => setEditing(false) : undefined}
+            onDone={closeForm}
+            onCancel={editing ? closeForm : undefined}
           />
         )}
         {step === "sky" && sky && (
           <YourSky
             heading={heading}
             birthData={sky.birthData}
-            onChange={() => setEditing(true)}
+            onChange={() => openForm("edit")}
             onForget={() => {
               setStarted(false);
               forgetGuestSky();

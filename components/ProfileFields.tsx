@@ -252,8 +252,10 @@ export function WhoFields({
     choice: value,
     defaultIsMe,
   });
+  const [nameMissing, setNameMissing] = useState(false);
 
   function choose(id: string) {
+    setNameMissing(false);
     if (id !== OWN_NEW && id !== NEW_PROFILE) return onSelect(id);
     // New details: the reader's own (only offered until theirs are saved) or someone else's.
     if (selected) onSelect(NEW_PROFILE);
@@ -283,12 +285,21 @@ export function WhoFields({
             </>
           }
           value={value.name}
-          onChange={(event) => onChange({ ...value, name: event.target.value })}
+          onChange={(event) => {
+            setNameMissing(false);
+            onChange({ ...value, name: event.target.value });
+          }}
           required={nameRequired}
           maxLength={80}
-          // Must contain a non-space character; `title` is the browser's validation message.
+          // Must contain a non-space character.
           pattern=".*\S.*"
-          title={copy.nameRequired}
+          // The error under the field, in the page's language, instead of the browser's bubble (#378).
+          onInvalid={(event) => {
+            event.preventDefault();
+            setNameMissing(true);
+            event.currentTarget.focus();
+          }}
+          error={nameMissing && nameRequired ? <span role="alert">{copy.nameRequired}</span> : undefined}
           autoComplete="off"
           placeholder={isMe ? copy.yourNamePlaceholder : copy.whoIsThis}
         />

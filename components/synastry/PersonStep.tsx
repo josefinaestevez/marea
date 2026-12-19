@@ -25,6 +25,10 @@ export interface SynastryPerson {
    * saving the comparison adds them to the saved people.
    */
   keepable?: boolean;
+  /** A guest's own details from the home page's "Your sky" (#374): they can give their name here (#383). */
+  fromSky?: boolean;
+  /** For `fromSky`: the name field as typed (the name itself is trimmed, or "Person 1" when empty). */
+  typedName?: string;
 }
 
 /** Why the server turned a person's details down: the field to fix (none if the check itself failed). */
@@ -64,6 +68,7 @@ export default function PersonStep({
   onChoose,
   onReady,
   onChange,
+  onRename,
 }: {
   index: 0 | 1;
   person: SynastryPerson | null;
@@ -78,10 +83,17 @@ export default function PersonStep({
   /** With saved people: the person this one is ready to compare as it changes, or null while typing. */
   onReady: (person: SynastryPerson | null) => void;
   onChange: () => void;
+  /**
+   * A guest's own details (`fromSky`): the name they give, as typed. They can't be called "You" in the reading
+   * ("You's Sun"), so they name themselves, as a reader with an account does once (#317), or are "Person 1" (#383).
+   */
+  onRename?: (name: string) => void;
 }) {
-  const { language, locale } = useLanguage();
+  const { language, locale, copy } = useLanguage();
   const t = synastryCopy[language];
   const headingId = useId();
+  const nameId = useId();
+  const fallback = t.fallbackName(index);
   const picking = saved.length > 0;
   const heading = (
     <h2
@@ -98,7 +110,37 @@ export default function PersonStep({
     return (
       <Card role="region" aria-labelledby={headingId} className="p-5 sm:p-6">
         {heading}
-        {person ? (
+        {person?.fromSky ? (
+          <div className="mt-3 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-x-4">
+              <p className="font-text text-sm text-text-secondary">
+                {t.yourDetails}: {detailsLine(person.birthData, locale)}
+              </p>
+              <button
+                type="button"
+                aria-label={t.change(t.yourDetails)}
+                onClick={onChange}
+                className="inline-flex min-h-11 cursor-pointer items-center rounded-sm font-text text-sm text-accent underline-offset-4 hover:underline focus-ring"
+              >
+                {t.changeLabel}
+              </button>
+            </div>
+            <TextField
+              id={nameId}
+              label={
+                <>
+                  {t.yourName} <span className="text-text-muted">{copy.optional}</span>
+                </>
+              }
+              value={person.typedName ?? (person.name === fallback ? "" : person.name)}
+              maxLength={80}
+              autoComplete="given-name"
+              placeholder={fallback}
+              onChange={(event) => onRename?.(event.target.value)}
+              hint={t.yourNameGuestHint(fallback)}
+            />
+          </div>
+        ) : person ? (
           <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4">
             <div>
               <p className="font-display text-lg text-text">{person.name}</p>

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { BigThreeChips, ReadingCard, READINGS, useSky } from "@/components/home/sky";
 import HomeSky from "@/components/HomeSky";
-import { entryDate, entryKindLabel, entryPeople, KindIcon, readingLabel } from "@/components/journal/entry";
+import { entryDate, entryKindLabel, entryPeople, KindIcon } from "@/components/journal/entry";
 import { useLanguage } from "@/components/LanguageProvider";
 import { useProfiles } from "@/components/useProfiles";
 import { profileBirthData } from "@/lib/profiles";
@@ -180,16 +180,18 @@ function NoDetails() {
 
 /** The latest readings the reader saved, newest first, each linking to it in the journal. */
 function Journal({ owner }: { owner: string }) {
-  const { copy, language, locale } = useLanguage();
+  const { copy, language, locale, t } = useLanguage();
   const { homeDay } = copy;
   const [rows, setRows] = useState<ReadingEntry[] | null | "loading">("loading");
+  // Try again asks again (#380).
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
     void listReadings(owner, 0, LATEST_READINGS - 1, controller.signal).then((list) => {
       if (!controller.signal.aborted) setRows(list);
     });
     return () => controller.abort();
-  }, [owner]);
+  }, [owner, attempt]);
 
   return (
     <section aria-labelledby="from-your-journal" className="mt-10 text-left">
@@ -199,7 +201,19 @@ function Journal({ owner }: { owner: string }) {
       {rows === "loading" ? (
         <p className="font-text text-sm text-text-muted">{homeDay.loading}</p>
       ) : rows === null ? (
-        <Alert appearance="inline">{homeDay.journalError}</Alert>
+        <Alert appearance="inline">
+          {homeDay.journalError}{" "}
+          <button
+            type="button"
+            onClick={() => {
+              setRows("loading");
+              setAttempt((n) => n + 1);
+            }}
+            className={linkClass}
+          >
+            {t.chart.retry}
+          </button>
+        </Alert>
       ) : rows.length === 0 ? (
         <p className="font-text text-sm text-text-secondary">{homeDay.journalEmpty}</p>
       ) : (
@@ -209,8 +223,8 @@ function Journal({ owner }: { owner: string }) {
             return (
               <li key={row.id}>
                 <Link
+                  // Named by its visible text, so voice control finds it by what it says (#379).
                   href={`/journal/${row.id}`}
-                  aria-label={readingLabel(row, language, locale)}
                   className={cardVariants({
                     variant: "default",
                     className:
@@ -222,7 +236,8 @@ function Journal({ owner }: { owner: string }) {
                     <span className="block font-text">{entryKindLabel(row, language)}</span>
                     <span className="block font-text text-sm text-text-secondary">
                       {people && `${people} · `}
-                      <time dateTime={row.calculated_for}>{entryDate(row, locale)}</time>
+                      {/* With the time: two readings of the same kind can be saved on one day. */}
+                      <time dateTime={row.calculated_for}>{entryDate(row, locale, true)}</time>
                     </span>
                   </span>
                 </Link>
