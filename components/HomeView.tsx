@@ -345,6 +345,29 @@ function YourSky({
           )}
         </div>
 
+        {/* The details last only as long as this tab: the way to keep them is an account (#374). Right under the big
+          three, as wide as the readings' grid; text and button side by side from sm up. */}
+        {supabaseConfig && (
+          <div
+            className={cardVariants({
+              variant: "default",
+              className: "mb-4 flex flex-col gap-4 text-left sm:flex-row sm:items-center sm:justify-between sm:gap-6",
+            })}
+          >
+            <div>
+              <h2 className="mb-1 font-display text-2xl text-text">{homeSky.keepTitle}</h2>
+              <p className="font-text text-sm leading-relaxed text-text-secondary">{homeSky.keepBody}</p>
+            </div>
+            {/* After sign-up, the account page, where they add their details (they don't survive the page load). */}
+            <a
+              href={signUpHref("/account")}
+              className={buttonVariants({ size: "md", className: "shrink-0 self-start sm:self-center" })}
+            >
+              {homeSky.keepLink}
+            </a>
+          </div>
+        )}
+
         <ul role="list" aria-label={copy.readingsLabel} className="grid gap-4 text-left sm:grid-cols-2">
           {READINGS.map(({ key, path, glyph }) => (
             <ReadingCard
@@ -356,18 +379,6 @@ function YourSky({
             />
           ))}
         </ul>
-
-        {/* The details last only as long as this tab: the way to keep them is an account (#374). */}
-        {supabaseConfig && (
-          <div className={cardVariants({ variant: "default", className: "mx-auto mt-8 max-w-xl text-left" })}>
-            <h2 className="mb-2 font-display text-2xl text-text">{homeSky.keepTitle}</h2>
-            <p className="mb-4 font-text text-sm leading-relaxed text-text-secondary">{homeSky.keepBody}</p>
-            {/* After sign-up, the account page, where they add their details (they don't survive the page load). */}
-            <a href={signUpHref("/account")} className={buttonVariants({ size: "md" })}>
-              {homeSky.keepLink}
-            </a>
-          </div>
-        )}
 
         <p className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 font-text text-sm">
           <button type="button" onClick={onChange} className={linkClass}>
