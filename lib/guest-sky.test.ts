@@ -1,5 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { forgetGuestSky, readGuestSky, readServerGuestSky, saveGuestSky, subscribeGuestSky } from "./guest-sky";
+import {
+  daysToBirthday,
+  forgetGuestSky,
+  readGuestSky,
+  readServerGuestSky,
+  saveGuestSky,
+  subscribeGuestSky,
+} from "./guest-sky";
 
 afterEach(() => forgetGuestSky());
 
@@ -41,5 +48,18 @@ describe("guest sky", () => {
 
   it("is never known on the server", () => {
     expect(readServerGuestSky()).toBeNull();
+  });
+});
+
+describe("daysToBirthday", () => {
+  it("counts the days to this year's birthday, or next year's once it has passed", () => {
+    expect(daysToBirthday("1991-12-25", new Date(2026, 11, 19))).toBe(6);
+    expect(daysToBirthday("1991-12-19", new Date(2026, 11, 19))).toBe(0);
+    expect(daysToBirthday("1991-01-02", new Date(2026, 11, 19))).toBe(14);
+  });
+
+  it("puts a 29 February birthday on 1 March in other years", () => {
+    expect(daysToBirthday("2000-02-29", new Date(2027, 1, 27))).toBe(2);
+    expect(daysToBirthday("2000-02-29", new Date(2028, 1, 27))).toBe(2);
   });
 });

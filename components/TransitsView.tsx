@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import BirthTimeNotice from "@/components/BirthTimeNotice";
 import { ForSelfContext, personLanguage } from "@/components/ForSelf";
@@ -23,7 +23,7 @@ import ResultsBar, { focusChangeDetails, resultsBarOf } from "@/components/readi
 import { ChartSettingsSummary } from "@/components/readings/ChartSettings";
 import { useChartSettings } from "@/components/readings/useChartSettings";
 import TransitsResults from "@/components/readings/TransitsResults";
-import { useArrival } from "@/components/readings/useArrival";
+import { type GuestArrival, useArrival } from "@/components/readings/useArrival";
 import { useBirthFormState } from "@/components/readings/useBirthFormState";
 import { useDetailsSave } from "@/components/readings/useDetailsSave";
 import { useLeaveGuard } from "@/components/readings/useLeaveGuard";
@@ -34,6 +34,7 @@ import { useTransits } from "@/components/readings/useTransits";
 import { useAuthUser } from "@/components/useAuthUser";
 import { useProfiles } from "@/components/useProfiles";
 import { readingSnapshot, solarReturnSnapshot } from "@/lib/journal";
+import { readGuestSky, readServerGuestSky, saveGuestSky, subscribeGuestSky } from "@/lib/guest-sky";
 import { GUEST, type ReadingDraft } from "@/lib/reading-history";
 import { journalCopy } from "@/lib/journal-copy";
 import {
@@ -293,10 +294,12 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
   );
   const draftCopy = useReadingDraft(keptDraft);
 
+  const guestSky = useSyncExternalStore(subscribeGuestSky, readGuestSky, readServerGuestSky);
   const [arrival, setArrival] = useArrival({
     owner,
     known: peopleKnown,
     savedPeople,
+    guest: user === null ? guestSky : null,
     onRestore: restoreKept,
     // Back or Forward from another page: what this entry showed when the reader left it.
     onRestoreScreen: (kept) => {
@@ -375,6 +378,9 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
     }
     form.setChecking(false);
     if (settings) keepChartSettings(settings);
+    // A guest's form is always their own details: the home page's "Your sky" and the other readings use them too,
+    // for the rest of this visit (#374).
+    if (fromForm && user === null) saveGuestSky({ birthData: data });
 
     // The readings layout can stay mounted if the reader changes tabs while
     // validation is in flight. Start only the calculation they're looking at.
@@ -482,9 +488,13 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
   // Opens the arrival person's results once. Deferred so it starts outside the effect body; the
   // cleanup cancels a run that's superseded (e.g. React's development double-run).
   const autoRan = useRef(false);
-  const openSaved = useEffectEvent((profile: Profile) => {
+  const openSaved = useEffectEvent((opening: Profile | GuestArrival) => {
     setAutoOpening(true);
-    void handleFormSubmit(profileBirthData(profile), profile).finally(() => setAutoOpening(false));
+    const submitted =
+      "guest" in opening
+        ? handleFormSubmit(opening.guest.birthData, null)
+        : handleFormSubmit(profileBirthData(opening), opening);
+    void submitted.finally(() => setAutoOpening(false));
   });
   useEffect(() => {
     if (autoRan.current || typeof arrival !== "object") return;

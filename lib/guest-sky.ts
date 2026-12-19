@@ -52,3 +52,20 @@ export function subscribeGuestSky(onChange: () => void) {
 function withoutTimezone({ timezone: _timezone, ...data }: BirthData): BirthData {
   return data;
 }
+
+/**
+ * Whole days from `today` (the reader's local date) to the next birthday of `birthDate` (YYYY-MM-DD); 0 on the day.
+ * A 29 February birthday falls on 1 March in other years.
+ */
+export function daysToBirthday(birthDate: string, today: Date): number {
+  const [, month, day] = birthDate.split("-").map(Number);
+  const start = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+  const on = (year: number) => {
+    const date = new Date(Date.UTC(year, month - 1, day));
+    // Date rolls 29 February over to 1 March in years without it.
+    return date.getTime();
+  };
+  let next = on(today.getFullYear());
+  if (next < start) next = on(today.getFullYear() + 1);
+  return Math.round((next - start) / 86_400_000);
+}
