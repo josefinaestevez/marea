@@ -1,9 +1,19 @@
 import { localizedHref } from "@/lib/localized-href";
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { expectNoSeriousViolations } from "./fixtures/axe";
+import { expect, test } from "./fixtures/providers";
+import { ReadingsPage } from "./pages/readings";
 
-/** The intro's Start, a link down to the readings (#366, #372). */
+/** The intro's Start (#366, #374): a link to the transits that asks for the details in place. */
 const startButton = (page: Page, name: string) => page.getByRole("link", { name, exact: true });
+
+/** Start only asks for the details in place once React has hydrated it; before that it's a plain link. */
+async function waitForStart(page: Page) {
+  await page.waitForFunction(() => {
+    const start = document.querySelector("main a[href$='/transits']");
+    return Boolean(start && Object.keys(start).some((key) => key.startsWith("__reactProps")));
+  });
+}
 
 for (const example of [
   {
@@ -12,7 +22,16 @@ for (const example of [
     hero: "What’s moving in your sky",
     start: "Start",
     fine: "Free, and no account needed.",
-    choose: "Where would you like to start?",
+    details: "First, your birth details",
+    submit: "See my sky",
+    sky: "Your sky",
+    bigThree: "Your Sun, Moon and Ascendant",
+    sun: "Sun Gemini",
+    keep: "Keep your sky",
+    keepLink: "Create a free account",
+    change: "Change my details",
+    forget: "Forget my details",
+    transitsTitle: /^Your transits for /,
     readings: {
       "/transits": "Your transits",
       "/chart": "Your birth chart",
@@ -32,7 +51,16 @@ for (const example of [
     hero: "Qué se mueve en tu cielo",
     start: "Empezar",
     fine: "Gratis y sin necesidad de cuenta.",
-    choose: "¿Por dónde quieres empezar?",
+    details: "Primero, tus datos de nacimiento",
+    submit: "Ver mi cielo",
+    sky: "Tu cielo",
+    bigThree: "Tu Sol, tu Luna y tu Ascendente",
+    sun: "Sol Géminis",
+    keep: "Guarda tu cielo",
+    keepLink: "Crear una cuenta gratuita",
+    change: "Cambiar mis datos",
+    forget: "Olvidar mis datos",
+    transitsTitle: /^Tus tránsitos (para|del|de) /,
     readings: {
       "/transits": "Tus tránsitos",
       "/chart": "Tu carta natal",
@@ -50,15 +78,29 @@ for (const example of [
   test.describe(`Guest home (${example.language})`, () => {
     test.use({ locale: example.locale });
 
-    test("opens on the intro on every visit, with a card for each reading below it", async ({ page }) => {
+    test("asks for the details once after Start, then shows your sky with the readings", async ({ page }, info) => {
       const response = await page.goto("/");
-
       expect(response?.ok()).toBe(true);
       await expect(page.locator("html")).toHaveAttribute("lang", example.language);
       await expect(page.getByRole("heading", { level: 1, name: example.hero })).toBeVisible();
-      const heading = page.getByRole("heading", { level: 2, name: example.choose });
-      // The readings start below the first screen (#372).
-      await expect(heading).not.toBeInViewport();
+      // A guest can skip the details and go straight to a reading.
+      const skip = page.getByRole("navigation", { name: example.readingsLabel }).getByRole("link");
+      await expect(skip).toHaveCount(4);
+      for (const [path, name] of Object.entries(example.readings)) {
+        await expect(skip.filter({ hasText: name })).toHaveAttribute("href", localizedHref(path, example.language));
+      }
+
+      const form = new ReadingsPage(page, example.language);
+      await waitForStart(page);
+      await startButton(page, example.start).click();
+      await expect(page.getByRole("heading", { level: 1, name: example.details })).toBeFocused();
+      await form.fillBirthDetails();
+      await page.getByRole("button", { name: example.submit, exact: true }).click();
+
+      await expect(page.getByRole("heading", { level: 1, name: example.sky })).toBeFocused();
+      const bigThree = page.getByRole("list", { name: example.bigThree }).getByRole("listitem");
+      await expect(bigThree).toHaveCount(3);
+      await expect(bigThree.first()).toContainText(example.sun.split(" ")[1]);
       const cards = page.getByRole("list", { name: example.readingsLabel }).getByRole("link");
       await expect(cards).toHaveCount(Object.keys(example.readings).length);
       for (const [path, name] of Object.entries(example.readings)) {
@@ -66,40 +108,60 @@ for (const example of [
         await expect(card).toHaveAccessibleName(name);
         await expect(card).toHaveAttribute("href", localizedHref(path, example.language));
       }
+      // These tests run without accounts, so there's no account to offer for keeping the details (the signed-in
+      // tests cover that card).
+      await expect(page.getByRole("heading", { level: 2, name: example.keep })).toHaveCount(0);
+      await expectNoSeriousViolations(page, info, `your sky (${example.language})`);
 
-      // Start scrolls down to them, and focus follows for keyboard and screen reader users.
-      await startButton(page, example.start).click();
-      await expect(heading).toBeFocused();
-      await expect(heading).toBeInViewport();
-      await expect(cards.first()).toBeInViewport();
+      // A reading opens on the results, without the form.
+      await cards.filter({ has: page.getByText(example.readings["/transits"], { exact: true }) }).click();
+      await expect(page.getByRole("heading", { level: 1, name: example.transitsTitle })).toBeVisible();
+      await expect(form.birthDate).toBeHidden();
 
-      // The next visit opens on the intro again.
+      // Back home, the sky is still there; a reload clears it (memory only).
+      await page.goBack();
+      await expect(page.getByRole("heading", { level: 1, name: example.sky })).toBeVisible();
       await page.reload();
       await expect(page.getByRole("heading", { level: 1, name: example.hero })).toBeVisible();
-      await expect(startButton(page, example.start)).toBeInViewport();
+    });
+
+    test("changes and forgets the details", async ({ page }) => {
+      await page.goto("/");
+      const form = new ReadingsPage(page, example.language);
+      await waitForStart(page);
+      await startButton(page, example.start).click();
+      await form.fillBirthDetails();
+      await page.getByRole("button", { name: example.submit, exact: true }).click();
+      await expect(page.getByRole("heading", { level: 1, name: example.sky })).toBeVisible();
+
+      await page.getByRole("button", { name: example.change, exact: true }).click();
+      await expect(page.getByRole("heading", { level: 1, name: example.details })).toBeFocused();
+      await expect(form.birthDate).toHaveValue("1990-06-15");
+      await form.birthDate.fill("1990-12-15");
+      await page.getByRole("button", { name: example.submit, exact: true }).click();
+      await expect(page.getByRole("list", { name: example.bigThree }).getByRole("listitem").first()).not.toContainText(
+        example.sun.split(" ")[1]
+      );
+
+      await page.getByRole("button", { name: example.forget, exact: true }).click();
+      await expect(page.getByRole("heading", { level: 1, name: example.hero })).toBeVisible();
     });
 
     test.describe("without JavaScript", () => {
       test.use({ javaScriptEnabled: false });
 
-      test("Start still jumps to the readings", async ({ page }) => {
+      test("Start opens the transits", async ({ page }) => {
         await page.goto("/");
         await startButton(page, example.start).click();
-        await expect(page).toHaveURL(/#readings$/);
-        await expect(page.getByRole("heading", { level: 2, name: example.choose })).toBeInViewport();
+        await expect(page).toHaveURL(new RegExp(`${localizedHref("/transits", example.language)}$`));
       });
     });
 
-    test("moves to the readings at once with reduced motion, without serious axe violations", async ({
-      page,
-    }, testInfo) => {
+    test("shows the intro without serious axe violations, with reduced motion", async ({ page }, info) => {
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.goto("/");
-      await startButton(page, example.start).click();
-      const heading = page.getByRole("heading", { level: 2, name: example.choose });
-      await expect(heading).toBeFocused();
-      await expect(heading).toBeInViewport();
-      await expectNoSeriousViolations(page, testInfo, `home (${example.language})`);
+      await expect(page.getByRole("heading", { level: 1, name: example.hero })).toBeVisible();
+      await expectNoSeriousViolations(page, info, `home (${example.language})`);
     });
 
     test("fills a 13-inch laptop's browser window with the intro", async ({ page }) => {
@@ -109,7 +171,6 @@ for (const example of [
       await page.evaluate(() => document.fonts.ready);
       await expect(startButton(page, example.start)).toBeInViewport({ ratio: 1 });
       await expect(page.getByText(example.fine, { exact: true })).toBeInViewport({ ratio: 1 });
-      await expect(page.getByRole("heading", { level: 2, name: example.choose })).not.toBeInViewport();
     });
 
     test("switches language from the footer's compact switcher", async ({ page }) => {

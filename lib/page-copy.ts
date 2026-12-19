@@ -64,7 +64,7 @@ const en = {
     noAscendant: "Add a birth time to see it",
     bigThreeLabel: "Your Sun, Moon and Ascendant",
     loadError: "We couldn’t cast your sky just now.",
-    transits: (label: string) => `Today: ${label}.`,
+    transits: (label: string) => `Strongest right now: ${label}.`,
     transitsQuiet: "A quiet sky for you today.",
     chart: "Every planet the moment you were born, and what each one says about you.",
     solarReturn: (days: number) =>
@@ -266,8 +266,8 @@ export const pageCopy: Record<Language, typeof en> = {
       ascendant: "Ascendente",
       noAscendant: "Añade tu hora de nacimiento para verlo",
       bigThreeLabel: "Tu Sol, tu Luna y tu Ascendente",
-      loadError: "No pudimos calcular tu cielo ahora mismo.",
-      transits: (label: string) => `Hoy: ${label}.`,
+      loadError: "No hemos podido calcular tu cielo ahora mismo.",
+      transits: (label: string) => `Lo más fuerte ahora: ${label}.`,
       transitsQuiet: "Un cielo tranquilo para ti hoy.",
       chart: "Cada planeta en el momento en que naciste, y lo que cada uno dice de ti.",
       solarReturn: (days: number) =>

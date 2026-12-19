@@ -49,8 +49,10 @@ export function subscribeGuestSky(onChange: () => void) {
 }
 
 /** The server resolves the timezone from the place on each request; it isn't the reader's to keep. */
-function withoutTimezone({ timezone: _timezone, ...data }: BirthData): BirthData {
-  return data;
+function withoutTimezone(data: BirthData): BirthData {
+  const kept = { ...data };
+  delete kept.timezone;
+  return kept;
 }
 
 /**
@@ -60,11 +62,8 @@ function withoutTimezone({ timezone: _timezone, ...data }: BirthData): BirthData
 export function daysToBirthday(birthDate: string, today: Date): number {
   const [, month, day] = birthDate.split("-").map(Number);
   const start = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
-  const on = (year: number) => {
-    const date = new Date(Date.UTC(year, month - 1, day));
-    // Date rolls 29 February over to 1 March in years without it.
-    return date.getTime();
-  };
+  // Date.UTC rolls 29 February over to 1 March in years without it.
+  const on = (year: number) => Date.UTC(year, month - 1, day);
   let next = on(today.getFullYear());
   if (next < start) next = on(today.getFullYear() + 1);
   return Math.round((next - start) / 86_400_000);

@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 import { expect, expectUnchanged, test } from "./fixtures";
 import { expectNoSeriousViolations } from "../fixtures/axe";
 import { AccountMenu } from "../pages/account";
+import { ReadingsPage } from "../pages/readings";
 import { LANGUAGE_COOKIE } from "../../lib/language";
 
 /** Signs in with the sign-in page's own form (not the header's window). */
@@ -34,15 +35,32 @@ test("a signed-out visitor of a private page signs in on the sign-in page and co
   await expectUnchanged(() => db.profiles().then((rows) => rows.length), 1);
 });
 
+/** A guest's Start on the home page, their details, and "Your sky" (#374). */
+async function openYourSky(page: Page, language: "en" | "es") {
+  const labels = {
+    en: { start: "Start", submit: "See my sky", sky: "Your sky" },
+    es: { start: "Empezar", submit: "Ver mi cielo", sky: "Tu cielo" },
+  }[language];
+  await page.waitForFunction(() => {
+    const start = document.querySelector("main a[href$='/transits']");
+    return Boolean(start && Object.keys(start).some((key) => key.startsWith("__reactProps")));
+  });
+  await page.getByRole("link", { name: labels.start, exact: true }).click();
+  await new ReadingsPage(page, language).fillBirthDetails();
+  await page.getByRole("button", { name: labels.submit, exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: labels.sky })).toBeVisible();
+}
+
 test("a guest's Create account link on the home page leads through sign-in to the journal", async ({
   page,
   db,
   account,
 }) => {
   await page.goto("/");
-  // A guest opens on the intro (#366); the note is under the readings below it.
-  await page.getByRole("link", { name: "Start", exact: true }).click();
-  await page.getByRole("link", { name: "Create account", exact: true }).click();
+  // A guest's sky lasts as long as the tab (#374), so it offers an account to keep it.
+  await openYourSky(page, "en");
+  await expect(page.getByRole("heading", { level: 2, name: "Keep your sky" })).toBeVisible();
+  await page.getByRole("link", { name: "Create a free account", exact: true }).click();
   await expect(page).toHaveURL(`/sign-in?next=${encodeURIComponent("/journal")}&mode=signUp`);
   // It opens on Create an account (#358); an existing account switches to Sign in.
   await expect(page.getByRole("heading", { level: 1, name: "Create an account" })).toBeVisible();
@@ -60,8 +78,8 @@ test("a Spanish guest's Create account link on the home page keeps Spanish throu
   account,
 }) => {
   await page.goto("/es");
-  await page.getByRole("link", { name: "Empezar", exact: true }).click();
-  await page.getByRole("link", { name: "Crear cuenta", exact: true }).click();
+  await openYourSky(page, "es");
+  await page.getByRole("link", { name: "Crear una cuenta gratuita", exact: true }).click();
   await expect(page).toHaveURL(`/sign-in?next=${encodeURIComponent("/journal")}&mode=signUp`);
   await expect(page.getByRole("heading", { level: 1, name: "Crear una cuenta" })).toBeVisible();
   await page.getByRole("main").getByRole("button", { name: "Iniciar sesión", exact: true, pressed: false }).click();
