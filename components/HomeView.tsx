@@ -66,6 +66,8 @@ export default function HomeView({ intro }: { intro: boolean }) {
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
   }, []);
+  // The field to focus when the form opens, instead of its heading: the birth time, from the Ascendant's ask (#384).
+  const focusField = useRef<"birthTime">(undefined);
   /** Opens the details form on a new history entry. */
   const openForm = (entry: HomeStepEntry) => {
     window.history.pushState({ [HOME_STEP_KEY]: entry }, "");
@@ -95,7 +97,10 @@ export default function HomeView({ intro }: { intro: boolean }) {
     }
     if (shownStep === "intro" || shownStep === "readings") return;
     window.scrollTo({ top: 0 });
-    heading.current?.focus({ preventScroll: true });
+    const field =
+      shownStep === "details" && focusField.current && document.getElementById(`home-${focusField.current}`);
+    focusField.current = undefined;
+    (field || heading.current)?.focus({ preventScroll: true });
   }, [shownStep]);
 
   return (
@@ -117,6 +122,10 @@ export default function HomeView({ intro }: { intro: boolean }) {
             heading={heading}
             sky={sky}
             onChange={() => openForm("edit")}
+            onAddTime={() => {
+              focusField.current = "birthTime";
+              openForm("edit");
+            }}
             onForget={() => {
               setStarted(false);
               forgetGuestSky();
@@ -289,11 +298,13 @@ function YourSky({
   heading,
   sky,
   onChange,
+  onAddTime,
   onForget,
 }: {
   heading: RefObject<HTMLHeadingElement | null>;
   sky: GuestSky;
   onChange: () => void;
+  onAddTime: () => void;
   onForget: () => void;
 }) {
   const { copy, href, t } = useLanguage();
@@ -326,7 +337,7 @@ function YourSky({
               </button>
             </Alert>
           )}
-          {three && <BigThreeChips three={three} />}
+          {three && <BigThreeChips three={three} onAddTime={onAddTime} />}
         </div>
 
         {/* The details last only as long as this tab: the way to keep them is an account (#374). Right under the big
