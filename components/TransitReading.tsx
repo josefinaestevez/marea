@@ -103,7 +103,8 @@ export default function TransitReading({
       ) : (
         <>
           {howToRead && <HowToRead />}
-          {wheel}
+          {/* The ids here are where the jump-to bar goes, on the Transits page (#313). */}
+          {wheel && <div id="transits-wheel">{wheel}</div>}
           <TransitsAtAGlance ranked={ranked} birthTimeKnown={birthTimeKnown !== false} calculatedFor={calculatedFor} />
           <div>
             <div className="mb-4 flex items-center justify-between">
@@ -113,7 +114,9 @@ export default function TransitReading({
               <p className="font-text text-xs text-text-muted">{copy.sort}</p>
             </div>
             {/* The cards' h3 titles sit under these headings, not straight under the page's h1. */}
-            <h2 className={sectionTitle}>{grouped ? copy.mainThemes : t.transitList.title}</h2>
+            <h2 id="transits-list" className={sectionTitle}>
+              {grouped ? copy.mainThemes : t.transitList.title}
+            </h2>
             {/* How to read a card, once above them all, as the birth chart does for its lists (#362). */}
             <ExplainThis
               className="mb-3"
@@ -136,7 +139,9 @@ export default function TransitReading({
       )}
 
       <section>
-        <h2 className={sectionTitle}>{copy.natalPositions}</h2>
+        <h2 id="transits-natal-positions" className={sectionTitle}>
+          {copy.natalPositions}
+        </h2>
         <Card variant="muted" className="px-5 py-4 sm:px-5 sm:py-4">
           <div className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3 sm:gap-x-6">
             {natalPositions.map((position) => (

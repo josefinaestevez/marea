@@ -7,7 +7,16 @@ import ChartWheel from "@/components/ChartWheel";
 import { WheelOrTable } from "@/components/readings/ChartTable";
 import { ForSelfContext, usePersonLanguage } from "@/components/ForSelf";
 import LoadingSpinner from "@/components/LoadingSpinner";
-import { AnglesAndHouses, Aspects, ChartExplainContext, Planets, Terms } from "@/components/NatalChartView";
+import {
+  AnglesAndHouses,
+  Aspects,
+  ChartExplainContext,
+  chartTargets,
+  Planets,
+  Terms,
+} from "@/components/NatalChartView";
+import JumpTo from "@/components/readings/JumpTo";
+import { useChartLayout } from "@/components/readings/useChartLayout";
 import AgainstBirthChart from "@/components/readings/AgainstBirthChart";
 import ReturnAtAGlance from "@/components/readings/ReturnAtAGlance";
 import { GoDeeper } from "@/components/readings/StartHere";
@@ -73,6 +82,8 @@ export default function SolarReturnView({
 }) {
   const { language } = usePersonLanguage();
   const t = solarReturnCopy[language];
+  const [layout] = useChartLayout();
+  const targets = useMemo(() => chartTargets("solar-return", layout), [layout]);
   // What the journal holds for a return, and for which account and return that was asked.
   const [lookup, setLookup] = useState<{
     owner: string;
@@ -187,7 +198,9 @@ export default function SolarReturnView({
         )}
 
         {typeof shown === "object" && (
-          <SolarReturnChart solarReturn={shown} comparison={shown.comparison} settings={settings} />
+          <JumpTo targets={targets}>
+            <SolarReturnChart solarReturn={shown} comparison={shown.comparison} settings={settings} />
+          </JumpTo>
         )}
       </div>
     </ChartExplainContext.Provider>

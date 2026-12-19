@@ -16,6 +16,7 @@ import RoundButton from "@/components/readings/RoundButton";
 import { useReadingRequest } from "@/components/readings/useReadingRequest";
 import PersonStep, { detailsLine, type Rejection, type SynastryPerson } from "@/components/synastry/PersonStep";
 import SynastryCharts from "@/components/synastry/SynastryCharts";
+import JumpTo, { type JumpTarget } from "@/components/readings/JumpTo";
 import { useKeepTypedPeople } from "@/components/synastry/useKeepTypedPeople";
 import { useAuthUser } from "@/components/useAuthUser";
 import { useConfirmation } from "@/components/useConfirmation";
@@ -33,6 +34,16 @@ import { ChartSettingsLine, ChartSettingsSummary } from "@/components/readings/C
 import { useChartSettings } from "@/components/readings/useChartSettings";
 
 type Pair = [SynastryPerson | null, SynastryPerson | null];
+
+/** The jump-to bar's sections (#313), as SynastryCharts names them; key contacts only show when there are some. */
+const SYNASTRY_TARGETS: JumpTarget[] = [
+  { id: "synastry-key-contacts", section: "keyContacts" },
+  { id: "synastry-wheel", section: "wheel" },
+  { id: "synastry-balance", section: "balance" },
+  { id: "synastry-themes", section: "themes" },
+  { id: "synastry-houses", section: "houses" },
+  { id: "synastry-composite", section: "composite" },
+];
 
 /**
  * The Synastry page (#21): pick two people, saved or typed in, then see their charts on one wheel,
@@ -404,7 +415,11 @@ function SynastryResults({
         </div>
       )}
 
-      {reading && <SynastryCharts names={names} reading={reading} settings={settings} onSwap={onSwap} />}
+      {reading && (
+        <JumpTo targets={SYNASTRY_TARGETS}>
+          <SynastryCharts names={names} reading={reading} settings={settings} onSwap={onSwap} />
+        </JumpTo>
+      )}
     </section>
   );
 }

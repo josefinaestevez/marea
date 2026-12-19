@@ -36,7 +36,8 @@ export function WheelOrTable({
   } = usePersonLanguage();
   const [layout, setLayout] = useChartLayout();
   return (
-    <div>
+    // The id is where the jump-to bar's Wheel (or Table) goes (#313).
+    <div id={`${idPrefix}-wheel`}>
       {/* Above the chart, so a phone reader finds it without scrolling past the wheel, and small, so the chart
         still comes first (#363). The options stay 36px tall, above the 24px minimum target. */}
       <SegmentedControl

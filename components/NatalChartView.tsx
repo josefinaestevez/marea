@@ -7,6 +7,8 @@ import AtAGlance from "@/components/readings/AtAGlance";
 import { GoDeeper } from "@/components/readings/StartHere";
 import ChartWheel from "@/components/ChartWheel";
 import { WheelOrTable } from "@/components/readings/ChartTable";
+import JumpTo, { type JumpTarget } from "@/components/readings/JumpTo";
+import { useChartLayout, type ChartLayout } from "@/components/readings/useChartLayout";
 import ExplainThis, { type ExplainLabel } from "@/components/ExplainThis";
 import KeyAspects, { AspectRow } from "@/components/readings/KeyAspects";
 import { useReadingRequest } from "@/components/readings/useReadingRequest";
@@ -41,6 +43,8 @@ export default function NatalChartView({ birthData, settings }: { birthData: Bir
     t: { chart: t },
   } = usePersonLanguage();
   // New details (another person, or a birth time just added) show the spinner, not the old chart.
+  const [layout] = useChartLayout();
+  const targets = useMemo(() => chartTargets("chart", layout), [layout]);
   const { state, retry } = useReadingRequest("/api/chart", birthData, [birthData], isNatalChart);
   const view = useMemo(() => (typeof state === "object" ? chartView(state, settings) : null), [state, settings]);
 
@@ -60,7 +64,7 @@ export default function NatalChartView({ birthData, settings }: { birthData: Bir
   if (!view) return null;
   const chart = view;
   return (
-    <div className="space-y-10">
+    <JumpTo targets={targets} className="space-y-10">
       <WheelOrTable
         chart={chart}
         wheel={
@@ -89,8 +93,27 @@ export default function NatalChartView({ birthData, settings }: { birthData: Bir
         <Aspects chart={chart} />
       </GoDeeper>
       <Terms />
-    </div>
+    </JumpTo>
   );
+}
+
+/**
+ * The jump-to bar's sections on a birth chart or a solar return (`prefix`, as the sections' ids); those not on the
+ * page (houses without a birth time, the comparison when it isn't shown) are left out by the bar.
+ */
+export function chartTargets(prefix: string, layout: ChartLayout): JumpTarget[] {
+  return [
+    { id: `${prefix}-wheel`, section: layout },
+    { id: `${prefix}-at-a-glance`, section: "glance" },
+    { id: `${prefix}-compare`, section: "compare" },
+    { id: `${prefix}-highlights`, section: "highlights" },
+    { id: `${prefix}-birth-angles`, section: "birthAngles" },
+    { id: `${prefix}-natal-houses`, section: "natalHouses" },
+    { id: `${prefix}-planets`, section: "planets" },
+    { id: `${prefix}-angles`, section: "angles" },
+    { id: `${prefix}-houses`, section: "houses" },
+    { id: `${prefix}-aspects`, section: "aspects" },
+  ];
 }
 
 function houseSystemNote(chart: ChartView, t: Translations["chart"]): string {
