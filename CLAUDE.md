@@ -9,7 +9,7 @@ Astrology reflection app: today's planetary transits against the user's natal ch
 - Next.js 16 (App Router), React 19, TypeScript (strict)
 - Tailwind CSS v4; the shared theme and components from `@josefinaestevez/ui` 0.14 (shared with Veyra; place search is its `Combobox`, loading states its `LoadingState`), with this app's palette set on its colour roles in `app/globals.css`
 - `astronomy-engine` for ephemeris calculations, `geo-tz` for timezones, Zod Mini for validation (import `* as z` from `lib/zod.ts`)
-- Supabase (auth + Postgres with RLS) for optional accounts; Upstash Redis (optional) for rate limits shared across instances. No AI: every reading is rule-based, with hand-written copy (the Gemini summaries were removed in #234; the last version is commit `be4beb0`)
+- Supabase (auth + Postgres with RLS) for optional accounts; Upstash Redis (optional) for rate limits shared across instances. No AI: every reading is rule-based, with hand-written copy (the Gemini summaries were removed in #238; the last version is commit `be4beb0`)
 - Vitest for unit and API tests, Playwright for browser smoke tests; GitHub Actions CI
 
 ## Commands
