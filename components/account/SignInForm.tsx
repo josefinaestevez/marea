@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Button, TextField } from "@josefinaestevez/ui";
+import { Button, Divider, TextField } from "@josefinaestevez/ui";
 import { useLanguage } from "@/components/LanguageProvider";
 import { appleSignInEnabled } from "@/lib/apple-sign-in";
 import { authCopy } from "@/lib/auth-copy";
@@ -314,9 +314,7 @@ export default function SignInForm({
               {copy.apple}
             </button>
           )}
-          <p className="flex items-center gap-3 text-xs text-text-secondary before:flex-1 before:border-t before:border-accent/20 after:flex-1 after:border-t after:border-accent/20">
-            {copy.orEmail}
-          </p>
+          <Divider>{copy.orEmail}</Divider>
           <div className="grid grid-cols-2 rounded-xl border border-accent/20">
             {(["signUp", "signIn"] as const).map((option) => (
               <button

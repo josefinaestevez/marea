@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
+import { Radio } from "@josefinaestevez/ui";
 import { usePersonLanguage } from "@/components/ForSelf";
 import { DEFAULT_SETTINGS, HOUSE_SYSTEM_IDS, NODE_TYPES } from "@/lib/natal/view";
 import type { Translations } from "@/lib/translations";
@@ -61,8 +62,7 @@ function ChartSettingsFields({
   const {
     t: { chart: t },
   } = usePersonLanguage();
-  const option =
-    "flex min-h-11 cursor-pointer items-start gap-2 rounded-lg px-2 py-2.5 hover:bg-accent/5 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent";
+  const row = "rounded-lg px-2 hover:bg-accent/5";
   return (
     <div className="grid gap-5 sm:grid-cols-2">
       <fieldset disabled={!hasHouses} aria-describedby={hasHouses ? undefined : `${idPrefix}-house-system-hint`}>
@@ -75,23 +75,23 @@ function ChartSettingsFields({
           </p>
         )}
         {HOUSE_SYSTEM_IDS.map((id) => (
-          // Only the unavailable options are dimmed; the hint above stays at full contrast.
-          <label key={id} className={hasHouses ? option : `${option} cursor-not-allowed opacity-60`}>
-            <input
-              type="radio"
-              name={`${idPrefix}-house-system`}
-              value={id}
-              checked={settings.houseSystem === id}
-              onChange={() => onChange({ ...settings, houseSystem: id })}
-              className="mt-1 accent-accent"
-            />
-            <span className="text-text/90">
-              {t.houseSystems[id].label}
-              {id === DEFAULT_SETTINGS.houseSystem && (
-                <span className="text-xs text-text-muted"> {t.settings.defaultOption}</span>
-              )}
-            </span>
-          </label>
+          // Only the unavailable options are dimmed (Radio does it); the hint above stays at full contrast.
+          <Radio
+            key={id}
+            rowClassName={row}
+            name={`${idPrefix}-house-system`}
+            value={id}
+            checked={settings.houseSystem === id}
+            onChange={() => onChange({ ...settings, houseSystem: id })}
+            label={
+              <>
+                {t.houseSystems[id].label}
+                {id === DEFAULT_SETTINGS.houseSystem && (
+                  <span className="text-xs text-text-muted"> {t.settings.defaultOption}</span>
+                )}
+              </>
+            }
+          />
         ))}
       </fieldset>
       {nodes && (
@@ -100,20 +100,16 @@ function ChartSettingsFields({
             {t.settings.node}
           </legend>
           {NODE_TYPES.map((id) => (
-            <label key={id} className={option}>
-              <input
-                type="radio"
-                name={`${idPrefix}-node-type`}
-                value={id}
-                checked={settings.nodeType === id}
-                onChange={() => onChange({ ...settings, nodeType: id })}
-                className="mt-1 accent-accent"
-              />
-              <span className="text-text/90">
-                {t.nodeTypes[id].label}
-                <span className="block text-xs text-text-muted">{t.nodeTypes[id].description}</span>
-              </span>
-            </label>
+            <Radio
+              key={id}
+              rowClassName={row}
+              name={`${idPrefix}-node-type`}
+              value={id}
+              checked={settings.nodeType === id}
+              onChange={() => onChange({ ...settings, nodeType: id })}
+              label={t.nodeTypes[id].label}
+              hint={t.nodeTypes[id].description}
+            />
           ))}
         </fieldset>
       )}

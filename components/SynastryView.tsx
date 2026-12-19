@@ -2,11 +2,10 @@
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type RefObject } from "react";
 import { createPortal } from "react-dom";
-import { Alert, Button } from "@josefinaestevez/ui";
+import { Alert, Button, LoadingState } from "@josefinaestevez/ui";
 import { ForSelfContext, usePersonLanguage } from "@/components/ForSelf";
 import { EditIcon } from "@/components/icons";
 import { useLanguage } from "@/components/LanguageProvider";
-import LoadingSpinner from "@/components/LoadingSpinner";
 import SiteHeader from "@/components/SiteHeader";
 import SaveReading, { OpenSavedLink } from "@/components/SaveReading";
 import SaveReadingGuest from "@/components/SaveReadingGuest";
@@ -412,7 +411,7 @@ function SynastryResults({
           noteSlot
         )}
 
-      {state === "loading" && <LoadingSpinner label={t.loading} />}
+      {state === "loading" && <LoadingState label={t.loading} />}
 
       {state === "error" && (
         <div className="text-center" role="alert">

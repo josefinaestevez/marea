@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useMemo } from "react";
-import { Button, Disclosure } from "@josefinaestevez/ui";
+import { Button, Disclosure, LoadingState } from "@josefinaestevez/ui";
 import ApproximateMark from "@/components/ApproximateMark";
 import AtAGlance from "@/components/readings/AtAGlance";
 import { GoDeeper } from "@/components/readings/StartHere";
@@ -21,7 +21,6 @@ import {
   type ChartSectionTarget,
 } from "@/lib/explain-sections";
 import { explainCopy } from "@/lib/explain-copy";
-import LoadingSpinner from "@/components/LoadingSpinner";
 import { define, GLOSSARY, type GlossaryTerm } from "@/lib/glossary";
 import GlossaryLink from "@/components/GlossaryLink";
 import { formatDegree, formatOrb, toZodiacDegree } from "@/lib/natal/format";
@@ -48,7 +47,7 @@ export default function NatalChartView({ birthData, settings }: { birthData: Bir
   const { state, retry } = useReadingRequest("/api/chart", birthData, [birthData], isNatalChart);
   const view = useMemo(() => (typeof state === "object" ? chartView(state, settings) : null), [state, settings]);
 
-  if (state === "loading") return <LoadingSpinner label={t.loading} />;
+  if (state === "loading") return <LoadingState label={t.loading} />;
 
   if (state === "error") {
     return (

@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { LoadingState } from "@josefinaestevez/ui";
 import BirthTimeNotice from "@/components/BirthTimeNotice";
 import { ForSelfContext, personLanguage } from "@/components/ForSelf";
-import LoadingSpinner from "@/components/LoadingSpinner";
 import NatalChartView from "@/components/NatalChartView";
 import ShareChartImage from "@/components/readings/ShareChartImage";
 import SaveReading, { type SaveReadingHandle } from "@/components/SaveReading";
@@ -780,7 +780,7 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
 
         <div className="mx-auto max-w-2xl px-4 py-12">
           {/* FORM */}
-          {awaitingArrival && <LoadingSpinner label={arrivalLabel} />}
+          {awaitingArrival && <LoadingState label={arrivalLabel} />}
           {(pageState === "form" || pageState === "loading") && (
             <div hidden={pageState === "loading" || awaitingArrival}>
               <ReadingForm
@@ -815,7 +815,7 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
           {/* LOADING */}
           {pageState === "loading" && !showResults && (
             <div className="text-center">
-              <LoadingSpinner label={resultsText.copy.calculating} />
+              <LoadingState label={resultsText.copy.calculating} />
               <p className="font-text text-sm text-text-muted">{resultsText.copy.computing}</p>
             </div>
           )}
@@ -906,7 +906,7 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
                         />
                       </div>
                     ) : (
-                      <LoadingSpinner label={resultsText.copy.calculating} />
+                      <LoadingState label={resultsText.copy.calculating} />
                     ))}
                   {result && (
                     <TransitsResults
