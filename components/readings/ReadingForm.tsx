@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ComponentProps, type RefObject } from "react";
+import { useState, type ComponentProps, type ReactNode, type RefObject } from "react";
 import { Button, Card } from "@josefinaestevez/ui";
 import BirthForm from "@/components/BirthForm";
 import { personLanguage } from "@/components/ForSelf";
@@ -8,6 +8,7 @@ import { useLanguage } from "@/components/LanguageProvider";
 import LoadFailed from "@/components/LoadFailed";
 import { KeepFields, WhoFields } from "@/components/ProfileFields";
 import { ChartSettingsLine } from "@/components/readings/ChartSettings";
+import FormWithAbout from "@/components/readings/FormWithAbout";
 import ReturnFields from "@/components/readings/ReturnFields";
 import { profileBirthData, type Profile } from "@/lib/profiles";
 import { profilesCopy } from "@/lib/profiles-copy";
@@ -33,6 +34,7 @@ export default function ReadingForm({
   onSubmit,
   onCancel,
   returnFields,
+  about,
 }: {
   form: ReturnType<typeof useBirthFormState>;
   view: ReadingsView | "solar-return";
@@ -51,6 +53,8 @@ export default function ReadingForm({
   onCancel?: () => void;
   /** On the solar return form: its year and place, with the birth details. */
   returnFields?: Omit<ComponentProps<typeof ReturnFields>, "birthDate">;
+  /** What the reading is: under the form on phones, beside it on desktop. */
+  about: ReactNode;
 }) {
   const base = useLanguage();
   const [retried, setRetried] = useState(false);
@@ -76,23 +80,27 @@ export default function ReadingForm({
   }
 
   return (
-    <>
-      <div className="mb-8">
-        <h1
-          ref={headingRef}
-          tabIndex={-1}
-          className="mb-2 font-display font-light text-3xl text-text focus:outline-none"
-        >
-          {view === "chart"
-            ? t.chart.title
-            : view === "solar-return"
-              ? solarReturnCopy[language].title(forSelf)
-              : copy.title}
-        </h1>
-        <p className="font-text text-text-secondary">
-          {view === "chart" ? copy.chartIntro : view === "solar-return" ? copy.solarReturnIntro : copy.intro}
-        </p>
-      </div>
+    <FormWithAbout
+      about={about}
+      heading={
+        <div className="mb-8">
+          <h1
+            ref={headingRef}
+            tabIndex={-1}
+            className="mb-2 font-display font-light text-3xl text-text focus:outline-none"
+          >
+            {view === "chart"
+              ? t.chart.title
+              : view === "solar-return"
+                ? solarReturnCopy[language].title(forSelf)
+                : copy.title}
+          </h1>
+          <p className="font-text text-text-secondary">
+            {view === "chart" ? copy.chartIntro : view === "solar-return" ? copy.solarReturnIntro : copy.intro}
+          </p>
+        </div>
+      }
+    >
       <Card className="p-6 sm:p-8">
         {!ready && (
           <p role="status" className="text-center text-sm text-text-secondary">
@@ -161,6 +169,6 @@ export default function ReadingForm({
           </Button>
         )}
       </Card>
-    </>
+    </FormWithAbout>
   );
 }
