@@ -81,8 +81,11 @@ test("Back and Forward bring back an unsaved reading", async ({ page, db }) => {
   // Reached through the home page, so Back stays inside the app (no page load, no prompt).
   await page.getByRole("link", { name: "Your transits", exact: true }).click();
   await expect(save).toBeVisible();
+  // Back on the home page, Your day asks for today's transits itself; wait for that before listening.
+  const homeTransits = page.waitForResponse((response) => response.url().endsWith("/api/transits"));
   await page.goBack();
   await expect(page).toHaveURL("/");
+  await homeTransits;
 
   let calculated = false;
   page.on("request", (request) => {
