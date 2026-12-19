@@ -5,3 +5,6 @@
  */
 export const APP_NAME = "Marea";
 export const APP_FULL_NAME = "Marea Astrology";
+
+/** Who makes the app and is responsible for its data, named on the privacy page (#419). */
+export const MAKER_NAME = "Josefina Estevez";

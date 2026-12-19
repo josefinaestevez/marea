@@ -26,6 +26,7 @@ for (const example of [
     addTime: "Add birth time",
     glossary: "Glossary",
     feedback: "Feedback",
+    privacy: "Privacy",
     explain: /^(What this means|How to read a transit|How to read this list)/,
     solarReturn: "Your solar return",
     moment: "Moment of the return",
@@ -50,6 +51,7 @@ for (const example of [
     addTime: "Añadir hora de nacimiento",
     glossary: "Glosario",
     feedback: "Comentarios",
+    privacy: "Privacidad",
     explain: /^(Qué significa esto|Cómo leer un tránsito|Cómo leer esta lista)/,
     solarReturn: "Tu revolución solar",
     moment: "Momento del retorno",
@@ -72,6 +74,7 @@ for (const example of [
       { path: "/account", heading: example.account },
       { path: "/glossary", heading: example.glossary },
       { path: "/feedback", heading: example.feedback },
+      { path: "/privacy", heading: example.privacy },
     ]) {
       test(`${path} renders its ${example.language} heading without serious axe violations`, async ({
         page,

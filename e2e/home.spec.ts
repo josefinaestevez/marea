@@ -320,7 +320,8 @@ for (const example of [
     });
 
     test("fits the footer on one line on a phone", async ({ page }) => {
-      await page.setViewportSize({ width: 375, height: 812 });
+      // 360px, the narrowest common Android width; smaller text and gaps there make room for Privacy (#419).
+      await page.setViewportSize({ width: 360, height: 800 });
       await page.goto("/");
       const footer = page.getByRole("contentinfo");
       const box = (await footer.boundingBox())!;
