@@ -340,13 +340,26 @@ function YourSky({
           {three && <BigThreeChips three={three} onAddTime={onAddTime} />}
         </div>
 
-        {/* The details last only as long as this tab: the way to keep them is an account (#374). Right under the big
-          three, as wide as the readings' grid; text and button side by side from sm up. */}
+        <ul role="list" aria-label={copy.readingsLabel} className="grid gap-4 text-left sm:grid-cols-2">
+          {READINGS.map(({ key, path, glyph }) => (
+            <ReadingCard
+              key={key}
+              href={href(path)}
+              glyph={glyph}
+              {...copy.readings[key]}
+              description={lines[key] ?? copy.readings[key].description}
+            />
+          ))}
+        </ul>
+
+        {/* The details last only as long as this tab: the way to keep them is an account (#374). Under the readings, so the
+          readings start on the first screen of a phone (#392); as wide as their grid, text and button side by side from sm
+          up. */}
         {supabaseConfig && (
           <div
             className={cardVariants({
               variant: "default",
-              className: "mb-4 flex flex-col gap-4 text-left sm:flex-row sm:items-center sm:justify-between sm:gap-6",
+              className: "mt-4 flex flex-col gap-4 text-left sm:flex-row sm:items-center sm:justify-between sm:gap-6",
             })}
           >
             <div>
@@ -363,18 +376,6 @@ function YourSky({
             </a>
           </div>
         )}
-
-        <ul role="list" aria-label={copy.readingsLabel} className="grid gap-4 text-left sm:grid-cols-2">
-          {READINGS.map(({ key, path, glyph }) => (
-            <ReadingCard
-              key={key}
-              href={href(path)}
-              glyph={glyph}
-              {...copy.readings[key]}
-              description={lines[key] ?? copy.readings[key].description}
-            />
-          ))}
-        </ul>
 
         <p className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 font-text text-sm">
           <button type="button" onClick={onChange} className={linkClass}>
