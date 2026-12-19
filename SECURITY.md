@@ -14,3 +14,7 @@ Include what you found, how to reproduce it and what it could affect. You can ex
 ## Secrets
 
 Never commit real keys. `.env` is ignored; `.env.example` lists the variables. If you find a credential in this repository's history, please report it as above.
+
+## Known gaps
+
+- **Leaked password protection is off.** Supabase can reject passwords found in known breaches (HaveIBeenPwned), but only on its paid plans, and this project is on the free plan. Turn it on under Authentication → Providers → Email when the project moves to a paid plan; the app already shows a message when Supabase rejects a password (`components/account/SignInSettings.tsx`). (#400)

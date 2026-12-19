@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  NEW_PROFILE,
   UNSAVED_RESULTS,
   isDefaultMeName,
   parseProfiles,

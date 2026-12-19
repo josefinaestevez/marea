@@ -53,7 +53,7 @@ export default function FeedbackView() {
       <main className="mx-auto max-w-lg px-4 py-12">
         {status === "success" ? (
           <div className="space-y-4 text-center">
-            <h1 ref={successHeading} tabIndex={-1} className="font-display text-2xl text-accent focus:outline-none">
+            <h1 ref={successHeading} tabIndex={-1} className="font-display text-2xl text-accent outline-hidden">
               {copy.successTitle}
             </h1>
             <p role="status" className="text-sm text-text-secondary">

@@ -835,7 +835,7 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
               <h1
                 ref={focus.refs.error}
                 tabIndex={-1}
-                className="mb-2 font-display font-light text-xl text-text focus:outline-none"
+                className="mb-2 font-display font-light text-xl text-text outline-hidden"
               >
                 {copy.errorTitle}
               </h1>
@@ -852,7 +852,7 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
                   <h1
                     ref={focus.refs.results}
                     tabIndex={-1}
-                    className="mb-1 font-display font-light text-2xl text-text focus:outline-none"
+                    className="mb-1 font-display font-light text-2xl text-text outline-hidden"
                   >
                     {view === "chart"
                       ? resultsText.t.chart.title
@@ -891,7 +891,7 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
                   role="region"
                   aria-label={copy.transits}
                   hidden={view !== "transits"}
-                  className="focus:outline-none"
+                  className="outline-hidden"
                 >
                   {!result &&
                     (transits.failed || pageState === "error" ? (

@@ -56,7 +56,7 @@ export default function AccountView({ accountDeletionEnabled }: { accountDeletio
   );
 }
 
-const HEADING_CLASS = "font-text text-xs font-medium uppercase tracking-widest text-text-muted focus:outline-none";
+const HEADING_CLASS = "font-text text-xs font-medium uppercase tracking-widest text-text-muted outline-hidden";
 
 function AccountData({ user, accountDeletionEnabled }: { user: User; accountDeletionEnabled: boolean }) {
   const { language } = useLanguage();

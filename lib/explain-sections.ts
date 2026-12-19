@@ -5,7 +5,7 @@
 import type { ExplainSection } from "@/lib/explain";
 import { toZodiacDegree } from "@/lib/natal/format";
 import { dependsOnBirthTime } from "@/lib/readings/birth-time";
-import type { ChartView, Planet, PlanetPosition, Transit } from "@/types";
+import type { ChartView, PlanetPosition, Transit } from "@/types";
 
 /**
  * The transit cards as a whole (#362), for the one "How to read a transit" above them. `birthTimeKnown` false marks

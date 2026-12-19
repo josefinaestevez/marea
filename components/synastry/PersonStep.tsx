@@ -100,7 +100,7 @@ export default function PersonStep({
       id={headingId}
       ref={headingRef}
       tabIndex={-1}
-      className="font-text text-xs font-medium uppercase tracking-widest text-text-muted focus:outline-none"
+      className="font-text text-xs font-medium uppercase tracking-widest text-text-muted outline-hidden"
     >
       {t.person(index)}
     </h2>
