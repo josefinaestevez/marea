@@ -68,7 +68,8 @@ export default function SynastryCharts({
           </section>
         )}
 
-        <figure>
+        {/* The id is where the jump-to bar's Wheel goes, on the Synastry page (#313). */}
+        <figure id="synastry-wheel">
           <BiWheel
             inner={overlay.a}
             outer={overlay.b}
