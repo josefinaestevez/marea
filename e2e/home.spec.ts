@@ -33,6 +33,11 @@ for (const example of [
     forget: "Forget my details",
     transitsTitle: /^Your transits for /,
     secondPerson: "Second person",
+    yourName: "Your name",
+    person1: "Person 1",
+    name: "Name",
+    useDetails: "Use these details",
+    results: "Ada and Leo",
     readings: {
       "/transits": "Your transits",
       "/chart": "Your birth chart",
@@ -63,6 +68,11 @@ for (const example of [
     forget: "Olvidar mis datos",
     transitsTitle: /^Tus tránsitos (para|del|de) /,
     secondPerson: "Segunda persona",
+    yourName: "Tu nombre",
+    person1: "Persona 1",
+    name: "Nombre",
+    useDetails: "Usar estos datos",
+    results: "Ada y Leo",
     readings: {
       "/transits": "Tus tránsitos",
       "/chart": "Tu carta natal",
@@ -128,6 +138,15 @@ for (const example of [
       await cards.filter({ has: page.getByText(example.readings["/synastry"], { exact: true }) }).click();
       await expect(page.getByRole("heading", { level: 2, name: example.secondPerson })).toBeVisible();
       await expect(form.birthDate).toHaveCount(1);
+      // They can't be "You" in the reading ("You's Sun"): they can give their name, or are "Person 1" (#383).
+      const ownName = page.getByRole("textbox", { name: new RegExp(`^${example.yourName}`) });
+      await expect(ownName).toHaveValue("");
+      await expect(ownName).toHaveAttribute("placeholder", example.person1);
+      await ownName.fill("Ada");
+      await page.getByRole("textbox", { name: new RegExp(`^${example.name}`) }).fill("Leo");
+      await form.fillBirthDetails("1985-01-02", "");
+      await page.getByRole("button", { name: example.useDetails, exact: true }).click();
+      await expect(page.getByRole("heading", { level: 2, name: example.results })).toBeVisible();
       await page.goBack();
 
       // A reload clears it (memory only).

@@ -19,7 +19,7 @@ import SynastryCharts from "@/components/synastry/SynastryCharts";
 import JumpTo, { type JumpTarget } from "@/components/readings/JumpTo";
 import { useKeepTypedPeople } from "@/components/synastry/useKeepTypedPeople";
 import { useAuthUser } from "@/components/useAuthUser";
-import { readGuestSky } from "@/lib/guest-sky";
+import { readGuestSky, saveGuestSky } from "@/lib/guest-sky";
 import { useConfirmation } from "@/components/useConfirmation";
 import { useProfiles } from "@/components/useProfiles";
 import { GLOSSARY } from "@/lib/glossary";
@@ -85,7 +85,10 @@ function Synastry({
   // so never on a fresh load, where the server's render (no details) is what hydrates.
   const [people, setPeople] = useState<Pair>(() => {
     const sky = owner ? null : readGuestSky();
-    return [sky ? { name: t.fallbackName(0), birthData: sky.birthData, isSelf: false } : null, null];
+    return [
+      sky ? { name: sky.name ?? t.fallbackName(0), birthData: sky.birthData, isSelf: false, fromSky: true } : null,
+      null,
+    ];
   });
   // The step being filled in (with saved people, both are open, and this is the one focus goes to);
   // null once both people are chosen and the comparison shows.
@@ -124,6 +127,16 @@ function Synastry({
     setPeople((pair) => (index === 0 ? [person, pair[1]] : [pair[0], person]));
     // Someone picked instead of turned-down details: the rejection no longer applies.
     if (person) setRejections((pair) => (index === 0 ? [null, pair[1]] : [pair[0], null]));
+  }
+
+  /** A guest names their own details (#383): the reading and, for the rest of the visit, their sky. */
+  function rename(name: string) {
+    const trimmed = name.trim();
+    const named = (person: SynastryPerson | null, index: 0 | 1) =>
+      person?.fromSky ? { ...person, name: trimmed || t.fallbackName(index), typedName: name } : person;
+    setPeople(([first, second]) => [named(first, 0), named(second, 1)]);
+    const sky = readGuestSky();
+    if (sky) saveGuestSky({ ...sky, name: trimmed });
   }
 
   function change(index: 0 | 1) {
@@ -200,6 +213,7 @@ function Synastry({
                 onChoose={(person) => choose(index, person)}
                 onReady={(person) => ready(index, person)}
                 onChange={() => change(index)}
+                onRename={rename}
               />
             ))}
             {/* The charts' settings, in one line; synastry shows no nodes. */}
