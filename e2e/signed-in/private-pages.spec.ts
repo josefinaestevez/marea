@@ -4,6 +4,7 @@ import { expect, expectUnchanged, linkInEmailTo, test, userByEmail } from "./fix
 import { expectNoSeriousViolations } from "../fixtures/axe";
 import { AccountMenu } from "../pages/account";
 import { ReadingsPage } from "../pages/readings";
+import { toast } from "../pages/toast";
 import { LANGUAGE_COOKIE } from "../../lib/language";
 
 /** Signs in with the sign-in page's own form (not the header's window). */
@@ -84,7 +85,7 @@ test("a guest's Create account link under their sky leads through sign-in to the
   expect(await page.evaluate(() => localStorage.getItem("pendingSky"))).toBeNull();
   await dialog.getByRole("textbox", { name: "Name" }).fill("Ada");
   await dialog.getByRole("button", { name: "Save details", exact: true }).click();
-  await expect(page.getByText("Your details were saved.", { exact: true })).toBeVisible();
+  await expect(toast(page, "Your details were saved.")).toBeVisible();
   await expect(dialog).toHaveCount(0);
 
   await expect
