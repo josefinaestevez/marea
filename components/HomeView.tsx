@@ -2,53 +2,34 @@
 
 import { Alert, Button, buttonVariants, cardVariants } from "@josefinaestevez/ui";
 import Link from "next/link";
-import { type RefObject, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { type RefObject, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import BirthForm from "@/components/BirthForm";
+import { BigThreeChips, ReadingCard, READINGS, useSky } from "@/components/home/sky";
 import HomeSky from "@/components/HomeSky";
+import YourDay from "@/components/home/YourDay";
 import { useLanguage } from "@/components/LanguageProvider";
 import SiteHeader from "@/components/SiteHeader";
-import { useChartSettings } from "@/components/readings/useChartSettings";
-import { useReadingRequest } from "@/components/readings/useReadingRequest";
 import { useAuthUser } from "@/components/useAuthUser";
 import type { BirthDateRangeError } from "@/lib/birth-date";
-import {
-  daysToBirthday,
-  forgetGuestSky,
-  readGuestSky,
-  readServerGuestSky,
-  saveGuestSky,
-  subscribeGuestSky,
-} from "@/lib/guest-sky";
-import { bigThree } from "@/lib/natal/overview";
-import { chartView } from "@/lib/natal/view";
+import { forgetGuestSky, readGuestSky, readServerGuestSky, saveGuestSky, subscribeGuestSky } from "@/lib/guest-sky";
 import { signUpHref } from "@/lib/private-pages";
 import { profilesCopy } from "@/lib/profiles-copy";
 import { checkBirthDetails } from "@/lib/readings/requests";
-import { isNatalChart, isTransitResult } from "@/lib/readings/replies";
 import { supabaseConfig } from "@/lib/supabase/config";
-import { ASPECT_SYMBOLS, PLANET_SYMBOLS, SIGN_SYMBOLS } from "@/lib/symbols";
-import { rankTransits } from "@/lib/transits/rank";
 import type { BirthData, BirthPlaceError, TransitInputField } from "@/types";
-
-type ReadingKey = "transits" | "chart" | "solarReturn" | "synastry";
-
-/** The four readings, in the order the home page offers them; transits, the daily one, first. */
-const READINGS: { key: ReadingKey; path: string; glyph: string }[] = [
-  { key: "transits", path: "/transits", glyph: PLANET_SYMBOLS.Moon },
-  { key: "chart", path: "/chart", glyph: "✦" },
-  { key: "solarReturn", path: "/solar-return", glyph: PLANET_SYMBOLS.Sun },
-  { key: "synastry", path: "/synastry", glyph: ASPECT_SYMBOLS.conjunction },
-];
 
 /**
  * The home page. A guest opens on an intro, the moving sky and one Start button. Start asks for their birth details
  * once, then shows "Your sky": their Sun, Moon and Ascendant and the four readings, each with a line about them
  * (#366, #374). The details stay in this tab's memory (lib/guest-sky.ts), so a guest who comes back from a reading
- * in the same visit lands on their sky, and a reload starts over. Readers with an account open on the readings. The
+ * in the same visit lands on their sky, and a reload starts over. Readers with an account open on "Your day"
+ * (components/home/YourDay.tsx). The
  * server decides from the session cookie (lib/home-intro.ts), so `intro` is right from the first paint.
  */
 export default function HomeView({ intro }: { intro: boolean }) {
-  const signedIn = Boolean(useAuthUser());
+  const { copy } = useLanguage();
+  const user = useAuthUser();
+  const signedIn = Boolean(user);
   const sky = useSyncExternalStore(subscribeGuestSky, readGuestSky, readServerGuestSky);
   const [started, setStarted] = useState(false);
   // "Change my details" shows the form again over the sky, filled in.
@@ -98,7 +79,17 @@ export default function HomeView({ intro }: { intro: boolean }) {
             }}
           />
         )}
-        {step === "readings" && <Readings signedIn={signedIn} />}
+        {step === "readings" &&
+          (user ? (
+            <YourDay owner={user.id} />
+          ) : user === undefined ? (
+            // A session cookie, still being checked: their day, not the readings, is most likely next.
+            <p aria-live="polite" className="flex-1 pt-16 text-center font-text text-sm text-text-muted">
+              {copy.homeDay.loading}
+            </p>
+          ) : (
+            <Readings signedIn={signedIn} />
+          ))}
       </main>
     </>
   );
@@ -260,34 +251,9 @@ function YourSky({
   onChange: () => void;
   onForget: () => void;
 }) {
-  const { copy, href, names, t } = useLanguage();
+  const { copy, href, t } = useLanguage();
   const { homeSky } = copy;
-  const [settings] = useChartSettings();
-  const chart = useReadingRequest("/api/chart", birthData, [birthData], isNatalChart);
-  const transits = useReadingRequest("/api/transits", birthData, [birthData], isTransitResult);
-  const three = typeof chart.state === "object" ? bigThree(chartView(chart.state, settings)) : null;
-  const top =
-    typeof transits.state === "object"
-      ? rankTransits(transits.state.transits, Boolean(birthData.birthTime))[0]
-      : undefined;
-  // The reader's own date, read in the browser only: the server never has the details.
-  const days = useSyncExternalStore(
-    subscribeNever,
-    () => daysToBirthday(birthData.birthDate, new Date()),
-    () => null
-  );
-
-  const lines: Record<ReadingKey, string | undefined> = {
-    transits:
-      typeof transits.state !== "object"
-        ? undefined
-        : top
-          ? homeSky.transits(t.transitCard.label(top))
-          : homeSky.transitsQuiet,
-    chart: homeSky.chart,
-    solarReturn: days === null ? undefined : homeSky.solarReturn(days),
-    synastry: homeSky.synastry,
-  };
+  const { chart, three, lines } = useSky(birthData);
   const linkClass = "focus-ring rounded-sm text-accent underline-offset-4 hover:underline";
 
   return (
@@ -312,37 +278,7 @@ function YourSky({
               </button>
             </Alert>
           )}
-          {three && (
-            <ul role="list" aria-label={homeSky.bigThreeLabel} className="flex flex-wrap justify-center gap-2">
-              {(
-                [
-                  ["sun", homeSky.sun, PLANET_SYMBOLS.Sun, three.sun],
-                  ["moon", homeSky.moon, PLANET_SYMBOLS.Moon, three.moon],
-                  ["ascendant", homeSky.ascendant, "AC", three.ascendant],
-                ] as const
-              ).map(([key, label, glyph, sign]) => (
-                <li
-                  key={key}
-                  className="flex items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-4 py-1.5 font-text text-sm text-text"
-                >
-                  <span aria-hidden className="font-display text-accent">
-                    {glyph}
-                  </span>
-                  <span className="text-text-secondary">{label}</span>{" "}
-                  {sign ? (
-                    <span>
-                      <span aria-hidden className="text-accent">
-                        {SIGN_SYMBOLS[sign]}
-                      </span>{" "}
-                      {names(sign)}
-                    </span>
-                  ) : (
-                    <span className="text-text-muted">{homeSky.noAscendant}</span>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
+          {three && <BigThreeChips three={three} />}
         </div>
 
         {/* The details last only as long as this tab: the way to keep them is an account (#374). Right under the big
@@ -393,8 +329,6 @@ function YourSky({
   );
 }
 
-const subscribeNever = () => () => {};
-
 /** The four readings, for readers with an account (and readers whose sign-in state is still settling). */
 function Readings({ signedIn }: { signedIn: boolean }) {
   const { copy, href } = useLanguage();
@@ -439,61 +373,5 @@ function Readings({ signedIn }: { signedIn: boolean }) {
         </p>
       </div>
     </section>
-  );
-}
-
-/**
- * A reading as a card. The title's link stretches over the whole card, so the card is one link named by its title
- * (its visible text, for voice control), while the label and description stay outside the name.
- */
-function ReadingCard({
-  href,
-  glyph,
-  eyebrow,
-  title,
-  description,
-  className = "",
-}: {
-  href: string;
-  glyph: string;
-  className?: string;
-  eyebrow: string;
-  title: string;
-  description: string;
-}) {
-  const descriptionId = useId();
-  return (
-    <li
-      className={cardVariants({
-        // All four alike (#311): no card looks picked before the reader picks one.
-        variant: "default",
-        className: `group relative flex flex-col transition-colors hover:border-accent/45 hover:bg-accent/10 has-focus-visible:ring-2 has-focus-visible:ring-accent has-focus-visible:ring-offset-2 has-focus-visible:ring-offset-surface ${className}`,
-      })}
-    >
-      <p className="mb-2 flex items-center justify-between">
-        <span className="arcana-eyebrow">{eyebrow}</span>
-        <span aria-hidden className="font-display text-xl text-accent/70">
-          {glyph}
-        </span>
-      </p>
-      <h2 className="mb-2 flex items-baseline justify-between gap-3 font-display text-2xl text-text">
-        <Link
-          href={href}
-          aria-describedby={descriptionId}
-          className="rounded-sm outline-hidden after:absolute after:inset-0 after:rounded-xl after:content-['']"
-        >
-          {title}
-        </Link>
-        <span
-          aria-hidden
-          className="pointer-events-none font-text text-sm text-accent transition-transform group-hover:translate-x-1"
-        >
-          →
-        </span>
-      </h2>
-      <p id={descriptionId} className="font-text text-sm leading-relaxed text-text-secondary">
-        {description}
-      </p>
-    </li>
   );
 }

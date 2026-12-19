@@ -221,7 +221,7 @@ function personLabel(profile: LinkedProfile, language: Language) {
  * A reading's date: a day of transits or a synastry in the reader's time; a solar return on the date at its place.
  * `withTime` adds the time to transits and synastries, for names that must tell two saved the same day apart.
  */
-function entryDate(entry: { calculated_for: string } & ReadingKind, locale: string, withTime = false) {
+export function entryDate(entry: { calculated_for: string } & ReadingKind, locale: string, withTime = false) {
   return entry.kind === "solar-return"
     ? formatReturnDate(entry.calculated_for, entry.timezone, locale)
     : new Date(entry.calculated_for).toLocaleString(locale, {
@@ -244,14 +244,14 @@ function synastryLabel([a, b]: readonly [string, string], language: Language) {
 }
 
 /** What a journal entry is: transits, a solar return's year, or a synastry. */
-function entryKindLabel(entry: ReadingKind, language: Language) {
+export function entryKindLabel(entry: ReadingKind, language: Language) {
   if (entry.kind === "solar-return") return journalCopy[language].solarReturn.label(entry.year);
   if (entry.kind === "synastry") return journalCopy[language].synastry.kind;
   return journalCopy[language].transits.label;
 }
 
 /** Whom a journal entry is for: its saved person, or a synastry's two people. */
-function entryPeople(entry: { profile: LinkedProfile } & ReadingKind, language: Language) {
+export function entryPeople(entry: { profile: LinkedProfile } & ReadingKind, language: Language) {
   if (entry.kind === "synastry")
     return journalCopy[language].synastry.people(
       shownStoredName(entry.names[0], language),
@@ -265,7 +265,7 @@ function entryPeople(entry: { profile: LinkedProfile } & ReadingKind, language: 
  * solar return's year), whom it's for, and its date, with the time for transits and synastries, which can be saved
  * twice a day. Worked out when shown, so readings saved before a kind had a title get it too.
  */
-function readingLabel(
+export function readingLabel(
   entry: { calculated_for: string; profile: LinkedProfile } & ReadingKind,
   language: Language,
   locale: string
@@ -276,7 +276,7 @@ function readingLabel(
 }
 
 /** A journal entry's kind as a small icon, beside its name. */
-function KindIcon({ kind }: { kind: ReadingKind["kind"] }) {
+export function KindIcon({ kind }: { kind: ReadingKind["kind"] }) {
   const Icon = kind === "solar-return" ? SolarReturnIcon : kind === "synastry" ? SynastryIcon : TransitsIcon;
   return <Icon className="mt-0.5 shrink-0 text-accent" />;
 }
