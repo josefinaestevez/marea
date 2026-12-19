@@ -2,7 +2,7 @@ import { AppFooter, LanguageProvider } from "@/components/LanguageProvider";
 import { socialMetadata } from "@/lib/page-metadata";
 import { getRequestLanguage } from "@/lib/request-language";
 import { siteUrl } from "@/lib/site-url";
-import { Analytics } from "@vercel/analytics/next";
+import { VercelAnalytics } from "@/components/VercelAnalytics";
 import type { Metadata } from "next";
 import { Inter, Newsreader } from "next/font/google";
 import localFont from "next/font/local";
@@ -73,7 +73,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </LanguageProvider>
         {/* Vercel Web Analytics: anonymous page views, no cookies (#397). Its script and events are same-origin
             (/_vercel/insights), which only exists on Vercel, so it's left out locally and in CI. */}
-        {(process.env.VERCEL_ENV === "production" || process.env.VERCEL_ENV === "preview") && <Analytics />}
+        {(process.env.VERCEL_ENV === "production" || process.env.VERCEL_ENV === "preview") && <VercelAnalytics />}
       </body>
     </html>
   );
