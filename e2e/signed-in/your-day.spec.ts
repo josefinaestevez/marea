@@ -103,6 +103,7 @@ test("without a birth time, the Ascendant's ask edits their details on the time 
   await dialog.getByRole("button", { name: "Save changes", exact: true }).click();
   await expect(dialog).toBeHidden();
   await expect(page.getByRole("button", { name: "Add a birth time to see it", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 1, name: "Your day" })).toBeFocused();
   expect(await db.profiles()).toEqual([expect.objectContaining({ name: "Ada", birth_time: "14:30:00" })]);
 });
 

@@ -47,7 +47,8 @@ export default function YourDay({ owner }: { owner: string }) {
   const [editing, setEditing] = useState<"add" | "time">();
   const confirm = useConfirmation();
   const title = useRef<HTMLHeadingElement>(null);
-  // Adding removes the button that opened the form: once their day shows, focus goes to the page's title.
+  // Saving removes the button that opened the form (Add my details, or the Ascendant's ask once there's a time): once
+  // their day shows with the new details, focus goes to the page's title.
   const focusTitle = useRef(false);
   useEffect(() => {
     if (!birthData || !focusTitle.current) return;
@@ -101,7 +102,7 @@ export default function YourDay({ owner }: { owner: string }) {
             focus={editing === "time" ? "birthTime" : undefined}
             onSaved={() => {
               confirm(profilesCopy[language].mineSavedNow);
-              if (editing === "add") focusTitle.current = true;
+              focusTitle.current = true;
               setEditing(undefined);
               reload();
             }}
