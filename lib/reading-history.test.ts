@@ -12,11 +12,14 @@ import {
 
 /** A browser-like history with one entry per key, so tests can move between entries. */
 function fakeHistory() {
+  const writes = vi.fn((state: Record<string, unknown> | null) => {
+    history.state = state;
+  });
   const history = {
     state: { __NA: true } as Record<string, unknown> | null,
-    replaceState: vi.fn((state: Record<string, unknown> | null) => {
-      history.state = state;
-    }),
+    /** Every write that reaches the browser, after any wrapper. */
+    writes,
+    replaceState: writes as (data: unknown, unused: string, url?: string | URL | null) => void,
   };
   return history;
 }
@@ -37,7 +40,7 @@ const draft = (owner: string, birthDate = "1990-06-15") => ({
 
 beforeEach(() => {
   history = fakeHistory();
-  vi.stubGlobal("window", { history });
+  vi.stubGlobal("window", { history, location: { href: "https://example.test/transits", pathname: "/transits" } });
 });
 
 afterEach(() => {
@@ -46,16 +49,41 @@ afterEach(() => {
 });
 
 describe("markReadingEntry", () => {
+  it("keeps the key when the router rewrites the same entry", () => {
+    const key = markReadingEntry();
+    history.replaceState({ __NA: true, __PRIVATE_NEXTJS_INTERNALS_TREE: {} }, "", "/transits?x=1");
+    expect(history.state).toEqual({ __NA: true, __PRIVATE_NEXTJS_INTERNALS_TREE: {}, phaseReadingEntry: key });
+  });
+
+  it("drops the key when the router moves the entry to another page", () => {
+    markReadingEntry();
+    history.replaceState({ __NA: true }, "", "/chart");
+    expect(history.state).toEqual({ __NA: true });
+  });
+
+  it("leaves other writes as they are", () => {
+    markReadingEntry();
+    history.replaceState({ other: true }, "");
+    expect(history.state).toEqual({ other: true });
+  });
+
+  it("wraps the router's replaceState only once", () => {
+    markReadingEntry();
+    const wrapped = history.replaceState;
+    markReadingEntry();
+    expect(history.replaceState).toBe(wrapped);
+  });
+
   it("adds a key to the current entry, keeping the router's state", () => {
     const key = markReadingEntry();
     expect(key).toMatch(/^[0-9a-f-]{36}$/);
-    expect(history.replaceState).toHaveBeenCalledWith({ __NA: true, phaseReadingEntry: key }, "");
+    expect(history.writes).toHaveBeenCalledWith({ __NA: true, phaseReadingEntry: key }, "");
   });
 
   it("reuses the entry's key once it has one", () => {
     const key = markReadingEntry();
     expect(markReadingEntry()).toBe(key);
-    expect(history.replaceState).toHaveBeenCalledTimes(1);
+    expect(history.writes).toHaveBeenCalledTimes(1);
   });
 
   it("works when the entry has no state yet", () => {
@@ -154,7 +182,7 @@ describe("remembered screens", () => {
 
   it("marks an entry that has no key yet", () => {
     rememberScreen("user-a", form);
-    expect(history.replaceState).toHaveBeenCalledTimes(1);
+    expect(history.writes).toHaveBeenCalledTimes(1);
     expect(readRememberedScreen("user-a")).toBe(form);
   });
 
