@@ -45,7 +45,7 @@ Transits are meant for reflection, not prediction.
 - Upstash Redis for rate limits shared across instances, optional
 - Resend for feedback email, optional
 - Zod Mini for validation (`lib/zod.ts`); Vitest, Playwright and pgTAP for tests
-- Hosted on Vercel, with [Vercel Web Analytics](https://vercel.com/docs/analytics) for anonymous page views (no cookies; rendered only on Vercel deployments, enabled in the project's Analytics tab)
+- Hosted on Vercel, with [Vercel Web Analytics](https://vercel.com/docs/analytics) and [Speed Insights](https://vercel.com/docs/speed-insights) for anonymous page views and load times (no cookies; query strings and journal ids are stripped; rendered only on Vercel deployments, enabled in the project's Analytics and Speed Insights tabs)
 
 ## Built with my libraries
 
