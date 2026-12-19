@@ -41,7 +41,9 @@ test("opens on the reader's day: their big three, today's strongest transits and
   await expect(entries.first()).toContainText("Synastry");
   await expect(entries.nth(1)).toContainText("Transits");
   // Each entry is named by what it shows, so voice control finds it by its words (#379).
-  await expect(entries.nth(1).getByRole("link")).toHaveAccessibleName(/^Transits\s*Ada \(you\) · December 10, 2026$/);
+  await expect(entries.nth(1).getByRole("link")).toHaveAccessibleName(
+    /^Transits\s*Ada \(you\) · December 10, 2026 at \d{1,2}:\d{2}\s[AP]M$/
+  );
   await expectNoSeriousViolations(page, test.info(), "your day");
   await entries.nth(1).getByRole("link").click();
   await expect(page).toHaveURL(/\/journal\/[0-9a-f-]+$/);

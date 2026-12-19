@@ -189,6 +189,27 @@ for (const example of [
       await expect(page).toHaveURL(new RegExp(`${localizedHref("/glossary", example.language)}$`));
     });
 
+    test("a reload on Change my details doesn't bring the form back later", async ({ page }) => {
+      await page.goto("/");
+      const form = new ReadingsPage(page, example.language);
+      await waitForStart(page);
+      await startButton(page, example.start).click();
+      await form.fillBirthDetails();
+      await page.getByRole("button", { name: example.submit, exact: true }).click();
+      await page.getByRole("button", { name: example.change, exact: true }).click();
+      await expect(page.getByRole("heading", { level: 1, name: example.details })).toBeVisible();
+
+      // The reload clears the details and opens on the intro; the entry it's on opens nothing any more, so
+      // finishing the form again lands on the sky, not back on that form.
+      await page.reload();
+      await waitForStart(page);
+      await startButton(page, example.start).click();
+      await form.fillBirthDetails();
+      await page.getByRole("button", { name: example.submit, exact: true }).click();
+      await expect(page.getByRole("heading", { level: 1, name: example.sky })).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1, name: example.details })).toHaveCount(0);
+    });
+
     test.describe("without JavaScript", () => {
       test.use({ javaScriptEnabled: false });
 

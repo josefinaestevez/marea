@@ -46,6 +46,9 @@ export default function HomeView({ intro }: { intro: boolean }) {
   const [editing, setEditing] = useState(false);
   // Each step has its own history entry (#377), so Back returns to the step before instead of leaving the page.
   useEffect(() => {
+    // An entry marked before this page loaded (a reload, or back from another page) opens nothing now: unmark it,
+    // so leaving a form later doesn't land on it and open it again.
+    if (homeStepEntry()) window.history.replaceState({ ...window.history.state, [HOME_STEP_KEY]: undefined }, "");
     const onPopState = () => {
       const entry = homeStepEntry();
       setStarted(entry === "details");

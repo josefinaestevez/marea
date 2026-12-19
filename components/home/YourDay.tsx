@@ -236,7 +236,8 @@ function Journal({ owner }: { owner: string }) {
                     <span className="block font-text">{entryKindLabel(row, language)}</span>
                     <span className="block font-text text-sm text-text-secondary">
                       {people && `${people} · `}
-                      <time dateTime={row.calculated_for}>{entryDate(row, locale)}</time>
+                      {/* With the time: two readings of the same kind can be saved on one day. */}
+                      <time dateTime={row.calculated_for}>{entryDate(row, locale, true)}</time>
                     </span>
                   </span>
                 </Link>

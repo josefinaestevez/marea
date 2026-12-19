@@ -255,6 +255,7 @@ export function WhoFields({
   const [nameMissing, setNameMissing] = useState(false);
 
   function choose(id: string) {
+    setNameMissing(false);
     if (id !== OWN_NEW && id !== NEW_PROFILE) return onSelect(id);
     // New details: the reader's own (only offered until theirs are saved) or someone else's.
     if (selected) onSelect(NEW_PROFILE);
@@ -298,7 +299,7 @@ export function WhoFields({
             setNameMissing(true);
             event.currentTarget.focus();
           }}
-          error={nameMissing ? <span role="alert">{copy.nameRequired}</span> : undefined}
+          error={nameMissing && nameRequired ? <span role="alert">{copy.nameRequired}</span> : undefined}
           autoComplete="off"
           placeholder={isMe ? copy.yourNamePlaceholder : copy.whoIsThis}
         />
