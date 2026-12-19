@@ -15,6 +15,8 @@ What an interviewer would notice:
 
 ## 2. Findings
 
+Each finding is filed as an issue, labelled P2: #398 to #406 (F1 to F9).
+
 | ID  | Area          | Finding                                                                                  | Location                                                   | Severity | Effort |
 | --- | ------------- | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------- | -------- | ------ |
 | F1  | Presentation  | README has a TODO, old screenshots and stale facts                                       | `README.md:9,11,52`, `docs/images/`, `CLAUDE.md`           | Med      | S      |
@@ -29,7 +31,7 @@ What an interviewer would notice:
 
 ## 3. Details
 
-### F1. The README is the stalest file in the repo
+### F1. The README is the stalest file in the repo (#398)
 
 **Problem.**
 
@@ -42,7 +44,7 @@ What an interviewer would notice:
 
 **Fix.** Run `/readme`, retake `docs/images/transits.png` and `chart.png` from the current app (desktop, English), drop the TODO, and correct the PR number in `CLAUDE.md`.
 
-### F2. One 985-line component runs the three reading pages
+### F2. One 985-line component runs the three reading pages (#399)
 
 **Problem.** `components/TransitsView.tsx` is the layout component for `/transits`, `/chart` and `/solar-return`. Its name says transits. It holds 20 `useState` calls and 4 functions that each reset or restore the same set of fields by hand (`restoreKept` at line 315, `handleFormSubmit` at 348, `handleReset` at 474 and `restoreScreen` at 556):
 
@@ -75,7 +77,7 @@ setSubmitted(null); // handleReset
 
 3. Give `handleFormSubmit` an options object: `submit(data, { active, from: "form", refocus, same, newEntry, settings })`.
 
-### F3. Leaked password protection is off
+### F3. Leaked password protection is off (#400)
 
 **Problem.** Supabase's security advisor on the `phase` project reports `auth_leaked_password_protection`: sign-up and password changes don't check the password against HaveIBeenPwned. Accounts can use email and password (`components/account/SignInForm.tsx`).
 
@@ -83,7 +85,7 @@ setSubmitted(null); // handleReset
 
 **Fix.** Supabase dashboard → Authentication → Providers → Email → "Prevent use of leaked passwords" ([docs](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection)). Supabase offers it on paid plans; if the project is on the free plan, note it as a known gap in `SECURITY.md` instead. Check that the sign-up and reset forms show `passwordRejected` for it.
 
-### F4. Two copies of the same hand-over store
+### F4. Two copies of the same hand-over store (#401)
 
 **Problem.** `lib/guest-sky-handover.ts` (#385) repeats `lib/pending-save.ts` (#348) almost line for line: `storage()`, `returnPathWith…`, `without…Param`, `store…`, `readStored…` with the same lapse check, `forgetStored…` and `dropLapsed…`. Only the key, the query parameter and the payload schema differ.
 
@@ -98,19 +100,19 @@ export function createHandover<T>({ key, param, ttlMs, schema }: HandoverOptions
 export const skyHandover = createHandover({ key: "pendingSky", param: "keep_sky", ttlMs: HOUR, schema: storedSkySchema });
 ```
 
-### F5. Lint warnings don't fail CI
+### F5. Lint warnings don't fail CI (#402)
 
 **Problem.** `npm run lint` passes with two warnings: an unused `Planet` import in `lib/explain-sections.ts:8` and an unused `NEW_PROFILE` in `lib/profiles.test.ts:3`. CI runs `eslint .`, which only fails on errors, so warnings pile up unseen.
 
 **Fix.** Remove the two imports and make the script `eslint . --max-warnings 0`.
 
-### F6. `JournalView.tsx` is two pages in one file
+### F6. `JournalView.tsx` is two pages in one file (#403)
 
 **Problem.** 678 lines: the list (`ReadingList`, `ReadingPage` with paging, filters, deletion and its focus handling) and the saved reading page (`SavedReading`, `SavedSolarReturn`, `SavedSynastry`). `components/journal/` exists but holds only `entry.tsx`.
 
 **Fix.** Move `ReadingPage` to `components/journal/ReadingList.tsx` and the saved-reading components to `components/journal/SavedReading.tsx`; `JournalView` keeps choosing between them. No behaviour change.
 
-### F7. Two untested branches with real behaviour
+### F7. Two untested branches with real behaviour (#404)
 
 **Problem.**
 
@@ -119,13 +121,13 @@ export const skyHandover = createHandover({ key: "pendingSky", param: "keep_sky"
 
 **Fix.** Pass `today` into `transitWhen` (the caller has it) and test both branches; add a `saveSolarReturnPlace` test beside the other profile writes, with the same mock client.
 
-### F8. Two ways to hide the focus outline
+### F8. Two ways to hide the focus outline (#405)
 
 **Problem.** The headings that receive focus after a step (`tabIndex={-1}`) use `focus:outline-none` in 10 places and `outline-hidden` in 3 (the new home's titles). In Tailwind v4 these differ: `outline-hidden` keeps a transparent outline that Windows' high-contrast mode shows; `outline-none` removes it entirely.
 
 **Fix.** Use `outline-hidden` everywhere (it's the v4 equivalent of v3's `outline-none`). The headings aren't controls, so the impact is small; the value is one convention.
 
-### F9. No analytics or performance data
+### F9. No analytics or performance data (#406)
 
 **Problem.** There is no Vercel Web Analytics, Speed Insights or other analytics. The CSP allows scripts only from the app and the Vercel preview toolbar, so nothing else could load either. There is no way to know how many people use the app, which readings they open, or how fast pages are on real phones.
 
