@@ -6,16 +6,15 @@ An astrology reflection app (formerly Phase): your birth chart, today's transits
 
 ## Demo
 
-**Live:** https://phase-sandy.vercel.app/ (an MVP, built to explore the idea end to end).
+**Live:** https://phase-sandy.vercel.app/ (an MVP, built to explore the idea end to end; the address keeps the app's old name until it moves to its own domain).
 
-TODO: retake both screenshots. They show the app as Phase, with the old theme and the AI summary button that was removed in #238.
+![Today's transits: a transit to a natal planet, with its written reading, timing and houses](docs/images/transits.png)
 
-![Today's transits: the strongest aspects to a natal chart, each described in plain language](docs/images/transits.png)
-
-![Birth chart: the SVG wheel with planets, houses and aspect lines](docs/images/chart.png)
+![Birth chart: the SVG wheel with planets, houses and aspect lines, and the Wheel / Table switch](docs/images/chart.png)
 
 ## What it does
 
+- **Home** (`/`): a guest gets a short animated intro and one Start button, gives their birth details once, and sees Your sky: their Sun, Moon and Ascendant and a line for each reading, which then all open with those details. A signed-in reader sees Your day instead: today's date, their Big Three, their strongest transits, the readings and their latest saved ones (`components/HomeView.tsx`, `components/home/`).
 - **Transits** (`/transits`): today's aspects from the moving planets to your natal planets. The three main themes come first, ranked by how slow the moving planet is, how central the natal planet is, the aspect and how close to exact (`lib/transits/rank.ts`); the rest wait behind one toggle. Each has a short line, a written reading in plain words (what's happening, how it may feel, something to try, how long it lasts; `lib/transit-reading-copy.ts`), the moving planet's sign now and, with a birth time, the birth house it's passing through and the one the natal planet sits in, in the reader's house system, what the two planets can mean together (the pair texts the birth chart uses), and its timing: building or fading, when it's exact, when it ends, and whether the planet is turning around (`lib/transits/timing.ts`). Above the cards, a two-chart wheel puts the moving planets around the natal ones, with each transit drawn as a line (`components/readings/TransitWheel.tsx`, on the `BiWheel` the solar return and synastry use), then Your energy for the day: which planets carry the day, how easy or tense it leans, what is building or fading, what is slow or quick and, on your own reading, a question for the day. One How to read a transit sits above the cards, and one Glossary for this reading, with every term the cards use, closes the page (`lib/transits/terms.ts`).
 - **Birth chart** (`/chart`): the SVG wheel first, or, with the Wheel / Table switch under it, a table of the placements and an aspect grid with orbs (`components/readings/ChartTable.tsx`; the choice is kept on the device and also applies to the solar return's own chart); then At a glance: the Sun, Moon and Ascendant, each with its reading, the chart ruler, the element and modality balance, any stellium or hemisphere emphasis and, on your own chart, a question to sit with; then, under Go deeper, the planets, each with one line from its role, sign and house and a tag for its dignity; the lunar nodes, Ascendant and Midheaven; houses in six systems; and the aspects: up to five key aspects with what each can mean, any aspect patterns (T-square, grand trine, grand cross), then every aspect. An icon in the results bar, beside Change details, shares the chart on a phone or tablet (where it can share files) and downloads it on a computer, as a 1080×1920 PNG for a phone or a story: the wheel, the name, birth date, time and place, and the Big Three (`POST /api/chart/image`, drawn with `next/og` in `lib/chart-image.tsx`; nothing is stored).
 - **What this means**: every section opens an explanation built from the glossary: what it is, how to read it and why it matters.
@@ -49,7 +48,7 @@ Transits are meant for reflection, not prediction.
 
 ## Built with my libraries
 
-- [`@josefinaestevez/ui`](https://github.com/josefinaestevez/ui) 0.12: the theme, with this app's night, bone and tide palette set on its colour roles in `app/globals.css` and Newsreader as the display face, and shared components (header with its phone menu, footer and its compact language switcher (a globe and the current code, so the footer fits one line on a phone), buttons, cards, dialogs, fields, disclosures, spinner, 404), shared with Veyra.
+- [`@josefinaestevez/ui`](https://github.com/josefinaestevez/ui) 0.14: the theme, with this app's night, bone and tide palette set on its colour roles in `app/globals.css` and Newsreader as the display face, and shared components (header with its phone menu, footer and its compact language switcher (a globe and the current code, so the footer fits one line on a phone), buttons, cards, dialogs, fields, checkboxes and radios, the place search's combobox, disclosures, loading states, toasts, 404), shared with Veyra.
 
 ## Getting started
 
@@ -139,7 +138,7 @@ It reads one secret from the Production environment (**Settings → Environments
 ```
 app/                 routes; (readings)/ holds /transits, /chart and /solar-return, synastry/ the Synastry page, api/ the route handlers
 proxy.ts             serves /es addresses from the same routes, in Spanish (lib/language-routing.ts), sets each page's nonce CSP, and sends signed-out visitors of private pages to sign in (lib/private-pages.ts)
-components/          React components and hooks; readings/ and account/ for those screens
+components/          React components and hooks; ReadingsView.tsx runs the three readings pages, with its pieces in readings/; home/, journal/, synastry/ and account/ for those screens
 lib/                 pure logic and copy
   natal/             birth chart: houses, nodes, aspects, wheel layout
   transits/          transit calculation behind index.ts
