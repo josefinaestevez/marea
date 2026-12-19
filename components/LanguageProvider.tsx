@@ -145,7 +145,7 @@ export function AppFooter() {
     <Footer
       linkComponent={FooterAnchor}
       // On a phone, smaller and closer together, so the language and every link fit one row (#359, #419).
-      className="max-sm:gap-x-2 max-sm:px-3 max-sm:[&>div:last-child]:gap-x-2 max-sm:[&_a]:text-[0.625rem] max-sm:[&_a]:tracking-normal"
+      className="max-sm:gap-x-1.5 max-sm:px-2.5 max-sm:[&>div:last-child]:gap-x-1.5 max-sm:[&_a]:text-[0.625rem] max-sm:[&_a]:tracking-normal"
       links={[
         { href: href("/glossary"), label: glossaryCopy[language].link },
         { href: "/feedback", label: feedbackCopy[language].link },
