@@ -8,6 +8,7 @@ import { readingData } from "@/lib/structured-data";
 
 export const generateMetadata = pageMetadata((language) => pageCopy[language].meta.synastry.title, false, {
   canonical: "/synastry",
+  image: "/synastry/opengraph-image",
   description: (language) => pageCopy[language].meta.synastry.description,
 });
 

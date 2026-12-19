@@ -5,6 +5,7 @@ import { JsonLd } from "@josefinaestevez/ui";
 import { APP_FULL_NAME } from "@/lib/brand";
 import { languageAlternates, localizedHref } from "@/lib/localized-href";
 import { socialMetadata } from "@/lib/page-metadata";
+import { pageCopy } from "@/lib/page-copy";
 import { showsHomeIntro } from "@/lib/home-intro";
 import { getRequestLanguage } from "@/lib/request-language";
 import { siteUrl } from "@/lib/site-url";
@@ -13,9 +14,12 @@ import { supabaseConfig } from "@/lib/supabase/config";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { language } = await getRequestLanguage();
+  // The name first, as people search for it, then what's here (#412).
+  const title = `${APP_FULL_NAME}: ${pageCopy[language].meta.home.title}`;
   return {
-    // The layout's share tags, with this page's own address (og:url).
-    ...socialMetadata(language, APP_FULL_NAME, { url: localizedHref("/", language) }),
+    title,
+    // The layout's share tags, with this page's title and own address (og:url).
+    ...socialMetadata(language, title, { url: localizedHref("/", language) }),
     alternates: languageAlternates("/", language),
   };
 }

@@ -7,6 +7,7 @@ import { readingData } from "@/lib/structured-data";
 
 export const generateMetadata = pageMetadata((language) => pageCopy[language].meta.solarReturn.title, false, {
   canonical: "/solar-return",
+  image: "/solar-return/opengraph-image",
   description: (language) => pageCopy[language].meta.solarReturn.description,
 });
 
