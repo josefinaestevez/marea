@@ -146,8 +146,9 @@ export default function JumpTo({
         <>
           <nav
             ref={chips}
+            // Under the results bar's menus (z-20), which can hang down over it.
             aria-label={copy.label}
-            className="sticky top-0 z-20 -mx-4 mb-6 border-b border-accent/10 bg-surface/95 backdrop-blur-sm xl:hidden"
+            className="sticky top-0 z-10 -mx-4 mb-6 border-b border-accent/10 bg-surface/95 backdrop-blur-sm xl:hidden"
           >
             <ul ref={row} className="flex gap-2 overflow-x-auto px-4 py-2.5 [scrollbar-width:none]">
               {shown.map(({ id, short }) => (
