@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
+import type { GuestSky } from "@/lib/guest-sky";
 import type { Profile } from "@/lib/profiles";
 import { GUEST, readRememberedReading, readRememberedScreen, type ReadingScreen } from "@/lib/reading-history";
 import { ownDetails } from "@/lib/readings/people";
@@ -10,10 +11,14 @@ import { requestedPerson, withoutPerson } from "@/lib/readings/person-link";
 const PROFILES_WAIT_MS = 5000;
 const subscribeNever = () => () => {};
 
+/** A guest's own details from the home page (#374), opened like a signed-in reader's own. */
+export type GuestArrival = { guest: GuestSky };
+
 /**
  * Decided once, on arrival: restore what a history entry showed (Back or Forward from another
  * page), open a saved person a link asked for (`?person=`, from the account page), open the reader's own results,
- * or show the form. Signed-in readers with saved details skip the form. It waits for sign-in and saved people
+ * or show the form. Signed-in readers with saved details skip the form, and so do guests who gave theirs on the home
+ * page in this visit. It waits for sign-in and saved people
  * to decide, at most PROFILES_WAIT_MS; after that the form shows and nothing replaces it
  * automatically.
  */
@@ -21,6 +26,7 @@ export function useArrival({
   owner,
   known,
   savedPeople,
+  guest,
   onRestore,
   onRestoreScreen,
 }: {
@@ -28,6 +34,8 @@ export function useArrival({
   /** Sign-in and saved people are known. */
   known: boolean;
   savedPeople: Profile[];
+  /** A guest's own details from the home page, if they gave them in this visit. */
+  guest: GuestSky | null;
   /** Called during render with the kept results: set state only. */
   onRestore: (draft: NonNullable<ReturnType<typeof readRememberedReading>>) => void;
   /** Called during render with what this entry showed when last here: set state only. */
@@ -40,7 +48,7 @@ export function useArrival({
     return () => clearTimeout(timer);
   }, [known]);
 
-  const [arrival, setArrival] = useState<"pending" | "form" | Profile>("pending");
+  const [arrival, setArrival] = useState<"pending" | "form" | Profile | GuestArrival>("pending");
   const draft = useSyncExternalStore(
     subscribeNever,
     () => (arrival === "pending" && owner ? readRememberedReading(owner) : undefined),
@@ -69,7 +77,7 @@ export function useArrival({
       setArrival("form");
       onRestore(draft);
     } else {
-      const opening = known && owner ? ownDetails(savedPeople) : undefined;
+      const opening = !known ? undefined : owner ? ownDetails(savedPeople) : guest ? { guest } : undefined;
       setArrival(opening ?? "form");
     }
   }

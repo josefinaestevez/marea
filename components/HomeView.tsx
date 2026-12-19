@@ -1,16 +1,34 @@
 "use client";
 
-import { buttonVariants, cardVariants } from "@josefinaestevez/ui";
+import { Alert, Button, buttonVariants, cardVariants } from "@josefinaestevez/ui";
 import Link from "next/link";
-import { type MouseEvent, useEffect, useId, useRef, useState } from "react";
+import { type RefObject, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import BirthForm from "@/components/BirthForm";
 import HomeSky from "@/components/HomeSky";
 import { useLanguage } from "@/components/LanguageProvider";
 import SiteHeader from "@/components/SiteHeader";
+import { useChartSettings } from "@/components/readings/useChartSettings";
+import { useReadingRequest } from "@/components/readings/useReadingRequest";
 import { useAuthUser } from "@/components/useAuthUser";
-import { introSeenCookie, introWasSeen, START_PARAM } from "@/lib/home-intro";
+import type { BirthDateRangeError } from "@/lib/birth-date";
+import {
+  daysToBirthday,
+  forgetGuestSky,
+  readGuestSky,
+  readServerGuestSky,
+  saveGuestSky,
+  subscribeGuestSky,
+} from "@/lib/guest-sky";
+import { bigThree } from "@/lib/natal/overview";
+import { chartView } from "@/lib/natal/view";
 import { signUpHref } from "@/lib/private-pages";
+import { profilesCopy } from "@/lib/profiles-copy";
+import { checkBirthDetails } from "@/lib/readings/requests";
+import { isNatalChart, isTransitResult } from "@/lib/readings/replies";
 import { supabaseConfig } from "@/lib/supabase/config";
-import { ASPECT_SYMBOLS, PLANET_SYMBOLS } from "@/lib/symbols";
+import { ASPECT_SYMBOLS, PLANET_SYMBOLS, SIGN_SYMBOLS } from "@/lib/symbols";
+import { rankTransits } from "@/lib/transits/rank";
+import type { BirthData, BirthPlaceError, TransitInputField } from "@/types";
 
 type ReadingKey = "transits" | "chart" | "solarReturn" | "synastry";
 
@@ -22,62 +40,79 @@ const READINGS: { key: ReadingKey; path: string; glyph: string }[] = [
   { key: "synastry", path: "/synastry", glyph: ASPECT_SYMBOLS.conjunction },
 ];
 
-/** How long the intro takes to fade out after Start, before the readings rise in. */
-const LEAVE_MS = 400;
-
 /**
- * The home page. A guest's first visit on a device opens on an intro, the moving sky and one Start button, and Start
- * shows the readings (#366); later visits, and readers with an account, open on the readings. The server decides
- * from the cookies (lib/home-intro.ts), so `intro` is right from the first paint.
+ * The home page. A guest opens on an intro, the moving sky and one Start button. Start asks for their birth details
+ * once, then shows "Your sky": their Sun, Moon and Ascendant and the four readings, each with a line about them
+ * (#366, #374). The details stay in this tab's memory (lib/guest-sky.ts), so a guest who comes back from a reading
+ * in the same visit lands on their sky, and a reload starts over. Readers with an account open on the readings. The
+ * server decides from the session cookie (lib/home-intro.ts), so `intro` is right from the first paint.
  */
 export default function HomeView({ intro }: { intro: boolean }) {
   const signedIn = Boolean(useAuthUser());
+  const sky = useSyncExternalStore(subscribeGuestSky, readGuestSky, readServerGuestSky);
   const [started, setStarted] = useState(false);
-  const [leaving, setLeaving] = useState(false);
-  // Skipped for good once seen: Back to this page replays the server's first answer, which the cookie set since
-  // overrules, and a guest who signs in from the intro's header knows the app, even if they sign out again.
-  const [skipped, setSkipped] = useState(() => typeof document !== "undefined" && introWasSeen(document.cookie));
-  if (signedIn && !skipped) setSkipped(true);
-  const showIntro = intro && !started && !skipped && !signedIn;
+  // "Change my details" shows the form again over the sky, filled in.
+  const [editing, setEditing] = useState(false);
+  // A guest who signs in from the intro's header knows the app: the readings move up.
+  const guest = intro && !signedIn;
+  const step = !guest ? "readings" : sky && !editing ? "sky" : started || editing ? "details" : "intro";
 
-  // Once the readings show, later visits skip the intro.
+  // Each step replaces the one before: start it at the top, with focus on its heading.
+  const heading = useRef<HTMLHeadingElement>(null);
+  const [shownStep, setShownStep] = useState(step);
+  if (shownStep !== step) setShownStep(step);
+  // Not on arrival (a guest back from a reading lands on their sky): only when a step replaces another.
+  const arrived = useRef(false);
   useEffect(() => {
-    if (!showIntro) document.cookie = introSeenCookie;
-  }, [showIntro]);
-
-  function start(event: MouseEvent<HTMLAnchorElement>) {
-    // Start is a link to the readings, which a click before the script runs follows; here they show in place.
-    event.preventDefault();
-    if (leaving) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) setStarted(true);
-    else {
-      setLeaving(true);
-      setTimeout(() => setStarted(true), LEAVE_MS);
+    if (!arrived.current) {
+      arrived.current = true;
+      return;
     }
-  }
+    if (shownStep === "intro" || shownStep === "readings") return;
+    window.scrollTo({ top: 0 });
+    heading.current?.focus({ preventScroll: true });
+  }, [shownStep]);
 
   return (
     <>
       {/* The same bar as every page (#311), without the readings' links: the cards are them. */}
       <SiteHeader active={null} home />
-      {showIntro ? <Intro leaving={leaving} onStart={start} /> : <Readings signedIn={signedIn} afterStart={started} />}
+      <main className="flex flex-1 flex-col">
+        {step === "intro" && <Intro onStart={() => setStarted(true)} />}
+        {step === "details" && (
+          <Details
+            heading={heading}
+            initial={editing ? sky?.birthData : undefined}
+            onDone={() => setEditing(false)}
+            onCancel={editing ? () => setEditing(false) : undefined}
+          />
+        )}
+        {step === "sky" && sky && (
+          <YourSky
+            heading={heading}
+            birthData={sky.birthData}
+            onChange={() => setEditing(true)}
+            onForget={() => {
+              setStarted(false);
+              forgetGuestSky();
+            }}
+          />
+        )}
+        {step === "readings" && <Readings signedIn={signedIn} />}
+      </main>
     </>
   );
 }
 
-function Intro({ leaving, onStart }: { leaving: boolean; onStart: (event: MouseEvent<HTMLAnchorElement>) => void }) {
+function Intro({ onStart }: { onStart: () => void }) {
   const { copy, href } = useLanguage();
-  const { homeIntro } = copy;
+  const { homeIntro, homeSky } = copy;
   // Each line rises in a little after the one above it.
   const rise = "motion-safe:animate-home-rise";
   return (
-    <main className="relative isolate flex flex-1 flex-col items-center justify-center overflow-hidden px-5 pb-16 pt-10 text-center">
+    <section className="relative isolate flex flex-1 flex-col items-center justify-center overflow-hidden px-5 pb-16 pt-10 text-center">
       <HomeSky />
-      <section
-        className={`flex max-w-2xl flex-col items-center transition duration-400 ease-in ${
-          leaving ? "-translate-y-6 opacity-0" : ""
-        }`}
-      >
+      <div className="flex max-w-2xl flex-col items-center">
         <p className={`arcana-eyebrow tracking-[0.16em] ${rise}`}>{homeIntro.eyebrow}</p>
         <h1
           className={`mb-6 mt-5 font-display text-5xl font-light leading-[1.05] text-text sm:text-7xl ${rise} [animation-delay:250ms]`}
@@ -92,57 +127,294 @@ function Intro({ leaving, onStart }: { leaving: boolean; onStart: (event: MouseE
           {homeIntro.lead}
         </p>
         <div className={`${rise} [animation-delay:800ms]`}>
+          {/* A link to the transits, which works without the script (and for crawlers); here it asks for the
+            details in place. */}
           <a
-            href={`${href("/")}?${START_PARAM}`}
-            onClick={onStart}
+            href={href("/transits")}
+            onClick={(event) => {
+              event.preventDefault();
+              onStart();
+            }}
             className={buttonVariants({ size: "lg", className: "min-w-36" })}
           >
             {homeIntro.start}
+            <span aria-hidden>→</span>
           </a>
         </div>
         <p className={`mt-5 font-text text-sm text-text-muted ${rise} [animation-delay:1000ms]`}>{homeIntro.fine}</p>
-      </section>
-    </main>
+        {/* For a guest who'd rather pick a reading than give their details first. */}
+        <nav
+          aria-label={copy.readingsLabel}
+          className={`mt-10 font-text text-sm text-text-secondary ${rise} [animation-delay:1200ms]`}
+        >
+          <span>{homeSky.skipLead}</span>{" "}
+          <ul role="list" className="inline">
+            {READINGS.map(({ key, path }, i) => (
+              <li key={key} className="inline">
+                {i > 0 && <span aria-hidden> · </span>}
+                <Link
+                  href={href(path)}
+                  className="focus-ring rounded-sm text-accent underline-offset-4 hover:underline"
+                >
+                  {copy.readings[key].title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+    </section>
   );
 }
 
-function Readings({ signedIn, afterStart }: { signedIn: boolean; afterStart: boolean }) {
-  const { copy, href } = useLanguage();
-  const note = copy.homeNote;
-  const heading = useRef<HTMLHeadingElement>(null);
-  // After Start, focus moves to the new heading, so keyboard and screen reader users carry on from there.
-  useEffect(() => {
-    if (afterStart) heading.current?.focus();
-  }, [afterStart]);
-  // The cards rise in one after another after Start; on a visit that opens here they're simply there.
-  const rise = afterStart ? "motion-safe:animate-home-rise" : "";
-  const delays = ["", "[animation-delay:100ms]", "[animation-delay:200ms]", "[animation-delay:300ms]"];
+/** A guest's birth details, asked once after Start; checked like any reading's before "Your sky" shows. */
+function Details({
+  heading,
+  initial,
+  onDone,
+  onCancel,
+}: {
+  heading: RefObject<HTMLHeadingElement | null>;
+  initial?: BirthData;
+  onDone: () => void;
+  onCancel?: () => void;
+}) {
+  const { copy, language } = useLanguage();
+  const { homeSky } = copy;
+  const [checking, setChecking] = useState(false);
+  const [checkFailed, setCheckFailed] = useState(false);
+  const [invalid, setInvalid] = useState<{
+    field: TransitInputField;
+    dateError?: BirthDateRangeError;
+    placeError?: BirthPlaceError;
+  } | null>(null);
+
+  async function submit(data: BirthData) {
+    setChecking(true);
+    setCheckFailed(false);
+    setInvalid(null);
+    const check = await checkBirthDetails(data, language);
+    setChecking(false);
+    if (check.status === "invalid") {
+      setInvalid({ field: check.field, dateError: check.birthDateError, placeError: check.birthPlaceError });
+    } else if (check.status === "failed") {
+      setCheckFailed(true);
+    } else {
+      saveGuestSky({ birthData: data });
+      onDone();
+    }
+  }
+
   return (
-    <main className="relative isolate flex flex-1 flex-col items-center overflow-hidden px-4 pb-14 pt-10 text-center sm:pt-12 lg:pb-11 lg:pt-10">
+    <section className="relative isolate flex flex-1 flex-col items-center overflow-hidden px-4 pb-14 pt-10 sm:pt-12">
+      <HomeSky dim />
+      <div className="w-full max-w-md">
+        <h1
+          ref={heading}
+          tabIndex={-1}
+          className="mb-3 text-balance font-display text-4xl font-light leading-tight text-text outline-hidden sm:text-5xl"
+        >
+          {homeSky.detailsTitle}
+        </h1>
+        <p className="mb-8 font-text text-base text-text-secondary">{homeSky.detailsIntro}</p>
+        <div className={cardVariants({ variant: "default" })}>
+          <BirthForm
+            idPrefix="home-"
+            initial={initial}
+            onSubmit={submit}
+            isLoading={checking}
+            invalidField={invalid?.field ?? null}
+            birthDateError={invalid?.dateError}
+            birthPlaceError={invalid?.placeError}
+            checkFailed={checkFailed}
+            onEdit={(field) => {
+              setCheckFailed(false);
+              if (invalid?.field === field) setInvalid(null);
+            }}
+            onInvalid={(field, dateError, placeError) => setInvalid({ field, dateError, placeError })}
+            submitLabel={homeSky.submit}
+            loadingLabel={homeSky.loading}
+            cancel={
+              onCancel && (
+                <Button type="button" variant="ghost" onClick={onCancel}>
+                  {profilesCopy[language].cancel}
+                </Button>
+              )
+            }
+          />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** "Your sky": the guest's Sun, Moon and Ascendant, then the four readings, each with a line about them. */
+function YourSky({
+  heading,
+  birthData,
+  onChange,
+  onForget,
+}: {
+  heading: RefObject<HTMLHeadingElement | null>;
+  birthData: BirthData;
+  onChange: () => void;
+  onForget: () => void;
+}) {
+  const { copy, href, names, t } = useLanguage();
+  const { homeSky } = copy;
+  const [settings] = useChartSettings();
+  const chart = useReadingRequest("/api/chart", birthData, [birthData], isNatalChart);
+  const transits = useReadingRequest("/api/transits", birthData, [birthData], isTransitResult);
+  const three = typeof chart.state === "object" ? bigThree(chartView(chart.state, settings)) : null;
+  const top =
+    typeof transits.state === "object"
+      ? rankTransits(transits.state.transits, Boolean(birthData.birthTime))[0]
+      : undefined;
+  // The reader's own date, read in the browser only: the server never has the details.
+  const days = useSyncExternalStore(
+    subscribeNever,
+    () => daysToBirthday(birthData.birthDate, new Date()),
+    () => null
+  );
+
+  const lines: Record<ReadingKey, string | undefined> = {
+    transits:
+      typeof transits.state !== "object"
+        ? undefined
+        : top
+          ? homeSky.transits(t.transitCard.label(top))
+          : homeSky.transitsQuiet,
+    chart: homeSky.chart,
+    solarReturn: days === null ? undefined : homeSky.solarReturn(days),
+    synastry: homeSky.synastry,
+  };
+  const linkClass = "focus-ring rounded-sm text-accent underline-offset-4 hover:underline";
+
+  return (
+    <section className="relative isolate flex flex-1 flex-col items-center overflow-hidden px-4 pb-14 pt-10 text-center sm:pt-12">
       <HomeSky dim />
       <div className="w-full max-w-3xl">
         <h1
           ref={heading}
           tabIndex={-1}
-          className={`mb-3 text-balance font-display text-4xl font-light leading-tight text-text outline-hidden sm:text-5xl ${rise}`}
+          className="mb-6 font-display text-4xl font-light leading-tight text-text outline-hidden sm:text-5xl"
         >
+          {homeSky.title}
+        </h1>
+
+        <div aria-live="polite" className="mb-8 min-h-12">
+          {chart.state === "loading" && <p className="font-text text-sm text-text-muted">{homeSky.loading}</p>}
+          {chart.state === "error" && (
+            <Alert appearance="inline" className="mx-auto max-w-md text-left">
+              {homeSky.loadError}{" "}
+              <button type="button" onClick={chart.retry} className={linkClass}>
+                {t.chart.retry}
+              </button>
+            </Alert>
+          )}
+          {three && (
+            <ul role="list" aria-label={homeSky.bigThreeLabel} className="flex flex-wrap justify-center gap-2">
+              {(
+                [
+                  ["sun", homeSky.sun, PLANET_SYMBOLS.Sun, three.sun],
+                  ["moon", homeSky.moon, PLANET_SYMBOLS.Moon, three.moon],
+                  ["ascendant", homeSky.ascendant, "AC", three.ascendant],
+                ] as const
+              ).map(([key, label, glyph, sign]) => (
+                <li
+                  key={key}
+                  className="flex items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-4 py-1.5 font-text text-sm text-text"
+                >
+                  <span aria-hidden className="font-display text-accent">
+                    {glyph}
+                  </span>
+                  <span className="text-text-secondary">{label}</span>{" "}
+                  {sign ? (
+                    <span>
+                      <span aria-hidden className="text-accent">
+                        {SIGN_SYMBOLS[sign]}
+                      </span>{" "}
+                      {names(sign)}
+                    </span>
+                  ) : (
+                    <span className="text-text-muted">{homeSky.noAscendant}</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        {/* The details last only as long as this tab: the way to keep them is an account (#374). Right under the big
+          three, as wide as the readings' grid; text and button side by side from sm up. */}
+        {supabaseConfig && (
+          <div
+            className={cardVariants({
+              variant: "default",
+              className: "mb-4 flex flex-col gap-4 text-left sm:flex-row sm:items-center sm:justify-between sm:gap-6",
+            })}
+          >
+            <div>
+              <h2 className="mb-1 font-display text-2xl text-text">{homeSky.keepTitle}</h2>
+              <p className="font-text text-sm leading-relaxed text-text-secondary">{homeSky.keepBody}</p>
+            </div>
+            {/* After sign-up, the account page, where they add their details (they don't survive the page load). */}
+            <a
+              href={signUpHref("/account")}
+              className={buttonVariants({ size: "md", className: "shrink-0 self-start sm:self-center" })}
+            >
+              {homeSky.keepLink}
+            </a>
+          </div>
+        )}
+
+        <ul role="list" aria-label={copy.readingsLabel} className="grid gap-4 text-left sm:grid-cols-2">
+          {READINGS.map(({ key, path, glyph }) => (
+            <ReadingCard
+              key={key}
+              href={href(path)}
+              glyph={glyph}
+              {...copy.readings[key]}
+              description={lines[key] ?? copy.readings[key].description}
+            />
+          ))}
+        </ul>
+
+        <p className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 font-text text-sm">
+          <button type="button" onClick={onChange} className={linkClass}>
+            {homeSky.change}
+          </button>
+          <button type="button" onClick={onForget} className={linkClass}>
+            {homeSky.forget}
+          </button>
+        </p>
+      </div>
+    </section>
+  );
+}
+
+const subscribeNever = () => () => {};
+
+/** The four readings, for readers with an account (and readers whose sign-in state is still settling). */
+function Readings({ signedIn }: { signedIn: boolean }) {
+  const { copy, href } = useLanguage();
+  const note = copy.homeNote;
+  return (
+    <section className="relative isolate flex flex-1 flex-col items-center overflow-hidden px-4 pb-14 pt-10 text-center sm:pt-12 lg:pb-11 lg:pt-10">
+      <HomeSky dim />
+      <div className="w-full max-w-3xl">
+        <h1 className="mb-3 text-balance font-display text-4xl font-light leading-tight text-text sm:text-5xl">
           {copy.chooseTitle}
         </h1>
-        <p className={`mx-auto mb-8 max-w-xl text-balance font-text text-base text-text-secondary sm:text-lg ${rise}`}>
+        <p className="mx-auto mb-8 max-w-xl text-balance font-text text-base text-text-secondary sm:text-lg">
           {copy.chooseIntro}
         </p>
 
         {/* The readings: each card is one link, named by its title. role="list" keeps the list in Safari, which drops
           it from lists styled without bullets. */}
         <ul role="list" aria-label={copy.readingsLabel} className="grid gap-4 text-left sm:grid-cols-2">
-          {READINGS.map(({ key, path, glyph }, i) => (
-            <ReadingCard
-              key={key}
-              href={href(path)}
-              glyph={glyph}
-              className={`${rise} ${afterStart ? delays[i] : ""}`}
-              {...copy.readings[key]}
-            />
+          {READINGS.map(({ key, path, glyph }) => (
+            <ReadingCard key={key} href={href(path)} glyph={glyph} {...copy.readings[key]} />
           ))}
         </ul>
 
@@ -166,7 +438,7 @@ function Readings({ signedIn, afterStart }: { signedIn: boolean; afterStart: boo
           )}
         </p>
       </div>
-    </main>
+    </section>
   );
 }
 

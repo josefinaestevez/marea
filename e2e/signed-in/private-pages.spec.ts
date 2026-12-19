@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 import { expect, expectUnchanged, test } from "./fixtures";
 import { expectNoSeriousViolations } from "../fixtures/axe";
 import { AccountMenu } from "../pages/account";
+import { ReadingsPage } from "../pages/readings";
 import { LANGUAGE_COOKIE } from "../../lib/language";
 
 /** Signs in with the sign-in page's own form (not the header's window). */
@@ -34,45 +35,63 @@ test("a signed-out visitor of a private page signs in on the sign-in page and co
   await expectUnchanged(() => db.profiles().then((rows) => rows.length), 1);
 });
 
-test("a guest's Create account link on the home page leads through sign-in to the journal", async ({
+/** A guest's Start on the home page, their details, and "Your sky" (#374). */
+async function openYourSky(page: Page, language: "en" | "es") {
+  const labels = {
+    en: { start: "Start", submit: "See my sky", sky: "Your sky" },
+    es: { start: "Empezar", submit: "Ver mi cielo", sky: "Tu cielo" },
+  }[language];
+  await page.waitForFunction(() => {
+    const start = document.querySelector("main a[href$='/transits']");
+    return Boolean(start && Object.keys(start).some((key) => key.startsWith("__reactProps")));
+  });
+  await page.getByRole("link", { name: labels.start, exact: true }).click();
+  await new ReadingsPage(page, language).fillBirthDetails();
+  await page.getByRole("button", { name: labels.submit, exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: labels.sky })).toBeVisible();
+}
+
+test("a guest's Create account link under their sky leads through sign-in to the account page", async ({
   page,
   db,
   account,
 }) => {
   await page.goto("/");
-  // A first visit opens on the intro (#366); the note is under the readings it leads to.
-  await page.getByRole("link", { name: "Start", exact: true }).click();
-  await page.getByRole("link", { name: "Create account", exact: true }).click();
-  await expect(page).toHaveURL(`/sign-in?next=${encodeURIComponent("/journal")}&mode=signUp`);
+  // A guest's sky lasts as long as the tab (#374), so it offers an account to keep it.
+  await openYourSky(page, "en");
+  await expect(page.getByRole("heading", { level: 2, name: "Keep your sky" })).toBeVisible();
+  await page.getByRole("link", { name: "Create a free account", exact: true }).click();
+  // The account page, where they add their details once (the sky in memory doesn't survive the page load).
+  await expect(page).toHaveURL(`/sign-in?next=${encodeURIComponent("/account")}&mode=signUp`);
   // It opens on Create an account (#358); an existing account switches to Sign in.
   await expect(page.getByRole("heading", { level: 1, name: "Create an account" })).toBeVisible();
   await page.getByRole("main").getByRole("button", { name: "Sign in", exact: true, pressed: false }).click();
 
   await signInOnPage(page, account);
-  await expect(page).toHaveURL("/journal");
-  await expect(page.getByRole("heading", { level: 1, name: "My journal" })).toBeVisible();
+  await expect(page).toHaveURL(/^[^?]*\/account(\?|$)/);
+  await expect(page.getByRole("heading", { level: 1, name: "Your account" })).toBeVisible();
   await expectUnchanged(() => db.readings(), []);
 });
 
-test("a Spanish guest's Create account link on the home page keeps Spanish through sign-in", async ({
+test("a Spanish guest's Create account link under their sky keeps Spanish through sign-in", async ({
   page,
   db,
   account,
 }) => {
   await page.goto("/es");
-  await page.getByRole("link", { name: "Empezar", exact: true }).click();
-  await page.getByRole("link", { name: "Crear cuenta", exact: true }).click();
-  await expect(page).toHaveURL(`/sign-in?next=${encodeURIComponent("/journal")}&mode=signUp`);
+  await openYourSky(page, "es");
+  await page.getByRole("link", { name: "Crear una cuenta gratuita", exact: true }).click();
+  await expect(page).toHaveURL(`/sign-in?next=${encodeURIComponent("/account")}&mode=signUp`);
   await expect(page.getByRole("heading", { level: 1, name: "Crear una cuenta" })).toBeVisible();
   await page.getByRole("main").getByRole("button", { name: "Iniciar sesión", exact: true, pressed: false }).click();
 
   await signInOnPage(page, account, { email: "Correo electrónico", password: "Contraseña", signIn: "Iniciar sesión" });
-  await expect(page).toHaveURL("/journal");
-  await expect(page.getByRole("heading", { level: 1, name: "Mi diario" })).toBeVisible();
+  await expect(page).toHaveURL(/^[^?]*\/account(\?|$)/);
+  await expect(page.getByRole("heading", { level: 1, name: "Tu cuenta" })).toBeVisible();
   await expectUnchanged(() => db.readings(), []);
 });
 
-test("a guest who signs in on the home page's intro goes on to the readings, and later visits skip it", async ({
+test("a guest who signs in on the home page's intro goes on to the readings, and later visits skip the intro", async ({
   page,
   db,
   account,

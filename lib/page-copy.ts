@@ -46,6 +46,39 @@ const en = {
     start: "Start",
     fine: "Free, and no account needed.",
   },
+  /**
+   * A guest's own sky (#374): after Start, their birth details once, then the readings with a line each for them.
+   * The details stay in this tab's memory, so the page says so and offers an account to keep them.
+   */
+  homeSky: {
+    skipLead: "Or go straight to a reading:",
+    detailsTitle: "First, your birth details",
+    detailsIntro:
+      "We cast your sky once and every reading opens with it. Your details stay in this tab: if you reload, they’re gone.",
+    submit: "See my sky",
+    loading: "Casting your sky…",
+    title: "Your sky",
+    sun: "Sun",
+    moon: "Moon",
+    ascendant: "Ascendant",
+    noAscendant: "Add a birth time to see it",
+    bigThreeLabel: "Your Sun, Moon and Ascendant",
+    loadError: "We couldn’t cast your sky just now.",
+    transits: (label: string) => `Strongest right now: ${label}.`,
+    transitsQuiet: "A quiet sky for you today.",
+    chart: "Every planet the moment you were born, and what each one says about you.",
+    solarReturn: (days: number) =>
+      days === 0
+        ? "Happy birthday: your new year starts today."
+        : `${days} ${days === 1 ? "day" : "days"} to your birthday.`,
+    synastry: "Add someone close to you and see how your charts meet.",
+    keepTitle: "Keep your sky",
+    keepBody:
+      "Right now your details live only in this tab, and reloading clears them. Create a free account and add them once: every visit opens with them, and your readings stay in a journal only you can see.",
+    keepLink: "Create a free account",
+    change: "Change my details",
+    forget: "Forget my details",
+  },
   /** Above the readings, after Start or on a later visit. */
   chooseTitle: "Where would you like to start?",
   chooseIntro: "Each reading starts from your birth date, time and place.",
@@ -219,6 +252,35 @@ export const pageCopy: Record<Language, typeof en> = {
       lead: `${APP_NAME} lee los planetas junto al momento en que naciste y te cuenta qué significan, sin tecnicismos: tu carta, tu día, tu año y las personas cercanas.`,
       start: "Empezar",
       fine: "Gratis y sin necesidad de cuenta.",
+    },
+    homeSky: {
+      skipLead: "O ve directo a una lectura:",
+      detailsTitle: "Primero, tus datos de nacimiento",
+      detailsIntro:
+        "Calculamos tu cielo una vez y cada lectura se abre con él. Tus datos quedan solo en esta pestaña: si recargas, se borran.",
+      submit: "Ver mi cielo",
+      loading: "Calculando tu cielo…",
+      title: "Tu cielo",
+      sun: "Sol",
+      moon: "Luna",
+      ascendant: "Ascendente",
+      noAscendant: "Añade tu hora de nacimiento para verlo",
+      bigThreeLabel: "Tu Sol, tu Luna y tu Ascendente",
+      loadError: "No hemos podido calcular tu cielo ahora mismo.",
+      transits: (label: string) => `Lo más fuerte ahora: ${label}.`,
+      transitsQuiet: "Un cielo tranquilo para ti hoy.",
+      chart: "Cada planeta en el momento en que naciste, y lo que cada uno dice de ti.",
+      solarReturn: (days: number) =>
+        days === 0
+          ? "Feliz cumpleaños: tu nuevo año empieza hoy."
+          : `Faltan ${days} ${days === 1 ? "día" : "días"} para tu cumpleaños.`,
+      synastry: "Añade a alguien cercano y mira cómo se encuentran sus cartas.",
+      keepTitle: "Guarda tu cielo",
+      keepBody:
+        "Ahora mismo tus datos viven solo en esta pestaña y al recargar se borran. Crea una cuenta gratuita y añádelos una vez: cada visita se abrirá con ellos, y tus lecturas quedarán en un diario que solo tú puedes ver.",
+      keepLink: "Crear una cuenta gratuita",
+      change: "Cambiar mis datos",
+      forget: "Olvidar mis datos",
     },
     chooseTitle: "¿Por dónde quieres empezar?",
     chooseIntro: "Cada lectura parte de tu fecha, hora y lugar de nacimiento.",
