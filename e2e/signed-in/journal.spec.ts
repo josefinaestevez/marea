@@ -170,7 +170,8 @@ test("the home page's journal link opens the journal, in English and Spanish", a
   await expect(page.getByRole("heading", { level: 1, name: "My journal" })).toBeVisible();
 
   await page.goto("/es");
-  await expect(page.getByText("Todo lo que guardes queda en tu diario, que solo tú puedes ver.")).toBeVisible();
+  // Under "Your day"'s latest readings (#366).
+  await expect(page.getByRole("heading", { level: 2, name: "De tu diario" })).toBeVisible();
   await page.getByRole("link", { name: "Abrir mi diario", exact: true }).click();
   await expect(page).toHaveURL("/journal");
   await expect(page.getByRole("heading", { level: 1, name: "Mi diario" })).toBeVisible();

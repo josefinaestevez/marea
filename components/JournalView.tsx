@@ -14,7 +14,14 @@ import { useAuthUser, useSignInWhenSignedOut } from "@/components/useAuthUser";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import { useConfirmation } from "@/components/useConfirmation";
 import LoadFailed from "@/components/LoadFailed";
-import { SolarReturnIcon, SynastryIcon, TransitsIcon } from "@/components/icons";
+import {
+  entryDate,
+  entryKindLabel,
+  entryPeople,
+  KindIcon,
+  personLabel,
+  readingLabel,
+} from "@/components/journal/entry";
 import { useProfiles } from "@/components/useProfiles";
 import {
   afterReadingDeleted,
@@ -41,7 +48,6 @@ import {
 } from "@/lib/journal-list";
 import { ChartSettingsSummary } from "@/components/readings/ChartSettings";
 import { useChartSettings } from "@/components/readings/useChartSettings";
-import { formatReturnDate } from "@/lib/readings/solar-return";
 import { solarReturnCopy } from "@/lib/solar-return-copy";
 import type { Language } from "@/lib/language";
 import { profileLabel } from "@/components/ProfileFields";
@@ -213,23 +219,6 @@ function ReadingList({ owner, heading }: { owner: string; heading: Heading }) {
   );
 }
 
-function personLabel(profile: LinkedProfile, language: Language) {
-  return profile ? profileLabel(profile, language) : undefined;
-}
-
-/**
- * A reading's date: a day of transits or a synastry in the reader's time; a solar return on the date at its place.
- * `withTime` adds the time to transits and synastries, for names that must tell two saved the same day apart.
- */
-function entryDate(entry: { calculated_for: string } & ReadingKind, locale: string, withTime = false) {
-  return entry.kind === "solar-return"
-    ? formatReturnDate(entry.calculated_for, entry.timezone, locale)
-    : new Date(entry.calculated_for).toLocaleString(locale, {
-        dateStyle: "long",
-        timeStyle: withTime ? "short" : undefined,
-      });
-}
-
 /**
  * The month a journal entry is listed under, in the reader's own time for every kind, so the months follow the
  * list's order and each appears once on a page (a solar return near a month's end may show the next day's date).
@@ -241,44 +230,6 @@ function entryMonth(entry: { calculated_for: string }) {
 /** A synastry as the journal names it, with the reader's own unnamed details as "You" (#317). */
 function synastryLabel([a, b]: readonly [string, string], language: Language) {
   return journalCopy[language].synastry.label(shownStoredName(a, language), shownStoredName(b, language));
-}
-
-/** What a journal entry is: transits, a solar return's year, or a synastry. */
-function entryKindLabel(entry: ReadingKind, language: Language) {
-  if (entry.kind === "solar-return") return journalCopy[language].solarReturn.label(entry.year);
-  if (entry.kind === "synastry") return journalCopy[language].synastry.kind;
-  return journalCopy[language].transits.label;
-}
-
-/** Whom a journal entry is for: its saved person, or a synastry's two people. */
-function entryPeople(entry: { profile: LinkedProfile } & ReadingKind, language: Language) {
-  if (entry.kind === "synastry")
-    return journalCopy[language].synastry.people(
-      shownStoredName(entry.names[0], language),
-      shownStoredName(entry.names[1], language)
-    );
-  return personLabel(entry.profile, language);
-}
-
-/**
- * A reading as the journal names it, to open or delete it, the same way for every kind (#330): what it is (with a
- * solar return's year), whom it's for, and its date, with the time for transits and synastries, which can be saved
- * twice a day. Worked out when shown, so readings saved before a kind had a title get it too.
- */
-function readingLabel(
-  entry: { calculated_for: string; profile: LinkedProfile } & ReadingKind,
-  language: Language,
-  locale: string
-) {
-  return [entryKindLabel(entry, language), entryPeople(entry, language), entryDate(entry, locale, true)]
-    .filter(Boolean)
-    .join(" · ");
-}
-
-/** A journal entry's kind as a small icon, beside its name. */
-function KindIcon({ kind }: { kind: ReadingKind["kind"] }) {
-  const Icon = kind === "solar-return" ? SolarReturnIcon : kind === "synastry" ? SynastryIcon : TransitsIcon;
-  return <Icon className="mt-0.5 shrink-0 text-accent" />;
 }
 
 /** The journal copy for deleting an entry of this kind. */

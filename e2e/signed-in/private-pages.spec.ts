@@ -99,12 +99,12 @@ test("a guest who signs in on the home page's intro goes on to the readings, and
   await page.goto("/");
   await expect(page.getByRole("link", { name: "Start", exact: true })).toBeVisible();
   await new AccountMenu(page).signIn(account);
-  // An account means they know the app (#366): the intro gives way to the readings.
-  await expect(page.getByRole("heading", { level: 1, name: "Where would you like to start?" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Open my journal", exact: true })).toBeVisible();
+  // An account means they know the app (#366): the intro gives way to their day.
+  await expect(page.getByRole("heading", { level: 1, name: "Your day" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Open my journal" })).toBeVisible();
 
   await page.reload();
-  await expect(page.getByRole("heading", { level: 1, name: "Where would you like to start?" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Your day" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Start", exact: true })).toHaveCount(0);
   await expectUnchanged(() => db.readings(), []);
 });
