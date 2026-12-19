@@ -7,6 +7,7 @@ import { readingData } from "@/lib/structured-data";
 
 export const generateMetadata = pageMetadata((language) => pageCopy[language].meta.transits.title, false, {
   canonical: "/transits",
+  image: "/transits/opengraph-image",
   description: (language) => pageCopy[language].meta.transits.description,
 });
 

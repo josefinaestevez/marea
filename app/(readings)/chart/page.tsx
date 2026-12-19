@@ -7,6 +7,7 @@ import { readingData } from "@/lib/structured-data";
 
 export const generateMetadata = pageMetadata((language) => pageCopy[language].meta.chart.title, false, {
   canonical: "/chart",
+  image: "/chart/opengraph-image",
   description: (language) => pageCopy[language].meta.chart.description,
 });
 

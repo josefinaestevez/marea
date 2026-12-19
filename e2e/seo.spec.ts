@@ -57,6 +57,7 @@ for (const { language, locale, alt } of [
         JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
 
       await page.goto("/");
+      await expect(page).toHaveTitle(`${APP_FULL_NAME}: ${pageCopy[language].meta.home.title}`);
       expect(await structuredData()).toMatchObject({ "@type": "WebSite", inLanguage: language });
       expect(new URL((await structuredData()).url).pathname).toBe(localizedHref("/", language));
 
@@ -76,7 +77,10 @@ for (const { language, locale, alt } of [
     test.describe(() => {
       test.use({ javaScriptEnabled: false });
 
-      test("reading pages have their own description, address, structured data and intro", async ({ page }) => {
+      test("reading pages have their own description, address, share image, structured data and intro", async ({
+        page,
+        request,
+      }) => {
         const descriptions = new Set<string>();
         for (const [key, path] of Object.entries(READING_PAGES) as [ReadingPage, string][]) {
           const address = localizedHref(path, language);
@@ -90,6 +94,13 @@ for (const { language, locale, alt } of [
           expect(new URL((await page.locator('meta[property="og:url"]').getAttribute("content"))!).pathname).toBe(
             address
           );
+          await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute(
+            "content",
+            `${pageCopy[language].meta[key].title} · ${APP_FULL_NAME}`
+          );
+          const image = new URL((await page.locator('meta[property="og:image"]').getAttribute("content"))!).pathname;
+          expect(image).toBe(localizedHref(`${path}/opengraph-image`, language));
+          expect((await request.get(image)).headers()["content-type"]).toBe("image/png");
           const data = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
           expect(data, address).toMatchObject({ "@type": "WebApplication", inLanguage: language });
           expect(new URL(data.url).pathname).toBe(address);
