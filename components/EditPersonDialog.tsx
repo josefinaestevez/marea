@@ -180,9 +180,14 @@ export default function EditPersonDialog({
               }}
               required
               maxLength={80}
-              // Must contain a non-space character; `title` is the browser's validation message.
+              // Must contain a non-space character.
               pattern=".*\S.*"
-              title={copy.nameRequired}
+              // The error under the field, in the page's language, instead of the browser's bubble (#378).
+              onInvalid={(event) => {
+                event.preventDefault();
+                setState("nameMissing");
+                event.currentTarget.focus();
+              }}
               autoComplete="off"
               placeholder={isSelf ? copy.yourNamePlaceholder : copy.namePlaceholder}
               error={

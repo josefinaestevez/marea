@@ -157,6 +157,38 @@ for (const example of [
       await expect(page.getByRole("heading", { level: 1, name: example.hero })).toBeVisible();
     });
 
+    test("Back and Forward step between the intro, the details and your sky (#377)", async ({ page }) => {
+      await page.goto(localizedHref("/glossary", example.language));
+      await page.goto("/");
+      const home = page.url();
+      const form = new ReadingsPage(page, example.language);
+      await waitForStart(page);
+      await startButton(page, example.start).click();
+      await expect(page.getByRole("heading", { level: 1, name: example.details })).toBeVisible();
+
+      // Back returns to the intro, on the home page, and Forward to the form.
+      await page.goBack();
+      await expect(page.getByRole("heading", { level: 1, name: example.hero })).toBeVisible();
+      expect(page.url()).toBe(home);
+      await page.goForward();
+      await expect(page.getByRole("heading", { level: 1, name: example.details })).toBeVisible();
+
+      await form.fillBirthDetails();
+      await page.getByRole("button", { name: example.submit, exact: true }).click();
+      await expect(page.getByRole("heading", { level: 1, name: example.sky })).toBeVisible();
+
+      // Change my details is a step of its own: Back returns to the sky.
+      await page.getByRole("button", { name: example.change, exact: true }).click();
+      await expect(page.getByRole("heading", { level: 1, name: example.details })).toBeVisible();
+      await page.goBack();
+      await expect(page.getByRole("heading", { level: 1, name: example.sky })).toBeVisible();
+      expect(page.url()).toBe(home);
+
+      // From the sky, Back leaves the home page: the form isn't a step to return to once it's done.
+      await page.goBack();
+      await expect(page).toHaveURL(new RegExp(`${localizedHref("/glossary", example.language)}$`));
+    });
+
     test.describe("without JavaScript", () => {
       test.use({ javaScriptEnabled: false });
 

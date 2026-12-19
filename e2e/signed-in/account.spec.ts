@@ -2,6 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 import { PARIS, expect, expectUnchanged, signInFirst, test } from "./fixtures";
 import { localSupabase } from "./local-supabase";
 import { AccountMenu, labels, SignedInReadings } from "../pages/account";
+import { ReadingsPage } from "../pages/readings";
 import { toast } from "../pages/toast";
 
 test("Delete my data removes every saved person and reading, and only the reader's", async ({
@@ -240,6 +241,27 @@ test.describe("Saved people", () => {
     await expect(dialog).toBeHidden();
     await expect(add).toBeFocused();
     expect(await db.profiles()).toEqual([expect.objectContaining({ name: "Bea", birth_date: "1985-03-02" })]);
+  });
+
+  test("an empty name says so under the field, in the page's language", async ({ page, db, account }) => {
+    await signInFirst(page, account);
+    // Private pages have no /es address: the language comes from the last page visited.
+    await page.goto("/es");
+    await page.goto("/account");
+    await page.getByRole("button", { name: "Añadir tus datos", exact: true }).click();
+    const dialog = page.getByRole("dialog", { name: "Añade tus datos de nacimiento" });
+    await new ReadingsPage(page, "es").fillBirthDetails("1990-06-15");
+    await dialog.getByRole("button", { name: "Guardar datos", exact: true }).click();
+
+    // The app's own error, not the browser's bubble (#378).
+    const name = dialog.getByRole("textbox", { name: /^Nombre/ });
+    await expect(dialog.getByRole("alert")).toHaveText("Añade un nombre para guardar estos datos.");
+    await expect(name).toBeFocused();
+    await name.fill("Ada");
+    await expect(dialog.getByRole("alert")).toHaveCount(0);
+    await dialog.getByRole("button", { name: "Guardar datos", exact: true }).click();
+    await expect(dialog).toBeHidden();
+    expect(await db.profiles()).toEqual([expect.objectContaining({ name: "Ada", is_self: true })]);
   });
 
   test("opens a saved person's transits and birth chart", async ({ page, db, account }) => {
