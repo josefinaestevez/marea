@@ -235,7 +235,7 @@ export default function SignInForm({
           <rect x="3" y="5" width="18" height="14" rx="2" />
           <path d="m3.5 6.5 8.5 6.5 8.5-6.5" />
         </svg>
-        <p ref={sentHeading} tabIndex={-1} className="font-display text-xl text-text focus:outline-none">
+        <p ref={sentHeading} tabIndex={-1} className="font-display text-xl text-text outline-hidden">
           {copy.checkEmail}
         </p>
         <p

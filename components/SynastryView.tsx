@@ -365,7 +365,7 @@ function SynastryResults({
           id="synastry-results"
           ref={headingRef}
           tabIndex={-1}
-          className="font-display font-light text-2xl text-text focus:outline-none"
+          className="font-display font-light text-2xl text-text outline-hidden"
         >
           {t.resultsTitle(a.name, b.name)}
         </h2>

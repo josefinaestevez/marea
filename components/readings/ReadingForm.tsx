@@ -84,11 +84,7 @@ export default function ReadingForm({
       about={about}
       heading={
         <div className="mb-8">
-          <h1
-            ref={headingRef}
-            tabIndex={-1}
-            className="mb-2 font-display font-light text-3xl text-text focus:outline-none"
-          >
+          <h1 ref={headingRef} tabIndex={-1} className="mb-2 font-display font-light text-3xl text-text outline-hidden">
             {view === "chart"
               ? t.chart.title
               : view === "solar-return"
