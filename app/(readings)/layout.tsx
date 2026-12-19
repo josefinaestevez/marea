@@ -1,10 +1,10 @@
 import { cookies } from "next/headers";
-import TransitsView from "@/components/TransitsView";
+import ReadingsView from "@/components/ReadingsView";
 import { hasAuthSessionCookie } from "@/lib/supabase/browser";
 import { supabaseConfig } from "@/lib/supabase/config";
 
 /**
- * /transits, /chart and /solar-return share one TransitsView, kept mounted by this layout, so moving
+ * /transits, /chart and /solar-return share one ReadingsView, kept mounted by this layout, so moving
  * between the pages keeps the entered details and results without storing them anywhere.
  */
 export default async function ReadingsLayout({ children }: { children: React.ReactNode }) {
@@ -13,7 +13,7 @@ export default async function ReadingsLayout({ children }: { children: React.Rea
   const sessionCookie = supabaseConfig ? hasAuthSessionCookie((await cookies()).toString(), supabaseConfig.url) : false;
   return (
     <>
-      <TransitsView sessionCookie={sessionCookie} />
+      <ReadingsView sessionCookie={sessionCookie} />
       {children}
     </>
   );

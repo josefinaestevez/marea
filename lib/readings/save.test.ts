@@ -4,7 +4,7 @@ import { detailsToKeep, keepFieldsState } from "@/lib/readings/save";
 import { alex, me } from "@/lib/readings/test-fixtures";
 import type { Profile } from "@/lib/profiles";
 
-/** Runs the submit rules as TransitsView does. */
+/** Runs the submit rules as ReadingsView does. */
 function keepOnSubmit(
   people: Profile[],
   picked: Profile | null,

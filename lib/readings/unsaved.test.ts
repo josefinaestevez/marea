@@ -127,7 +127,7 @@ describe("the leave dialog", () => {
 
 /**
  * Every combination of: own details saved or not, a person picked or not, a name typed or not, and
- * the page. Runs a form submit through the rules as TransitsView does, then what the page asks
+ * the page. Runs a form submit through the rules as ReadingsView does, then what the page asks
  * before leaving (before any details save finishes).
  */
 describe("a form submit, by combination", () => {

@@ -10,7 +10,7 @@ export const generateMetadata = pageMetadata((language) => pageCopy[language].me
   description: (language) => pageCopy[language].meta.chart.description,
 });
 
-/** The page itself is rendered by the (readings) layout's TransitsView, which picks the view from the path. */
+/** The page itself is rendered by the (readings) layout's ReadingsView, which picks the view from the path. */
 export default async function ChartPage() {
   const { language } = await getRequestLanguage();
   return <JsonLd data={readingData("chart", language, siteUrl())} />;

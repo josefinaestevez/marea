@@ -64,6 +64,38 @@ import type { BirthData, ChartSettings } from "@/types";
 
 type PageState = "form" | "loading" | "results" | "error";
 
+/**
+ * What was submitted: the details, the name and wording they go with, the saved person picked at submit, and the one
+ * whose exact details produced these results, if any. Kept as one, so a reset or a restore can't leave a field behind.
+ */
+type Submitted = Pick<ReadingDraft, "birthData" | "name" | "forSelf" | "submittedProfile" | "resultProfile">;
+
+type SubmitOptions = {
+  /** The saved person picked, if any; the form's by default. */
+  active?: Profile | null;
+  /** Submitted from the form, so its keep choices apply. */
+  fromForm?: boolean;
+  /** The control used goes away with this submit (the form's button, the results' person switcher), so focus follows. */
+  refocus?: boolean;
+  /**
+   * A recalculation of the results on screen (Add birth time), which keeps their name and wording and saves only
+   * `same.keep`, instead of the form's choices.
+   */
+  same?: { keep: DetailsChoice | null };
+  /** The results get their own history entry, so Back returns to what was there before (the form, or someone else). */
+  newEntry?: boolean;
+  /** Chart settings picked on the form, kept only once the details are accepted (#325). */
+  settings?: ChartSettings;
+};
+
+const submittedOf = ({ birthData, name, forSelf, submittedProfile, resultProfile }: Submitted): Submitted => ({
+  birthData,
+  name,
+  forSelf,
+  submittedProfile,
+  resultProfile,
+});
+
 /** The page a path shows, for the three readings paths. */
 const pageOf = (path: string): ReadingsView | null =>
   path === "/chart" ? "chart" : path === "/solar-return" ? "solar-return" : path === "/transits" ? "transits" : null;
@@ -77,7 +109,7 @@ const openOnly = (page: ReadingsView): Record<ReadingsView, boolean> => ({
  * The view comes from the path: /transits, /chart or /solar-return. These pages share this component through
  * their layout, so moving between them keeps the results on screen.
  */
-export default function TransitsView({ sessionCookie }: { sessionCookie: boolean }) {
+export default function ReadingsView({ sessionCookie }: { sessionCookie: boolean }) {
   const user = useAuthUser();
   const id = user === undefined ? undefined : (user?.id ?? null);
   const [session, setSession] = useState<{ id: string | null | undefined; generation: number }>({ id, generation: 0 });
@@ -110,13 +142,15 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
   const [pageState, setPageState] = useState<PageState>("form");
   // While the arrival person's details are checked, before their results take over. Back on the form, it's over.
   const [autoOpening, setAutoOpening] = useState(false);
-  const [submittedData, setSubmittedData] = useState<BirthData | null>(null);
-  const [submittedName, setSubmittedName] = useState<string>();
+  // The details the results on screen were calculated for, with who they belong to (null: nothing submitted).
+  const [submitted, setSubmitted] = useState<Submitted | null>(null);
+  const submittedData = submitted?.birthData ?? null;
+  const submittedName = submitted?.name;
   // The saved person selected at submit, and the one whose exact details produced this result, if any.
-  const [submittedProfile, setSubmittedProfile] = useState<Profile | null>(null);
-  const [resultProfile, setResultProfile] = useState<string>();
+  const submittedProfile = submitted?.submittedProfile ?? null;
+  const resultProfile = submitted?.resultProfile;
   // Whether the submitted details were the reader's own, for wording ("your" or neutral).
-  const [submittedForSelf, setSubmittedForSelf] = useState(true);
+  const submittedForSelf = submitted?.forSelf ?? true;
   const [chartSettings, keepChartSettings] = useChartSettings();
   // The form was opened from results (Change details, Someone else), so it offers to go back to them.
   // The path it was opened on: another tab's copy of the form has no results one step back.
@@ -162,7 +196,7 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
     onSaved: ({ id, added, current }) => {
       reloadProfiles();
       if (!current) return;
-      setResultProfile(id);
+      setSubmitted((shown) => shown && { ...shown, resultProfile: id });
       // Change details then edits (and can update) the person just saved, not a blank new one.
       if (added) form.choose(id);
     },
@@ -314,11 +348,7 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
   /** Shows results kept for a history entry. Sets state only, so it can run during render. */
   function restoreKept(draft: ReadingDraft) {
     setPageState("results");
-    setSubmittedData(draft.birthData);
-    setSubmittedName(draft.name);
-    setSubmittedForSelf(draft.forSelf);
-    setSubmittedProfile(draft.submittedProfile);
-    setResultProfile(draft.resultProfile);
+    setSubmitted(submittedOf(draft));
     form.setInitial(draft.birthData);
     if (draft.submittedProfile) form.restoreChosen(draft.owner, draft.submittedProfile.id);
     if (draft.transits) transits.restore(draft.transits);
@@ -338,22 +368,17 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
     showForm: pageState === "form" && !form.checking,
   });
 
-  /**
-   * `fromForm`: submitted from the form (keep choices apply). `refocus`: the control used goes away
-   * with this submit (the form's button, the results' person switcher), so focus follows.
-   * `same`: a recalculation of the results on screen (Add birth time), which keeps their name and
-   * wording and saves only `same.keep`, instead of the form's choices. `newEntry`: the results get
-   * their own history entry, so Back returns to what was there before (the form, or someone else).
-   */
+  /** Calculates `data` and shows its results; see SubmitOptions for where it came from. */
   async function handleFormSubmit(
     data: BirthData,
-    active: Profile | null = form.activeProfile,
-    fromForm = false,
-    refocus = fromForm,
-    same?: { keep: DetailsChoice | null },
-    newEntry = fromForm,
-    /** Chart settings picked on the form, kept only once the details are accepted (#325). */
-    settings?: ChartSettings
+    {
+      active = form.activeProfile,
+      fromForm = false,
+      refocus = fromForm,
+      same,
+      newEntry = fromForm,
+      settings,
+    }: SubmitOptions = {}
   ) {
     draftCopy.resume();
     // A new submission replaces any focus move still waiting from an earlier one.
@@ -410,14 +435,17 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
           meName: profilesCopy[language].me,
         });
     if (fromForm) form.setKeepChoice((choice) => ({ ...choice, keep: false }));
-    setSubmittedName(name);
     details.setStatus(undefined);
-    setSubmittedProfile(active);
-    if (!same) setSubmittedForSelf(detailsForSelf(Boolean(user), active, form.keepIsMe));
-    setResultProfile(matching?.id);
     // Committed: the form gives way to the results, so focus follows once they show.
     if (refocus) focus.move("results");
-    setSubmittedData(data);
+    setSubmitted({
+      birthData: data,
+      name,
+      // A recalculation keeps the wording of the results on screen.
+      forSelf: same ? submittedForSelf : detailsForSelf(Boolean(user), active, form.keepIsMe),
+      submittedProfile: active,
+      resultProfile: matching?.id,
+    });
     // The year and place go with the details from the form; other ways in start on the defaults.
     if (fromForm && submittedView === "solar-return") {
       // A year these details rule out (born that year or later) isn't sent: the current one is cast.
@@ -477,12 +505,10 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
     setPageState("form");
     setAutoOpening(false);
     transits.clear();
-    setResultProfile(undefined);
-    setSubmittedProfile(null);
     details.setStatus(undefined);
     form.clearErrors();
     form.setChecking(false);
-    setSubmittedData(null);
+    setSubmitted(null);
     setOpened(openOnly(view));
   }
 
@@ -493,8 +519,8 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
     setAutoOpening(true);
     const submitted =
       "guest" in opening
-        ? handleFormSubmit(opening.guest.birthData, null)
-        : handleFormSubmit(profileBirthData(opening), opening);
+        ? handleFormSubmit(opening.guest.birthData, { active: null })
+        : handleFormSubmit(profileBirthData(opening), { active: opening });
     void submitted.finally(() => setAutoOpening(false));
   });
   useEffect(() => {
@@ -583,11 +609,7 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
     setFormFromResults(null);
     details.setStatus(undefined);
     setPageState("results");
-    setSubmittedData(reading.birthData);
-    setSubmittedName(reading.name);
-    setSubmittedForSelf(reading.forSelf);
-    setSubmittedProfile(reading.submittedProfile);
-    setResultProfile(reading.resultProfile);
+    setSubmitted(submittedOf(reading));
     setReturnChoice(reading.returnChoice ?? {});
     setOpened(openOnly(view));
     const picked = reading.submittedProfile;
@@ -642,8 +664,10 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
   function addBirthTime(time: string) {
     const data = submittedData && withBirthTime(submittedData, time);
     if (!data) return;
-    void handleFormSubmit(data, timePlan.person, false, true, {
-      keep: addedTimeToKeep(timePlan.saveTarget),
+    void handleFormSubmit(data, {
+      active: timePlan.person,
+      refocus: true,
+      same: { keep: addedTimeToKeep(timePlan.saveTarget) },
     });
   }
 
@@ -651,7 +675,8 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
   function switchPerson(id: string) {
     const person = savedPeople.find((p) => p.id === id);
     // The switcher goes away with the results it belongs to, so focus follows to what replaces them.
-    if (person) return void handleFormSubmit(profileBirthData(person), person, false, true, undefined, true);
+    if (person)
+      return void handleFormSubmit(profileBirthData(person), { active: person, refocus: true, newEntry: true });
     changeDetails();
     form.pick(NEW_PROFILE);
     setReturnDraft({});
@@ -798,9 +823,7 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
                 peopleLoading={Boolean(user) && profiles === "loading"}
                 onRetryPeople={reloadProfiles}
                 loading={pageState === "loading"}
-                onSubmit={(data, settings) =>
-                  void handleFormSubmit(data, form.activeProfile, true, undefined, undefined, undefined, settings)
-                }
+                onSubmit={(data, settings) => void handleFormSubmit(data, { fromForm: true, settings })}
                 onCancel={formFromResults === pathname ? screenHistory.back : undefined}
                 returnFields={
                   view === "solar-return"
