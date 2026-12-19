@@ -32,6 +32,7 @@ for (const example of [
     change: "Change my details",
     forget: "Forget my details",
     transitsTitle: /^Your transits for /,
+    secondPerson: "Second person",
     readings: {
       "/transits": "Your transits",
       "/chart": "Your birth chart",
@@ -61,6 +62,7 @@ for (const example of [
     change: "Cambiar mis datos",
     forget: "Olvidar mis datos",
     transitsTitle: /^Tus tránsitos (para|del|de) /,
+    secondPerson: "Segunda persona",
     readings: {
       "/transits": "Tus tránsitos",
       "/chart": "Tu carta natal",
@@ -118,9 +120,17 @@ for (const example of [
       await expect(page.getByRole("heading", { level: 1, name: example.transitsTitle })).toBeVisible();
       await expect(form.birthDate).toBeHidden();
 
-      // Back home, the sky is still there; a reload clears it (memory only).
+      // Back home, the sky is still there.
       await page.goBack();
       await expect(page.getByRole("heading", { level: 1, name: example.sky })).toBeVisible();
+
+      // Synastry starts with them as the first person: only the second person's details are asked for.
+      await cards.filter({ has: page.getByText(example.readings["/synastry"], { exact: true }) }).click();
+      await expect(page.getByRole("heading", { level: 2, name: example.secondPerson })).toBeVisible();
+      await expect(form.birthDate).toHaveCount(1);
+      await page.goBack();
+
+      // A reload clears it (memory only).
       await page.reload();
       await expect(page.getByRole("heading", { level: 1, name: example.hero })).toBeVisible();
     });

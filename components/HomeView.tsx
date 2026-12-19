@@ -362,7 +362,8 @@ function YourSky({
           <div className={cardVariants({ variant: "default", className: "mx-auto mt-8 max-w-xl text-left" })}>
             <h2 className="mb-2 font-display text-2xl text-text">{homeSky.keepTitle}</h2>
             <p className="mb-4 font-text text-sm leading-relaxed text-text-secondary">{homeSky.keepBody}</p>
-            <a href={signUpHref("/journal")} className={buttonVariants({ size: "md" })}>
+            {/* After sign-up, the account page, where they add their details (they don't survive the page load). */}
+            <a href={signUpHref("/account")} className={buttonVariants({ size: "md" })}>
               {homeSky.keepLink}
             </a>
           </div>

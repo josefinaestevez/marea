@@ -18,6 +18,7 @@ import PersonStep, { detailsLine, type Rejection, type SynastryPerson } from "@/
 import SynastryCharts from "@/components/synastry/SynastryCharts";
 import { useKeepTypedPeople } from "@/components/synastry/useKeepTypedPeople";
 import { useAuthUser } from "@/components/useAuthUser";
+import { readGuestSky } from "@/lib/guest-sky";
 import { useConfirmation } from "@/components/useConfirmation";
 import { useProfiles } from "@/components/useProfiles";
 import { GLOSSARY } from "@/lib/glossary";
@@ -69,10 +70,15 @@ function Synastry({
   const t = synastryCopy[language];
   const { profiles, reload: reloadProfiles } = useProfiles(owner);
   const saved = useMemo(() => (Array.isArray(profiles) ? profiles : []), [profiles]);
-  const [people, setPeople] = useState<Pair>([null, null]);
+  // A guest who gave their details on the home page in this visit (#374) starts as the first person. Only in memory,
+  // so never on a fresh load, where the server's render (no details) is what hydrates.
+  const [people, setPeople] = useState<Pair>(() => {
+    const sky = owner ? null : readGuestSky();
+    return [sky ? { name: t.fallbackName(0), birthData: sky.birthData, isSelf: false } : null, null];
+  });
   // The step being filled in (with saved people, both are open, and this is the one focus goes to);
   // null once both people are chosen and the comparison shows.
-  const [editing, setEditing] = useState<0 | 1 | null>(0);
+  const [editing, setEditing] = useState<0 | 1 | null>(() => (people[0] ? 1 : 0));
   // Details the comparison turned down, per person, until they are chosen again.
   const [rejections, setRejections] = useState<[Rejection | null, Rejection | null]>([null, null]);
   const [settings] = useChartSettings();

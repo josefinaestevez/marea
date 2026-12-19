@@ -74,7 +74,7 @@ const en = {
     synastry: "Add someone close to you and see how your charts meet.",
     keepTitle: "Keep your sky",
     keepBody:
-      "Right now your details live only in this tab, and reloading clears them. With a free account you keep them, and your readings, in a journal only you can see.",
+      "Right now your details live only in this tab, and reloading clears them. Create a free account and add them once: every visit opens with them, and your readings stay in a journal only you can see.",
     keepLink: "Create a free account",
     change: "Change my details",
     forget: "Forget my details",
@@ -277,7 +277,7 @@ export const pageCopy: Record<Language, typeof en> = {
       synastry: "Añade a alguien cercano y mira cómo se encuentran sus cartas.",
       keepTitle: "Guarda tu cielo",
       keepBody:
-        "Ahora mismo tus datos viven solo en esta pestaña, y al recargar se borran. Con una cuenta gratuita los guardas, junto con tus lecturas, en un diario que solo tú puedes ver.",
+        "Ahora mismo tus datos viven solo en esta pestaña y al recargar se borran. Crea una cuenta gratuita y añádelos una vez: cada visita se abrirá con ellos, y tus lecturas quedarán en un diario que solo tú puedes ver.",
       keepLink: "Crear una cuenta gratuita",
       change: "Cambiar mis datos",
       forget: "Olvidar mis datos",

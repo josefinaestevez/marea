@@ -51,7 +51,7 @@ async function openYourSky(page: Page, language: "en" | "es") {
   await expect(page.getByRole("heading", { level: 1, name: labels.sky })).toBeVisible();
 }
 
-test("a guest's Create account link on the home page leads through sign-in to the journal", async ({
+test("a guest's Create account link under their sky leads through sign-in to the account page", async ({
   page,
   db,
   account,
@@ -61,18 +61,19 @@ test("a guest's Create account link on the home page leads through sign-in to th
   await openYourSky(page, "en");
   await expect(page.getByRole("heading", { level: 2, name: "Keep your sky" })).toBeVisible();
   await page.getByRole("link", { name: "Create a free account", exact: true }).click();
-  await expect(page).toHaveURL(`/sign-in?next=${encodeURIComponent("/journal")}&mode=signUp`);
+  // The account page, where they add their details once (the sky in memory doesn't survive the page load).
+  await expect(page).toHaveURL(`/sign-in?next=${encodeURIComponent("/account")}&mode=signUp`);
   // It opens on Create an account (#358); an existing account switches to Sign in.
   await expect(page.getByRole("heading", { level: 1, name: "Create an account" })).toBeVisible();
   await page.getByRole("main").getByRole("button", { name: "Sign in", exact: true, pressed: false }).click();
 
   await signInOnPage(page, account);
-  await expect(page).toHaveURL("/journal");
-  await expect(page.getByRole("heading", { level: 1, name: "My journal" })).toBeVisible();
+  await expect(page).toHaveURL(/^[^?]*\/account(\?|$)/);
+  await expect(page.getByRole("heading", { level: 1, name: "Your account" })).toBeVisible();
   await expectUnchanged(() => db.readings(), []);
 });
 
-test("a Spanish guest's Create account link on the home page keeps Spanish through sign-in", async ({
+test("a Spanish guest's Create account link under their sky keeps Spanish through sign-in", async ({
   page,
   db,
   account,
@@ -80,13 +81,13 @@ test("a Spanish guest's Create account link on the home page keeps Spanish throu
   await page.goto("/es");
   await openYourSky(page, "es");
   await page.getByRole("link", { name: "Crear una cuenta gratuita", exact: true }).click();
-  await expect(page).toHaveURL(`/sign-in?next=${encodeURIComponent("/journal")}&mode=signUp`);
+  await expect(page).toHaveURL(`/sign-in?next=${encodeURIComponent("/account")}&mode=signUp`);
   await expect(page.getByRole("heading", { level: 1, name: "Crear una cuenta" })).toBeVisible();
   await page.getByRole("main").getByRole("button", { name: "Iniciar sesión", exact: true, pressed: false }).click();
 
   await signInOnPage(page, account, { email: "Correo electrónico", password: "Contraseña", signIn: "Iniciar sesión" });
-  await expect(page).toHaveURL("/journal");
-  await expect(page.getByRole("heading", { level: 1, name: "Mi diario" })).toBeVisible();
+  await expect(page).toHaveURL(/^[^?]*\/account(\?|$)/);
+  await expect(page.getByRole("heading", { level: 1, name: "Tu cuenta" })).toBeVisible();
   await expectUnchanged(() => db.readings(), []);
 });
 
