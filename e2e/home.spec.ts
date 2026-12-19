@@ -31,6 +31,7 @@ for (const example of [
     keepLink: "Create a free account",
     change: "Change my details",
     forget: "Forget my details",
+    addTime: "Add a birth time to see it",
     transitsTitle: /^Your transits for /,
     secondPerson: "Second person",
     yourName: "Your name",
@@ -66,6 +67,7 @@ for (const example of [
     keepLink: "Crear una cuenta gratuita",
     change: "Cambiar mis datos",
     forget: "Olvidar mis datos",
+    addTime: "Añade tu hora para verlo",
     transitsTitle: /^Tus tránsitos (para|del|de) /,
     secondPerson: "Segunda persona",
     yourName: "Tu nombre",
@@ -174,6 +176,26 @@ for (const example of [
 
       await page.getByRole("button", { name: example.forget, exact: true }).click();
       await expect(page.getByRole("heading", { level: 1, name: example.hero })).toBeVisible();
+    });
+
+    test("without a birth time, the Ascendant's ask opens the details on the time field (#384)", async ({ page }) => {
+      await page.goto("/");
+      const form = new ReadingsPage(page, example.language);
+      await waitForStart(page);
+      await startButton(page, example.start).click();
+      await form.fillBirthDetails("1990-06-15", "");
+      await page.getByRole("button", { name: example.submit, exact: true }).click();
+      await expect(page.getByRole("heading", { level: 1, name: example.sky })).toBeVisible();
+
+      await page.getByRole("button", { name: example.addTime, exact: true }).click();
+      await expect(page.getByRole("heading", { level: 1, name: example.details })).toBeVisible();
+      await expect(form.birthTime).toBeFocused();
+      await form.birthTime.fill("14:30");
+      await page.getByRole("button", { name: example.submit, exact: true }).click();
+      // With the time, the Ascendant has a sign, and the ask is gone.
+      await expect(page.getByRole("heading", { level: 1, name: example.sky })).toBeVisible();
+      await expect(page.getByRole("list", { name: example.bigThree }).getByRole("listitem")).toHaveCount(3);
+      await expect(page.getByRole("button", { name: example.addTime, exact: true })).toHaveCount(0);
     });
 
     test("Back and Forward step between the intro, the details and your sky (#377)", async ({ page }) => {

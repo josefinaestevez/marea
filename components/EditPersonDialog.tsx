@@ -24,34 +24,43 @@ import type { BirthData } from "@/types";
  * Adds or edits a saved person from the account page: name and birth details in the birth form, prefilled when
  * editing. Save checks the details like the form does (/api/birth-details), then inserts or updates the row;
  * Cancel, the close button, Escape leave it unchanged. Changing the details unlinks readings saved for the old
- * ones, so a note says so above Save.
+ * ones, so a note says so above Save. `prefill` fills in a new person: a guest's sky carried through sign-up (#385).
  */
 export default function EditPersonDialog({
   profile,
   adding,
+  prefill,
   owner,
   onSaved,
   onGone,
   onClose,
+  focus,
 }: {
   /** The person to edit; null to add one. */
   profile: Profile | null;
   /** When adding: the reader's own details, or someone else's. */
   adding?: { isSelf: boolean };
+  /** When adding: details (and a name) to start from, still checked and saved only on Save. */
+  prefill?: { birthData: BirthData; name?: string };
   owner: string;
   /** Saved, under this name. */
   onSaved: (name: string) => void;
   /** The person was no longer saved (deleted meanwhile, e.g. in another tab). */
   onGone: () => void;
   onClose: () => void;
+  /** A field to start on instead of the first: the birth time, from the Ascendant's ask on Your day (#384). */
+  focus?: "birthTime";
 }) {
   const { language } = useLanguage();
   const copy = profilesCopy[language];
   const isSelf = profile ? profile.is_self : Boolean(adding?.isSelf);
   const saved = profile ? profileBirthData(profile) : undefined;
+  const start = saved ?? prefill?.birthData;
   // Own details saved without a name are called "Me": start empty rather than "Me".
-  const [name, setName] = useState(!profile || (profile.is_self && isDefaultMeName(profile.name)) ? "" : profile.name);
-  const [details, setDetails] = useState<BirthData | null>(saved ?? null);
+  const [name, setName] = useState(
+    !profile ? (prefill?.name ?? "") : profile.is_self && isDefaultMeName(profile.name) ? "" : profile.name
+  );
+  const [details, setDetails] = useState<BirthData | null>(start ?? null);
   const [errors, setErrors] = useState<FieldErrors>(NO_FIELD_ERRORS);
   const { invalidField, birthDateError, birthPlaceError } = errors;
   const [checkFailed, setCheckFailed] = useState(false);
@@ -78,6 +87,11 @@ export default function EditPersonDialog({
           : content.current?.querySelector<HTMLElement>("button[type=submit]");
     field?.focus();
   });
+
+  // After the dialog opens (its own effect runs first and focuses the first field).
+  useEffect(() => {
+    if (focus) content.current?.querySelector<HTMLElement>(`#${focus}`)?.focus();
+  }, [focus]);
 
   async function save(data: BirthData) {
     if (state === "saving") return;
@@ -145,7 +159,7 @@ export default function EditPersonDialog({
     >
       <div ref={content}>
         <BirthForm
-          initial={saved}
+          initial={start}
           submitLabel={profile ? copy.saveChanges : copy.saveDetails}
           loadingLabel={copy.saving}
           onSubmit={(data) => void save(data)}

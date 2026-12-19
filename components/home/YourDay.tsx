@@ -1,16 +1,20 @@
 "use client";
 
-import { Alert, buttonVariants, cardVariants } from "@josefinaestevez/ui";
+import { Alert, Button, cardVariants } from "@josefinaestevez/ui";
 import Link from "next/link";
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import EditPersonDialog from "@/components/EditPersonDialog";
 import { BigThreeChips, ReadingCard, READINGS, useSky } from "@/components/home/sky";
 import HomeSky from "@/components/HomeSky";
 import { entryDate, entryKindLabel, entryPeople, KindIcon } from "@/components/journal/entry";
 import { useLanguage } from "@/components/LanguageProvider";
+import { useConfirmation } from "@/components/useConfirmation";
 import { useProfiles } from "@/components/useProfiles";
 import { profileBirthData } from "@/lib/profiles";
+import { profilesCopy } from "@/lib/profiles-copy";
 import { ownDetails } from "@/lib/readings/people";
 import { listReadings, type ReadingEntry } from "@/lib/supabase/readings";
+import { nextToTurnExact } from "@/lib/transits/next-exact";
 import type { BirthData } from "@/types";
 
 /** How many of the reader's transits and journal entries the page shows. */
@@ -26,7 +30,7 @@ const subscribeNever = () => () => {};
  * latest readings in their journal.
  */
 export default function YourDay({ owner }: { owner: string }) {
-  const { copy, href, locale, t } = useLanguage();
+  const { copy, href, language, locale, t } = useLanguage();
   const { homeDay } = copy;
   const { profiles, reload } = useProfiles(owner);
   const own = Array.isArray(profiles) ? ownDetails(profiles) : undefined;
@@ -38,13 +42,32 @@ export default function YourDay({ owner }: { owner: string }) {
     () => new Date().toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" }),
     () => null
   );
+  // Their own details, added or edited here rather than on the account page (#382, #384): "add", or "time" to edit
+  // them starting on the birth time.
+  const [editing, setEditing] = useState<"add" | "time">();
+  const confirm = useConfirmation();
+  const title = useRef<HTMLHeadingElement>(null);
+  // Saving removes the button that opened the form (Add my details, or the Ascendant's ask once there's a time): once
+  // their day shows with the new details, focus goes to the page's title.
+  const focusTitle = useRef(false);
+  useEffect(() => {
+    if (!birthData || !focusTitle.current) return;
+    focusTitle.current = false;
+    title.current?.focus();
+  }, [birthData]);
 
   return (
     <section className="relative isolate flex flex-1 flex-col items-center overflow-hidden px-4 pb-14 pt-10 text-center sm:pt-12">
       <HomeSky dim />
       <div className="w-full max-w-3xl">
         <p className="eyebrow mb-2 min-h-5 first-letter:uppercase">{today}</p>
-        <h1 className="mb-6 font-display text-4xl font-light leading-tight text-text sm:text-5xl">{homeDay.title}</h1>
+        <h1
+          ref={title}
+          tabIndex={-1}
+          className="mb-6 font-display text-4xl font-light leading-tight text-text outline-hidden sm:text-5xl"
+        >
+          {homeDay.title}
+        </h1>
 
         {profiles === "loading" ? (
           <p aria-live="polite" className="font-text text-sm text-text-muted">
@@ -59,16 +82,36 @@ export default function YourDay({ owner }: { owner: string }) {
             </button>
           </Alert>
         ) : birthData ? (
-          <DaySky birthData={birthData} />
+          <DaySky birthData={birthData} onAddTime={() => setEditing("time")} />
         ) : (
           <>
-            <NoDetails />
+            <NoDetails onAdd={() => setEditing("add")} />
             <ul role="list" aria-label={copy.readingsLabel} className="grid gap-4 text-left sm:grid-cols-2">
               {READINGS.map(({ key, path, glyph }) => (
                 <ReadingCard key={key} href={href(path)} glyph={glyph} {...copy.readings[key]} />
               ))}
             </ul>
           </>
+        )}
+
+        {editing && (
+          <EditPersonDialog
+            profile={editing === "time" ? (own ?? null) : null}
+            adding={{ isSelf: true }}
+            owner={owner}
+            focus={editing === "time" ? "birthTime" : undefined}
+            onSaved={() => {
+              confirm(profilesCopy[language].mineSavedNow);
+              focusTitle.current = true;
+              setEditing(undefined);
+              reload();
+            }}
+            onGone={() => {
+              setEditing(undefined);
+              reload();
+            }}
+            onClose={() => setEditing(undefined)}
+          />
         )}
 
         {/* Keyed by the account, so another account never sees this one's rows while its own load. */}
@@ -79,11 +122,26 @@ export default function YourDay({ owner }: { owner: string }) {
 }
 
 /** The reader's own sky today: their big three, their strongest transits, and the readings with a line each. */
-function DaySky({ birthData }: { birthData: BirthData }) {
-  const { copy, href, t } = useLanguage();
+function DaySky({ birthData, onAddTime }: { birthData: BirthData; onAddTime: () => void }) {
+  const { copy, href, locale, t } = useLanguage();
   const { homeDay, homeSky } = copy;
   const { chart, transits, three, ranked, lines } = useSky(birthData);
   const top = ranked?.slice(0, TOP_TRANSITS);
+  // Today in your sky already names the strongest: the transits card says how many there are and which turns exact
+  // next among the rest (#381), in the reader's own time.
+  let transitsLine: string | undefined;
+  if (ranked && ranked.length > 0 && typeof transits.state === "object") {
+    const now = new Date(transits.state.calculatedFor);
+    const next = nextToTurnExact(ranked.slice(TOP_TRANSITS), now);
+    const day = (date: Date) => date.toLocaleDateString(locale, { day: "numeric", month: "long" });
+    const exact = next?.timing?.exact && new Date(next.timing.exact);
+    transitsLine = homeDay.transits(
+      ranked.length,
+      next && exact
+        ? { label: t.transitCard.label(next), date: day(exact) === day(now) ? null : day(exact) }
+        : undefined
+    );
+  }
 
   return (
     <>
@@ -97,7 +155,7 @@ function DaySky({ birthData }: { birthData: BirthData }) {
             </button>
           </Alert>
         )}
-        {three && <BigThreeChips three={three} />}
+        {three && <BigThreeChips three={three} onAddTime={onAddTime} />}
       </div>
 
       <section
@@ -149,7 +207,7 @@ function DaySky({ birthData }: { birthData: BirthData }) {
             href={href(path)}
             glyph={glyph}
             {...copy.readings[key]}
-            description={lines[key] ?? copy.readings[key].description}
+            description={(key === "transits" && transitsLine) || (lines[key] ?? copy.readings[key].description)}
           />
         ))}
       </ul>
@@ -157,8 +215,8 @@ function DaySky({ birthData }: { birthData: BirthData }) {
   );
 }
 
-/** Without their own details saved, the reader is asked for them, on the account page where they're kept. */
-function NoDetails() {
+/** Without their own details saved, the reader is asked for them, in the same form as on the account page. */
+function NoDetails({ onAdd }: { onAdd: () => void }) {
   const { homeDay } = useLanguage().copy;
   return (
     <div
@@ -171,9 +229,9 @@ function NoDetails() {
         <h2 className="mb-1 font-display text-2xl text-text">{homeDay.noDetailsTitle}</h2>
         <p className="font-text text-sm leading-relaxed text-text-secondary">{homeDay.noDetailsBody}</p>
       </div>
-      <Link href="/account" className={buttonVariants({ size: "md", className: "shrink-0 self-start sm:self-center" })}>
+      <Button type="button" size="md" onClick={onAdd} className="shrink-0 self-start sm:self-center">
         {homeDay.noDetailsLink}
-      </Link>
+      </Button>
     </div>
   );
 }

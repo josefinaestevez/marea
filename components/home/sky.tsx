@@ -62,8 +62,11 @@ export function useSky(birthData: BirthData) {
   return { chart, transits, three, ranked, lines };
 }
 
-/** Sun, Moon and Ascendant as chips; the Ascendant asks for a birth time when there's none. */
-export function BigThreeChips({ three }: { three: BigThree }) {
+/**
+ * Sun, Moon and Ascendant as chips; the Ascendant asks for a birth time when there's none, and with `onAddTime` the
+ * ask is a button that opens the details with the time field ready (#384).
+ */
+export function BigThreeChips({ three, onAddTime }: { three: BigThree; onAddTime?: () => void }) {
   const { copy, names } = useLanguage();
   const { homeSky } = copy;
   return (
@@ -90,6 +93,14 @@ export function BigThreeChips({ three }: { three: BigThree }) {
               </span>{" "}
               {names(sign)}
             </span>
+          ) : onAddTime ? (
+            <button
+              type="button"
+              onClick={onAddTime}
+              className="focus-ring rounded-sm text-accent underline underline-offset-4 hover:no-underline"
+            >
+              {homeSky.noAscendant}
+            </button>
           ) : (
             <span className="text-text-muted">{homeSky.noAscendant}</span>
           )}

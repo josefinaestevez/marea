@@ -11,11 +11,20 @@ import { useLanguage } from "@/components/LanguageProvider";
 import SiteHeader from "@/components/SiteHeader";
 import { useAuthUser } from "@/components/useAuthUser";
 import type { BirthDateRangeError } from "@/lib/birth-date";
-import { forgetGuestSky, readGuestSky, readServerGuestSky, saveGuestSky, subscribeGuestSky } from "@/lib/guest-sky";
+import {
+  forgetGuestSky,
+  readGuestSky,
+  readServerGuestSky,
+  saveGuestSky,
+  subscribeGuestSky,
+  type GuestSky,
+} from "@/lib/guest-sky";
+import { forgetStoredSky, returnPathWithSky, storeSkyForSignUp } from "@/lib/guest-sky-handover";
 import { signUpHref } from "@/lib/private-pages";
 import { profilesCopy } from "@/lib/profiles-copy";
 import { checkBirthDetails } from "@/lib/readings/requests";
 import { supabaseConfig } from "@/lib/supabase/config";
+import { randomUuid } from "@/lib/uuid";
 import type { BirthData, BirthPlaceError, TransitInputField } from "@/types";
 
 /** The history entries the home page adds: the details form after Start, and again from "Change my details". */
@@ -57,6 +66,8 @@ export default function HomeView({ intro }: { intro: boolean }) {
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
   }, []);
+  // The field to focus when the form opens, instead of its heading: the birth time, from the Ascendant's ask (#384).
+  const focusField = useRef<"birthTime">(undefined);
   /** Opens the details form on a new history entry. */
   const openForm = (entry: HomeStepEntry) => {
     window.history.pushState({ [HOME_STEP_KEY]: entry }, "");
@@ -86,7 +97,10 @@ export default function HomeView({ intro }: { intro: boolean }) {
     }
     if (shownStep === "intro" || shownStep === "readings") return;
     window.scrollTo({ top: 0 });
-    heading.current?.focus({ preventScroll: true });
+    const field =
+      shownStep === "details" && focusField.current && document.getElementById(`home-${focusField.current}`);
+    focusField.current = undefined;
+    (field || heading.current)?.focus({ preventScroll: true });
   }, [shownStep]);
 
   return (
@@ -106,11 +120,16 @@ export default function HomeView({ intro }: { intro: boolean }) {
         {step === "sky" && sky && (
           <YourSky
             heading={heading}
-            birthData={sky.birthData}
+            sky={sky}
             onChange={() => openForm("edit")}
+            onAddTime={() => {
+              focusField.current = "birthTime";
+              openForm("edit");
+            }}
             onForget={() => {
               setStarted(false);
               forgetGuestSky();
+              forgetStoredSky();
             }}
           />
         )}
@@ -277,18 +296,23 @@ function Details({
 /** "Your sky": the guest's Sun, Moon and Ascendant, then the four readings, each with a line about them. */
 function YourSky({
   heading,
-  birthData,
+  sky,
   onChange,
+  onAddTime,
   onForget,
 }: {
   heading: RefObject<HTMLHeadingElement | null>;
-  birthData: BirthData;
+  sky: GuestSky;
   onChange: () => void;
+  onAddTime: () => void;
   onForget: () => void;
 }) {
   const { copy, href, t } = useLanguage();
   const { homeSky } = copy;
-  const { chart, three, lines } = useSky(birthData);
+  const { chart, three, lines } = useSky(sky.birthData);
+  // The account page fills in the add-your-details form from the copy "Create a free account" keeps (#385), found by
+  // this nonce in the address it returns to. Only rendered in the browser: the server has no sky.
+  const [nonce] = useState(randomUuid);
   const linkClass = "focus-ring rounded-sm text-accent underline-offset-4 hover:underline";
 
   return (
@@ -313,7 +337,7 @@ function YourSky({
               </button>
             </Alert>
           )}
-          {three && <BigThreeChips three={three} />}
+          {three && <BigThreeChips three={three} onAddTime={onAddTime} />}
         </div>
 
         {/* The details last only as long as this tab: the way to keep them is an account (#374). Right under the big
@@ -329,9 +353,10 @@ function YourSky({
               <h2 className="mb-1 font-display text-2xl text-text">{homeSky.keepTitle}</h2>
               <p className="font-text text-sm leading-relaxed text-text-secondary">{homeSky.keepBody}</p>
             </div>
-            {/* After sign-up, the account page, where they add their details (they don't survive the page load). */}
+            {/* After sign-up, the account page, with the add-your-details form filled in from the copy kept here. */}
             <a
-              href={signUpHref("/account")}
+              href={signUpHref(returnPathWithSky("/account", nonce))}
+              onClick={() => storeSkyForSignUp(sky, nonce)}
               className={buttonVariants({ size: "md", className: "shrink-0 self-start sm:self-center" })}
             >
               {homeSky.keepLink}
