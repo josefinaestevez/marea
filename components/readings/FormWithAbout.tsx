@@ -27,9 +27,11 @@ export default function FormWithAbout({
         {heading}
         {children}
       </div>
-      <div className="mt-12 lg:col-start-1 lg:row-start-1 lg:mt-0 lg:border-r lg:border-accent/10 lg:py-12 lg:pl-6 lg:pr-8">
-        <div className="lg:sticky lg:top-12">{about}</div>
-      </div>
+      {about && (
+        <div className="mt-12 lg:col-start-1 lg:row-start-1 lg:mt-0 lg:border-r lg:border-accent/10 lg:py-12 lg:pl-6 lg:pr-8">
+          <div className="lg:sticky lg:top-12">{about}</div>
+        </div>
+      )}
     </div>
   );
 }

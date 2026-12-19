@@ -807,8 +807,12 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
                     ? { value: returnDraft, onChange: setReturnDraft, keptPlace: formKeptPlace }
                     : undefined
                 }
-                // What the reading is, with the form only (#249).
-                about={<ReadingAbout page={view === "solar-return" ? "solarReturn" : view} />}
+                // What the reading is, with the form only (#249): not while hidden, before the page knows whether to
+                // open saved results instead.
+                about={
+                  pageState === "form" &&
+                  !awaitingArrival && <ReadingAbout page={view === "solar-return" ? "solarReturn" : view} />
+                }
               />
             </div>
           )}
