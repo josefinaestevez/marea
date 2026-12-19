@@ -2,11 +2,10 @@
 
 import { useContext, useEffect, useEffectEvent, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { Button } from "@josefinaestevez/ui";
+import { Button, LoadingState } from "@josefinaestevez/ui";
 import ChartWheel from "@/components/ChartWheel";
 import { WheelOrTable } from "@/components/readings/ChartTable";
 import { ForSelfContext, usePersonLanguage } from "@/components/ForSelf";
-import LoadingSpinner from "@/components/LoadingSpinner";
 import {
   AnglesAndHouses,
   Aspects,
@@ -186,7 +185,7 @@ export default function SolarReturnView({
             controlsTarget
           )}
 
-        {shown === "loading" && <LoadingSpinner label={t.loading} />}
+        {shown === "loading" && <LoadingState label={t.loading} />}
 
         {shown === "error" && (
           <div className="text-center" role="alert">

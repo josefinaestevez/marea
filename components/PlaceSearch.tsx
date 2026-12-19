@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useEffect, useRef, useId } from "react";
-import { Spinner, inputVariants } from "@josefinaestevez/ui";
+import { useState, useEffect, useRef } from "react";
+import { Combobox } from "@josefinaestevez/ui";
 import type { GeocodeResult } from "@/app/api/geocode/route";
 import type { Language } from "@/lib/language";
 import { geocodeResponseSchema } from "@/lib/geocode";
@@ -49,32 +49,16 @@ export default function PlaceSearch({
   const [inputValue, setInputValue] = useState(initial?.displayName ?? "");
   const [suggestions, setSuggestions] = useState<GeocodeResult[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [open, setIsOpen] = useState(false);
   const [searchLanguage, setSearchLanguage] = useState<Language>();
-  const [activeIndex, setActiveIndex] = useState(-1);
   const [isConfirmed, setIsConfirmed] = useState(Boolean(initial));
   const [message, setMessage] = useState<SearchMessage | null>(null);
-
-  const containerRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
   const searchRef = useRef<AbortController | null>(null);
-  const listboxId = useId();
-  const optionId = (index: number) => `${listboxId}-option-${index}`;
 
   const query = inputValue.trim();
-  const isOpen = open && searchLanguage === language;
   const isSearching = isLoading && searchLanguage === language;
   const canSearch = query.length >= MIN_QUERY_LENGTH && !isSearching && !isConfirmed;
-
-  useEffect(() => {
-    function handleClickOutside(e: MouseEvent) {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
-        setIsOpen(false);
-      }
-    }
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+  // Results found in another language are kept but not offered until it comes back.
+  const shown = searchLanguage === language ? suggestions : [];
 
   // Search once the reader pauses typing. `search` is read through a ref, so a pending timer runs
   // the latest one; only a changed query, language or choice restarts the wait.
@@ -103,7 +87,6 @@ export default function PlaceSearch({
     setSearchLanguage(language);
     setIsLoading(true);
     setSuggestions([]);
-    setIsOpen(false);
     setMessage(null);
     try {
       const params = new URLSearchParams({ q: query, language });
@@ -113,7 +96,6 @@ export default function PlaceSearch({
       if (controller.signal.aborted) return;
       if (!res.ok) {
         setSuggestions([]);
-        setIsOpen(false);
         setMessage(
           res.status === 429
             ? { kind: "placeBusy", seconds: Number(res.headers.get("Retry-After")) }
@@ -124,14 +106,12 @@ export default function PlaceSearch({
 
       const results = geocodeResponseSchema.parse(await res.json());
       if (controller.signal.aborted) return;
+      // New results open the list with the first highlighted (Combobox).
       setSuggestions(results);
-      setIsOpen(results.length > 0);
-      setActiveIndex(results.length > 0 ? 0 : -1);
       if (results.length === 0) setMessage({ kind: "noPlaces" });
     } catch {
       if (controller.signal.aborted) return;
       setSuggestions([]);
-      setIsOpen(false);
       setMessage({ kind: "placeFailed" });
     } finally {
       clearTimeout(timeout);
@@ -144,7 +124,6 @@ export default function PlaceSearch({
     setIsLoading(false);
     setInputValue(value);
     setSuggestions([]);
-    setIsOpen(false);
     setMessage(null);
     if (isConfirmed) {
       setIsConfirmed(false);
@@ -152,54 +131,11 @@ export default function PlaceSearch({
     }
   }
 
-  /** Closes the list without a choice; refocusing the field reopens it with nothing highlighted. */
-  function closeList() {
-    setIsOpen(false);
-    setActiveIndex(-1);
-  }
-
   function handleSelect(result: GeocodeResult) {
     setInputValue(result.displayName);
     setIsConfirmed(true);
-    setIsOpen(false);
     setSuggestions([]);
     onSelect(result);
-  }
-
-  function handleKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
-    if (e.key === "Enter") {
-      if (isConfirmed && !isOpen) return;
-      e.preventDefault();
-      if (isOpen && activeIndex >= 0) handleSelect(suggestions[activeIndex]);
-      // Reopened with nothing highlighted: these are the results for this query already, so
-      // highlight the first one instead of searching again (the geocoder is rate-limited).
-      else if (isOpen) setActiveIndex(0);
-      // Closed with Escape (or Tab) on this query's results, in this language: show them again
-      // with the first highlighted rather than searching again.
-      else if (suggestions.length > 0 && searchLanguage === language) {
-        setIsOpen(true);
-        setActiveIndex(0);
-      } else search();
-      return;
-    }
-    // Combobox pattern: ArrowDown on a closed field shows this query's results again, first one highlighted.
-    if (!isOpen && e.key === "ArrowDown" && suggestions.length > 0 && searchLanguage === language) {
-      e.preventDefault();
-      setIsOpen(true);
-      setActiveIndex(0);
-      return;
-    }
-    if (!isOpen) return;
-    if (e.key === "Tab") {
-      // Tabbing on leaves the list behind; a choice needs Enter or a click.
-      closeList();
-    } else if (e.key === "ArrowDown") {
-      e.preventDefault();
-      setActiveIndex((i) => Math.min(i + 1, suggestions.length - 1));
-    } else if (e.key === "ArrowUp") {
-      e.preventDefault();
-      setActiveIndex((i) => Math.max(i - 1, 0));
-    }
   }
 
   const statusText =
@@ -210,87 +146,31 @@ export default function PlaceSearch({
       : message && copy[message.kind];
 
   return (
-    <div
-      ref={containerRef}
-      className="relative"
-      // Close the list when focus leaves the search altogether (Shift+Tab, or a click elsewhere).
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) closeList();
+    <Combobox
+      id={id}
+      value={inputValue}
+      onValueChange={handleInputChange}
+      options={shown.map((result) => {
+        const { primary, secondary } = splitDisplayName(result.displayName);
+        return { id: String(result.placeId), label: primary, description: secondary || undefined };
+      })}
+      onSelect={(option) => {
+        const result = shown.find((place) => String(place.placeId) === option.id);
+        if (result) handleSelect(result);
       }}
-      // Escape in the field closes only the list, not a dialog the search is in.
-      onKeyDown={(event) => {
-        if (event.key !== "Escape" || !isOpen) return;
-        event.preventDefault();
-        event.stopPropagation();
-        closeList();
-      }}
-    >
-      <div className="flex gap-2">
-        <div className="relative min-w-0 flex-1">
-          <input
-            ref={inputRef}
-            id={id}
-            type="text"
-            autoComplete="off"
-            value={inputValue}
-            onChange={(e) => handleInputChange(e.target.value)}
-            onKeyDown={handleKeyDown}
-            onFocus={() => suggestions.length > 0 && setIsOpen(true)}
-            placeholder={placeholder ?? copy.placePlaceholder}
-            // aria-required, not required: the form checks that a place was chosen (not just
-            // typed) and shows its own translated error instead of the browser's.
-            aria-required={required || undefined}
-            className={inputVariants({ className: isConfirmed ? "pr-10 border-accent" : "pr-10" })}
-            role="combobox"
-            aria-expanded={isOpen}
-            aria-controls={listboxId}
-            aria-autocomplete="list"
-            aria-invalid={invalid || undefined}
-            aria-describedby={describedBy}
-            aria-activedescendant={isOpen && activeIndex >= 0 ? optionId(activeIndex) : undefined}
-          />
-
-          <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm">
-            {isSearching && <Spinner size={16} aria-hidden="true" className="text-accent" />}
-            {!isSearching && isConfirmed && <span className="text-accent">✓</span>}
-          </div>
-        </div>
-      </div>
-
-      <p role="status" className={isSearching ? "sr-only" : "empty:hidden mt-1.5 font-text text-xs text-text-muted"}>
-        {isSearching ? copy.searching : searchLanguage === language && statusText}
-      </p>
-
-      <ul
-        id={listboxId}
-        role="listbox"
-        aria-label={copy.matchingPlaces}
-        hidden={!isOpen}
-        // Keeps focus in the field when the list's padding, borders or scrollbar are pressed,
-        // so the blur handler above doesn't close it.
-        onMouseDown={(event) => event.preventDefault()}
-        className="absolute z-20 mt-1 w-full overflow-hidden rounded-lg border border-accent/20 bg-surface shadow-xl"
-      >
-        {suggestions.map((result, index) => {
-          const { primary, secondary } = splitDisplayName(result.displayName);
-          return (
-            <li
-              key={result.placeId}
-              id={optionId(index)}
-              role="option"
-              aria-selected={index === activeIndex}
-              onMouseDown={() => handleSelect(result)}
-              onMouseEnter={() => setActiveIndex(index)}
-              className={`cursor-pointer px-4 py-3 ${
-                index === activeIndex ? "bg-accent/10" : "hover:bg-accent/5"
-              } ${index > 0 ? "border-t border-accent/10" : ""}`}
-            >
-              <span className="block font-text text-sm text-text">{primary}</span>
-              {secondary && <span className="block font-text text-xs text-text-muted truncate">{secondary}</span>}
-            </li>
-          );
-        })}
-      </ul>
-    </div>
+      // Enter searches straight away (and retries); once a place is chosen it submits the form.
+      onEnter={isConfirmed ? undefined : () => void search()}
+      listLabel={copy.matchingPlaces}
+      loading={isSearching}
+      loadingLabel={copy.searching}
+      status={searchLanguage === language ? statusText : null}
+      confirmed={isConfirmed}
+      placeholder={placeholder ?? copy.placePlaceholder}
+      // aria-required, not required: the form checks that a place was chosen (not just
+      // typed) and shows its own translated error instead of the browser's.
+      aria-required={required || undefined}
+      aria-invalid={invalid || undefined}
+      aria-describedby={describedBy}
+    />
   );
 }

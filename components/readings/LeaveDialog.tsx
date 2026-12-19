@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Alert, Button, Dialog, TextField } from "@josefinaestevez/ui";
+import { Alert, Button, Checkbox, Dialog, TextField } from "@josefinaestevez/ui";
 import { useLanguage } from "@/components/LanguageProvider";
 import { journalCopy } from "@/lib/journal-copy";
 import { profileLabel, type Profile } from "@/lib/profiles";
@@ -102,15 +102,7 @@ export default function LeaveDialog({
         {asksName && (
           <div className="mb-5 space-y-3">
             {details.canBeMe && (
-              <label className="flex min-h-11 items-center gap-2 text-sm text-text">
-                <input
-                  type="checkbox"
-                  checked={isMe}
-                  onChange={(event) => setIsMe(event.target.checked)}
-                  className="h-4 w-4 accent-accent"
-                />
-                {people.isMe}
-              </label>
+              <Checkbox label={people.isMe} checked={isMe} onChange={(event) => setIsMe(event.target.checked)} />
             )}
             <TextField
               label={people.name}
