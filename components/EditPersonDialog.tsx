@@ -33,6 +33,7 @@ export default function EditPersonDialog({
   onSaved,
   onGone,
   onClose,
+  focus,
 }: {
   /** The person to edit; null to add one. */
   profile: Profile | null;
@@ -44,6 +45,8 @@ export default function EditPersonDialog({
   /** The person was no longer saved (deleted meanwhile, e.g. in another tab). */
   onGone: () => void;
   onClose: () => void;
+  /** A field to start on instead of the first: the birth time, from the Ascendant's ask on Your day (#384). */
+  focus?: "birthTime";
 }) {
   const { language } = useLanguage();
   const copy = profilesCopy[language];
@@ -78,6 +81,11 @@ export default function EditPersonDialog({
           : content.current?.querySelector<HTMLElement>("button[type=submit]");
     field?.focus();
   });
+
+  // After the dialog opens (its own effect runs first and focuses the first field).
+  useEffect(() => {
+    if (focus) content.current?.querySelector<HTMLElement>(`#${focus}`)?.focus();
+  }, [focus]);
 
   async function save(data: BirthData) {
     if (state === "saving") return;

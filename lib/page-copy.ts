@@ -88,6 +88,10 @@ const en = {
     todayIntro: "The three transits that weigh most for you right now.",
     quiet: "A quiet sky for you today: no transit stands out.",
     seeAll: "See all your transits",
+    /** The transits card's line (#381): what the list above leaves out, how many are active and the next to peak. */
+    transits: (count: number, next?: { label: string; date: string | null }) =>
+      `${count} ${count === 1 ? "transit is" : "transits are"} active for you today.` +
+      (next ? ` Next to turn exact: ${next.label}, ${next.date === null ? "today" : `on ${next.date}`}.` : ""),
     noDetailsTitle: "Add your birth details",
     noDetailsBody:
       "Save them once and this page opens on your day: your strongest transits and a line for each reading.",
@@ -282,7 +286,7 @@ export const pageCopy: Record<Language, typeof en> = {
       sun: "Sol",
       moon: "Luna",
       ascendant: "Ascendente",
-      noAscendant: "Añade tu hora de nacimiento para verlo",
+      noAscendant: "Añade tu hora para verlo",
       bigThreeLabel: "Tu Sol, tu Luna y tu Ascendente",
       loadError: "No hemos podido calcular tu cielo ahora mismo.",
       transits: (label: string) => `Lo más fuerte ahora: ${label}.`,
@@ -308,6 +312,11 @@ export const pageCopy: Record<Language, typeof en> = {
       todayIntro: "Los tres tránsitos que más pesan para ti ahora mismo.",
       quiet: "Un cielo tranquilo para ti hoy: ningún tránsito destaca.",
       seeAll: "Ver todos tus tránsitos",
+      transits: (count: number, next?: { label: string; date: string | null }) =>
+        `Hoy tienes ${count} ${count === 1 ? "tránsito activo" : "tránsitos activos"}.` +
+        (next
+          ? ` El próximo en hacerse exacto: ${next.label}, ${next.date === null ? "hoy" : `el ${next.date}`}.`
+          : ""),
       noDetailsTitle: "Añade tus datos de nacimiento",
       noDetailsBody:
         "Guárdalos una vez y esta página se abrirá con tu día: tus tránsitos más fuertes y una línea para cada lectura.",
