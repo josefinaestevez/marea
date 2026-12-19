@@ -4,7 +4,8 @@
  * (#162). The other headers are static and set on every route from next.config.ts.
  *
  * Everything the browser loads is same-origin: fonts are self-hosted by next/font, place search goes through
- * /api/geocode, and Vercel Web Analytics loads its script and sends page views through /_vercel/insights (#397). The
+ * /api/geocode, and Vercel Web Analytics and Speed Insights load their scripts and send page views and load times through
+ * /_vercel/insights and /_vercel/speed-insights (#397, #406). The
  * only cross-origin request from the browser is Supabase auth and data. Google and Apple sign-in and the Ko-fi link are top-level navigations, which CSP does not restrict.
  */
 export interface SecurityHeaderOptions {
