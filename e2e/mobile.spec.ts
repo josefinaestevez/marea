@@ -8,6 +8,17 @@ import { ReadingsPage } from "./pages/readings";
 test.describe("large phone", () => {
   test.use({ viewport: { width: 440, height: 956 }, isMobile: true, hasTouch: true });
 
+  test("Clear time doesn't focus the time field, which would open the picker again (#426)", async ({ page }) => {
+    await page.goto("/chart");
+    const readings = new ReadingsPage(page, "en");
+    await readings.waitForHydration();
+    await readings.birthTime.fill("14:30");
+    await page.getByRole("button", { name: "Clear time", exact: true }).tap();
+    await expect(readings.birthTime).toHaveValue("");
+    await expect(readings.birthTime).not.toBeFocused();
+    await expect(page.locator(":focus")).toContainText("Birth time");
+  });
+
   test("the birth form's fields line up on a large phone", async ({ page }) => {
     await page.goto("/transits");
     const date = page.locator("#birthDate");

@@ -97,6 +97,8 @@ export default function BirthForm({
     setPlace(restart ?? null);
   }
   const dateInput = useRef<HTMLInputElement>(null);
+  const timeInput = useRef<HTMLInputElement>(null);
+  const timeField = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!isLoading && invalidField === "birthDate") dateInput.current?.focus();
   }, [invalidField, isLoading]);
@@ -161,27 +163,51 @@ export default function BirthForm({
           error={invalidField === "birthDate" ? <span role="alert">{errorMessage("birthDate")}</span> : undefined}
         />
 
-        <TextField
-          id={`${idPrefix}birthTime`}
-          type="time"
-          label={
-            <>
-              {copy.birthTime} <span className="text-text-muted">{copy.optional}</span>
-            </>
-          }
-          value={birthTime}
-          onChange={(event) => {
-            setBirthTime(event.target.value);
-            onEdit("birthTime");
-          }}
-          onInvalid={(event) => {
-            event.preventDefault();
-            onInvalid("birthTime");
-            event.currentTarget.focus();
-          }}
-          error={invalidField === "birthTime" ? <span role="alert">{errorMessage("birthTime")}</span> : undefined}
-          hint={birthTime ? undefined : copy.birthTimeHint}
-        />
+        <div ref={timeField} tabIndex={-1} className="outline-hidden">
+          <TextField
+            ref={timeInput}
+            id={`${idPrefix}birthTime`}
+            type="time"
+            label={
+              <>
+                {copy.birthTime} <span className="text-text-muted">{copy.optional}</span>
+              </>
+            }
+            value={birthTime}
+            onChange={(event) => {
+              setBirthTime(event.target.value);
+              onEdit("birthTime");
+            }}
+            onInvalid={(event) => {
+              event.preventDefault();
+              onInvalid("birthTime");
+              event.currentTarget.focus();
+            }}
+            error={invalidField === "birthTime" ? <span role="alert">{errorMessage("birthTime")}</span> : undefined}
+            hint={birthTime ? undefined : copy.birthTimeHint}
+          />
+          {/* The iPhone time wheel has no way to empty the field once a time is picked (#426). */}
+          {birthTime && (
+            <Button
+              type="button"
+              variant="link"
+              tone="muted"
+              size="sm"
+              // Where the hint was, in the hint's line (a 24px target over it), so the form keeps its height.
+              className="-mb-1 mt-0.5 flex h-auto min-h-6 w-fit px-0 py-1 text-xs leading-4 underline underline-offset-2"
+              onClick={() => {
+                setBirthTime("");
+                onEdit("birthTime");
+                // Focusing the input on a touch screen opens the time wheel again, which would put a time
+                // back, so focus goes to the field's wrapper there instead.
+                if (window.matchMedia("(pointer: coarse)").matches) timeField.current?.focus();
+                else timeInput.current?.focus();
+              }}
+            >
+              {copy.clearBirthTime}
+            </Button>
+          )}
+        </div>
 
         {/* Birth place */}
         <div>

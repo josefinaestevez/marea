@@ -1,5 +1,6 @@
 import { chartPairText } from "@/lib/interpretations/chart-pairs";
 import { localizedHref } from "@/lib/localized-href";
+import { pageCopy } from "@/lib/page-copy";
 import { READING_REQUEST_TIMEOUT_MS } from "../lib/reading-request";
 import { expect, placeQuery, test } from "./fixtures/providers";
 import { ReadingsPage } from "./pages/readings";
@@ -604,6 +605,24 @@ for (const example of [
       await expect(page.getByRole("alert").filter({ hasText: example.placeNotChosen })).toHaveCount(0);
       await readings.submit("transits");
       await expect(page.getByRole("heading", { name: example.natalPositions, exact: true })).toBeVisible();
+    });
+
+    test("clears a picked birth time, which a phone's time picker can't do (#426)", async ({ page }) => {
+      const copy = pageCopy[example.language];
+      await page.goto("/chart");
+      const readings = new ReadingsPage(page, example.language);
+      await readings.waitForHydration();
+      const clear = page.getByRole("button", { name: copy.clearBirthTime, exact: true });
+      await expect(readings.birthTime).toHaveAccessibleDescription(copy.birthTimeHint);
+      await expect(clear).toHaveCount(0);
+
+      await readings.birthTime.fill("14:30");
+      await expect(readings.birthTime).not.toHaveAccessibleDescription(copy.birthTimeHint);
+      await clear.click();
+      await expect(readings.birthTime).toHaveValue("");
+      await expect(readings.birthTime).toBeFocused();
+      await expect(readings.birthTime).toHaveAccessibleDescription(copy.birthTimeHint);
+      await expect(clear).toHaveCount(0);
     });
 
     test("highlights out-of-range dates and clears the error on edit", async ({ page }) => {
