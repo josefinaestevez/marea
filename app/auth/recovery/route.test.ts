@@ -12,8 +12,8 @@ import { POST as updatePassword } from "./update/route";
 
 const origin = "https://marea.example";
 const path = "/auth/recovery";
-const sessionCookie = "marea-recovery-session";
-const verifierCookie = "marea-recovery-session-code-verifier";
+const sessionCookie = "phase-recovery-session";
+const verifierCookie = "phase-recovery-session-code-verifier";
 const normalSession = "sb-project-auth-token=normal-session";
 const provider = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>();
 

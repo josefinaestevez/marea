@@ -7,7 +7,8 @@ import { authCookieOptions } from "./cookie-options";
 
 export const RECOVERY_PATH = "/auth/recovery";
 export const RECOVERY_FORM_HEADER = "X-Marea-Recovery-Form";
-const STORAGE_KEY = "marea-recovery-session";
+// Kept from before the rename to Marea (#224): renaming it would break reset links sent before a deploy.
+const STORAGE_KEY = "phase-recovery-session";
 const VERIFIER_KEY = `${STORAGE_KEY}-code-verifier`;
 const FORM_LIFETIME = 15 * 60;
 
