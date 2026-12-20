@@ -4,7 +4,7 @@ import type { BirthData } from "@/types";
 import type { Language } from "@/lib/language";
 import { profilesCopy } from "@/lib/profiles-copy";
 
-export const PROFILES_TABLE = "phase_profiles";
+export const PROFILES_TABLE = "marea_profiles";
 export const PROFILE_COLUMNS =
   "id, name, is_self, birth_date, birth_time, birth_place, lat, lon, solar_return_place, updated_at";
 
@@ -16,7 +16,7 @@ export const returnPlaceSchema = z.object({
 });
 export type ReturnPlace = z.infer<typeof returnPlaceSchema>;
 
-/** A row of phase_profiles as the client reads it. */
+/** A row of marea_profiles as the client reads it. */
 export const profileRowSchema = z.object({
   id: z.uuid(),
   name: z.string().check(z.minLength(1), z.maxLength(80)),
@@ -113,7 +113,7 @@ export function isDefaultMeName(name: string) {
 /**
  * What saving an edit of a saved person in the account page writes, validated like a save from the form
  * (`profileFields`). Every field is written, so the row ends up as shown even if another tab
- * changed it meanwhile; the phase_profiles_details_changed trigger only unlinks readings when the
+ * changed it meanwhile; the marea_profiles_details_changed trigger only unlinks readings when the
  * stored details actually differ. `detailsChanged` compares with the details as loaded. Every saved person needs a
  * name, the reader's own too (#317): own details saved without one ("Me") get it the next time they're edited.
  * `invalid` names the field to fix when the name or details aren't valid.

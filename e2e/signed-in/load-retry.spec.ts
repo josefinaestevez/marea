@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import { expect, signInFirst, test } from "./fixtures";
 
 /** Fails every read of `table` until the returned function is called. */
-async function failReads(page: Page, table: "phase_profiles" | "phase_saved_readings") {
+async function failReads(page: Page, table: "marea_profiles" | "marea_saved_readings") {
   const url = new RegExp(`/rest/v1/${table}\\?`);
   await page.route(url, (route) =>
     route.request().method() === "GET" ? route.fulfill({ status: 500, json: { message: "down" } }) : route.fallback()
@@ -49,7 +49,7 @@ for (const example of [
 
     test("the journal list", async ({ page, db }) => {
       await db.addReading(null);
-      const restore = await failReads(page, "phase_saved_readings");
+      const restore = await failReads(page, "marea_saved_readings");
       await page.goto("/journal");
       await expect(page.getByText(example.journalFailed)).toBeVisible();
 
@@ -61,13 +61,13 @@ for (const example of [
 
     test("a saved reading", async ({ page, db }) => {
       const id = await db.addReading(null);
-      const restore = await failReads(page, "phase_saved_readings");
+      const restore = await failReads(page, "marea_saved_readings");
       await page.goto(`/journal/${id}`);
       await expect(page.getByText(example.readingFailed)).toBeVisible();
 
       await restore();
       // The seeded row has no renderable reading, so it fails again: what matters is that it asked.
-      const asked = page.waitForRequest(/\/rest\/v1\/phase_saved_readings\?/);
+      const asked = page.waitForRequest(/\/rest\/v1\/marea_saved_readings\?/);
       await retry(page).click();
       await asked;
       await expect(page.getByRole("heading", { level: 1, name: example.journalTitle })).toBeFocused();
@@ -76,7 +76,7 @@ for (const example of [
 
     test("saved people on the account page", async ({ page, db }) => {
       await db.addProfile({ name: "Bea", birth_date: "1985-03-02" });
-      const restore = await failReads(page, "phase_profiles");
+      const restore = await failReads(page, "marea_profiles");
       await page.goto("/account");
       await expect(page.getByText(example.peopleFailed)).toBeVisible();
 
@@ -89,7 +89,7 @@ for (const example of [
 
     test("saved people on the form, above it", async ({ page, db }) => {
       await db.addProfile({ name: "Ada", is_self: true, birth_date: "1990-06-15" });
-      const restore = await failReads(page, "phase_profiles");
+      const restore = await failReads(page, "marea_profiles");
       await page.goto("/transits");
       const error = page.getByText(example.peopleFailed);
       await expect(error).toBeVisible();

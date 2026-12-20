@@ -62,8 +62,8 @@ describe("shared limits", () => {
       "EVAL",
       SLIDING_WINDOW_SCRIPT,
       2,
-      "phase:production:cap:60000",
-      "phase:production:cap:86400000",
+      "marea:production:cap:60000",
+      "marea:production:cap:86400000",
       1_000,
       expect.any(String),
       60_000,
@@ -93,7 +93,7 @@ describe("shared limits", () => {
     const limit = createIpLimit("feedback", MINUTE);
     expect(await limit(requestFrom())).toBeNull();
     expect((await limit(requestFrom()))?.status).toBe(429);
-    expect(commands[0][3]).toBe("phase:local:feedback:unknown:60000");
+    expect(commands[0][3]).toBe("marea:local:feedback:unknown:60000");
   });
 
   it("stops asking the store about a refused caller until the retry time", async () => {

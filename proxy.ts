@@ -15,7 +15,7 @@ import { sessionState, type SessionState } from "@/lib/supabase/session-state";
  * (`localhost`), so it fetches them over HTTP and the rewritten request comes through this proxy again. This
  * token, known only to this server, lets that second pass keep the language the first one set.
  */
-const REWRITE_HEADER = "x-phase-rewrite";
+const REWRITE_HEADER = "x-marea-rewrite";
 const REWRITE_TOKEN = crypto.randomUUID();
 
 const FILE_ADDRESS = /\.[a-zA-Z0-9]+$/;

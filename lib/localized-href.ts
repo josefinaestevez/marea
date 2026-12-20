@@ -17,7 +17,7 @@ export const PUBLIC_PATHS = [
 ] as const;
 
 /** Set by proxy.ts from the address, so pages render in the language their URL names. */
-export const LANGUAGE_HEADER = "x-phase-language";
+export const LANGUAGE_HEADER = "x-marea-language";
 
 const PREFIX = "/es";
 

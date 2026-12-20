@@ -25,7 +25,7 @@ let history: ReturnType<typeof fakeHistory>;
 
 /** Points the current history entry at `key`, as going back to that entry would. */
 const visit = (key: string) => {
-  history.state = { phaseReadingEntry: key };
+  history.state = { mareaReadingEntry: key };
 };
 
 const draft = (owner: string, birthDate = "1990-06-15") => ({
@@ -49,7 +49,7 @@ describe("markReadingEntry", () => {
   it("adds a key to the current entry, keeping the router's state", () => {
     const key = markReadingEntry();
     expect(key).toMatch(/^[0-9a-f-]{36}$/);
-    expect(history.replaceState).toHaveBeenCalledWith({ __NA: true, phaseReadingEntry: key }, "");
+    expect(history.replaceState).toHaveBeenCalledWith({ __NA: true, mareaReadingEntry: key }, "");
   });
 
   it("reuses the entry's key once it has one", () => {
@@ -61,14 +61,14 @@ describe("markReadingEntry", () => {
   it("works when the entry has no state yet", () => {
     history.state = null;
     const key = markReadingEntry();
-    expect(history.state).toEqual({ phaseReadingEntry: key });
+    expect(history.state).toEqual({ mareaReadingEntry: key });
   });
 
   it("ignores a key that isn't a string", () => {
-    history.state = { phaseReadingEntry: 42 };
+    history.state = { mareaReadingEntry: 42 };
     const key = markReadingEntry();
     expect(typeof key).toBe("string");
-    expect(history.state).toEqual({ phaseReadingEntry: key });
+    expect(history.state).toEqual({ mareaReadingEntry: key });
   });
 });
 

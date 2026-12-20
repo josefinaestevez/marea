@@ -7,9 +7,10 @@ import { FOREIGN_KEY_VIOLATION, ROW_LIMIT_ERROR } from "./errors";
 import type { SavedSnapshot } from "@/lib/journal";
 import { postgrestQuote, type JournalKind } from "@/lib/journal-list";
 
-const TABLE = "phase_saved_readings";
-// The person comes from phase_profiles; deleting them unlinks the reading, so no name lingers.
-const PROFILE_EMBED = "profile:phase_profiles!phase_saved_readings_profile_fkey(name, is_self)";
+const TABLE = "marea_saved_readings";
+// The person comes from marea_profiles; deleting them unlinks the reading, so no name lingers.
+// One foreign key links the two tables, so the embed needs no hint by name.
+const PROFILE_EMBED = "profile:marea_profiles(name, is_self)";
 
 export type LinkedProfile = { name: string; is_self: boolean } | null;
 /** What a journal row is: a day of transits, a solar return (of `year`), or a synastry (of two people). */

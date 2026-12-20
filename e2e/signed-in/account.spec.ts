@@ -154,7 +154,7 @@ test.describe("Changing the password", () => {
 
     const change = page.getByRole("button", { name: "Change password", exact: true });
     const form = page.getByRole("form", { name: "Change password" });
-    const newPassword = `phase-e2e-new-${crypto.randomUUID()}`;
+    const newPassword = `marea-e2e-new-${crypto.randomUUID()}`;
 
     await change.click();
     const current = form.getByRole("textbox", { name: "Current password", exact: true });

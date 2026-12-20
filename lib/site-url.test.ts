@@ -6,11 +6,11 @@ afterEach(() => vi.unstubAllEnvs());
 describe("siteUrl", () => {
   it.each([
     ["preview", "https://branch.vercel.app"],
-    ["production", "https://phase.example"],
+    ["production", "https://marea.example"],
   ])("uses the right host on %s", (env, url) => {
     vi.stubEnv("VERCEL_ENV", env);
     vi.stubEnv("VERCEL_URL", "branch.vercel.app");
-    vi.stubEnv("VERCEL_PROJECT_PRODUCTION_URL", "phase.example");
+    vi.stubEnv("VERCEL_PROJECT_PRODUCTION_URL", "marea.example");
     expect(siteUrl()).toBe(url);
   });
 

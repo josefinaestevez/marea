@@ -28,12 +28,12 @@ const confirmed = { id: "user-1", email: "ada@example.com", email_confirmed_at: 
 let ip = 0;
 
 function request({
-  origin = "https://phase.example",
+  origin = "https://marea.example",
   cookie = "sb-ref-auth-token=abc; sb-ref-auth-token.1=def; lang=es",
 } = {}) {
   const headers: Record<string, string> = { "x-real-ip": `10.20.0.${++ip}`, Cookie: cookie };
   if (origin) headers.Origin = origin;
-  return new NextRequest("https://phase.example/api/account", { method: "DELETE", headers });
+  return new NextRequest("https://marea.example/api/account", { method: "DELETE", headers });
 }
 
 beforeEach(() => {
@@ -147,10 +147,10 @@ describe("DELETE /api/account", () => {
   });
 
   it("answers 429 once a client is over its limit", async () => {
-    const headers = { "x-real-ip": "192.0.2.70", Origin: "https://phase.example" };
+    const headers = { "x-real-ip": "192.0.2.70", Origin: "https://marea.example" };
     let res: Response | undefined;
     for (let i = 0; i < 6; i++) {
-      res = await DELETE(new NextRequest("https://phase.example/api/account", { method: "DELETE", headers }));
+      res = await DELETE(new NextRequest("https://marea.example/api/account", { method: "DELETE", headers }));
     }
     expect(res!.status).toBe(429);
     expect(res!.headers.get("Retry-After")).toBeTruthy();

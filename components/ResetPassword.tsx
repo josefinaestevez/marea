@@ -44,7 +44,7 @@ export default function ResetPassword({
       } else if (response.status === 401) {
         setMessage("invalidResetLink");
       } else {
-        const refreshedFormId = response.headers.get("X-Phase-Recovery-Form");
+        const refreshedFormId = response.headers.get("X-Marea-Recovery-Form");
         if (refreshedFormId) setFormId(refreshedFormId);
         setMessage(response.status === 422 ? "passwordRejected" : "passwordUpdateFailed");
       }

@@ -36,7 +36,7 @@ describe("saved transit readings", () => {
     expect(saved).not.toHaveProperty("birthDate");
     expect(saved).not.toHaveProperty("birthPlace");
     expect(saved).not.toHaveProperty("birthTime");
-    // Names live only in phase_profiles; readings never copy them.
+    // Names live only in marea_profiles; readings never copy them.
     expect(readingSnapshotSchema.parse({ ...saved, subject: "Alex" })).not.toHaveProperty("subject");
     expect(readingDateSchema.parse("2026-12-04T21:15:00+00:00")).toBeTruthy();
   });
@@ -208,7 +208,7 @@ describe("saved solar returns", () => {
       chart: solarReturn.chart,
     });
     for (const key of ["birthDate", "birthPlace", "birthTime", "lat", "lon"]) expect(saved).not.toHaveProperty(key);
-    // phase_saved_readings allows 128 KiB a row.
+    // marea_saved_readings allows 128 KiB a row.
     expect(JSON.stringify(saved).length).toBeLessThan(131072 / 2);
   });
 
@@ -291,7 +291,7 @@ describe("saved synastries", () => {
     const text = JSON.stringify(saved);
     // The charts carry each birth moment (the save help says so), but no places or coordinates.
     for (const value of ["Buenos Aires", "Paris", "-34.6037", "48.8566"]) expect(text).not.toContain(value);
-    // phase_saved_readings allows 128 KiB a row.
+    // marea_saved_readings allows 128 KiB a row.
     expect(text.length).toBeLessThan(131072 / 2);
   });
 

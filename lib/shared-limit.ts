@@ -90,7 +90,7 @@ async function takeFromStore(name: string, windows: Window[], now: number, block
   if (pausedUntil > now) return null;
 
   // Preview and local runs must not spend production's budget.
-  const keys = windows.map(({ windowMs }) => `phase:${process.env.VERCEL_ENV ?? "local"}:${name}:${windowMs}`);
+  const keys = windows.map(({ windowMs }) => `marea:${process.env.VERCEL_ENV ?? "local"}:${name}:${windowMs}`);
   const args = windows.flatMap(({ windowMs, limit }) => [windowMs, limit]);
 
   try {

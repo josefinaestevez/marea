@@ -111,7 +111,7 @@ export async function deleteMyData(): Promise<boolean> {
   const client = await loadAuthBrowserClient();
   if (!client) return false;
   try {
-    const { error } = await client.rpc("phase_delete_my_data");
+    const { error } = await client.rpc("marea_delete_my_data");
     return !error;
   } catch {
     return false;

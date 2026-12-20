@@ -6,8 +6,8 @@ import { supabaseConfig } from "./config";
 import { authCookieOptions } from "./cookie-options";
 
 export const RECOVERY_PATH = "/auth/recovery";
-export const RECOVERY_FORM_HEADER = "X-Phase-Recovery-Form";
-const STORAGE_KEY = "phase-recovery-session";
+export const RECOVERY_FORM_HEADER = "X-Marea-Recovery-Form";
+const STORAGE_KEY = "marea-recovery-session";
 const VERIFIER_KEY = `${STORAGE_KEY}-code-verifier`;
 const FORM_LIFETIME = 15 * 60;
 

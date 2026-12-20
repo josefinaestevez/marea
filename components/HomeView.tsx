@@ -29,7 +29,7 @@ import type { BirthData, BirthPlaceError, TransitInputField } from "@/types";
 
 /** The history entries the home page adds: the details form after Start, and again from "Change my details". */
 type HomeStepEntry = "details" | "edit";
-const HOME_STEP_KEY = "phaseHomeStep";
+const HOME_STEP_KEY = "mareaHomeStep";
 
 /** Which step the current history entry opened, if it's one of the home page's own. */
 function homeStepEntry(): HomeStepEntry | undefined {

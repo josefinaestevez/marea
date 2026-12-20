@@ -32,7 +32,7 @@ export class Database {
 
   async profiles(owner = this.owner): Promise<ProfileRow[]> {
     const { data, error } = await this.admin
-      .from("phase_profiles")
+      .from("marea_profiles")
       .select("id, name, is_self, birth_date, birth_time, birth_place, lat, lon")
       .eq("user_id", owner)
       .order("name");
@@ -42,7 +42,7 @@ export class Database {
 
   async readings(owner = this.owner): Promise<ReadingRow[]> {
     const { data, error } = await this.admin
-      .from("phase_saved_readings")
+      .from("marea_saved_readings")
       .select("id, profile_id, calculated_for")
       .eq("user_id", owner)
       .order("calculated_for");
@@ -52,7 +52,7 @@ export class Database {
 
   /** A reading's stored snapshot, as saved. */
   async readingSnapshot(id: string): Promise<Record<string, unknown>> {
-    const { data, error } = await this.admin.from("phase_saved_readings").select("reading").eq("id", id).single();
+    const { data, error } = await this.admin.from("marea_saved_readings").select("reading").eq("id", id).single();
     if (error) throw error;
     return data.reading as Record<string, unknown>;
   }
@@ -60,7 +60,7 @@ export class Database {
   /** Where a saved person's solar return was last cast; null for the birthplace. */
   async solarReturnPlace(profileId: string): Promise<unknown> {
     const { data, error } = await this.admin
-      .from("phase_profiles")
+      .from("marea_profiles")
       .select("solar_return_place")
       .eq("id", profileId)
       .single();
@@ -70,13 +70,13 @@ export class Database {
 
   /** As if another tab or device had edited their birth time. */
   async changeBirthTime(profileId: string, time: string): Promise<void> {
-    const { error } = await this.admin.from("phase_profiles").update({ birth_time: time }).eq("id", profileId);
+    const { error } = await this.admin.from("marea_profiles").update({ birth_time: time }).eq("id", profileId);
     if (error) throw error;
   }
 
   /** As if the reading had been saved before its person was. */
   async unlinkReading(id: string): Promise<void> {
-    const { error } = await this.admin.from("phase_saved_readings").update({ profile_id: null }).eq("id", id);
+    const { error } = await this.admin.from("marea_saved_readings").update({ profile_id: null }).eq("id", id);
     if (error) throw error;
   }
 
@@ -86,7 +86,7 @@ export class Database {
     owner = this.owner
   ) {
     const { data, error } = await this.admin
-      .from("phase_profiles")
+      .from("marea_profiles")
       .insert({ birth_time: "14:30", is_self: false, ...PARIS, ...profile, user_id: owner })
       .select("id")
       .single();
@@ -104,7 +104,7 @@ export class Database {
     { reading = {}, calculatedFor = new Date().toISOString() }: { reading?: object; calculatedFor?: string } = {}
   ) {
     const { data, error } = await this.admin
-      .from("phase_saved_readings")
+      .from("marea_saved_readings")
       .insert({
         id: crypto.randomUUID(),
         user_id: owner,
@@ -119,7 +119,7 @@ export class Database {
   }
 
   async clear(owner: string) {
-    for (const table of ["phase_saved_readings", "phase_profiles"]) {
+    for (const table of ["marea_saved_readings", "marea_profiles"]) {
       const { error } = await this.admin.from(table).delete().eq("user_id", owner);
       if (error) throw error;
     }
@@ -161,7 +161,7 @@ export async function userByEmail(admin: SupabaseClient, email: string) {
 }
 
 async function ensureAccount(admin: SupabaseClient, email: string): Promise<Account> {
-  const password = `phase-e2e-${crypto.randomUUID()}`;
+  const password = `marea-e2e-${crypto.randomUUID()}`;
   const created = await admin.auth.admin.createUser({ email, password, email_confirm: true });
   if (created.data.user) return { id: created.data.user.id, email, password };
   if (created.error?.code !== "email_exists") throw created.error ?? new Error(`Couldn't create ${email}`);
@@ -195,7 +195,7 @@ export const test = base.extend<{ db: Database }, { admin: SupabaseClient; accou
   // (`npm run test:db`) expect it.
   account: [
     async ({ admin }, use, workerInfo) => {
-      const account = await ensureAccount(admin, `e2e-${workerInfo.workerIndex}@phase.test`);
+      const account = await ensureAccount(admin, `e2e-${workerInfo.workerIndex}@marea.test`);
       await use(account);
       await deleteAccount(admin, account);
     },
@@ -203,7 +203,7 @@ export const test = base.extend<{ db: Database }, { admin: SupabaseClient; accou
   ],
   otherAccount: [
     async ({ admin }, use, workerInfo) => {
-      const account = await ensureAccount(admin, `e2e-other-${workerInfo.workerIndex}@phase.test`);
+      const account = await ensureAccount(admin, `e2e-other-${workerInfo.workerIndex}@marea.test`);
       await use(account);
       await deleteAccount(admin, account);
     },

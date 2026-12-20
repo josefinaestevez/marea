@@ -7,8 +7,8 @@ it.each([
   ["http://127.0.0.1:3000", false],
   ["http://[::1]:3000", false],
   ["https://localhost:3000", true],
-  ["https://phase.example", true],
-  ["http://phase.example", true],
+  ["https://marea.example", true],
+  ["http://marea.example", true],
 ])("sets the secure cookie flag for %s to %s", (url, secure) => {
   expect(authCookieOptions(new URL(url))).toEqual({ secure });
 });
