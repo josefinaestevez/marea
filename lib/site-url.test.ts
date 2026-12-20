@@ -17,6 +17,6 @@ describe("siteUrl", () => {
   it.each([undefined, ""])("falls back to the production address when the host is %j", (host) => {
     vi.stubEnv("VERCEL_ENV", undefined);
     vi.stubEnv("VERCEL_PROJECT_PRODUCTION_URL", host);
-    expect(siteUrl()).toBe("https://phase-sandy.vercel.app");
+    expect(siteUrl()).toBe("https://mareaastrology.com");
   });
 });

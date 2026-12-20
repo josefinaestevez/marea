@@ -6,7 +6,7 @@ An astrology reflection app (formerly Phase): your birth chart, today's transits
 
 ## Demo
 
-**Live:** https://phase-sandy.vercel.app/ (an MVP, built to explore the idea end to end; the address keeps the app's old name until it moves to its own domain).
+**Live:** https://mareaastrology.com/ (an MVP, built to explore the idea end to end).
 
 ![Today's transits: a transit to a natal planet, with its written reading, timing and houses](docs/images/transits.png)
 

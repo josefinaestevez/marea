@@ -55,7 +55,7 @@ async function lookup(query: string, language: Language): Promise<GeocodeResult[
   url.searchParams.set("format", "json");
 
   const res = await fetch(url, {
-    headers: { "User-Agent": `${APP_NAME}/0.1 (+https://phase-sandy.vercel.app)` },
+    headers: { "User-Agent": `${APP_NAME}/0.1 (+https://mareaastrology.com)` },
     next: { revalidate: ONE_DAY_SECONDS },
     signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
   });
