@@ -1,6 +1,6 @@
 import { cookies, headers } from "next/headers";
 import { cache } from "react";
-import { acceptedLanguage, isLanguage, LANGUAGE_COOKIE, type Language } from "@/lib/language";
+import { acceptedLanguage, isLanguage, savedLanguageCookie, type Language } from "@/lib/language";
 import { LANGUAGE_HEADER } from "@/lib/localized-href";
 
 /**
@@ -8,7 +8,8 @@ import { LANGUAGE_HEADER } from "@/lib/localized-href";
  * other pages use the saved preference, then the browser's `Accept-Language`, then English.
  */
 export const getRequestLanguage = cache(async () => {
-  const saved = (await cookies()).get(LANGUAGE_COOKIE)?.value;
+  const cookieStore = await cookies();
+  const saved = savedLanguageCookie((name) => cookieStore.get(name)?.value);
   const hasPreference = isLanguage(saved);
   const requestHeaders = await headers();
   const fromAddress = requestHeaders.get(LANGUAGE_HEADER);

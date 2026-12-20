@@ -1,6 +1,12 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { LANGUAGE_COOKIE, LANGUAGE_COOKIE_OPTIONS } from "@/lib/language";
+import {
+  isLanguage,
+  LANGUAGE_COOKIE,
+  LANGUAGE_COOKIE_OPTIONS,
+  LEGACY_LANGUAGE_COOKIE,
+  savedLanguageCookie,
+} from "@/lib/language";
 import { routeLanguage, type LanguageRoute } from "@/lib/language-routing";
 import { LANGUAGE_HEADER } from "@/lib/localized-href";
 import { isPrivatePage, NEXT_PARAM, SIGN_IN_PATH, signInHref } from "@/lib/private-pages";
@@ -32,6 +38,12 @@ const FILE_ADDRESS = /\.[a-zA-Z0-9]+$/;
  *   about the session; the rest of the app skips the round trip.
  */
 export async function proxy(request: NextRequest) {
+  const response = await respond(request);
+  moveLegacyLanguageCookie(request, response);
+  return response;
+}
+
+async function respond(request: NextRequest) {
   // The second pass of a rewrite keeps the request headers of the first, the policy and its nonce included.
   if (request.headers.get(REWRITE_HEADER) === REWRITE_TOKEN) return NextResponse.next();
 
@@ -43,7 +55,7 @@ export async function proxy(request: NextRequest) {
         pathname: request.nextUrl.pathname,
         search: request.nextUrl.search,
         method: request.method,
-        cookie: request.cookies.get(LANGUAGE_COOKIE)?.value,
+        cookie: savedLanguageCookie((name) => request.cookies.get(name)?.value),
         acceptLanguage: request.headers.get("accept-language"),
         fetchDest: request.headers.get("sec-fetch-dest"),
       });
@@ -98,6 +110,16 @@ export async function proxy(request: NextRequest) {
   response.headers.set("Content-Security-Policy", csp);
   if (route.save) response.cookies.set(LANGUAGE_COOKIE, route.save, LANGUAGE_COOKIE_OPTIONS);
   return response;
+}
+
+/** Moves a language saved under the cookie's name before the rename to Marea (#224) to its new name. */
+function moveLegacyLanguageCookie(request: NextRequest, response: NextResponse) {
+  const legacy = request.cookies.get(LEGACY_LANGUAGE_COOKIE)?.value;
+  if (legacy === undefined) return;
+  if (isLanguage(legacy) && !request.cookies.has(LANGUAGE_COOKIE) && !response.cookies.has(LANGUAGE_COOKIE)) {
+    response.cookies.set(LANGUAGE_COOKIE, legacy, LANGUAGE_COOKIE_OPTIONS);
+  }
+  response.cookies.set(LEGACY_LANGUAGE_COOKIE, "", { ...LANGUAGE_COOKIE_OPTIONS, maxAge: 0 });
 }
 
 /** Page loads of the private pages and the sign-in page; server actions and other methods are left alone. */

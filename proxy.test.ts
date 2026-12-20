@@ -198,3 +198,30 @@ describe("proxy: sign-in page", () => {
     }
   });
 });
+
+describe("proxy: the language cookie's name before the rename (#224)", () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+    mocks.config.value = null;
+  });
+
+  it("keeps the language saved under the old name, and moves it to the new one", async () => {
+    const response = await proxy(request("/chart", { cookie: "phase-language=es" }));
+    expect(response.status).toBe(307);
+    expect(new URL(response.headers.get("location")!).pathname).toBe("/es/chart");
+    expect(response.cookies.get("marea-language")).toMatchObject({ value: "es", path: "/", httpOnly: true });
+    expect(response.cookies.get("phase-language")).toMatchObject({ value: "", maxAge: 0, path: "/" });
+  });
+
+  it("prefers the new name when both are set, and clears the old one", async () => {
+    const response = await proxy(request("/glossary", { cookie: "marea-language=en; phase-language=es" }));
+    expect(response.headers.get("location")).toBeNull();
+    expect(response.cookies.get("marea-language")).toBeUndefined();
+    expect(response.cookies.get("phase-language")).toMatchObject({ value: "", maxAge: 0 });
+  });
+
+  it("leaves a visitor without the old cookie alone", async () => {
+    const response = await proxy(request("/glossary", { cookie: "marea-language=en" }));
+    expect(response.cookies.getAll()).toEqual([]);
+  });
+});

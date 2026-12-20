@@ -1,7 +1,16 @@
 export type Language = "en" | "es";
 
-// Kept from before the rename to Marea (#224): renaming it would forget every visitor's saved language.
-export const LANGUAGE_COOKIE = "phase-language";
+export const LANGUAGE_COOKIE = "marea-language";
+/**
+ * The cookie's name before the rename to Marea (#224). Still read, so visitors keep their language, and moved to
+ * the new name by proxy.ts. Remove once a year has passed (the cookie's lifetime), after 2027-12-21.
+ */
+export const LEGACY_LANGUAGE_COOKIE = "phase-language";
+
+/** The saved language cookie's value, under its name or the one before the rename. */
+export function savedLanguageCookie(read: (name: string) => string | undefined): string | undefined {
+  return read(LANGUAGE_COOKIE) ?? read(LEGACY_LANGUAGE_COOKIE);
+}
 
 /** How the language cookie is stored, by the language buttons (app/language-action.ts) and proxy.ts. */
 export const LANGUAGE_COOKIE_OPTIONS = {

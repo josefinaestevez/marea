@@ -12,8 +12,8 @@ import { POST as updatePassword } from "./update/route";
 
 const origin = "https://marea.example";
 const path = "/auth/recovery";
-const sessionCookie = "phase-recovery-session";
-const verifierCookie = "phase-recovery-session-code-verifier";
+const sessionCookie = "marea-recovery-session";
+const verifierCookie = "marea-recovery-session-code-verifier";
 const normalSession = "sb-project-auth-token=normal-session";
 const provider = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>();
 
@@ -142,6 +142,43 @@ describe("password recovery", () => {
     expect(updated.cookies.get("sb-project-auth-token")).toBeUndefined();
     expect((await updatePassword(post(`${path}/update`, fields, normalSession))).status).toBe(401);
     expect(provider).toHaveBeenCalledTimes(4);
+  });
+
+  it("finishes a reset started under the cookie name before the rename (#224)", async () => {
+    const user = { id: "recovery-user", email: "known@example.com", app_metadata: {}, user_metadata: {} };
+    provider.mockImplementation(async (url) => {
+      if (url.includes("/recover?")) return Response.json({});
+      if (url.includes("grant_type=pkce")) {
+        return Response.json({
+          access_token: "recovery-access-token",
+          refresh_token: "fixture-refresh-token",
+          expires_in: 3600,
+          token_type: "bearer",
+          user,
+        });
+      }
+      return Response.json(user);
+    });
+    const legacy = (header: string) => header.replaceAll("marea-recovery-session", "phase-recovery-session");
+
+    // A link asked for before the deploy: its verifier has the old name.
+    const started = await POST(post(path, { email: user.email }));
+    const exchanged = await GET(callback("?code=fixture-code", legacy(cookieHeader(started))));
+    expect(exchanged.headers.get("location")).toBe(`${path}/reset`);
+    expect(exchanged.cookies.get(sessionCookie)?.value).toBeTruthy();
+
+    // A form opened before the deploy: its session has the old name.
+    const oldSession = legacy(cookieHeader(exchanged));
+    const formId = recoveryFormId(
+      oldSession.split("; ").map((pair) => {
+        const [name, ...value] = pair.split("=");
+        return { name, value: value.join("=") };
+      })
+    )!;
+    const fields = { formId, password: "A new fixture password!", confirmation: "A new fixture password!" };
+    const updated = await updatePassword(post(`${path}/update`, fields, oldSession));
+    expect(updated.status).toBe(204);
+    expect(updated.cookies.get("phase-recovery-session")).toMatchObject({ value: "", maxAge: 0 });
   });
 
   it("rejects cross-origin submissions, missing verifiers, and expired codes", async () => {
