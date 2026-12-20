@@ -5,7 +5,7 @@ import { Footer, LanguageSwitcher, ToastProvider, type LinkProps } from "@josefi
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { saveLanguage } from "@/app/language-action";
-import { isLanguage, LANGUAGE_COOKIE, type Language } from "@/lib/language";
+import { isLanguage, LEGACY_LANGUAGE_COOKIE, type Language } from "@/lib/language";
 import { isLocalizedPath, localizedHref, pathWithoutLanguage, splitLanguage } from "@/lib/localized-href";
 import { translations } from "@/lib/translations";
 import { pageCopy, names } from "@/lib/page-copy";
@@ -48,10 +48,10 @@ export function LanguageProvider({
     // Migrate preferences from before the app stored the choice in a cookie.
     try {
       if (hasPreference) {
-        localStorage.removeItem(LANGUAGE_COOKIE);
+        localStorage.removeItem(LEGACY_LANGUAGE_COOKIE);
         return;
       }
-      const saved = localStorage.getItem(LANGUAGE_COOKIE);
+      const saved = localStorage.getItem(LEGACY_LANGUAGE_COOKIE);
       if (!isLanguage(saved)) return;
       void saveLanguage(saved)
         .then(() => {

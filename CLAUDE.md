@@ -48,7 +48,7 @@ CI (`.github/workflows/ci.yml`) runs lint, type check, Vitest with coverage (sum
 ## Conventions
 
 - The app's name lives only in `lib/brand.ts` (`APP_NAME` in sentences and the header, `APP_FULL_NAME` in titles, metadata and the manifest); never type it in copy or code
-- Internal names say `marea` too. Only these keep the old name on purpose (#224): the GitHub repo and the Vercel project (`phase`), the `PH001` row-limit error code, the language cookie `phase-language` (renaming it would forget every visitor's language) and the password-reset cookie `phase-recovery-session` (renaming it would break reset links already sent)
+- Internal names say `marea` too, as do the GitHub repo and the Vercel project; only the `PH001` row-limit error code keeps the old letters (#224). The language and password-reset cookies were renamed; the app still reads their old names (`LEGACY_LANGUAGE_COOKIE` in `lib/language.ts`, `LEGACY_STORAGE_KEY` in `lib/supabase/recovery.ts`) until the dates noted there
 - Imports use the `@/` alias
 - Prettier: double quotes, semicolons, trailing commas (es5), 2 spaces, 120 columns (`npm run format`; CI runs `format:check`)
 - `vitest` and `@vitest/coverage-v8` are pinned to the same exact version; upgrade them together

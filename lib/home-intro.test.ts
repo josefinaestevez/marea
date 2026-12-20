@@ -6,7 +6,7 @@ const url = "https://abcdefgh.supabase.co";
 describe("showsHomeIntro", () => {
   it("shows the intro on every guest visit", () => {
     expect(showsHomeIntro("", url)).toBe(true);
-    expect(showsHomeIntro("phase-language=es", url)).toBe(true);
+    expect(showsHomeIntro("marea-language=es", url)).toBe(true);
     expect(showsHomeIntro("", null)).toBe(true);
   });
 

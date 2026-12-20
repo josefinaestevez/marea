@@ -1,6 +1,6 @@
 # Marea Astrology
 
-[![CI](https://github.com/josefinaestevez/phase/actions/workflows/ci.yml/badge.svg)](https://github.com/josefinaestevez/phase/actions/workflows/ci.yml)
+[![CI](https://github.com/josefinaestevez/marea/actions/workflows/ci.yml/badge.svg)](https://github.com/josefinaestevez/marea/actions/workflows/ci.yml)
 
 An astrology reflection app (formerly Phase): your birth chart, today's transits, your solar return and how two charts meet, in plain language, in English and Spanish. For people who are curious about astrology and don't speak its jargon.
 
