@@ -333,7 +333,11 @@ for (const example of [
         name: `${APP_NAME} ${example.language === "en" ? "on" : "en"} Instagram`,
       });
       await expect(instagram).toHaveAttribute("href", INSTAGRAM_URL);
-      await expect(instagram).toBeInViewport();
+      // Inside the footer's one row, wherever the page scrolls it to.
+      const icon = (await instagram.boundingBox())!;
+      expect(icon.y).toBeGreaterThanOrEqual(box.y);
+      expect(icon.y + icon.height).toBeLessThanOrEqual(box.y + box.height);
+      expect(icon.x + icon.width).toBeLessThanOrEqual(360);
     });
   });
 }
