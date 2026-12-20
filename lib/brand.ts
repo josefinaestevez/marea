@@ -8,3 +8,6 @@ export const APP_FULL_NAME = "Marea Astrology";
 
 /** Who makes the app and is responsible for its data, named on the privacy page (#419). */
 export const MAKER_NAME = "Josefina Estevez";
+
+/** Marea's main Instagram account, linked from the footer and the structured data (#431). @mareaastrology is reserved too, but not linked. */
+export const INSTAGRAM_URL = "https://www.instagram.com/marea.astrology/";

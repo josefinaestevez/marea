@@ -1,3 +1,4 @@
+import { APP_NAME, INSTAGRAM_URL } from "@/lib/brand";
 import { localizedHref } from "@/lib/localized-href";
 import type { Page } from "@playwright/test";
 import { expectNoSeriousViolations } from "./fixtures/axe";
@@ -319,14 +320,27 @@ for (const example of [
       await expect(page.getByRole("heading", { level: 1, name: example.otherHero })).toBeVisible();
     });
 
-    test("fits the footer on one line on a phone", async ({ page }) => {
-      // 360px, the narrowest common Android width; smaller text and gaps there make room for Privacy (#419).
-      await page.setViewportSize({ width: 360, height: 800 });
-      await page.goto("/");
-      const footer = page.getByRole("contentinfo");
-      const box = (await footer.boundingBox())!;
-      // One row of 44px targets plus the footer's 8px padding top and bottom (and its border).
-      expect(box.height).toBeLessThanOrEqual(44 + 16 + 1);
-    });
+    for (const width of [360, 390]) {
+      test(`fits the footer on one line on a ${width}px phone`, async ({ page }) => {
+        // 360px, the narrowest common Android width; smaller text and gaps there make room for Privacy (#419).
+        await page.setViewportSize({ width, height: 800 });
+        await page.goto("/");
+        const footer = page.getByRole("contentinfo");
+        const box = (await footer.boundingBox())!;
+        // One row of 44px targets plus the footer's 8px padding top and bottom (and its border).
+        expect(box.height).toBeLessThanOrEqual(44 + 16 + 1);
+        // The Instagram icon joins that row from 390px, named in the page's language (#431).
+        const instagram = footer.getByRole("link", {
+          name: `${APP_NAME} ${example.language === "en" ? "on" : "en"} Instagram`,
+        });
+        if (width < 390) return await expect(instagram).toBeHidden();
+        await expect(instagram).toHaveAttribute("href", INSTAGRAM_URL);
+        // Inside the footer's one row, wherever the page scrolls it to.
+        const icon = (await instagram.boundingBox())!;
+        expect(icon.y).toBeGreaterThanOrEqual(box.y);
+        expect(icon.y + icon.height).toBeLessThanOrEqual(box.y + box.height);
+        expect(icon.x + icon.width).toBeLessThanOrEqual(width);
+      });
+    }
   });
 }
