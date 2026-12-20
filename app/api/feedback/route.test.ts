@@ -128,5 +128,19 @@ describe("POST /api/feedback", () => {
       replyTo: "me@example.com",
     });
     expect(resend.sent[0].text).toContain("The chart does not load");
+    expect(resend.sent[0].from).toBe(`${APP_NAME} Feedback <onboarding@resend.dev>`);
+  });
+
+  it("sends from FEEDBACK_FROM_EMAIL when it is set", async () => {
+    vi.stubEnv("FEEDBACK_FROM_EMAIL", " feedback@example.com\n");
+    expect((await POST(request(VALID_BODY))).status).toBe(200);
+    expect(resend.sent[0].from).toBe(`${APP_NAME} Feedback <feedback@example.com>`);
+  });
+
+  it("returns 503 when FEEDBACK_FROM_EMAIL is not a bare address", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.stubEnv("FEEDBACK_FROM_EMAIL", "Marea <feedback@example.com>");
+    expect((await POST(request(VALID_BODY))).status).toBe(503);
+    expect(resend.sent).toHaveLength(0);
   });
 });
