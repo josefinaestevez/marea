@@ -1,0 +1,42 @@
+name: Supabase keep-alive
+
+# Supabase pauses Free plan projects that see too little database activity over
+# 7 days; "a few user requests to the database each day" keeps one awake, and
+# API calls to the project count
+# (https://supabase.com/docs/guides/platform/free-project-pausing). Twice a day
+# this calls public.marea_keepalive() through the REST API with the publishable
+# key, which runs a query in Postgres and reads no table (#438).
+# GitHub turns off scheduled workflows in a public repo after 60 days with no
+# commits, and emails before it does: re-enable it from the Actions tab.
+on:
+  schedule:
+    - cron: "23 5,17 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: supabase-keepalive
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  ping:
+    name: Query the production database
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Repository secrets with the production values of NEXT_PUBLIC_SUPABASE_URL and
+      # NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY. Both are public in the app; secrets keep them out of the logs.
+      - name: Call marea_keepalive()
+        run: |
+          fail() { echo "::error::$1"; exit 1; }
+          [ -n "$SUPABASE_URL" ] || fail "The SUPABASE_URL repository secret is not set."
+          [ -n "$SUPABASE_PUBLISHABLE_KEY" ] || fail "The SUPABASE_PUBLISHABLE_KEY repository secret is not set."
+          answer=$(curl --silent --show-error --fail-with-body --retry 3 --retry-all-errors --max-time 30 \
+            --header "apikey: $SUPABASE_PUBLISHABLE_KEY" \
+            "${SUPABASE_URL%/}/rest/v1/rpc/marea_keepalive") || fail "The request failed: $answer"
+          [ "$answer" = "true" ] || fail "Unexpected answer: $answer"
+          echo "The database answered."
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
