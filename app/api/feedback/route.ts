@@ -24,7 +24,8 @@ export async function POST(request: Request): Promise<NextResponse> {
   }
 
   try {
-    await sendFeedbackEmail(new Resend(apiKey).emails, to, parsed.data);
+    const from = process.env.FEEDBACK_FROM_EMAIL || undefined;
+    await sendFeedbackEmail(new Resend(apiKey).emails, to, parsed.data, from);
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error("Feedback email failed:", err);
