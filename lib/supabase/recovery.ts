@@ -35,6 +35,12 @@ export function createRecoveryClient(request: NextRequest, response: NextRespons
     cookies: {
       getAll: () => withLegacyNamesMoved(request.cookies.getAll()),
       setAll(cookies) {
+        // Cookies under the old name are read as the new ones: once the new ones are written, retire the old.
+        for (const { name } of request.cookies.getAll()) {
+          if (name.startsWith(LEGACY_STORAGE_KEY)) {
+            response.cookies.set(name, "", { ...recoveryCookieOptions(recoveryOrigin(request)), maxAge: 0 });
+          }
+        }
         for (const { name, value, options } of cookies) {
           // SSR defaults to persistent cookies. Limit the verifier to the default
           // email link lifetime, and the exchanged session to the form lifetime.
@@ -67,7 +73,11 @@ function isSessionCookie(name: string) {
 export function recoveryFormId(cookies: { name: string; value: string }[]) {
   // Bind an open form to the exact recovery session that rendered it. A link
   // opened for another account in a different tab can't retarget the old form.
-  const sessionCookies = cookies.filter(({ name, value }) => value && isSessionCookie(name))
+  // A session under the old name (#224) counts only while none under the new name exists, and keeps its own
+  // name, so a form rendered before the rename still matches.
+  const present = cookies.filter(({ name, value }) => value && isSessionCookie(name));
+  const current = present.filter(({ name }) => !name.startsWith(LEGACY_STORAGE_KEY));
+  const sessionCookies = (current.length ? current : present)
     .map(({ name, value }) => `${name}=${value}`).sort();
   return sessionCookies.length
     ? createHash("sha256").update(sessionCookies.join("\n")).digest("hex")

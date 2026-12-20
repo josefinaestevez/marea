@@ -166,6 +166,7 @@ describe("password recovery", () => {
     const exchanged = await GET(callback("?code=fixture-code", legacy(cookieHeader(started))));
     expect(exchanged.headers.get("location")).toBe(`${path}/reset`);
     expect(exchanged.cookies.get(sessionCookie)?.value).toBeTruthy();
+    expect(exchanged.cookies.get("phase-recovery-session-code-verifier")).toMatchObject({ value: "", maxAge: 0 });
 
     // A form opened before the deploy: its session has the old name.
     const oldSession = legacy(cookieHeader(exchanged));
@@ -179,6 +180,12 @@ describe("password recovery", () => {
     const updated = await updatePassword(post(`${path}/update`, fields, oldSession));
     expect(updated.status).toBe(204);
     expect(updated.cookies.get("phase-recovery-session")).toMatchObject({ value: "", maxAge: 0 });
+
+    // Once a refresh writes the session under the new name, a leftover old cookie no longer counts.
+    const legacySession = { name: "phase-recovery-session", value: "old" };
+    const newSession = { name: sessionCookie, value: "new" };
+    expect(recoveryFormId([legacySession, newSession])).toBe(recoveryFormId([newSession]));
+    expect(recoveryFormId([legacySession])).not.toBe(recoveryFormId([{ ...legacySession, name: sessionCookie }]));
   });
 
   it("rejects cross-origin submissions, missing verifiers, and expired codes", async () => {
