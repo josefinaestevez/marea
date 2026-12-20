@@ -92,7 +92,7 @@ supabase db push --remote
 
 That is for setting up your own project. After that, [`db-migrate.yml`](.github/workflows/db-migrate.yml) applies new migrations when they merge to `main` (see [Database migrations](#database-migrations)).
 
-The migrations in [`supabase/migrations/`](supabase/migrations/) create the readings and saved-people tables, their row-level security, `phase_delete_my_data()` and per-account limits (500 readings, 100 people). Every table references `auth.users` with `on delete cascade`, so deleting an account needs no function of its own; keep that true for new tables.
+The migrations in [`supabase/migrations/`](supabase/migrations/) create the readings and saved-people tables, their row-level security, `marea_delete_my_data()` and per-account limits (500 readings, 100 people). Every table references `auth.users` with `on delete cascade`, so deleting an account needs no function of its own; keep that true for new tables.
 
 `supabase/config.jsonc` is for the local test stack only: don't run `supabase config push`.
 
