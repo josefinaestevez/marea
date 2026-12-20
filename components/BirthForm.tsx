@@ -98,6 +98,7 @@ export default function BirthForm({
   }
   const dateInput = useRef<HTMLInputElement>(null);
   const timeInput = useRef<HTMLInputElement>(null);
+  const timeField = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!isLoading && invalidField === "birthDate") dateInput.current?.focus();
   }, [invalidField, isLoading]);
@@ -162,7 +163,7 @@ export default function BirthForm({
           error={invalidField === "birthDate" ? <span role="alert">{errorMessage("birthDate")}</span> : undefined}
         />
 
-        <div>
+        <div ref={timeField} tabIndex={-1} className="outline-hidden">
           <TextField
             ref={timeInput}
             id={`${idPrefix}birthTime`}
@@ -192,12 +193,15 @@ export default function BirthForm({
               variant="link"
               tone="muted"
               size="sm"
-              // Where the hint was, at the hint's size, so the form keeps its height with or without a time.
-              className="mt-1.5 flex h-4 min-h-0 w-fit px-0 py-0 text-xs leading-4 underline underline-offset-2"
+              // Where the hint was, in the hint's line (a 24px target over it), so the form keeps its height.
+              className="-mb-1 mt-0.5 flex h-auto min-h-6 w-fit px-0 py-1 text-xs leading-4 underline underline-offset-2"
               onClick={() => {
                 setBirthTime("");
                 onEdit("birthTime");
-                timeInput.current?.focus();
+                // Focusing the input on a touch screen opens the time wheel again, which would put a time
+                // back, so focus goes to the field's wrapper there instead.
+                if (window.matchMedia("(pointer: coarse)").matches) timeField.current?.focus();
+                else timeInput.current?.focus();
               }}
             >
               {copy.clearBirthTime}
