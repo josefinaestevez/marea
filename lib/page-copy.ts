@@ -51,7 +51,7 @@ const en = {
   /** The home page's intro, which a guest sees once on each device before the readings (#366). */
   homeIntro: {
     eyebrow: "Astrology in plain words",
-    lead: `${APP_NAME} reads the planets against the moment you were born and tells you what they mean, without jargon: your chart, your day, your year and the people close to you.`,
+    lead: `${APP_NAME} reads the planets against the moment you were born and tells you what they mean, without jargon: your chart, your day, your year and your relationships.`,
     start: "Start",
     fine: "Free, and no account needed.",
   },
@@ -285,7 +285,7 @@ export const pageCopy: Record<Language, typeof en> = {
     heroEnd: "en tu cielo",
     homeIntro: {
       eyebrow: "Astrología con palabras simples",
-      lead: `${APP_NAME} lee los planetas junto al momento en que naciste y te cuenta qué significan, sin tecnicismos: tu carta, tu día, tu año y las personas cercanas.`,
+      lead: `${APP_NAME} lee los planetas junto al momento en que naciste y te cuenta qué significan, sin tecnicismos: tu carta, tu día, tu año y tus vínculos.`,
       start: "Empezar",
       fine: "Gratis y sin necesidad de cuenta.",
     },
