@@ -10,6 +10,8 @@ export type { Language } from "./language";
 export interface Translations {
   /** Footer link to the tip jar. */
   supportLink: string;
+  /** Accessible name of the footer's Instagram icon (#431). */
+  instagramLink: string;
   /** While it's checked whether a signed-in reader's own results open, before anything is calculated (#287). */
   opening: string;
   howToRead: {
@@ -110,6 +112,7 @@ export interface Translations {
 export const translations: Record<Language, Translations> = {
   en: {
     supportLink: `Support ${APP_NAME}`,
+    instagramLink: `${APP_NAME} on Instagram`,
     opening: "Loading…",
     howToRead: {
       title: "What are transits?",
@@ -240,6 +243,7 @@ export const translations: Record<Language, Translations> = {
   },
   es: {
     supportLink: `Apoya ${APP_NAME}`,
+    instagramLink: `${APP_NAME} en Instagram`,
     opening: "Cargando…",
     howToRead: {
       title: "¿Qué son los tránsitos?",

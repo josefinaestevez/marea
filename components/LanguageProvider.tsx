@@ -13,6 +13,7 @@ import { feedbackCopy } from "@/lib/feedback-copy";
 import { glossaryCopy } from "@/lib/glossary-copy";
 import { privacyCopy } from "@/lib/privacy-copy";
 import { supportUrl } from "@/lib/support-url";
+import { INSTAGRAM_URL } from "@/lib/brand";
 
 const LanguageContext = createContext<Language>("en");
 
@@ -114,6 +115,30 @@ function FooterAnchor({ href, ...props }: LinkProps) {
   );
 }
 
+/** Instagram's glyph drawn in `currentColor`, with its name for screen readers; inline, so the CSP needs no image host. */
+function InstagramIcon({ label }: { label: string }) {
+  return (
+    // 14px wide on a phone so the row still fits; its 44px height and the gaps around it keep a 24px target free
+    // of its neighbours (WCAG 2.5.8's spacing exception).
+    <>
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        className="size-3.5 sm:size-4"
+      >
+        <rect x="3" y="3" width="18" height="18" rx="5" />
+        <circle cx="12" cy="12" r="4" />
+        <circle cx="17.25" cy="6.75" r="0.6" fill="currentColor" stroke="none" />
+      </svg>
+      <span className="sr-only">{label}</span>
+    </>
+  );
+}
+
 export function AppFooter() {
   const { language, copy, href, t } = useLanguage();
   const router = useRouter();
@@ -144,13 +169,15 @@ export function AppFooter() {
   return (
     <Footer
       linkComponent={FooterAnchor}
-      // On a phone, smaller and closer together, so the language and every link fit one row (#359, #419).
-      className="max-sm:gap-x-1.5 max-sm:px-2.5 max-sm:[&>div:last-child]:gap-x-1.5 max-sm:[&_a]:text-[0.625rem] max-sm:[&_a]:tracking-normal"
+      // On a phone, smaller and closer together, so the language, every link and the Instagram icon fit one row (#359, #419, #431).
+      className="max-sm:gap-x-1 max-sm:px-2 max-sm:[&>div:last-child]:gap-x-1.5 max-sm:[&_a]:text-[0.625rem] max-sm:[&_a]:tracking-normal"
       links={[
         { href: href("/glossary"), label: glossaryCopy[language].link },
         { href: "/feedback", label: feedbackCopy[language].link },
         { href: href("/privacy"), label: privacyCopy[language].title },
         ...(SUPPORT_URL ? [{ href: SUPPORT_URL, label: t.supportLink }] : []),
+        // An icon only, in the links' colour, so the footer still fits one line on a phone (#431).
+        { href: INSTAGRAM_URL, label: <InstagramIcon label={t.instagramLink} /> },
       ]}
     >
       {/* A globe and the current code, so the footer fits one line on a phone (#359). */}

@@ -8,6 +8,7 @@ describe("structured data", () => {
       "@type": "WebSite",
       url: "https://marea.example/es",
       inLanguage: "es",
+      sameAs: ["https://www.instagram.com/marea.astrology/"],
     });
   });
 

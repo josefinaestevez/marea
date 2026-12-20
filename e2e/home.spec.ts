@@ -1,3 +1,4 @@
+import { APP_NAME, INSTAGRAM_URL } from "@/lib/brand";
 import { localizedHref } from "@/lib/localized-href";
 import type { Page } from "@playwright/test";
 import { expectNoSeriousViolations } from "./fixtures/axe";
@@ -320,13 +321,19 @@ for (const example of [
     });
 
     test("fits the footer on one line on a phone", async ({ page }) => {
-      // 360px, the narrowest common Android width; smaller text and gaps there make room for Privacy (#419).
+      // 360px, the narrowest common Android width; smaller text and gaps there make room for Privacy and Instagram (#419, #431).
       await page.setViewportSize({ width: 360, height: 800 });
       await page.goto("/");
       const footer = page.getByRole("contentinfo");
       const box = (await footer.boundingBox())!;
       // One row of 44px targets plus the footer's 8px padding top and bottom (and its border).
       expect(box.height).toBeLessThanOrEqual(44 + 16 + 1);
+      // The Instagram icon is part of that row, named in the page's language (#431).
+      const instagram = footer.getByRole("link", {
+        name: `${APP_NAME} ${example.language === "en" ? "on" : "en"} Instagram`,
+      });
+      await expect(instagram).toHaveAttribute("href", INSTAGRAM_URL);
+      await expect(instagram).toBeInViewport();
     });
   });
 }

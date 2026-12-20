@@ -5,7 +5,7 @@ import type { Language } from "@/lib/language";
 import { localizedHref } from "@/lib/localized-href";
 import { pageCopy } from "@/lib/page-copy";
 
-import { APP_FULL_NAME } from "@/lib/brand";
+import { APP_FULL_NAME, INSTAGRAM_URL } from "@/lib/brand";
 export function websiteData(language: Language, siteUrl: string) {
   return {
     "@context": "https://schema.org",
@@ -14,6 +14,8 @@ export function websiteData(language: Language, siteUrl: string) {
     url: new URL(localizedHref("/", language), siteUrl).href,
     description: pageCopy[language].siteDescription,
     inLanguage: language,
+    // Ties the site to its Instagram profile for search engines (#431).
+    sameAs: [INSTAGRAM_URL],
   };
 }
 
