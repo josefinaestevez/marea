@@ -6,7 +6,7 @@ An astrology reflection app (formerly Phase): your birth chart, today's transits
 
 ## Demo
 
-**Live:** https://mareaastrology.com/ (an MVP, built to explore the idea end to end).
+**Live:** https://mareaastrology.com/
 
 ![Today's transits: a transit to a natal planet, with its written reading, timing and houses](docs/images/transits.png)
 
