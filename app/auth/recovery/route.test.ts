@@ -10,7 +10,7 @@ vi.mock("@/lib/supabase/config", () => ({
 import { GET, POST } from "./route";
 import { POST as updatePassword } from "./update/route";
 
-const origin = "https://phase.example";
+const origin = "https://marea.example";
 const path = "/auth/recovery";
 const sessionCookie = "phase-recovery-session";
 const verifierCookie = "phase-recovery-session-code-verifier";
@@ -21,7 +21,7 @@ function post(pathname: string, fields: Record<string, string>, cookie = "", fro
   // Model a listener behind a proxy where the internal URL differs from the public origin.
   return new NextRequest(`https://internal.example${pathname}`, {
     method: "POST",
-    headers: { origin: from, "x-forwarded-host": "phase.example", cookie },
+    headers: { origin: from, "x-forwarded-host": "marea.example", cookie },
     body: new URLSearchParams(fields),
   });
 }

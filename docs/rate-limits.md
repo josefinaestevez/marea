@@ -4,7 +4,7 @@ The per-client limits on `/api/geocode`, `/api/feedback`, `/api/account`, the pa
 
 ## Shared limits
 
-The limits are counted in Upstash Redis (`lib/shared-limit.ts`, the same approach as Veyra), so they hold across serverless instances. Keys are prefixed with `phase:` and `VERCEL_ENV`, so preview and local runs do not spend production's budget, and they can share a database with Veyra. IP addresses are stored only as keyed hashes, and every key expires with its window.
+The limits are counted in Upstash Redis (`lib/shared-limit.ts`, the same approach as Veyra), so they hold across serverless instances. Keys are prefixed with `marea:` and `VERCEL_ENV`, so preview and local runs do not spend production's budget, and they can share a database with Veyra. IP addresses are stored only as keyed hashes, and every key expires with its window.
 
 Without the store's env vars, or when it fails or takes more than 1 second, each instance counts in memory instead, so requests keep working but the limits are per instance. After 3 failures in a row the instance leaves the store alone for 30 seconds. Failures are logged as "Rate limit store unavailable", and a URL or token set without its partner as "Rate limit store half configured".
 

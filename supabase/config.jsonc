@@ -3,7 +3,7 @@
 // hosted project (`supabase config push`).
 {
   "$schema": "https://supabase.com/schemas/config/v1.json",
-  "project_id": "phase",
+  "project_id": "marea",
   // Off the default ports (54321 / 54322 / 54320) so it can run beside another local stack
   // (e.g. Veyra's), and below the Linux and macOS ephemeral port ranges so nothing else holds them.
   "api": {

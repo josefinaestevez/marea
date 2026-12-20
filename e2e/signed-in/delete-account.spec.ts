@@ -5,7 +5,7 @@ import { localSupabase } from "./local-supabase";
 
 /** A throwaway account for one test, since deleting the worker's own account would break the tests after it. */
 async function createAccount(admin: SupabaseClient, email: string): Promise<Account> {
-  const password = `phase-e2e-${crypto.randomUUID()}`;
+  const password = `marea-e2e-${crypto.randomUUID()}`;
   const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true });
   if (error || !data.user) throw error ?? new Error(`Couldn't create ${email}`);
   return { id: data.user.id, email, password };
@@ -13,7 +13,7 @@ async function createAccount(admin: SupabaseClient, email: string): Promise<Acco
 
 const doomed = test.extend<{ doomed: Account }>({
   doomed: async ({ admin }, provide, testInfo) => {
-    const account = await createAccount(admin, `e2e-delete-${testInfo.workerIndex}-${Date.now()}@phase.test`);
+    const account = await createAccount(admin, `e2e-delete-${testInfo.workerIndex}-${Date.now()}@marea.test`);
     await provide(account);
     // Still there if the test failed before deleting it.
     await admin.auth.admin.deleteUser(account.id).catch(() => {});

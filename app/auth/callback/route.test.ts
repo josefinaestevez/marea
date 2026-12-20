@@ -17,15 +17,15 @@ vi.mock("@supabase/ssr", () => ({ createServerClient: mocks.createServerClient }
 import { GET } from "./route";
 
 function request(query = "") {
-  return new NextRequest(`https://phase.example/auth/callback${query}`, {
-    headers: { Cookie: 'sb-phase-project-auth-token-code-verifier="verifier"' },
+  return new NextRequest(`https://marea.example/auth/callback${query}`, {
+    headers: { Cookie: 'sb-marea-project-auth-token-code-verifier="verifier"' },
   });
 }
 
 describe("auth callback", () => {
   beforeEach(async () => {
     vi.resetAllMocks();
-    mocks.config.value = { url: "https://phase-project.example", publishableKey: "test-key" };
+    mocks.config.value = { url: "https://marea-project.example", publishableKey: "test-key" };
     const { createServerClient: realCreateServerClient } =
       await vi.importActual<typeof import("@supabase/ssr")>("@supabase/ssr");
     mocks.createServerClient.mockImplementation(realCreateServerClient);
@@ -39,7 +39,7 @@ describe("auth callback", () => {
         async exchangeCodeForSession(code: string) {
           expect(code).toBe("test-code");
           expect(cookies.getAll()).toContainEqual({
-            name: "sb-phase-project-auth-token-code-verifier",
+            name: "sb-marea-project-auth-token-code-verifier",
             value: '"verifier"',
           });
           cookies.setAll([{ name: "sb-test-auth-token", value: "session", options: { path: "/" } }], {});
@@ -192,7 +192,7 @@ describe("auth callback", () => {
     });
 
     const localRequest = new NextRequest("http://localhost:3000/auth/callback?code=test-code", {
-      headers: { Cookie: 'sb-phase-project-auth-token-code-verifier="verifier"' },
+      headers: { Cookie: 'sb-marea-project-auth-token-code-verifier="verifier"' },
     });
     const response = await GET(localRequest);
     expect(response.headers.get("location")).toBe("/");

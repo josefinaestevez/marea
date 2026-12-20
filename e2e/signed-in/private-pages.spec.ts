@@ -127,7 +127,7 @@ test("a new email account made from the sky finds the details filled in after it
   page,
   admin,
 }) => {
-  const email = `sky-reader-${randomUUID()}@phase.test`;
+  const email = `sky-reader-${randomUUID()}@marea.test`;
   try {
     await page.goto("/");
     await openYourSky(page, "en");

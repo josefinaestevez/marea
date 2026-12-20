@@ -109,7 +109,7 @@ test("without a birth time, the Ascendant's ask edits their details on the time 
 
 test("offers Try again when the journal list doesn't load", async ({ page, db, account }) => {
   await db.addReading(null, undefined, { calculatedFor: "2026-12-10T12:00:00Z" });
-  const readings = /\/rest\/v1\/phase_saved_readings\?/;
+  const readings = /\/rest\/v1\/marea_saved_readings\?/;
   await page.route(readings, (route) =>
     route.request().method() === "GET" ? route.fulfill({ status: 500, json: { message: "down" } }) : route.fallback()
   );

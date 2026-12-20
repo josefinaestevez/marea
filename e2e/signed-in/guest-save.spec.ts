@@ -95,7 +95,7 @@ test("a guest's save survives a Google sign-in that leaves the page", async ({ p
 });
 
 test("a guest's save survives creating an account, in Spanish", async ({ page, admin }) => {
-  const email = `guest-save-${randomUUID()}@phase.test`;
+  const email = `guest-save-${randomUUID()}@marea.test`;
   try {
     await page.context().addCookies([{ name: LANGUAGE_COOKIE, value: "es", url: test.info().project.use.baseURL! }]);
     await page.goto("/es/transits");
@@ -120,7 +120,7 @@ test("a guest's save survives creating an account, in Spanish", async ({ page, a
     await tab.goto(link);
     const user = await userByEmail(admin, email);
     const readingsOf = async () => {
-      const { data, error } = await admin.from("phase_saved_readings").select("id").eq("user_id", user!.id);
+      const { data, error } = await admin.from("marea_saved_readings").select("id").eq("user_id", user!.id);
       if (error) throw error;
       return data;
     };

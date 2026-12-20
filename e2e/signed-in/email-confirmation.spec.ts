@@ -6,7 +6,7 @@ import { expect, linkInEmailTo, test, userByEmail } from "./fixtures";
 // "Confirm email" on, like the hosted project, and its emails land in Mailpit.
 
 test("a new email account opens private pages only once its email is confirmed", async ({ page, admin }) => {
-  const email = `new-reader-${randomUUID()}@phase.test`;
+  const email = `new-reader-${randomUUID()}@marea.test`;
   const password = `pw-${randomUUID()}`;
   try {
     await page.goto("/journal");
@@ -58,7 +58,7 @@ test("signing in before confirming says so in Spanish, and typing another email 
   page,
   admin,
 }) => {
-  const email = `unconfirmed-${randomUUID()}@phase.test`;
+  const email = `unconfirmed-${randomUUID()}@marea.test`;
   const password = `pw-${randomUUID()}`;
   const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: false });
   if (error) throw error;
@@ -81,7 +81,7 @@ test("signing in before confirming says so in Spanish, and typing another email 
     expect((await userByEmail(admin, email))?.email_confirmed_at ?? null, "still unconfirmed").toBeNull();
 
     // Only for the address it was asked for.
-    await main.getByRole("textbox", { name: "Correo electrónico" }).fill("someone-else@phase.test");
+    await main.getByRole("textbox", { name: "Correo electrónico" }).fill("someone-else@marea.test");
     await expect(main.getByRole("button", { name: "Enviar el correo de nuevo" })).toHaveCount(0);
   } finally {
     await admin.auth.admin.deleteUser(data.user!.id);

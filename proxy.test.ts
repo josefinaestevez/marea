@@ -18,7 +18,7 @@ vi.mock("@supabase/ssr", () => ({ createServerClient: mocks.createServerClient }
 import { proxy } from "./proxy";
 
 function request(path: string, init: { method?: string; cookie?: string } = {}) {
-  return new NextRequest(`https://phase.example${path}`, {
+  return new NextRequest(`https://marea.example${path}`, {
     method: init.method ?? "GET",
     headers: init.cookie ? { Cookie: init.cookie } : {},
   });
@@ -30,7 +30,7 @@ const signedOut = { data: { user: null }, error: new AuthSessionMissingError() }
 describe("proxy: private pages", () => {
   beforeEach(() => {
     vi.resetAllMocks();
-    mocks.config.value = { url: "https://phase-project.example", publishableKey: "sb_publishable_test" };
+    mocks.config.value = { url: "https://marea-project.example", publishableKey: "sb_publishable_test" };
     mocks.createServerClient.mockImplementation(() => ({ auth: { getUser: mocks.getUser } }));
   });
 
@@ -41,7 +41,7 @@ describe("proxy: private pages", () => {
       const response = await proxy(request(path));
       expect(response.status).toBe(307);
       const location = new URL(response.headers.get("location")!);
-      expect(location.origin).toBe("https://phase.example");
+      expect(location.origin).toBe("https://marea.example");
       expect(location.pathname).toBe("/sign-in");
       expect(location.searchParams.get("next")).toBe(path);
       expect(response.headers.get("cache-control")).toBe("private, no-store");
@@ -97,7 +97,7 @@ describe("proxy: private pages", () => {
     const response = await proxy(request("/account?auth_error=1&tab=x"));
     expect(response.status).toBe(307);
     expect(response.headers.get("location")).toBe(
-      "https://phase.example/sign-in?next=%2Faccount%3Ftab%3Dx&auth_error=1"
+      "https://marea.example/sign-in?next=%2Faccount%3Ftab%3Dx&auth_error=1"
     );
   });
 
@@ -106,7 +106,7 @@ describe("proxy: private pages", () => {
     mocks.getUser.mockResolvedValue({ data: { user: { id: "u", email_confirmed_at: null } }, error: null });
     const response = await proxy(request("/journal"));
     expect(response.status).toBe(307);
-    expect(response.headers.get("location")).toBe("https://phase.example/sign-in?next=%2Fjournal");
+    expect(response.headers.get("location")).toBe("https://marea.example/sign-in?next=%2Fjournal");
   });
 
   it("lets the page decide when Auth doesn't answer in time", async () => {
@@ -169,7 +169,7 @@ describe("proxy: private pages", () => {
 describe("proxy: sign-in page", () => {
   beforeEach(() => {
     vi.resetAllMocks();
-    mocks.config.value = { url: "https://phase-project.example", publishableKey: "sb_publishable_test" };
+    mocks.config.value = { url: "https://marea-project.example", publishableKey: "sb_publishable_test" };
     mocks.createServerClient.mockImplementation(() => ({ auth: { getUser: mocks.getUser } }));
   });
 
@@ -177,7 +177,7 @@ describe("proxy: sign-in page", () => {
     mocks.getUser.mockResolvedValue(signedIn);
     const response = await proxy(request("/sign-in?next=%2Fjournal%2Fabc%3Fpage%3D2"));
     expect(response.status).toBe(307);
-    expect(response.headers.get("location")).toBe("https://phase.example/journal/abc?page=2");
+    expect(response.headers.get("location")).toBe("https://marea.example/journal/abc?page=2");
   });
 
   it.each(["", "?next=%2F%2Fevil.com", "?next=https%3A%2F%2Fevil.com", "?next=%2Fsign-in"])(
@@ -185,7 +185,7 @@ describe("proxy: sign-in page", () => {
     async (query) => {
       mocks.getUser.mockResolvedValue(signedIn);
       const response = await proxy(request(`/sign-in${query}`));
-      expect(response.headers.get("location")).toBe("https://phase.example/");
+      expect(response.headers.get("location")).toBe("https://marea.example/");
     }
   );
 

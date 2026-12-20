@@ -1,5 +1,6 @@
 export type Language = "en" | "es";
 
+// Kept from before the rename to Marea (#224): renaming it would forget every visitor's saved language.
 export const LANGUAGE_COOKIE = "phase-language";
 
 /** How the language cookie is stored, by the language buttons (app/language-action.ts) and proxy.ts. */

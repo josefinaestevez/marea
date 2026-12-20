@@ -53,7 +53,7 @@ describe("returnPath", () => {
 });
 
 describe("authCallbackUrl", () => {
-  const origin = "https://phase.example";
+  const origin = "https://marea.example";
 
   it("returns to the given page through the callback", () => {
     const url = new URL(authCallbackUrl(origin, "/transits"));

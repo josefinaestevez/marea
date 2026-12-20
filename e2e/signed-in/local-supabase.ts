@@ -14,11 +14,11 @@ export type LocalSupabase = {
 };
 
 // Set by the Playwright runner for its workers. A value set from outside must pass the same checks.
-const ENV = "PHASE_E2E_LOCAL_SUPABASE";
+const ENV = "MAREA_E2E_LOCAL_SUPABASE";
 const LOOPBACK = new Set(["127.0.0.1", "localhost", "[::1]"]);
 
 /** The API port this app's own local stack listens on, from supabase/config.jsonc. */
-function phaseApiPort(): string {
+function localApiPort(): string {
   const config = readFileSync(join(process.cwd(), "supabase", "config.jsonc"), "utf8");
   const port = /"api"\s*:\s*\{[^}]*"port"\s*:\s*(\d+)/.exec(config)?.[1];
   if (!port) throw new Error("supabase/config.jsonc sets no api.port.");
@@ -63,9 +63,9 @@ export function localSupabase(): LocalSupabase {
   } catch {
     // Reported below.
   }
-  if (!url || !LOOPBACK.has(url.hostname) || url.port !== phaseApiPort()) {
+  if (!url || !LOOPBACK.has(url.hostname) || url.port !== localApiPort()) {
     throw new Error(
-      `Refusing to run the signed-in tests against ${config.url || "an empty URL"}: only this app's local Supabase (port ${phaseApiPort()}) is allowed.`
+      `Refusing to run the signed-in tests against ${config.url || "an empty URL"}: only this app's local Supabase (port ${localApiPort()}) is allowed.`
     );
   }
   if (!config.publishableKey || !config.serviceRoleKey) throw new Error("`supabase status` returned no API keys.");

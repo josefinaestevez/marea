@@ -21,7 +21,7 @@ export type ReadingDraft = {
   };
 };
 
-const HISTORY_KEY = "phaseReadingEntry";
+const HISTORY_KEY = "mareaReadingEntry";
 const MAX_DRAFTS = 10;
 const drafts = new Map<string, ReadingDraft>();
 
