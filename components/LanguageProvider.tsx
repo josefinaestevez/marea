@@ -118,8 +118,8 @@ function FooterAnchor({ href, ...props }: LinkProps) {
 /** Instagram's glyph drawn in `currentColor`, with its name for screen readers; inline, so the CSP needs no image host. */
 function InstagramIcon({ label }: { label: string }) {
   return (
-    // 14px wide on a phone so the row still fits; its 44px height and the gaps around it keep a 24px target free
-    // of its neighbours (WCAG 2.5.8's spacing exception).
+    // 14px wide on a phone; its 44px height and the gaps around it keep a 24px target free of its neighbours
+    // (WCAG 2.5.8's spacing exception).
     <>
       <svg
         aria-hidden="true"
@@ -169,14 +169,15 @@ export function AppFooter() {
   return (
     <Footer
       linkComponent={FooterAnchor}
-      // On a phone, smaller and closer together, so the language, every link and the Instagram icon fit one row (#359, #419, #431).
-      className="max-sm:gap-x-1 max-sm:px-2 max-sm:[&>div:last-child]:gap-x-1.5 max-sm:[&_a]:text-[0.625rem] max-sm:[&_a]:tracking-normal"
+      // On a phone, smaller and closer together, so the language and every link fit one row (#359, #419). Below 390px
+      // (narrow Androids) the Spanish row has no room left for the Instagram icon, so it shows from there up (#431).
+      className="max-sm:gap-x-1 max-sm:px-2 max-sm:[&>div:last-child]:gap-x-1.5 max-sm:[&_a]:text-[0.625rem] max-sm:[&_a]:tracking-normal max-[390px]:[&_a[href*=instagram]]:hidden"
       links={[
         { href: href("/glossary"), label: glossaryCopy[language].link },
         { href: "/feedback", label: feedbackCopy[language].link },
         { href: href("/privacy"), label: privacyCopy[language].title },
         ...(SUPPORT_URL ? [{ href: SUPPORT_URL, label: t.supportLink }] : []),
-        // An icon only, in the links' colour, so the footer still fits one line on a phone (#431).
+        // An icon only, in the links' colour, so it takes little room in the row (#431).
         { href: INSTAGRAM_URL, label: <InstagramIcon label={t.instagramLink} /> },
       ]}
     >
