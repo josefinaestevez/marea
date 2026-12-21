@@ -27,10 +27,10 @@ export type FeedbackEmail = Pick<FeedbackRequest, "type" | "message"> & {
   signedIn?: boolean;
 };
 
-function senderLine({ email, name, signedIn }: FeedbackEmail): string {
-  if (!email) return "anonymous";
-  const address = name ? `${name} <${email}>` : email;
-  return `${address} (${signedIn ? "signed in" : "guest"})`;
+/** The sender, as lines of the email: the name on its own line, so it can't pass for another address. */
+function senderLines({ email, name, signedIn }: FeedbackEmail): string[] {
+  if (!email) return ["From: anonymous"];
+  return [`From: ${email} (${signedIn ? "signed in" : "guest"})`, ...(name ? [`Name: ${name}`] : [])];
 }
 
 /**
@@ -48,7 +48,7 @@ export async function sendFeedbackEmail(
     from: `${APP_NAME} Feedback <${fromAddress}>`,
     to,
     subject: `[${APP_NAME}] ${TYPE_LABELS[type]}`,
-    text: [`Type: ${TYPE_LABELS[type]}`, `From: ${senderLine(feedback)}`, "", message].join("\n"),
+    text: [`Type: ${TYPE_LABELS[type]}`, ...senderLines(feedback), "", message].join("\n"),
   };
   const replyTo = email && isSafeReplyTo(email) ? email : undefined;
 

@@ -164,7 +164,7 @@ describe("POST /api/feedback", () => {
     const response = await POST(request({ ...VALID_BODY, email: "someone-else@example.com" }));
     expect(response.status).toBe(200);
     expect(resend.sent[0]).toMatchObject({ replyTo: "ada@example.com" });
-    expect(resend.sent[0].text).toContain("From: Ada <ada@example.com> (signed in)");
+    expect(resend.sent[0].text).toContain("From: ada@example.com (signed in)\nName: Ada\n");
   });
 
   it("needs no email from a signed-in reader, and keeps a refreshed session", async () => {

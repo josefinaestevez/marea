@@ -40,8 +40,9 @@ export default function FeedbackView() {
       messageInput.current?.focus();
       return;
     }
-    // A guest's email is required, so every message can be answered (#443).
-    if (!accountEmail && !email.trim()) {
+    // A guest's email is required, so every message can be answered (#443). While the session is still loading
+    // (user undefined), the reader holds a session cookie, so the server takes the address from the session.
+    if (user === null && !email.trim()) {
       setEmailError(true);
       emailInput.current?.focus();
       return;
@@ -52,7 +53,11 @@ export default function FeedbackView() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         // The server takes a signed-in reader's address from the session; this one is a fallback should that fail.
-        body: JSON.stringify({ type, message, email: accountEmail ?? (email.trim() || undefined) }),
+        body: JSON.stringify({
+          type,
+          message,
+          email: accountEmail ?? (user === null ? email.trim() || undefined : undefined),
+        }),
       });
       setStatus(res.ok ? "success" : "error");
     } catch {

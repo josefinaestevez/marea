@@ -61,7 +61,7 @@ describe("sendFeedbackEmail", () => {
     await sendFeedbackEmail(emails, "team@example.com", { type: "bug", message: "Broken", email: "me@example.com" });
 
     expect(emails.send.mock.calls[0][0]).toMatchObject({ replyTo: "ada@example.com" });
-    expect(emails.send.mock.calls[0][0].text).toContain("From: Ada <ada@example.com> (signed in)");
+    expect(emails.send.mock.calls[0][0].text).toContain("From: ada@example.com (signed in)\nName: Ada\n");
     expect(emails.send.mock.calls[1][0].text).toContain("From: me@example.com (guest)");
   });
 
