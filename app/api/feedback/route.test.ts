@@ -180,4 +180,16 @@ describe("POST /api/feedback", () => {
     expect((await POST(request(VALID_BODY))).status).toBe(200);
     expect(resend.sent[0].text).toContain("From: me@example.com (guest)");
   });
+
+  it("answers ok but sends nothing when the hidden trap field is filled (#445)", async () => {
+    const response = await POST(request({ ...VALID_BODY, website: "https://spam.example" }));
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ ok: true });
+    expect(resend.sent).toEqual([]);
+  });
+
+  it("sends when the trap field is empty", async () => {
+    expect((await POST(request({ ...VALID_BODY, website: " " }))).status).toBe(200);
+    expect(resend.sent).toHaveLength(1);
+  });
 });

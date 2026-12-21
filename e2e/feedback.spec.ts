@@ -78,6 +78,12 @@ for (const example of [
         expect((await control.boundingBox())?.height).toBeGreaterThanOrEqual(44);
       }
 
+      // The spam trap (#445) is out of sight, out of the tab order and hidden from screen readers.
+      const trap = page.locator('input[name="website"]');
+      await expect(trap).toHaveAttribute("tabindex", "-1");
+      await expect(trap).not.toBeInViewport();
+      await expect(page.getByRole("textbox")).toHaveCount(2);
+
       // Send stays enabled (#307): pressed too early, it says what's missing and sends nothing. A guest must give
       // an email too (#443).
       const message = page.getByRole("textbox", { name: example.message, exact: true });

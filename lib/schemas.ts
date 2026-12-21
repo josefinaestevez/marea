@@ -1,5 +1,5 @@
 import * as z from "@/lib/zod";
-import { FEEDBACK_TYPES, MAX_FEEDBACK_LENGTH, MIN_FEEDBACK_LENGTH } from "@/lib/feedback";
+import { FEEDBACK_TRAP_FIELD, FEEDBACK_TYPES, MAX_FEEDBACK_LENGTH, MIN_FEEDBACK_LENGTH } from "@/lib/feedback";
 
 /** What the feedback form posts (#76). */
 export const feedbackRequestSchema = z.object({
@@ -15,6 +15,8 @@ export const feedbackRequestSchema = z.object({
       z.transform((value) => value.replace(/[\r\n]+/g, " ").trim() || undefined)
     )
   ),
+  // The hidden trap field (#445): any value means a bot. Any string is accepted, so bots aren't told it failed.
+  [FEEDBACK_TRAP_FIELD]: z.optional(z.string()),
 });
 
 export type FeedbackRequest = z.infer<typeof feedbackRequestSchema>;
