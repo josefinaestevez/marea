@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { Resend } from "resend";
 import { isSafeReplyTo, sendFeedbackEmail } from "@/lib/feedback-email";
 import { createIpLimit } from "@/lib/shared-limit";
+import { FEEDBACK_TRAP_FIELD } from "@/lib/feedback";
 import { feedbackRequestSchema } from "@/lib/schemas";
 import { feedbackSender } from "@/lib/supabase/feedback-sender";
 
@@ -20,6 +21,12 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   const parsed = feedbackRequestSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+  }
+  // A bot filled the hidden trap field (#445): answer as if it worked, so it doesn't learn to skip the field.
+  if (parsed.data[FEEDBACK_TRAP_FIELD]?.trim()) {
+    // Logged, so a person caught by mistake (autofill) would show up in the logs.
+    console.warn("Feedback dropped: the trap field was filled");
+    return NextResponse.json({ ok: true });
   }
 
   const { sender, refreshed } = await feedbackSender(request);

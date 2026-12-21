@@ -7,7 +7,13 @@ import { useLanguage } from "@/components/LanguageProvider";
 import { useAuthUser } from "@/components/useAuthUser";
 import SiteHeader from "@/components/SiteHeader";
 import { feedbackCopy } from "@/lib/feedback-copy";
-import { FEEDBACK_TYPES, MAX_FEEDBACK_LENGTH, MIN_FEEDBACK_LENGTH, type FeedbackType } from "@/lib/feedback";
+import {
+  FEEDBACK_TRAP_FIELD,
+  FEEDBACK_TYPES,
+  MAX_FEEDBACK_LENGTH,
+  MIN_FEEDBACK_LENGTH,
+  type FeedbackType,
+} from "@/lib/feedback";
 
 type Status = "idle" | "sending" | "success" | "error";
 
@@ -17,6 +23,8 @@ export default function FeedbackView() {
   const [type, setType] = useState<FeedbackType>("general");
   const [message, setMessage] = useState("");
   const [email, setEmail] = useState("");
+  // The hidden trap field (#445): only a bot fills it.
+  const [trap, setTrap] = useState("");
   const [status, setStatus] = useState<Status>("idle");
   // Shown once Send is pressed with too short a message: the button stays enabled, so it says what's missing (#307).
   const [messageError, setMessageError] = useState(false);
@@ -57,6 +65,7 @@ export default function FeedbackView() {
           type,
           message,
           email: accountEmail ?? (user === null ? email.trim() || undefined : undefined),
+          [FEEDBACK_TRAP_FIELD]: trap || undefined,
         }),
       });
       setStatus(res.ok ? "success" : "error");
@@ -173,6 +182,19 @@ export default function FeedbackView() {
                   required
                 />
               ) : null}
+
+              {/* The trap (#445): off screen rather than display:none, which some bots skip; out of the tab order and
+                  hidden from screen readers, so people never reach it. */}
+              <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+                <input
+                  type="text"
+                  name={FEEDBACK_TRAP_FIELD}
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={trap}
+                  onChange={(event) => setTrap(event.target.value)}
+                />
+              </div>
 
               {status === "error" && <Alert appearance="inline">{copy.error}</Alert>}
 

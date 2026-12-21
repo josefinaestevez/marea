@@ -180,4 +180,18 @@ describe("POST /api/feedback", () => {
     expect((await POST(request(VALID_BODY))).status).toBe(200);
     expect(resend.sent[0].text).toContain("From: me@example.com (guest)");
   });
+
+  it("answers ok but sends nothing when the hidden trap field is filled (#445)", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const response = await POST(request({ ...VALID_BODY, feedback_extra: "https://spam.example" }));
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ ok: true });
+    expect(resend.sent).toEqual([]);
+    expect(warn).toHaveBeenCalled();
+  });
+
+  it("sends when the trap field is empty", async () => {
+    expect((await POST(request({ ...VALID_BODY, feedback_extra: " " }))).status).toBe(200);
+    expect(resend.sent).toHaveLength(1);
+  });
 });
