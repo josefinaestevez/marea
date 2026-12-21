@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { Alert, Button, TextAreaField, TextField } from "@josefinaestevez/ui";
 import { useLanguage } from "@/components/LanguageProvider";
+import { useAuthUser } from "@/components/useAuthUser";
 import SiteHeader from "@/components/SiteHeader";
 import { feedbackCopy } from "@/lib/feedback-copy";
 import { FEEDBACK_TYPES, MAX_FEEDBACK_LENGTH, MIN_FEEDBACK_LENGTH, type FeedbackType } from "@/lib/feedback";
@@ -19,8 +20,13 @@ export default function FeedbackView() {
   const [status, setStatus] = useState<Status>("idle");
   // Shown once Send is pressed with too short a message: the button stays enabled, so it says what's missing (#307).
   const [messageError, setMessageError] = useState(false);
+  const [emailError, setEmailError] = useState(false);
   const successHeading = useRef<HTMLHeadingElement>(null);
   const messageInput = useRef<HTMLTextAreaElement>(null);
+  const emailInput = useRef<HTMLInputElement>(null);
+  // Signed in, replies go to the account's address, so there's nothing to ask (#442). undefined while checking.
+  const user = useAuthUser();
+  const accountEmail = user?.email;
 
   // The form, with the button just pressed, gives way to the thanks: focus follows.
   useEffect(() => {
@@ -34,12 +40,24 @@ export default function FeedbackView() {
       messageInput.current?.focus();
       return;
     }
+    // A guest's email is required, so every message can be answered (#443). While the session is still loading
+    // (user undefined), the reader holds a session cookie, so the server takes the address from the session.
+    if (user === null && !email.trim()) {
+      setEmailError(true);
+      emailInput.current?.focus();
+      return;
+    }
     setStatus("sending");
     try {
       const res = await fetch("/api/feedback", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type, message, email: email.trim() || undefined }),
+        // The server takes a signed-in reader's address from the session; this one is a fallback should that fail.
+        body: JSON.stringify({
+          type,
+          message,
+          email: accountEmail ?? (user === null ? email.trim() || undefined : undefined),
+        }),
       });
       setStatus(res.ok ? "success" : "error");
     } catch {
@@ -122,15 +140,39 @@ export default function FeedbackView() {
                 textareaClassName="resize-y"
               />
 
-              <TextField
-                id="feedback-email"
-                type="email"
-                label={copy.email}
-                hint={copy.emailHint}
-                autoComplete="email"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-              />
+              {accountEmail ? (
+                <p className="text-sm text-text-secondary">{copy.replyTo(accountEmail)}</p>
+              ) : user === null ? (
+                <TextField
+                  ref={emailInput}
+                  id="feedback-email"
+                  type="email"
+                  label={copy.email}
+                  autoComplete="email"
+                  value={email}
+                  onChange={(event) => {
+                    setEmail(event.target.value);
+                    setEmailError(false);
+                  }}
+                  onInvalid={(event) => {
+                    // Empty: our own error, like the message's, not the browser's bubble. A malformed address keeps
+                    // the browser's, which says what's wrong with it.
+                    if (!event.currentTarget.validity.valueMissing) return;
+                    event.preventDefault();
+                    setEmailError(true);
+                    // Both missing: show both, focus the first.
+                    if (message.trim().length < MIN_FEEDBACK_LENGTH) {
+                      setMessageError(true);
+                      messageInput.current?.focus();
+                    } else {
+                      event.currentTarget.focus();
+                    }
+                  }}
+                  error={emailError ? <span role="alert">{copy.emailError}</span> : undefined}
+                  hint={emailError ? undefined : copy.emailHint}
+                  required
+                />
+              ) : null}
 
               {status === "error" && <Alert appearance="inline">{copy.error}</Alert>}
 

@@ -1,4 +1,6 @@
+import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { AccountSender, RefreshedCookie } from "@/lib/supabase/feedback-sender";
 
 type SendResult = { data: unknown; error: { name: string; message: string } | null };
 
@@ -6,6 +8,15 @@ const resend = vi.hoisted(() => ({
   apiKeys: [] as string[],
   sent: [] as Record<string, unknown>[],
   impl: async (): Promise<SendResult> => ({ data: { id: "email_1" }, error: null }),
+}));
+
+// The session check has its own tests (lib/supabase/feedback-sender.test.ts); here it's a guest unless set.
+const session = vi.hoisted(() => ({
+  sender: null as AccountSender | null,
+  refreshed: [] as RefreshedCookie[],
+}));
+vi.mock("@/lib/supabase/feedback-sender", () => ({
+  feedbackSender: async () => ({ sender: session.sender, refreshed: session.refreshed }),
 }));
 
 // Fake Resend client: never touches the network.
@@ -33,7 +44,7 @@ let ipCounter = 0;
 const nextIp = () => `10.0.16.${++ipCounter}`;
 
 function request(body: unknown, ip: string | null = nextIp()) {
-  return new Request("http://localhost/api/feedback", {
+  return new NextRequest("http://localhost/api/feedback", {
     method: "POST",
     headers: { "content-type": "application/json", ...(ip ? { "x-real-ip": ip } : {}) },
     body: typeof body === "string" ? body : JSON.stringify(body),
@@ -45,6 +56,8 @@ describe("POST /api/feedback", () => {
     resend.apiKeys = [];
     resend.sent = [];
     resend.impl = async () => ({ data: { id: "email_1" }, error: null });
+    session.sender = null;
+    session.refreshed = [];
     vi.stubEnv("RESEND_API_KEY", "re_test_key");
     vi.stubEnv("FEEDBACK_TO_EMAIL", "inbox@example.com");
   });
@@ -81,6 +94,8 @@ describe("POST /api/feedback", () => {
     ["an unknown type", { ...VALID_BODY, type: "praise" }],
     ["a too-short message", { ...VALID_BODY, message: "hi" }],
     ["a missing message", { type: "bug" }],
+    ["a guest without an email (#443)", { type: "bug", message: "The chart does not load" }],
+    ["a guest with a blank email", { ...VALID_BODY, email: "  " }],
   ])("returns 400 for %s", async (_label, body) => {
     const response = await POST(request(body));
     expect(response.status).toBe(400);
@@ -142,5 +157,27 @@ describe("POST /api/feedback", () => {
     vi.stubEnv("FEEDBACK_FROM_EMAIL", "Marea <feedback@example.com>");
     expect((await POST(request(VALID_BODY))).status).toBe(503);
     expect(resend.sent).toHaveLength(0);
+  });
+
+  it("replies to a signed-in reader at the account's address, not the one sent (#442)", async () => {
+    session.sender = { email: "ada@example.com", name: "Ada" };
+    const response = await POST(request({ ...VALID_BODY, email: "someone-else@example.com" }));
+    expect(response.status).toBe(200);
+    expect(resend.sent[0]).toMatchObject({ replyTo: "ada@example.com" });
+    expect(resend.sent[0].text).toContain("From: ada@example.com (signed in)\nName: Ada\n");
+  });
+
+  it("needs no email from a signed-in reader, and keeps a refreshed session", async () => {
+    session.sender = { email: "ada@example.com" };
+    session.refreshed = [{ name: "sb-ref-auth-token", value: "new", options: { path: "/" } }];
+    const response = await POST(request({ type: "idea", message: "More moons" }));
+    expect(response.status).toBe(200);
+    expect(response.cookies.get("sb-ref-auth-token")?.value).toBe("new");
+    expect(resend.sent[0].text).toContain("From: ada@example.com (signed in)");
+  });
+
+  it("marks a guest's typed address as such", async () => {
+    expect((await POST(request(VALID_BODY))).status).toBe(200);
+    expect(resend.sent[0].text).toContain("From: me@example.com (guest)");
   });
 });

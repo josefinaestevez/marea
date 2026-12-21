@@ -233,7 +233,7 @@ describe("the calculation routes", () => {
 });
 
 describe("POST /api/feedback", () => {
-  const body = { type: "bug", message: "Something is off" };
+  const body = { type: "bug", message: "Something is off", email: "reader@example.com" };
 
   afterEach(() => vi.unstubAllEnvs());
 
@@ -241,6 +241,7 @@ describe("POST /api/feedback", () => {
     ["malformed JSON", "{"],
     ["an unknown type", { ...body, type: "praise" }],
     ["a too-short message", { ...body, message: "hi" }],
+    ["a guest without an email", { type: "bug", message: "Something is off" }],
   ])("rejects %s with 400 and no field", async (_case, invalid) => {
     const json = await expectApiError(await post("feedback", invalid), 400);
     expect(json.field).toBeUndefined();

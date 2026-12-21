@@ -48,6 +48,23 @@ describe("sendFeedbackEmail", () => {
     expect(payload.text).toContain("Broken");
   });
 
+  it("names a signed-in sender and marks a guest's typed address", async () => {
+    const emails = stubEmails(ok, ok);
+
+    await sendFeedbackEmail(emails, "team@example.com", {
+      type: "bug",
+      message: "Broken",
+      email: "ada@example.com",
+      name: "Ada",
+      signedIn: true,
+    });
+    await sendFeedbackEmail(emails, "team@example.com", { type: "bug", message: "Broken", email: "me@example.com" });
+
+    expect(emails.send.mock.calls[0][0]).toMatchObject({ replyTo: "ada@example.com" });
+    expect(emails.send.mock.calls[0][0].text).toContain("From: ada@example.com (signed in)\nName: Ada\n");
+    expect(emails.send.mock.calls[1][0].text).toContain("From: me@example.com (guest)");
+  });
+
   it("labels each type and marks an anonymous sender", async () => {
     const emails = stubEmails(ok, ok);
 
