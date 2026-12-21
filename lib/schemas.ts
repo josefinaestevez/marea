@@ -7,7 +7,8 @@ export const feedbackRequestSchema = z.object({
   message: z.string().check(z.trim(), z.minLength(MIN_FEEDBACK_LENGTH), z.maxLength(MAX_FEEDBACK_LENGTH)),
   // No format check: the browser's type="email" already validates, and z.email()
   // rejects addresses it accepts (me@localhost, josé@example.com). CR/LF are
-  // stripped because the value ends up in email headers and body.
+  // stripped because the value ends up in email headers and body. Guests must give
+  // one (#443); the route checks that, since a signed-in reader's comes from the account.
   email: z.optional(
     z.pipe(
       z.string().check(z.maxLength(254)),

@@ -22,7 +22,8 @@ for (const example of [
     type: "What kind of feedback?",
     idea: "Idea",
     message: "Your message",
-    email: "Your email (optional)",
+    email: "Your email",
+    emailMissing: "Add your email, so we can reply.",
     submit: "Send feedback",
     thanks: "Thank you",
     back: `Back to ${APP_NAME}`,
@@ -37,7 +38,8 @@ for (const example of [
     type: "¿Qué tipo de comentario?",
     idea: "Idea",
     message: "Tu mensaje",
-    email: "Tu correo (opcional)",
+    email: "Tu correo",
+    emailMissing: "Escribe tu correo para que podamos responderte.",
     submit: "Enviar comentarios",
     thanks: "Gracias",
     back: `Volver a ${APP_NAME}`,
@@ -70,26 +72,35 @@ for (const example of [
       for (const control of [
         page.getByRole("radio", { name: example.idea, exact: true }).locator(".."),
         page.getByRole("textbox", { name: example.message, exact: true }),
-        page.getByLabel(example.email, { exact: true }),
+        page.getByRole("textbox", { name: example.email, exact: true }),
         submit,
       ]) {
         expect((await control.boundingBox())?.height).toBeGreaterThanOrEqual(44);
       }
 
-      // Send stays enabled (#307): pressed too early, it says what's missing and sends nothing.
+      // Send stays enabled (#307): pressed too early, it says what's missing and sends nothing. A guest must give
+      // an email too (#443).
       const message = page.getByRole("textbox", { name: example.message, exact: true });
+      const email = page.getByRole("textbox", { name: example.email, exact: true });
+      const alerts = page.locator("main").getByRole("alert");
       await message.fill("Hi");
       await submit.click();
-      await expect(page.locator("main").getByRole("alert")).toHaveText(example.tooShort);
+      await expect(alerts).toHaveText([example.tooShort, example.emailMissing]);
       await expect(message).toBeFocused();
       await expect(message).toHaveAttribute("aria-invalid", "true");
+      await expect(email).toHaveAttribute("aria-invalid", "true");
       expect(bodies).toEqual([]);
 
       await message.fill("It would help to see the Moon phase.");
-      await expect(page.locator("main").getByRole("alert")).toHaveCount(0);
+      await expect(alerts).toHaveText([example.emailMissing]);
       await page.getByText(example.idea, { exact: true }).click();
       await expect(page.getByRole("radio", { name: example.idea, exact: true })).toBeChecked();
-      await page.getByLabel(example.email, { exact: true }).fill("reader@example.com");
+      await submit.click();
+      await expect(email).toBeFocused();
+      expect(bodies).toEqual([]);
+
+      await email.fill("reader@example.com");
+      await expect(alerts).toHaveCount(0);
       await submit.click();
 
       await expect(page.getByRole("heading", { level: 1, name: example.thanks, exact: true })).toBeFocused();
@@ -109,6 +120,7 @@ for (const example of [
       const message = page.getByRole("textbox", { name: example.message, exact: true });
       await waitForHydration(page);
       await message.fill("Please keep this text.");
+      await page.getByRole("textbox", { name: example.email, exact: true }).fill("reader@example.com");
       await page.getByRole("button", { name: example.submit, exact: true }).click();
 
       await expect(page.locator("main").getByRole("alert")).toHaveText(example.error);

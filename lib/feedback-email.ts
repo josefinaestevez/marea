@@ -18,6 +18,21 @@ export function isSafeReplyTo(email: string): boolean {
   return /^[\x21-\x7e]+$/.test(email) && REPLY_TO_PATTERN.test(email);
 }
 
+/** What the email says: the form's type and message, and who sent it. */
+export type FeedbackEmail = Pick<FeedbackRequest, "type" | "message"> & {
+  email?: string;
+  /** The name on a signed-in reader's own chart, if they added one. */
+  name?: string;
+  /** Whether the email is a signed-in account's own (confirmed), rather than one a guest typed (#442). */
+  signedIn?: boolean;
+};
+
+function senderLine({ email, name, signedIn }: FeedbackEmail): string {
+  if (!email) return "anonymous";
+  const address = name ? `${name} <${email}>` : email;
+  return `${address} (${signedIn ? "signed in" : "guest"})`;
+}
+
 /**
  * Sends feedback, retrying once without replyTo if Resend rejects the address. `fromAddress` must be on a domain
  * verified in Resend; the test sender only reaches the Resend account's own inbox.
@@ -25,14 +40,15 @@ export function isSafeReplyTo(email: string): boolean {
 export async function sendFeedbackEmail(
   emails: Pick<Resend["emails"], "send">,
   to: string,
-  { type, message, email }: FeedbackRequest,
+  feedback: FeedbackEmail,
   fromAddress: string = RESEND_TEST_SENDER
 ): Promise<void> {
+  const { type, message, email } = feedback;
   const payload = {
     from: `${APP_NAME} Feedback <${fromAddress}>`,
     to,
     subject: `[${APP_NAME}] ${TYPE_LABELS[type]}`,
-    text: [`Type: ${TYPE_LABELS[type]}`, `From: ${email ?? "anonymous"}`, "", message].join("\n"),
+    text: [`Type: ${TYPE_LABELS[type]}`, `From: ${senderLine(feedback)}`, "", message].join("\n"),
   };
   const replyTo = email && isSafeReplyTo(email) ? email : undefined;
 

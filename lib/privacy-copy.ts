@@ -51,7 +51,7 @@ const en = {
     items: [
       `Vercel hosts ${APP_NAME} and runs the calculations, on servers that can be outside the European Union. Like any web host, it keeps request logs, including IP addresses, for a limited time.`,
       `Place search: the place name you type is sent to Open-Meteo’s geocoding service from ${APP_NAME}’s server, not from your browser, so Open-Meteo doesn’t see your IP address.`,
-      "Feedback: your message, and your email address if you give one, are sent by email through Resend.",
+      "Feedback: your message and your email address are sent by email through Resend. If you’re signed in, that’s your account’s address, with the name on your own chart if you’ve added one.",
       "Account emails, such as confirming your address or resetting your password, are sent through Resend too. It receives your email address to deliver them.",
       `To stop abuse, ${APP_NAME} counts requests per IP address for up to ten minutes, in Upstash Redis. The address is stored scrambled (hashed), not as it is.`,
       `Vercel Web Analytics and Speed Insights count page visits and measure how fast pages load. They use no cookies, keep only the page’s address without anything that could identify you, and aren’t linked to your account.`,
@@ -112,7 +112,7 @@ export const privacyCopy: Record<Language, typeof en> = {
       items: [
         `Vercel aloja ${APP_NAME} y hace los cálculos, en servidores que pueden estar fuera de la Unión Europea. Como cualquier alojamiento web, guarda registros de las peticiones, con direcciones IP, durante un tiempo limitado.`,
         `Búsqueda de lugares: el nombre del lugar que escribes se envía al servicio de geocodificación de Open-Meteo desde el servidor de ${APP_NAME}, no desde tu navegador, así que Open-Meteo no ve tu dirección IP.`,
-        "Comentarios: tu mensaje, y tu correo si lo indicas, se envían por correo electrónico a través de Resend.",
+        "Comentarios: tu mensaje y tu correo se envían por correo electrónico a través de Resend. Si has iniciado sesión, es el correo de tu cuenta, con el nombre de tu propia carta si lo has añadido.",
         "Los correos de la cuenta, como el de confirmar tu dirección o restablecer tu contraseña, también se envían a través de Resend, que recibe tu correo para entregarlos.",
         `Para evitar abusos, ${APP_NAME} cuenta las peticiones por dirección IP durante un máximo de diez minutos, en Upstash Redis. La dirección no se guarda tal cual, sino convertida en un código (un hash).`,
         "Vercel Web Analytics y Speed Insights cuentan las visitas a las páginas y miden lo rápido que cargan. No usan cookies, solo guardan la dirección de la página sin nada que pueda identificarte y no se vinculan con tu cuenta.",
