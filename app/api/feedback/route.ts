@@ -23,7 +23,11 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     return NextResponse.json({ error: "Invalid request" }, { status: 400 });
   }
   // A bot filled the hidden trap field (#445): answer as if it worked, so it doesn't learn to skip the field.
-  if (parsed.data[FEEDBACK_TRAP_FIELD]?.trim()) return NextResponse.json({ ok: true });
+  if (parsed.data[FEEDBACK_TRAP_FIELD]?.trim()) {
+    // Logged, so a person caught by mistake (autofill) would show up in the logs.
+    console.warn("Feedback dropped: the trap field was filled");
+    return NextResponse.json({ ok: true });
+  }
 
   const { sender, refreshed } = await feedbackSender(request);
   const kept = (response: NextResponse) => {

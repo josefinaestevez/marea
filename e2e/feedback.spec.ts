@@ -79,7 +79,7 @@ for (const example of [
       }
 
       // The spam trap (#445) is out of sight, out of the tab order and hidden from screen readers.
-      const trap = page.locator('input[name="website"]');
+      const trap = page.locator('input[name="feedback_extra"]');
       await expect(trap).toHaveAttribute("tabindex", "-1");
       await expect(trap).not.toBeInViewport();
       await expect(page.getByRole("textbox")).toHaveCount(2);
