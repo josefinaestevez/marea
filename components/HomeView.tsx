@@ -10,6 +10,7 @@ import YourDay from "@/components/home/YourDay";
 import { useLanguage } from "@/components/LanguageProvider";
 import SiteHeader from "@/components/SiteHeader";
 import { useAuthUser } from "@/components/useAuthUser";
+import { countHomeStep } from "@/lib/analytics";
 import type { BirthDateRangeError } from "@/lib/birth-date";
 import {
   forgetGuestSky,
@@ -46,7 +47,7 @@ function homeStepEntry(): HomeStepEntry | undefined {
  * server decides from the session cookie (lib/home-intro.ts), so `intro` is right from the first paint.
  */
 export default function HomeView({ intro }: { intro: boolean }) {
-  const { copy } = useLanguage();
+  const { copy, language } = useLanguage();
   const user = useAuthUser();
   const signedIn = Boolean(user);
   const sky = useSyncExternalStore(subscribeGuestSky, readGuestSky, readServerGuestSky);
@@ -108,12 +109,23 @@ export default function HomeView({ intro }: { intro: boolean }) {
       {/* The same bar as every page (#311), without the readings' links: the cards are them. */}
       <SiteHeader active={null} home />
       <main className="flex flex-1 flex-col">
-        {step === "intro" && <Intro onStart={() => openForm("details")} />}
+        {step === "intro" && (
+          <Intro
+            onStart={() => {
+              openForm("details");
+              countHomeStep("details", language);
+            }}
+          />
+        )}
         {step === "details" && (
           <Details
             heading={heading}
             initial={editing ? sky?.birthData : undefined}
-            onDone={closeForm}
+            onDone={() => {
+              // "Change my details" isn't a new step.
+              if (!editing) countHomeStep("sky", language);
+              closeForm();
+            }}
             onCancel={editing ? closeForm : undefined}
           />
         )}

@@ -179,6 +179,59 @@ for (const example of [
       await expect(page.getByRole("heading", { level: 1, name: example.hero })).toBeVisible();
     });
 
+    test("counts the details and your sky once each in the analytics (#447)", async ({ page }) => {
+      // The analytics only render on Vercel: stand in for the function their script defines.
+      await page.addInitScript(() => {
+        const calls: unknown[] = [];
+        Object.assign(window, { vaCalls: calls, va: (...call: unknown[]) => calls.push(call) });
+      });
+      const counted = () => page.evaluate(() => (window as unknown as { vaCalls: unknown[] }).vaCalls);
+      const view = (step: string) => {
+        const path = `${example.language === "es" ? "/es" : ""}${step}`;
+        return ["pageview", { route: path, path }];
+      };
+      await page.goto("/");
+      const form = new ReadingsPage(page, example.language);
+      await waitForStart(page);
+      expect(await counted()).toEqual([]);
+      await startButton(page, example.start).click();
+      await expect.poll(counted).toEqual([view("/your-details")]);
+      await form.fillBirthDetails();
+      await page.getByRole("button", { name: example.submit, exact: true }).click();
+      await expect.poll(counted).toEqual([view("/your-details"), view("/your-sky")]);
+
+      // Changing the details and coming back to the sky isn't a new visit to either step.
+      await page.getByRole("button", { name: example.change, exact: true }).click();
+      await expect(page.getByRole("heading", { level: 1, name: example.details })).toBeVisible();
+      await page.goBack();
+      await expect(page.getByRole("heading", { level: 1, name: example.sky })).toBeVisible();
+      expect(await counted()).toEqual([view("/your-details"), view("/your-sky")]);
+    });
+
+    test("doesn't count the sky for details given on a reading's own form (#447)", async ({ page }) => {
+      await page.addInitScript(() => {
+        const calls: unknown[] = [];
+        Object.assign(window, { vaCalls: calls, va: (...call: unknown[]) => calls.push(call) });
+      });
+      await page.goto("/");
+      const form = new ReadingsPage(page, example.language);
+      await waitForStart(page);
+      await startButton(page, example.start).click();
+      await expect(page.getByRole("heading", { level: 1, name: example.details })).toBeVisible();
+      await page.goBack();
+      await page.getByRole("link", { name: example.readings["/chart"], exact: true }).click();
+      await expect(page).toHaveURL(/\/chart$/);
+      await form.fillBirthDetails();
+      await form.submit("chart");
+      await expect(form.chartGlance).toBeVisible();
+      await page.locator("header").getByRole("link", { name: APP_NAME }).first().click();
+      await expect(page.getByRole("heading", { level: 1, name: example.sky })).toBeVisible();
+      const path = `${example.language === "es" ? "/es" : ""}/your-details`;
+      expect(await page.evaluate(() => (window as unknown as { vaCalls: unknown[] }).vaCalls)).toEqual([
+        ["pageview", { route: path, path }],
+      ]);
+    });
+
     test("without a birth time, the Ascendant's ask opens the details on the time field (#384)", async ({ page }) => {
       await page.goto("/");
       const form = new ReadingsPage(page, example.language);
