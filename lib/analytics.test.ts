@@ -58,12 +58,6 @@ describe("countHomeStep", () => {
     expect(va).toHaveBeenCalledTimes(2);
   });
 
-  it("counts the sky only after the details", async () => {
-    const countHomeStep = await load();
-    countHomeStep("sky", "en");
-    expect(va).not.toHaveBeenCalled();
-  });
-
   it("does nothing where the analytics aren't rendered", async () => {
     vi.stubGlobal("window", {});
     const countHomeStep = await load();

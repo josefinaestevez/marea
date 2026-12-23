@@ -85,12 +85,6 @@ export default function HomeView({ intro }: { intro: boolean }) {
   const guest = intro && !signedIn;
   const step = !guest ? "readings" : sky && !editing ? "sky" : started || editing ? "details" : "intro";
 
-  // The steps share one address, so the analytics only see them if told (#447). "Change my details" isn't a new step.
-  const counted = step === "sky" || (step === "details" && !editing) ? step : null;
-  useEffect(() => {
-    if (counted) countHomeStep(counted, language);
-  }, [counted, language]);
-
   // Each step replaces the one before: start it at the top, with focus on its heading.
   const heading = useRef<HTMLHeadingElement>(null);
   const [shownStep, setShownStep] = useState(step);
@@ -115,12 +109,23 @@ export default function HomeView({ intro }: { intro: boolean }) {
       {/* The same bar as every page (#311), without the readings' links: the cards are them. */}
       <SiteHeader active={null} home />
       <main className="flex flex-1 flex-col">
-        {step === "intro" && <Intro onStart={() => openForm("details")} />}
+        {step === "intro" && (
+          <Intro
+            onStart={() => {
+              openForm("details");
+              countHomeStep("details", language);
+            }}
+          />
+        )}
         {step === "details" && (
           <Details
             heading={heading}
             initial={editing ? sky?.birthData : undefined}
-            onDone={closeForm}
+            onDone={() => {
+              // "Change my details" isn't a new step.
+              if (!editing) countHomeStep("sky", language);
+              closeForm();
+            }}
             onCancel={editing ? closeForm : undefined}
           />
         )}

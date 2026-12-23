@@ -22,13 +22,12 @@ const countedHomeSteps = new Set<CountedHomeStep>();
 
 /**
  * Counts a guest reaching a step of the home page as a page view of its own (#447): the free plan has no custom events.
- * The names aren't real addresses and carry nothing the guest typed. Each step counts once per page load, so coming back
- * from a reading doesn't count again, and the sky only after the details: a guest who gave them on a reading's own form
- * sees the sky too, but never pressed Start. Does nothing where the analytics aren't rendered.
+ * Called when they press Start and when they finish the form, not when a step shows: details given on a reading's own
+ * form bring up the sky too. The names aren't real addresses and carry nothing the guest typed. Each step counts once
+ * per page load. Does nothing where the analytics aren't rendered.
  */
 export function countHomeStep(step: CountedHomeStep, language: Language) {
   if (countedHomeSteps.has(step)) return;
-  if (step === "sky" && !countedHomeSteps.has("details")) return;
   countedHomeSteps.add(step);
   const path = `${language === "es" ? "/es" : ""}${HOME_STEP_PATHS[step]}`;
   pageview({ route: path, path });
