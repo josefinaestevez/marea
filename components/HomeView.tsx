@@ -10,6 +10,7 @@ import YourDay from "@/components/home/YourDay";
 import { useLanguage } from "@/components/LanguageProvider";
 import SiteHeader from "@/components/SiteHeader";
 import { useAuthUser } from "@/components/useAuthUser";
+import { countHomeStep } from "@/lib/analytics";
 import type { BirthDateRangeError } from "@/lib/birth-date";
 import {
   forgetGuestSky,
@@ -46,7 +47,7 @@ function homeStepEntry(): HomeStepEntry | undefined {
  * server decides from the session cookie (lib/home-intro.ts), so `intro` is right from the first paint.
  */
 export default function HomeView({ intro }: { intro: boolean }) {
-  const { copy } = useLanguage();
+  const { copy, language } = useLanguage();
   const user = useAuthUser();
   const signedIn = Boolean(user);
   const sky = useSyncExternalStore(subscribeGuestSky, readGuestSky, readServerGuestSky);
@@ -83,6 +84,12 @@ export default function HomeView({ intro }: { intro: boolean }) {
   // A guest who signs in from the intro's header knows the app: the readings move up.
   const guest = intro && !signedIn;
   const step = !guest ? "readings" : sky && !editing ? "sky" : started || editing ? "details" : "intro";
+
+  // The steps share one address, so the analytics only see them if told (#447). "Change my details" isn't a new step.
+  const counted = step === "sky" || (step === "details" && !editing) ? step : null;
+  useEffect(() => {
+    if (counted) countHomeStep(counted, language);
+  }, [counted, language]);
 
   // Each step replaces the one before: start it at the top, with focus on its heading.
   const heading = useRef<HTMLHeadingElement>(null);
