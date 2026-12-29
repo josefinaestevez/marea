@@ -22,7 +22,7 @@ const en = {
   accountLink: "Everything about your data, account or not",
   metaDescription: `What ${APP_NAME} keeps about you, what it sends to other services, and how to delete it. Readings work without an account.`,
   intro: `What ${APP_NAME} keeps about you, where it goes and how to delete it. Every reading works without an account.`,
-  updated: "Last updated 20 December 2026.",
+  updated: "Last updated 23 December 2026.",
   guest: {
     id: "without-an-account",
     title: "Without an account",
@@ -54,7 +54,7 @@ const en = {
       "Feedback: your message and your email address are sent by email through Resend. If you’re signed in, that’s your account’s address, with the name on your own chart if you’ve added one.",
       "Account emails, such as confirming your address or resetting your password, are sent through Resend too. It receives your email address to deliver them.",
       `To stop abuse, ${APP_NAME} counts requests per IP address for up to ten minutes, in Upstash Redis. The address is stored scrambled (hashed), not as it is.`,
-      `Vercel Web Analytics and Speed Insights count page visits and measure how fast pages load. They use no cookies, keep only the page’s address without anything that could identify you, and aren’t linked to your account.`,
+      `Vercel Web Analytics and Speed Insights count page visits and measure how fast pages load. On the home page, they also count how many people press Start and how many finish the birth details form, but not what they enter. They use no cookies, keep only the page’s address or the step’s name without anything that could identify you, and aren’t linked to your account.`,
     ],
   } satisfies PrivacySection,
   cookies: {
@@ -83,7 +83,7 @@ export const privacyCopy: Record<Language, typeof en> = {
     accountLink: "Todo sobre tus datos, con cuenta o sin ella",
     metaDescription: `Qué guarda ${APP_NAME} sobre ti, qué envía a otros servicios y cómo eliminarlo. Las lecturas funcionan sin cuenta.`,
     intro: `Qué guarda ${APP_NAME} sobre ti, adónde va y cómo eliminarlo. Todas las lecturas funcionan sin cuenta.`,
-    updated: "Última actualización: 20 de diciembre de 2026.",
+    updated: "Última actualización: 23 de diciembre de 2026.",
     guest: {
       id: "without-an-account",
       title: "Sin cuenta",
@@ -115,7 +115,7 @@ export const privacyCopy: Record<Language, typeof en> = {
         "Comentarios: tu mensaje y tu correo se envían por correo electrónico a través de Resend. Si has iniciado sesión, es el correo de tu cuenta, con el nombre de tu propia carta si lo has añadido.",
         "Los correos de la cuenta, como el de confirmar tu dirección o restablecer tu contraseña, también se envían a través de Resend, que recibe tu correo para entregarlos.",
         `Para evitar abusos, ${APP_NAME} cuenta las peticiones por dirección IP durante un máximo de diez minutos, en Upstash Redis. La dirección no se guarda tal cual, sino convertida en un código (un hash).`,
-        "Vercel Web Analytics y Speed Insights cuentan las visitas a las páginas y miden lo rápido que cargan. No usan cookies, solo guardan la dirección de la página sin nada que pueda identificarte y no se vinculan con tu cuenta.",
+        "Vercel Web Analytics y Speed Insights cuentan las visitas a las páginas y miden lo rápido que cargan. En la página de inicio también cuentan cuántas personas pulsan Empezar y cuántas completan el formulario de datos de nacimiento, pero no lo que escriben. No usan cookies, solo guardan la dirección de la página o el nombre del paso sin nada que pueda identificarte y no se vinculan con tu cuenta.",
       ],
     },
     cookies: {
