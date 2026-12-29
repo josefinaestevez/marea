@@ -1,9 +1,9 @@
 import { createHash } from "node:crypto";
+import { authCookieOptions } from "@josefinaestevez/auth";
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { requestOrigin as recoveryOrigin } from "@/lib/request-origin";
 import { supabaseConfig } from "./config";
-import { authCookieOptions } from "./cookie-options";
 
 export const RECOVERY_PATH = "/auth/recovery";
 export const RECOVERY_FORM_HEADER = "X-Marea-Recovery-Form";

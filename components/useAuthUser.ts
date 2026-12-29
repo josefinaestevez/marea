@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { confirmedUser, sessionState } from "@josefinaestevez/auth";
 import type { User } from "@supabase/supabase-js";
 import { useRouter } from "next/navigation";
 import { isSigningOut } from "@/components/account/signOut";
 import { signInHref } from "@/lib/private-pages";
-import { confirmedUser, sessionState } from "@/lib/supabase/session-state";
 import { hasAuthSessionCookie, loadAuthBrowserClient, whenAuthBrowserClientLoads } from "@/lib/supabase/browser";
 import { supabaseConfig } from "@/lib/supabase/config";
 import { clearRememberedReadings } from "@/lib/reading-history";

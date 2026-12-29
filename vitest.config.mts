@@ -6,6 +6,8 @@ export default defineConfig({
     alias: { "@": fileURLToPath(new URL(".", import.meta.url)) },
   },
   test: {
+    // Node can't resolve next/server from the installed package, and vi.mock("@supabase/ssr") doesn't reach it otherwise.
+    server: { deps: { inline: ["@josefinaestevez/auth"] } },
     exclude: [...configDefaults.exclude, "e2e/**"],
     coverage: {
       provider: "v8",

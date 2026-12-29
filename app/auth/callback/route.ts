@@ -1,45 +1,14 @@
-import { createServerClient } from "@supabase/ssr";
-import { NextResponse, type NextRequest } from "next/server";
+import { createAuthCallbackHandler } from "@josefinaestevez/auth/supabase/callback";
+import { authFailurePath } from "@/lib/safe-redirect";
 import { supabaseConfig } from "@/lib/supabase/config";
-import { authCookieOptions } from "@/lib/supabase/cookie-options";
-import { authFailurePath, safeRedirectPath } from "@/lib/safe-redirect";
 
-export async function GET(request: NextRequest) {
-  const code = request.nextUrl.searchParams.get("code");
-  const response = new NextResponse(null, { status: 303 });
-  let success = false;
-
-  if (code && supabaseConfig) {
-    const supabase = createServerClient(supabaseConfig.url, supabaseConfig.publishableKey, {
-      cookieOptions: authCookieOptions(request.nextUrl),
-      cookies: {
-        getAll: () => request.cookies.getAll(),
-        setAll(cookies, headers) {
-          for (const { name, value, options } of cookies) {
-            response.cookies.set(name, value, options);
-          }
-          for (const [name, value] of Object.entries(headers)) {
-            response.headers.set(name, value);
-          }
-        },
-      },
-    });
-
-    try {
-      const { error } = await supabase.auth.exchangeCodeForSession(code);
-      success = !error;
-    } catch {
-      // The sign-in dialog shows a localized error for failed exchanges.
-    }
-  }
-
-  // A relative Location keeps the browser on the exact origin that set the PKCE cookie;
-  // `next` is only followed when it is a same-origin path. A failure on the way to a private page goes back to
-  // the sign-in page, which shows it (authFailurePath); without the Supabase settings that page can't work either.
-  const next = safeRedirectPath(request.nextUrl.searchParams.get("next"));
-  const failed = supabaseConfig ? authFailurePath(next) : "/?auth_error=1";
-  response.headers.set("Location", success ? next : failed);
-  response.headers.set("Cache-Control", "private, no-store");
-  response.headers.set("Referrer-Policy", "no-referrer");
-  return response;
-}
+export const GET = createAuthCallbackHandler({
+  // null when the settings are missing or invalid, so the package doesn't read them from the environment itself.
+  // A getter, read on each request: the tests change the settings.
+  get config() {
+    return supabaseConfig && { url: supabaseConfig.url, key: supabaseConfig.publishableKey };
+  },
+  // A failure on the way to a private page goes back to the sign-in page, which shows it (authFailurePath); without
+  // the Supabase settings that page can't work either.
+  errorPath: (next) => (supabaseConfig ? authFailurePath(next) : "/?auth_error=1"),
+});

@@ -1,6 +1,6 @@
+import { authCookieOptions } from "@josefinaestevez/auth";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabaseConfig } from "./config";
-import { authCookieOptions } from "./cookie-options";
 
 let clientPromise: Promise<SupabaseClient | null> | undefined;
 let loadedClient: SupabaseClient | undefined;
