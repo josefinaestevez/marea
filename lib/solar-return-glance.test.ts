@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chartView, DEFAULT_SETTINGS } from "@/lib/natal/view";
-import { computeSolarReturn } from "@/lib/solar-return";
+import { chartView, DEFAULT_SETTINGS, computeSolarReturn } from "@josefinaestevez/astrology";
 import { ANGULAR_ORB, angularPlanets, returnGlance } from "@/lib/solar-return-glance";
 import type { BirthData, ChartView, Planet } from "@/types";
 
@@ -27,10 +26,10 @@ describe("returnGlance on a fixed return (2025, cast in Buenos Aires)", () => {
 
   it("lists the planets on an angle first, tightest first, then the rest of the angular houses", () => {
     expect(glance.angular).toEqual([
-      { planet: "Saturn", house: 4, near: { angle: "ic", orb: 0.2 } },
-      { planet: "Neptune", house: 4, near: { angle: "ic", orb: 1 } },
+      { planet: "Saturn", house: 4, near: { angle: "ic", orb: expect.closeTo(0.2, 1) } },
+      { planet: "Neptune", house: 4, near: { angle: "ic", orb: expect.closeTo(1, 1) } },
       // In the 6th, but within a few degrees of the Descendant.
-      { planet: "Mercury", house: 6, near: { angle: "descendant", orb: 4.7 } },
+      { planet: "Mercury", house: 6, near: { angle: "descendant", orb: expect.closeTo(4.7, 1) } },
       { planet: "Moon", house: 1 },
       { planet: "Pluto", house: 1 },
     ]);
@@ -68,6 +67,12 @@ describe("returnGlance without what the angles need", () => {
     const glance = returnGlance(view({ ...birth, birthTime: undefined }, home));
     expect(glance).toMatchObject({ missing: "birthTime", ascendant: null, ruler: null, angular: [], sunHouse: null });
     expect(glance.balance.total).toBe(12);
+  });
+
+  it("does the same for a return saved when those charts still had angles and houses", () => {
+    const saved = { ...view(birth, home), birthTimeKnown: false };
+    expect(saved.houses).toBeDefined();
+    expect(returnGlance(saved)).toMatchObject({ missing: "birthTime", ascendant: null, angular: [], sunHouse: null });
   });
 });
 

@@ -1,7 +1,8 @@
 "use client";
 
-import BiWheel from "@/components/BiWheel";
+import { BiWheel } from "@josefinaestevez/astrology/react";
 import { usePersonLanguage } from "@/components/ForSelf";
+import { wheel } from "@/components/readings/styles";
 import type { NatalAngles, NatalHouses, PlanetPosition, Transit } from "@/types";
 
 /**
@@ -32,6 +33,7 @@ export default function TransitWheel({
   return (
     <figure>
       <BiWheel
+        className={wheel}
         inner={{ planets: natalPositions, houses, angles }}
         outer={{ planets: currentPositions }}
         aspects={transits.map(({ id, transitPlanet, natalPlanet, aspect }) => ({

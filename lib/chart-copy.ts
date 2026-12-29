@@ -11,8 +11,8 @@ import {
   type Balance,
   type Element,
   type Modality,
-} from "@/lib/natal/balance";
-import type { Hemisphere } from "@/lib/natal/overview";
+  type Hemisphere,
+} from "@josefinaestevez/astrology";
 
 /**
  * Copy for the birth chart's "At a glance" panel (#203). What the chart ruler, a stellium, the

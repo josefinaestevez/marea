@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
-import { buildBirthDate } from "@/lib/transits/ephemeris-provider";
-import { computeSolarReturn, currentSolarReturnYear, type SolarReturnReading } from "@/lib/solar-return";
-import { compareWithBirthChart } from "@/lib/solar-return-comparison";
+import { buildBirthDate, currentSolarReturnYear } from "@josefinaestevez/astrology";
+import { solarReturnReading, type SolarReturnReading } from "@/lib/solar-return-reading";
 import { readSolarReturnExtras } from "@/lib/solar-return-request";
 import { requestLanguage } from "@/lib/language";
 import { validateTransitRequest, validationErrorBody } from "@/lib/validation";
@@ -37,9 +36,7 @@ export async function POST(request: Request) {
 
   try {
     const year = extras.year ?? currentSolarReturnYear(buildBirthDate(validation.data), now);
-    const solarReturn = computeSolarReturn(validation.data, year, extras.place);
-    const comparison = compareWithBirthChart(validation.data, solarReturn.chart);
-    return NextResponse.json<SolarReturnResponse>({ data: { ...solarReturn, comparison } });
+    return NextResponse.json<SolarReturnResponse>({ data: solarReturnReading(validation.data, year, extras.place) });
   } catch (err) {
     console.error("[/api/solar-return] Calculation failed:", err);
     return NextResponse.json<SolarReturnResponse>(

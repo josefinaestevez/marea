@@ -1,14 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { computeNatalChart } from "@/lib/natal/chart";
-import { chartView, DEFAULT_SETTINGS } from "@/lib/natal/view";
-import { computeSolarReturn } from "@/lib/solar-return";
+import {
+  computeNatalChart,
+  chartView,
+  DEFAULT_SETTINGS,
+  computeSolarReturn,
+  ZODIAC_SIGNS,
+} from "@josefinaestevez/astrology";
 import { bigThreeText } from "@/lib/big-three";
 import { MOON_NEED } from "@/lib/glossary";
 import { startHereCopy } from "@/lib/start-here-copy";
 import { chartOpening, returnOpening, transitStart } from "@/lib/start-here";
 import { pickReflectionPrompt } from "@/lib/reflection-prompt";
 import { translations } from "@/lib/translations";
-import { ZODIAC_SIGNS } from "@/lib/zodiac";
 import type { AspectType, BirthData, Planet, Transit } from "@/types";
 
 const LANGUAGES = ["en", "es"] as const;

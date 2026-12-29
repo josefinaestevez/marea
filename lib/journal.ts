@@ -1,6 +1,6 @@
 import * as z from "@/lib/zod";
-import { ZODIAC_SIGNS } from "@/lib/zodiac";
-import type { SolarReturn } from "@/lib/solar-return";
+import { ZODIAC_SIGNS } from "@josefinaestevez/astrology";
+import type { SolarReturn } from "@/lib/solar-return-reading";
 import type { BirthData, SynastryReading, TransitResult } from "@/types";
 import { randomUuid, uuidFromText } from "./uuid";
 

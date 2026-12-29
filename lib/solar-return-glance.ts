@@ -1,15 +1,22 @@
 /**
  * The solar return's year at a glance (#207): the classic markers a return is read by. The return
  * Ascendant and its ruler, the planets on the angles, and the houses the year leans on, then the
- * element and modality balance (lib/natal/balance.ts). Worked out from the return's ChartView, so it
+ * element and modality balance (chartBalance). Worked out from the return's ChartView, so it
  * runs in the browser, follows the house system shown, and saved returns get it too.
  *
  * Everything tied to the angles and houses needs a return place, and a birth time: without one the
  * natal Sun, and so the return moment, is only known to about half a day, which turns the whole sky.
  */
-import { findAngleContacts, type AngleContact } from "@/lib/natal/angle-contacts";
-import { chartBalance, type Balance } from "@/lib/natal/balance";
-import { bigThree, chartRuler, stelliums, type ChartRuler } from "@/lib/natal/overview";
+import {
+  findAngleContacts,
+  type AngleContact,
+  chartBalance,
+  type Balance,
+  bigThree,
+  chartRuler,
+  stelliums,
+  type ChartRuler,
+} from "@josefinaestevez/astrology";
 import type { ChartView, Planet, ZodiacSign } from "@/types";
 
 /** The angular houses: the 1st, 4th, 7th and 10th, which start at the four angles. */
@@ -33,7 +40,7 @@ export interface AngularPlanet {
 }
 
 export interface ReturnGlance {
-  /** Why the angles and houses are missing: no return place, or no birth time. Null when they show. */
+  /** Why the angles and houses are missing: no birth time (whatever the place), or no return place. Null when they show. */
   missing: "place" | "birthTime" | null;
   /** The return Ascendant's sign. */
   ascendant: ZodiacSign | null;
@@ -85,7 +92,7 @@ export function angularPlanets(chart: ChartView): AngularPlanet[] {
 
 export function returnGlance(chart: ChartView): ReturnGlance {
   const balance = chartBalance(chart);
-  const missing = !chart.angles || !chart.houses ? "place" : !chart.birthTimeKnown ? "birthTime" : null;
+  const missing = !chart.birthTimeKnown ? "birthTime" : !chart.angles || !chart.houses ? "place" : null;
   if (missing) {
     return {
       missing,

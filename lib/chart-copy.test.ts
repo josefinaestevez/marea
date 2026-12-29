@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { balanceLines, chartCopy } from "./chart-copy";
-import type { Balance } from "./natal/balance";
+import type { Balance } from "@josefinaestevez/astrology";
 
 const balance = (elements: Balance["elements"], modalities: Balance["modalities"]): Balance => ({
   elements,

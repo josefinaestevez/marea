@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { dignityLabel, placementLine } from "./placement-copy";
 import { PLANET_ROLES, SIGN_STYLES } from "./glossary";
-import { NATAL_PLANETS } from "./transits/ephemeris-provider";
-import { ZODIAC_SIGNS } from "./zodiac";
+import { NATAL_PLANETS, ZODIAC_SIGNS } from "@josefinaestevez/astrology";
 
 const LANGUAGES = ["en", "es"] as const;
 const SECOND_PERSON = {

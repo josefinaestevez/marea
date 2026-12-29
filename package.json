@@ -22,6 +22,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@josefinaestevez/astrology": "^0.2.0",
     "@josefinaestevez/auth": "^0.3.0",
     "@josefinaestevez/ui": "^0.14.1",
     "@supabase/ssr": "0.12.7",
@@ -29,7 +30,6 @@
     "@tailwindcss/postcss": "^4.3.5",
     "@vercel/analytics": "^2.0.1",
     "@vercel/speed-insights": "^2.1.1",
-    "astronomy-engine": "^2.1.19",
     "geo-tz": "^8.1.11",
     "next": "~16.5.0",
     "react": "^19.3.1",

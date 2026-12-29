@@ -3,18 +3,18 @@
 import { useContext, useMemo } from "react";
 import { Disclosure } from "@josefinaestevez/ui";
 import ApproximateMark from "@/components/ApproximateMark";
-import BiWheel from "@/components/BiWheel";
+import { BiWheel } from "@josefinaestevez/astrology/react";
 import { ForSelfContext, usePersonLanguage } from "@/components/ForSelf";
 import ReturnContactList from "@/components/readings/ReturnContactList";
 import Tag from "@/components/readings/Tag";
 import { chartApproximate } from "@/lib/explain-sections";
 import { ANGLE_ROLES, PLANET_ROLES } from "@/lib/glossary";
 import { houseTheme, ordinal } from "@/lib/natal/interpretations";
-import { PLANET_SYMBOLS } from "@/lib/symbols";
+import { PLANET_SYMBOLS } from "@josefinaestevez/astrology";
 import { solarReturnCopy } from "@/lib/solar-return-copy";
 import { returnOverlay } from "@/lib/solar-return-overlay";
 import type { ChartSettings, ChartView, SolarReturnComparison } from "@/types";
-import { sectionTitle, panel } from "@/components/readings/styles";
+import { sectionTitle, panel, wheel } from "@/components/readings/styles";
 
 const groupTitle = "font-display text-xl text-text";
 
@@ -80,6 +80,7 @@ export default function AgainstBirthChart({
 
       <figure>
         <BiWheel
+          className={wheel}
           inner={natal}
           outer={chart}
           aspects={overlay.aspects.map(({ id, returnPlanet, natalPlanet, aspect }) => ({
@@ -91,7 +92,7 @@ export default function AgainstBirthChart({
           label={t.wheelLabel}
         />
         <figcaption className="mt-3 font-text text-xs text-text-muted">
-          {natal.angles ? t.wheelLegend : chart.angles ? t.wheelLegendReturnAngles : t.wheelLegendNoHouses}
+          {natal.angles ? t.wheelLegend : t.wheelLegendNoHouses}
         </figcaption>
       </figure>
 
@@ -106,13 +107,6 @@ export default function AgainstBirthChart({
                 {PLANET_SYMBOLS.Sun}
               </span>
               {t.focusText(ordinal(overlay.focusHouse, language), theme(overlay.focusHouse))}
-              {!chart.birthTimeKnown && (
-                <>
-                  {" "}
-                  <ApproximateMark />
-                  <span className="mt-1 block text-xs text-text-muted">{t.focusApproximate}</span>
-                </>
-              )}
             </p>
           )}
           {overlay.anglesInNatal && (

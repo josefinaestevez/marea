@@ -14,7 +14,7 @@ import { profileBirthData } from "@/lib/profiles";
 import { profilesCopy } from "@/lib/profiles-copy";
 import { ownDetails } from "@/lib/readings/people";
 import { listReadings, type ReadingEntry } from "@/lib/supabase/readings";
-import { nextToTurnExact } from "@/lib/transits/next-exact";
+import { nextToTurnExact } from "@josefinaestevez/astrology";
 import type { BirthData } from "@/types";
 
 /** How many of the reader's transits and journal entries the page shows. */

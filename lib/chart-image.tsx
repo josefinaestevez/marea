@@ -1,34 +1,25 @@
 /**
  * The shareable birth chart image: the wheel, whose chart it is and the Big Three, sized for a phone screen and
  * Instagram stories (9:16). Drawn on the server with ImageResponse (Satori), which can't see the site's CSS, so the
- * Marea palette is written out here, and the wheel follows components/ChartWheel.tsx with plain colours. Satori
+ * Marea palette is written out here, and the wheel follows the package's ChartWheel with plain colours. Satori
  * draws the SVG without its text, so the glyphs and labels are positioned over it.
  */
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
-import {
-  C,
-  GLYPH_SEPARATION,
-  PADDING,
-  QUADRANT_SYSTEMS,
-  R_HOUSE_NUMBERS,
-  R_DEGREES,
-  R_INNER,
-  R_OUTER,
-  R_PLANETS,
-  R_SIGNS,
-  SIZE,
-  wheelProjection,
-} from "@/components/ChartWheel";
 import { APP_NAME } from "@/lib/brand";
 import { MOON_MARK_PATH, MOON_MARK_VIEWBOX } from "@/lib/brand-mark";
 import type { ChartImageText } from "@/lib/chart-image-copy";
-import { forwardArc } from "@/lib/natal/angles";
-import { toZodiacDegree } from "@/lib/natal/format";
-import { spreadLongitudes } from "@/lib/natal/wheel";
-import { NODE_SYMBOLS, PLANET_SYMBOLS, SIGN_SYMBOLS } from "@/lib/symbols";
-import { ZODIAC_SIGNS } from "@/lib/zodiac";
+import {
+  QUADRANT_SYSTEMS,
+  forwardArc,
+  toZodiacDegree,
+  spreadLongitudes,
+  NODE_SYMBOLS,
+  PLANET_SYMBOLS,
+  SIGN_SYMBOLS,
+  ZODIAC_SIGNS,
+} from "@josefinaestevez/astrology";
 import type { AspectType, ChartView } from "@/types";
 
 export const CHART_IMAGE_SIZE = { width: 1080, height: 1920 };
@@ -46,6 +37,33 @@ const ASPECT_COLORS: Record<AspectType, string> = {
   trine: "#94b0dc",
   opposition: "#c3a3cc",
 };
+
+// The wheel's geometry, as ChartWheel draws it (the package doesn't export it).
+const SIZE = 400;
+const PADDING = 16; // room for the AC/MC labels outside the outer ring
+const C = SIZE / 2;
+const R_OUTER = 192;
+const R_SIGNS = 162; // inner edge of the zodiac ring
+const R_PLANETS = 138;
+const R_DEGREES = 120; // each glyph's degree in its sign, just inside it
+const R_HOUSE_NUMBERS = 102;
+const R_INNER = 92; // aspect lines live inside this circle
+const GLYPH_SEPARATION = 9; // degrees between planet glyphs
+
+/** Screen positions for ecliptic longitudes, with `left` (the Ascendant, or 0° Aries) at 9 o'clock. */
+function wheelProjection(left: number) {
+  // Counter-clockwise from 9 o'clock.
+  const point = (longitude: number, radius: number) => {
+    const theta = ((180 + longitude - left) * Math.PI) / 180;
+    return { x: C + radius * Math.cos(theta), y: C - radius * Math.sin(theta) };
+  };
+  const line = (longitude: number, r1: number, r2: number) => {
+    const a = point(longitude, r1);
+    const b = point(longitude, r2);
+    return { x1: a.x, y1: a.y, x2: b.x, y2: b.y };
+  };
+  return { point, line };
+}
 
 const WHEEL_WIDTH = 940;
 /** Pixels per unit of the wheel's 400-unit drawing (plus its padding). */
@@ -290,7 +308,7 @@ function Mark({
   );
 }
 
-/** components/ChartWheel.tsx, drawn for the image. */
+/** The package's ChartWheel, drawn for the image. */
 function Wheel({ chart }: { chart: ChartView }) {
   const { point, line } = wheelProjection(chart.angles?.ascendant ?? 0);
   const bodies = [

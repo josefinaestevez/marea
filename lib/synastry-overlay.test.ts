@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeSynastry } from "./synastry";
+import { computeSynastry } from "@josefinaestevez/astrology";
 import {
   contactScore,
   emphasizedHouses,

@@ -1,6 +1,6 @@
 import { MEANING_TOGGLE } from "@/lib/aspect-meaning-copy";
 import type { Language } from "@/lib/language";
-import { COMPARISON_ORBS } from "@/lib/natal/orbs";
+import { COMPARISON_ORBS } from "@josefinaestevez/astrology";
 import { ordinal } from "@/lib/natal/interpretations";
 import { FOCUS_HOUSE, RELATIONSHIP_HOUSES } from "@/lib/synastry-overlay";
 import type { SynastryTheme } from "@/types";

@@ -5,7 +5,7 @@
  */
 import { PAIR_FRAMING, type ChartContext } from "@/lib/aspect-meaning-copy";
 import type { Language } from "@/lib/language";
-import { isGenerational } from "@/lib/natal/aspect-weight";
+import { isGenerational } from "@josefinaestevez/astrology";
 import type { AspectType, Planet } from "@/types";
 import { pairCoreText, pairTone } from "./planet-pairs";
 

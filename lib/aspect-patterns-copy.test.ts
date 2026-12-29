@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { aspectPatternsCopy } from "./aspect-patterns-copy";
-import type { AspectPattern } from "./natal/aspect-patterns";
+import type { AspectPattern } from "@josefinaestevez/astrology";
 
 const PATTERNS: AspectPattern[] = [
   { type: "T-square", opposition: ["Sun", "Saturn"], apex: "Mars", shared: { kind: "modality", modality: "cardinal" } },

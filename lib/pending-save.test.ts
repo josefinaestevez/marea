@@ -16,9 +16,9 @@ import {
   takeStoredSave,
   withoutSaveParam,
 } from "@/lib/pending-save";
-import { computeSolarReturn } from "@/lib/solar-return";
-import { computeSynastry } from "@/lib/synastry";
-import { getTransits } from "@/lib/transits/ephemeris-provider";
+import { computeSynastry } from "@josefinaestevez/astrology";
+import { solarReturnReading } from "@/lib/solar-return-reading";
+import { fetchTransits } from "@/lib/transits";
 
 describe("a save asked for before signing in (#320)", () => {
   beforeEach(cancelPendingSave);
@@ -89,7 +89,7 @@ describe("a save kept for a sign-in that leaves the page (#348)", () => {
   const id = "3f1c9a52-7b1e-4c55-9d1a-2b8e4f6a7c10";
   const nonce = "0b6f3e4a-91d2-4c1e-8f3a-5d7c2e9b1a40";
   const transitSave = async () => {
-    const result = await getTransits(birth, new Date("2026-12-17T12:00:00Z"));
+    const result = fetchTransits(birth, new Date("2026-12-17T12:00:00Z"));
     return { reading: readingSnapshot(result, birth), calculatedFor: result.calculatedFor, id };
   };
 
@@ -116,7 +116,7 @@ describe("a save kept for a sign-in that leaves the page (#348)", () => {
   });
 
   it("saves a solar return and a comparison on the signed-in account's own rows", () => {
-    const solarReturn = solarReturnSnapshot(computeSolarReturn(birth, 2026, null), birth, null);
+    const solarReturn = solarReturnSnapshot(solarReturnReading(birth, 2026, null), birth, null);
     storeLeavingSave({ reading: solarReturn, calculatedFor: solarReturn.moment }, nonce, 1000);
     expect(takeStoredSave("owner-1", nonce, 2000)?.id).toBe(solarReturnId("owner-1", solarReturn));
 

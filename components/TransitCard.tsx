@@ -1,17 +1,15 @@
 import { Card } from "@josefinaestevez/ui";
-import { formatOrb } from "@/lib/natal/format";
+import { formatOrb, houseOf, ASPECT_SYMBOLS, PLANET_SYMBOLS, transitIntensity } from "@josefinaestevez/astrology";
+import { ASPECT_COLORS } from "@/lib/aspect-colors";
 import type { Planet, Transit, TransitIntensity, TransitTiming } from "@/types";
 import type { Translations } from "@/lib/translations";
 import { useContext } from "react";
 import { useLanguage } from "@/components/LanguageProvider";
 import { ForSelfContext } from "@/components/ForSelf";
 import { transitHouseLabel, transitPlacement, transitReading } from "@/lib/transit-reading-copy";
-import { houseOf } from "@/lib/natal/angles";
 import { transitContactText } from "@/lib/interpretations/chart-pairs";
 import { formatTransitDegree, transitDay, transitTime, transitWhen } from "@/lib/transits/format";
 import ApproximateMark from "@/components/ApproximateMark";
-import { ASPECT_COLORS, ASPECT_SYMBOLS, PLANET_SYMBOLS } from "@/lib/symbols";
-import { transitIntensity } from "@/lib/transits/rank";
 
 interface TransitCardProps {
   transit: Transit;

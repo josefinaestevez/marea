@@ -3,7 +3,7 @@
  * Client-safe.
  */
 import type { ExplainSection } from "@/lib/explain";
-import { toZodiacDegree } from "@/lib/natal/format";
+import { toZodiacDegree } from "@josefinaestevez/astrology";
 import { dependsOnBirthTime } from "@/lib/readings/birth-time";
 import type { ChartView, PlanetPosition, Transit } from "@/types";
 

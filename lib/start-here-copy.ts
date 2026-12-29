@@ -1,5 +1,5 @@
 import type { Language } from "@/lib/language";
-import type { Element } from "@/lib/natal/balance";
+import type { Element } from "@josefinaestevez/astrology";
 
 /**
  * Copy for "Start here", the plain-language opening of the transits, and for the parts of it the birth chart's and the

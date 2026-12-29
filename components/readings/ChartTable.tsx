@@ -5,9 +5,17 @@ import { SegmentedControl } from "@josefinaestevez/ui";
 import ApproximateMark from "@/components/ApproximateMark";
 import { usePersonLanguage } from "@/components/ForSelf";
 import { chartApproximate as approximate } from "@/lib/explain-sections";
-import { formatDegree, formatOrb, toZodiacDegree } from "@/lib/natal/format";
+import {
+  formatDegree,
+  formatOrb,
+  toZodiacDegree,
+  ASPECT_SYMBOLS,
+  NODE_SYMBOLS,
+  PLANET_SYMBOLS,
+  SIGN_SYMBOLS,
+} from "@josefinaestevez/astrology";
+import { ASPECT_COLORS } from "@/lib/aspect-colors";
 import { ordinal } from "@/lib/natal/interpretations";
-import { ASPECT_COLORS, ASPECT_SYMBOLS, NODE_SYMBOLS, PLANET_SYMBOLS, SIGN_SYMBOLS } from "@/lib/symbols";
 import type { ChartView, NatalAspect, Planet } from "@/types";
 import { sectionTitle } from "@/components/readings/styles";
 import { useChartLayout } from "@/components/readings/useChartLayout";

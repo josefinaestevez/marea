@@ -8,7 +8,7 @@ Astrology reflection app: today's planetary transits against the user's natal ch
 
 - Next.js 16 (App Router), React 19, TypeScript (strict)
 - Tailwind CSS v4; the shared theme and components from `@josefinaestevez/ui` 0.14 (shared with Veyra; place search is its `Combobox`, loading states its `LoadingState`), with this app's palette set on its colour roles in `app/globals.css`
-- `astronomy-engine` for ephemeris calculations, `geo-tz` for timezones, Zod Mini for validation (import `* as z` from `lib/zod.ts`)
+- `@josefinaestevez/astrology` 0.2 for every calculation (birth charts, transits, solar returns, synastry, composite) and the chart wheels (`ChartWheel`, `BiWheel` from its `/react` entry, coloured by the `--astrology-*` variables in `app/globals.css`); its orbs are exact, so show them with its `formatOrb`, and invalid input throws a `RangeError`, so `lib/validation.ts` refuses it first. `geo-tz` for timezones, Zod Mini for validation (import `* as z` from `lib/zod.ts`)
 - Supabase (auth + Postgres with RLS) for optional accounts, with the server-side sign-in code (session refresh, callback, cookie options, safe redirects) from `@josefinaestevez/auth` 0.3 (shared with Veyra); Upstash Redis (optional) for rate limits shared across instances. No AI: every reading is rule-based, with hand-written copy (the Gemini summaries were removed in #238; the last version is commit `be4beb0`)
 - Vitest for unit and API tests, Playwright for browser smoke tests; GitHub Actions CI
 
@@ -40,7 +40,7 @@ CI (`.github/workflows/ci.yml`) runs lint, type check, Vitest with coverage (sum
 - `app/`: routes; `(readings)` group for `/transits`, `/chart` and `/solar-return`, `journal/`, `account/` (the account page; `my-data/` redirects there), `glossary/`, `feedback/`, `sign-in/` (where signed-out visitors of private pages land), `auth/callback/` and `auth/recovery/` (password reset), `error.tsx` and `not-found.tsx`, and `api/` route handlers
 - `components/`: React components (PascalCase `.tsx`) and hooks (`useX.ts`); `readings/`, `synastry/` and `account/` hold the pieces of the readings pages, the synastry page and the account menu; the chart, solar return and synastry views fetch through `readings/useReadingRequest.ts`, and transits through `requestTransits` (`lib/readings/requests.ts`), both on `postReading` (`lib/reading-request.ts`), which checks each reply (`lib/readings/replies.ts`)
 - Supabase queries live in `lib/supabase/` (`readings.ts`, `profiles.ts`) and return outcomes; components don't build queries
-- `lib/`: pure logic: `natal/`, `transits/` (provider behind `lib/transits/index.ts`), `geo/`, `supabase/`, validation, rate limiting, translations and copy modules
+- `lib/`: pure logic and copy: `transits/` (`index.ts` adds the words to the package's transits), `solar-return-reading.ts` (adds the place's timezone), the overlays and glances, `geo/`, `supabase/`, validation, rate limiting, translations and copy modules
 - `e2e/`: Playwright specs, `fixtures/` and `pages/`; `e2e/signed-in/`: signed-in specs and their fixtures (local Supabase)
 - `types/index.ts`: shared types
 - `supabase/migrations/`: schema, RLS and functions; `supabase/tests/`: pgTAP tests for them; `supabase/config.jsonc`: local Supabase for those tests and the signed-in browser tests only
@@ -61,7 +61,7 @@ CI (`.github/workflows/ci.yml`) runs lint, type check, Vitest with coverage (sum
 - User-facing copy follows the [voice and tone guide](https://github.com/josefinaestevez/veyra/blob/main/docs/voice.md) shared with Veyra (in the Veyra repo)
 - User-facing strings go through `lib/translations.ts` or the copy modules (`lib/page-copy.ts`, `auth-copy.ts`, `journal-copy.ts`, `account-copy.ts`, `solar-return-copy.ts`, `profiles-copy.ts`, `glossary-copy.ts`, `explain-copy.ts`, `big-three-copy.ts`, `reading-about-copy.ts`, `transit-reading-copy.ts`, `start-here-copy.ts`, `transit-glance-copy.ts`, `chart-image-copy.ts`, `jump-to-copy.ts`), in English and Spanish. Term definitions live only in `lib/glossary.ts`; other copy (e.g. "What this means" in `lib/explain.ts`) reuses them rather than restating them
 - An action that worked is confirmed in a toast through `useConfirmation` (`components/useConfirmation.ts`, on the ui `ToastProvider` in `LanguageProvider`), never an inline "… saved." line; an error stays next to what failed, in the ui `Alert` (`appearance="inline"`) (#356)
-- Calculations run server-side in API routes, not in the client bundle
+- Calculations run server-side in API routes, not in the client bundle; fix the calculations and wheels in the package's repo, not here
 - Pull requests are squash-merged and the PR title is the commit title, written as a conventional commit (`feat:`, `fix:`, `chore:`, `ci:`, `docs:`) in the imperative; the branch commits go in the body (from `project-template`)
 
 ## Workflow

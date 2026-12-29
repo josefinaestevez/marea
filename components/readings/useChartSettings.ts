@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useSyncExternalStore } from "react";
-import { DEFAULT_SETTINGS, parseChartSettings } from "@/lib/natal/view";
+import { DEFAULT_SETTINGS, parseChartSettings } from "@josefinaestevez/astrology";
 import type { ChartSettings } from "@/types";
 
 /** The reader's house system and node, kept on this device so they don't have to pick them for every chart. */

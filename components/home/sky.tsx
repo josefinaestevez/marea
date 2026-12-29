@@ -7,11 +7,16 @@ import { useLanguage } from "@/components/LanguageProvider";
 import { useChartSettings } from "@/components/readings/useChartSettings";
 import { useReadingRequest } from "@/components/readings/useReadingRequest";
 import { daysToBirthday } from "@/lib/guest-sky";
-import { type BigThree, bigThree } from "@/lib/natal/overview";
-import { chartView } from "@/lib/natal/view";
+import {
+  type BigThree,
+  bigThree,
+  chartView,
+  ASPECT_SYMBOLS,
+  PLANET_SYMBOLS,
+  SIGN_SYMBOLS,
+  rankTransits,
+} from "@josefinaestevez/astrology";
 import { isNatalChart, isTransitResult } from "@/lib/readings/replies";
-import { ASPECT_SYMBOLS, PLANET_SYMBOLS, SIGN_SYMBOLS } from "@/lib/symbols";
-import { rankTransits } from "@/lib/transits/rank";
 import type { BirthData } from "@/types";
 
 /** The pieces the home page's personal views share: a guest's "Your sky" (#374) and a reader's "Your day" (#366). */

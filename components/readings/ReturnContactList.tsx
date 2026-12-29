@@ -1,6 +1,6 @@
 "use client";
 
-import { formatOrb } from "@/lib/natal/format";
+import { formatOrb } from "@josefinaestevez/astrology";
 import { useContext } from "react";
 import ApproximateMark from "@/components/ApproximateMark";
 import { ForSelfContext, usePersonLanguage } from "@/components/ForSelf";

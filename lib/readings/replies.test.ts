@@ -1,9 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { computeNatalChart } from "@/lib/natal/chart";
-import { computeSolarReturn } from "@/lib/solar-return";
-import { compareWithBirthChart } from "@/lib/solar-return-comparison";
-import { computeSynastry } from "@/lib/synastry";
-import { getTransits } from "@/lib/transits/ephemeris-provider";
+import { computeNatalChart, computeSynastry } from "@josefinaestevez/astrology";
+import { solarReturnReading } from "@/lib/solar-return-reading";
+import { fetchTransits } from "@/lib/transits";
 import { alexDetails, myDetails } from "./test-fixtures";
 import {
   isInputField,
@@ -14,19 +12,21 @@ import {
   isTransitResult,
 } from "./replies";
 
+/** My details with their zone, as the routes add it before calculating. */
+const mine = { ...myDetails, timezone: "America/Argentina/Buenos_Aires" };
+
 /** As the browser receives it. */
 const sent = <T>(value: T): unknown => JSON.parse(JSON.stringify(value));
 
 describe("reply checks", () => {
   it("accept what the routes send", async () => {
-    const chart = computeNatalChart(myDetails);
-    const solarReturn = computeSolarReturn(myDetails, 2026, myDetails as { lat: number; lon: number });
+    const chart = computeNatalChart(mine);
+    const solarReturn = solarReturnReading(mine, 2026, { lat: -34.6, lon: -58.38 });
     expect(isNatalChart(sent(chart))).toBe(true);
     expect(isNatalChart(sent(computeNatalChart(alexDetails)))).toBe(true);
-    expect(isTransitResult(sent(await getTransits(myDetails, new Date("2026-12-14T12:00:00Z"))))).toBe(true);
-    const reading = { ...solarReturn, comparison: compareWithBirthChart(myDetails, solarReturn.chart) };
-    expect(isSolarReturnReading(sent(reading))).toBe(true);
-    expect(isSynastryReading(sent(computeSynastry(myDetails, alexDetails)))).toBe(true);
+    expect(isTransitResult(sent(fetchTransits(mine, new Date("2026-12-14T12:00:00Z"))))).toBe(true);
+    expect(isSolarReturnReading(sent(solarReturn))).toBe(true);
+    expect(isSynastryReading(sent(computeSynastry(mine, alexDetails)))).toBe(true);
   });
 
   it("turn down other bodies", () => {
@@ -36,13 +36,13 @@ describe("reply checks", () => {
       expect(isSolarReturnReading(body)).toBe(false);
       expect(isSynastryReading(body)).toBe(false);
     }
-    const chart = sent(computeNatalChart(myDetails)) as Record<string, unknown>;
+    const chart = sent(computeNatalChart(mine)) as Record<string, unknown>;
     expect(isNatalChart({ ...chart, planets: [{ planet: "Vulcan" }] })).toBe(false);
     expect(isSynastryReading({ a: chart, b: chart })).toBe(false);
   });
 
   it("keep the reply as sent", () => {
-    const chart = { ...(sent(computeNatalChart(myDetails)) as object), extra: 1 };
+    const chart = { ...(sent(computeNatalChart(mine)) as object), extra: 1 };
     expect(isNatalChart(chart)).toBe(true);
     expect(chart).toHaveProperty("extra", 1);
   });

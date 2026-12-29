@@ -3,7 +3,7 @@
 import { useId, useState } from "react";
 import { Radio } from "@josefinaestevez/ui";
 import { usePersonLanguage } from "@/components/ForSelf";
-import { DEFAULT_SETTINGS, HOUSE_SYSTEM_IDS, NODE_TYPES } from "@/lib/natal/view";
+import { DEFAULT_SETTINGS, HOUSE_SYSTEM_IDS, NODE_TYPES } from "@josefinaestevez/astrology";
 import type { Translations } from "@/lib/translations";
 import type { ChartSettings as Settings } from "@/types";
 import { useChartSettings } from "./useChartSettings";

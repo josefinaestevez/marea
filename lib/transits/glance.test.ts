@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { AspectType, Planet, Transit, TransitTiming } from "@/types";
 import { dayGlance } from "./glance";
-import { rankTransits } from "./rank";
+import { rankTransits } from "@josefinaestevez/astrology";
 
 const NOW = new Date("2026-12-15T12:00:00Z");
 const position = (planet: Planet) => ({ planet, longitude: 0, sign: "Aries" as const, degreeInSign: 0 });

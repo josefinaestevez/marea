@@ -5,7 +5,7 @@ import { Button, Disclosure, LoadingState } from "@josefinaestevez/ui";
 import ApproximateMark from "@/components/ApproximateMark";
 import AtAGlance from "@/components/readings/AtAGlance";
 import { GoDeeper } from "@/components/readings/StartHere";
-import ChartWheel from "@/components/ChartWheel";
+import { ChartWheel } from "@josefinaestevez/astrology/react";
 import { WheelOrTable } from "@/components/readings/ChartTable";
 import JumpTo, { type JumpTarget } from "@/components/readings/JumpTo";
 import { useChartLayout, type ChartLayout } from "@/components/readings/useChartLayout";
@@ -23,17 +23,25 @@ import {
 import { explainCopy } from "@/lib/explain-copy";
 import { define, GLOSSARY, type GlossaryTerm } from "@/lib/glossary";
 import GlossaryLink from "@/components/GlossaryLink";
-import { formatDegree, formatOrb, toZodiacDegree } from "@/lib/natal/format";
+import {
+  formatDegree,
+  formatOrb,
+  toZodiacDegree,
+  dignities,
+  ASPECT_SYMBOLS,
+  NODE_SYMBOLS,
+  PLANET_SYMBOLS,
+  SIGN_SYMBOLS,
+  chartView,
+} from "@josefinaestevez/astrology";
+import { ASPECT_COLORS } from "@/lib/aspect-colors";
 import { houseTheme, ordinal } from "@/lib/natal/interpretations";
-import { dignities } from "@/lib/natal/dignity";
 import { dignityLabel, placementCopy, placementLine } from "@/lib/placement-copy";
 import { isNatalChart } from "@/lib/readings/replies";
-import { ASPECT_COLORS, ASPECT_SYMBOLS, NODE_SYMBOLS, PLANET_SYMBOLS, SIGN_SYMBOLS } from "@/lib/symbols";
-import { chartView } from "@/lib/natal/view";
 import type { Translations } from "@/lib/translations";
 import { ForSelfContext, usePersonLanguage } from "@/components/ForSelf";
 import type { BirthData, ChartSettings, ChartView } from "@/types";
-import { sectionTitle } from "@/components/readings/styles";
+import { sectionTitle, wheel } from "@/components/readings/styles";
 
 /** The birth chart for the submitted birth data. Fetched once, when the tab is first opened. */
 export default function NatalChartView({ birthData, settings }: { birthData: BirthData; settings: ChartSettings }) {
@@ -68,7 +76,7 @@ export default function NatalChartView({ birthData, settings }: { birthData: Bir
         chart={chart}
         wheel={
           <figure>
-            <ChartWheel chart={chart} label={chart.houses ? t.wheelLabel : t.wheelLabelNoHouses} />
+            <ChartWheel className={wheel} chart={chart} label={chart.houses ? t.wheelLabel : t.wheelLabelNoHouses} />
             <figcaption className="mt-3 font-text text-xs text-text-muted">
               {chart.angles ? t.wheelLegend : t.wheelLegendNoHouses}
             </figcaption>

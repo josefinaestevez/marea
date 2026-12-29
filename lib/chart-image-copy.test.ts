@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { chartImageFileName, chartImageText, imageText } from "@/lib/chart-image-copy";
-import { computeNatalChart } from "@/lib/natal/chart";
-import { chartView, DEFAULT_SETTINGS } from "@/lib/natal/view";
+import { computeNatalChart, chartView, DEFAULT_SETTINGS } from "@josefinaestevez/astrology";
 import type { BirthData } from "@/types";
 
 // 15 June 1990 in Paris: Sun in Gemini, Moon in Pisces; at 14:30, Libra rising. Without a time, on 16 June

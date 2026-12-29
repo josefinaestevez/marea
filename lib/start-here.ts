@@ -9,17 +9,22 @@ import { bigThreeText, moonAlternativeSign, type BigThreePoint } from "@/lib/big
 import { bigThreeCopy } from "@/lib/big-three-copy";
 import { MOON_NEED } from "@/lib/glossary";
 import type { Language } from "@/lib/language";
-import { chartBalance, dominant, ELEMENTS, type Element } from "@/lib/natal/balance";
+import {
+  chartBalance,
+  dominant,
+  ELEMENTS,
+  type Element,
+  bigThree,
+  dependsOnBirthTime,
+} from "@josefinaestevez/astrology";
+import { MAIN_THEMES } from "@/lib/transits/glance";
 import { houseTheme } from "@/lib/natal/interpretations";
-import { bigThree } from "@/lib/natal/overview";
 import { names } from "@/lib/page-copy";
 import { returnGlance } from "@/lib/solar-return-glance";
 import { chartPrompt, startHereCopy } from "@/lib/start-here-copy";
 import { pickReflectionPrompt } from "@/lib/reflection-prompt";
 import { transitGist } from "@/lib/transit-reading-copy";
 import { translations } from "@/lib/translations";
-import { dependsOnBirthTime } from "@/lib/natal/time-sensitive";
-import { MAIN_THEMES } from "@/lib/transits/rank";
 import type { ChartView, Transit, ZodiacSign } from "@/types";
 
 export interface Takeaway {

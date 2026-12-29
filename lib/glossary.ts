@@ -1,6 +1,6 @@
 import type { AspectType, Planet, ZodiacSign } from "@/types";
 import type { Language } from "@/lib/translations";
-import type { Element, Modality } from "@/lib/natal/balance";
+import type { Element, Modality } from "@josefinaestevez/astrology";
 import { houseTheme, ordinal } from "@/lib/natal/interpretations";
 import { pageCopy } from "@/lib/page-copy";
 

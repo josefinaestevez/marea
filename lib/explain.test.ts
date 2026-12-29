@@ -10,7 +10,7 @@ import {
 } from "./explain";
 import { explainCopy } from "./explain-copy";
 import { define, GLOSSARY, GLOSSARY_TERMS, glossaryAnchor } from "./glossary";
-import { HOUSE_SYSTEM_IDS } from "./natal/view";
+import { HOUSE_SYSTEM_IDS } from "@josefinaestevez/astrology";
 
 const LANGUAGES = ["en", "es"] as const;
 const WORDINGS = [true, false] as const;

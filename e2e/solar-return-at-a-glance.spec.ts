@@ -20,6 +20,8 @@ for (const example of [
     placement: /^This year’s Sun in Gemini in the 4th house: /,
     placementNoTime: /^This year’s Sun in Gemini: /,
     needsBirthTime: "Without a birth time the return could be off by up to half a day",
+    approximate: "the return moment is only close: it could be off by up to half a day",
+    needsPlace: "need a place",
     yearMoon: /^Moon in \S+ this year/,
   },
   {
@@ -38,6 +40,8 @@ for (const example of [
     placement: /^Sol del año en Géminis en la casa 4\.ª: /,
     placementNoTime: /^Sol del año en Géminis: /,
     needsBirthTime: "Sin hora de nacimiento, el retorno puede desviarse hasta medio día",
+    approximate: "es solo aproximado: puede desviarse hasta medio día",
+    needsPlace: "necesitan un lugar",
     yearMoon: /^Luna en \S+ este año/,
   },
 ] as const) {
@@ -73,6 +77,9 @@ for (const example of [
 
       const panel = page.getByRole("region", { name: example.title, exact: true });
       await expect(panel.getByRole("note").filter({ hasText: example.needsBirthTime })).toBeVisible();
+      // The moment is marked approximate, and nothing asks for a place, which wouldn't bring the houses.
+      await expect(page.getByRole("note").filter({ hasText: example.approximate })).toBeVisible();
+      await expect(page.getByRole("note").filter({ hasText: example.needsPlace })).toHaveCount(0);
       await expect(panel.getByRole("heading", { name: example.balance })).toBeVisible();
       // The year's Moon stands in for the houses (Start here's line, #347).
       await expect(panel.getByRole("heading", { name: example.yearMoon })).toBeVisible();
