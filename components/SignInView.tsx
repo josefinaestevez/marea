@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { sessionState } from "@josefinaestevez/auth";
 import SignInForm, { signInHeading, type SignInMode } from "@/components/account/SignInForm";
 import { useLanguage } from "@/components/LanguageProvider";
 import SiteHeader from "@/components/SiteHeader";
@@ -9,7 +10,6 @@ import { useAuthUser } from "@/components/useAuthUser";
 import { authCopy } from "@/lib/auth-copy";
 import { signInHref } from "@/lib/private-pages";
 import { loadAuthBrowserClient } from "@/lib/supabase/browser";
-import { sessionState } from "@/lib/supabase/session-state";
 
 /**
  * The sign-in page: the sign-in window's form on a page of its own. Signing in here, or from the header, takes

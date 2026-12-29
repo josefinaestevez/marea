@@ -1,4 +1,5 @@
-import { createServerClient } from "@supabase/ssr";
+import type { SessionState } from "@josefinaestevez/auth";
+import { applySession, refreshSession } from "@josefinaestevez/auth/supabase/proxy";
 import { NextResponse, type NextRequest } from "next/server";
 import {
   isLanguage,
@@ -13,8 +14,6 @@ import { isPrivatePage, NEXT_PARAM, SIGN_IN_PATH, signInHref } from "@/lib/priva
 import { signInReturnPath } from "@/lib/safe-redirect";
 import { contentSecurityPolicy, createNonce } from "@/lib/security-headers";
 import { supabaseConfig } from "@/lib/supabase/config";
-import { authCookieOptions } from "@/lib/supabase/cookie-options";
-import { sessionState, type SessionState } from "@/lib/supabase/session-state";
 
 /**
  * `next dev --hostname 127.0.0.1` (the browser tests) sees its own rewrites as going to another host
@@ -82,20 +81,22 @@ async function respond(request: NextRequest) {
   headers.set("Content-Security-Policy", csp);
   if (route.type === "next") {
     if (route.language) headers.set(LANGUAGE_HEADER, route.language);
-    const session = checksSession(request) ? await readSession(request) : null;
+    // "unknown" when Auth can't answer in time: the page then decides, so a signed-in reader isn't sent to sign in
+    // during an outage.
+    const session =
+      supabaseConfig && checksSession(request)
+        ? await refreshSession(request, { config: { url: supabaseConfig.url, key: supabaseConfig.publishableKey } })
+        : null;
     const redirect = session && sessionRedirect(request, session.state);
-    // The page renders with the refreshed session too, so nothing on the server reuses a rotated refresh token.
-    if (session?.cookies.length) {
-      for (const { name, value } of session.cookies) request.cookies.set(name, value);
-      headers.set("cookie", request.headers.get("cookie") ?? "");
-    }
+    // The page renders with the refreshed session too (refreshSession set its cookies on the request), so nothing on
+    // the server reuses a rotated refresh token.
+    if (session?.cookies.length) headers.set("cookie", request.headers.get("cookie") ?? "");
     const response = redirect
       ? NextResponse.redirect(new URL(redirect, request.url), 307)
       : NextResponse.next({ request: { headers } });
     if (session) {
       // Any cookies the session refresh set or cleared go along, redirect or not.
-      for (const cookie of session.cookies) response.cookies.set(cookie);
-      for (const [name, value] of Object.entries(session.headers)) response.headers.set(name, value);
+      applySession(response, session);
       // The answer depends on the session cookie: never cache it.
       response.headers.set("Cache-Control", "private, no-store");
     }
@@ -126,10 +127,8 @@ function moveLegacyLanguageCookie(request: NextRequest, response: NextResponse) 
 function checksSession(request: NextRequest): boolean {
   const pathname = decodedPath(request);
   if (request.method !== "GET" && request.method !== "HEAD") return false;
-  return supabaseConfig !== null && (isPrivatePage(pathname) || pathname === SIGN_IN_PATH);
+  return isPrivatePage(pathname) || pathname === SIGN_IN_PATH;
 }
-
-const AUTH_DEADLINE_MS = 2500;
 
 /** The path as the router matches it: `/journa%6C` is `/journal`. */
 function decodedPath(request: NextRequest): string {
@@ -138,39 +137,6 @@ function decodedPath(request: NextRequest): string {
   } catch {
     return request.nextUrl.pathname;
   }
-}
-
-type SessionCookie = { name: string; value: string } & Record<string, unknown>;
-
-/**
- * Asks Supabase Auth about the session cookie, refreshing it if it expired. "unknown" when Auth can't answer
- * (see sessionState): the page then decides, so a signed-in reader isn't sent to sign in during an outage.
- */
-async function readSession(request: NextRequest) {
-  const cookies: SessionCookie[] = [];
-  let cacheHeaders: Record<string, string> = {};
-  const supabase = createServerClient(supabaseConfig!.url, supabaseConfig!.publishableKey, {
-    cookieOptions: authCookieOptions(request.nextUrl),
-    cookies: {
-      getAll: () => request.cookies.getAll(),
-      setAll(toSet, headers) {
-        for (const { name, value, options } of toSet) cookies.push({ ...options, name, value });
-        cacheHeaders = headers;
-      },
-    },
-  });
-  let state: SessionState;
-  try {
-    // A stalled Auth must not stall the page: past the deadline, the page decides.
-    const answer = await Promise.race([
-      supabase.auth.getUser(),
-      new Promise<null>((resolve) => setTimeout(resolve, AUTH_DEADLINE_MS, null)),
-    ]);
-    state = answer ? sessionState({ user: answer.data.user, error: answer.error }) : "unknown";
-  } catch {
-    state = "unknown";
-  }
-  return { state, cookies, headers: cacheHeaders };
 }
 
 /**

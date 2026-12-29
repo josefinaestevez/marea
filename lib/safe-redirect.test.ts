@@ -1,42 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { authCallbackUrl, authFailurePath, returnPath, safeRedirectPath, signInReturnPath } from "./safe-redirect";
-
-describe("safeRedirectPath", () => {
-  it.each(["/", "/transits", "/chart?date=2026-01-01", "/journal/abc?tab=1#top", "/%2F%2Fevil.com", "/%5Cevil.com"])(
-    "keeps the same-origin path %s",
-    (path) => {
-      expect(safeRedirectPath(path)).toBe(path);
-    }
-  );
-
-  it("normalizes dot segments that stay on the site", () => {
-    expect(safeRedirectPath("/a/../chart")).toBe("/chart");
-  });
-
-  it.each([
-    null,
-    undefined,
-    "",
-    "chart",
-    "https://evil.com",
-    "javascript:alert(1)",
-    "//evil.com",
-    "///evil.com",
-    "/\\evil.com",
-    "/\\/evil.com",
-    "\\\\evil.com",
-    "/\t/evil.com",
-    "/\n/evil.com",
-    " //evil.com",
-    "/.//evil.com",
-    "/..//evil.com",
-    "/%2e//evil.com",
-    "/%2e%2e//evil.com",
-    "//[",
-  ])("falls back to / for %j", (next) => {
-    expect(safeRedirectPath(next)).toBe("/");
-  });
-});
+import { authCallbackUrl, authFailurePath, returnPath, signInReturnPath } from "./safe-redirect";
 
 describe("returnPath", () => {
   it("keeps the path and query of the page", () => {

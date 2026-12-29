@@ -49,6 +49,7 @@ Transits are meant for reflection, not prediction.
 ## Built with my libraries
 
 - [`@josefinaestevez/ui`](https://github.com/josefinaestevez/ui) 0.14: the theme, with this app's night, bone and tide palette set on its colour roles in `app/globals.css` and Newsreader as the display face, and shared components (header with its phone menu, footer and its compact language switcher (a globe and the current code, so the footer fits one line on a phone), buttons, cards, dialogs, fields, checkboxes and radios, the place search's combobox, disclosures, loading states, toasts, 404), shared with Veyra.
+- [`@josefinaestevez/auth`](https://github.com/josefinaestevez/auth) 0.3: the server side of sign-in, shared with Veyra: the session refresh in `proxy.ts`, the auth callback, the session cookies' options and the check of return paths. The browser client and the sign-in window are this app's own, so guests don't download the Supabase client.
 
 ## Getting started
 

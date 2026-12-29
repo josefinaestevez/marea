@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { isConfirmed } from "@josefinaestevez/auth";
 import { Button, Divider, TextField } from "@josefinaestevez/ui";
 import { useLanguage } from "@/components/LanguageProvider";
 import { appleSignInEnabled } from "@/lib/apple-sign-in";
 import { authCopy } from "@/lib/auth-copy";
 import { authCallbackUrl, returnPath } from "@/lib/safe-redirect";
 import { loadAuthBrowserClient } from "@/lib/supabase/browser";
-import { isConfirmed, isEmailNotConfirmed } from "@/lib/supabase/session-state";
+import { isEmailNotConfirmed } from "@/lib/supabase/session-state";
 
 // Inlined at build time; on once the Apple provider is set up in Supabase (docs/sign-in-with-apple.md).
 const APPLE_SIGN_IN = appleSignInEnabled(process.env.NEXT_PUBLIC_APPLE_SIGN_IN);

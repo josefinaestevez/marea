@@ -1,11 +1,10 @@
+import { authCookieOptions, confirmedUser } from "@josefinaestevez/auth";
 import { createServerClient } from "@supabase/ssr";
 import type { NextRequest } from "next/server";
 import { PROFILES_TABLE } from "@/lib/profiles";
 import { isSameOrigin } from "@/lib/request-origin";
 import { hasAuthSessionCookie } from "./browser";
 import { supabaseConfig } from "./config";
-import { authCookieOptions } from "./cookie-options";
-import { confirmedUser } from "./session-state";
 
 export type RefreshedCookie = { name: string; value: string; options: Record<string, unknown> };
 

@@ -1,11 +1,10 @@
+import { authCookieOptions, confirmedUser, sessionState } from "@josefinaestevez/auth";
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { isSameOrigin } from "@/lib/request-origin";
 import { createIpLimit } from "@/lib/shared-limit";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { supabaseConfig } from "@/lib/supabase/config";
-import { authCookieOptions } from "@/lib/supabase/cookie-options";
-import { confirmedUser, sessionState } from "@/lib/supabase/session-state";
 
 // Deleting is rare: 5 tries per 10 minutes per IP is plenty for retries after a failure.
 const ipLimit = createIpLimit("account-delete", { windowMs: 10 * 60_000, limit: 5, unidentifiedLimit: 2 });
