@@ -701,7 +701,6 @@ function Readings({ sessionCookie }: { sessionCookie: boolean }) {
             settings={
               <ChartSettingsSummary
                 nodes={view !== "transits"}
-                // A solar return has houses even without a birth time (cast for its place and moment).
                 hasHouses={
                   view === "solar-return"
                     ? !shownReturn || Boolean(shownReturn.solarReturn.chart.houses)

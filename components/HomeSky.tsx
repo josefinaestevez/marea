@@ -1,4 +1,4 @@
-import { SIGN_SYMBOLS } from "@/lib/symbols";
+import { SIGN_SYMBOLS } from "@josefinaestevez/astrology";
 import type { ZodiacSign } from "@/types";
 
 const SIGNS = Object.keys(SIGN_SYMBOLS) as ZodiacSign[];

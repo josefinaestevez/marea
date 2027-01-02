@@ -1,8 +1,7 @@
 import type { Language } from "@/lib/language";
 import { PLANET_ROLES, SIGN_STYLES } from "@/lib/glossary";
 import { houseTheme, ordinal } from "@/lib/natal/interpretations";
-import type { Dignity, DignityKind } from "@/lib/natal/dignity";
-import type { Placement } from "@/lib/natal/overview";
+import type { Dignity, DignityKind, Placement } from "@josefinaestevez/astrology";
 import { names } from "@/lib/page-copy";
 
 /**

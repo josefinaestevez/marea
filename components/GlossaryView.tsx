@@ -13,7 +13,7 @@ import {
   type GlossaryTerm,
 } from "@/lib/glossary";
 import { glossaryCopy } from "@/lib/glossary-copy";
-import { ASPECT_SYMBOLS, PLANET_SYMBOLS, SIGN_SYMBOLS } from "@/lib/symbols";
+import { ASPECT_SYMBOLS, PLANET_SYMBOLS, SIGN_SYMBOLS } from "@josefinaestevez/astrology";
 
 const SYMBOLS: Partial<Record<GlossaryTerm, string>> = {
   ...PLANET_SYMBOLS,

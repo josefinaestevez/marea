@@ -2,7 +2,7 @@
  * Synastry as shown for the reader's settings: both charts for the same house system, each person's
  * planets placed in the other's houses (when that chart has houses), the aspects grouped by theme and the
  * strongest of them, with the planets on the other's angles, ranked as key contacts (#197, #198).
- * Dependency-free, like lib/natal/view.ts, so it runs in the browser (settings switch instantly).
+ * Dependency-free, like chartView, so it runs in the browser (settings switch instantly).
  */
 import type {
   ChartSettings,
@@ -13,16 +13,23 @@ import type {
   SynastryReading,
   SynastryTheme,
 } from "@/types";
-import { compositeChart } from "@/lib/composite";
-import { angleContactOrb as angleOrb, findAngleContacts } from "@/lib/natal/angle-contacts";
-import { chartBalance, combineBalances, type Balance } from "@/lib/natal/balance";
-import { houseOf } from "@/lib/natal/angles";
-import { angleContactWeight, aspectWeight, isGenerational } from "@/lib/natal/aspect-weight";
-import { comparisonOrb } from "@/lib/natal/orbs";
-import { dependsOnBirthTime } from "@/lib/natal/time-sensitive";
-import { chartView } from "@/lib/natal/view";
+import {
+  compositeChart,
+  angleContactOrb as angleOrb,
+  findAngleContacts,
+  chartBalance,
+  combineBalances,
+  type Balance,
+  houseOf,
+  angleContactWeight,
+  aspectWeight,
+  isGenerational,
+  comparisonOrb,
+  dependsOnBirthTime,
+  chartView,
+} from "@josefinaestevez/astrology";
 
-/** The order the page lists the themes in. Here rather than in lib/synastry.ts, which the browser can't load. */
+/** The order the page lists the themes in. */
 export const SYNASTRY_THEMES: readonly SynastryTheme[] = ["attraction", "communication", "support", "friction"];
 
 /** How many contacts the Key contacts panel shows, at most. */
@@ -40,7 +47,7 @@ export const RELATIONSHIP_HOUSES: readonly number[] = [1, 5, 7, 8];
 export const FOCUS_HOUSE = 3;
 
 /**
- * How strong a contact is, for ranking: its weight (lib/natal/aspect-weight.ts) with the comparison orbs
+ * How strong a contact is, for ranking: its weight (aspectWeight) with the comparison orbs
  * it was found with. A contact that depends on a birth time that wasn't given (the Moon without one)
  * counts half. Contacts between two outer planets, which a generation shares, score 0.
  */
@@ -113,11 +120,11 @@ export interface SynastryOverlay {
   bOnA?: SynastryAngleContact[];
   /** The strongest contacts (keyContacts), aspects and angle contacts, strongest first: at most KEY_CONTACTS. */
   keyContacts: KeyContact[];
-  /** Each person's element and modality balance (lib/natal/balance.ts), and the two together (#199). */
+  /** Each person's element and modality balance (chartBalance), and the two together (#199). */
   balance: { a: Balance; b: Balance; together: Balance };
   /** Each theme with its aspects, tightest first; themes without aspects are left out. */
   themes: { theme: SynastryTheme; aspects: SynastryAspect[] }[];
-  /** The relationship as one chart, from the midpoints of the two (lib/composite.ts, #201). */
+  /** The relationship as one chart, from the midpoints of the two (compositeChart, #201). */
   composite: ChartView;
 }
 

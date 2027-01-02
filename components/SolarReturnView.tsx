@@ -3,7 +3,7 @@
 import { useContext, useEffect, useEffectEvent, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Button, LoadingState } from "@josefinaestevez/ui";
-import ChartWheel from "@/components/ChartWheel";
+import { ChartWheel } from "@josefinaestevez/astrology/react";
 import { WheelOrTable } from "@/components/readings/ChartTable";
 import { ForSelfContext, usePersonLanguage } from "@/components/ForSelf";
 import {
@@ -19,15 +19,16 @@ import { useChartLayout } from "@/components/readings/useChartLayout";
 import AgainstBirthChart from "@/components/readings/AgainstBirthChart";
 import ReturnAtAGlance from "@/components/readings/ReturnAtAGlance";
 import { GoDeeper } from "@/components/readings/StartHere";
+import { wheel } from "@/components/readings/styles";
 import { useReadingRequest } from "@/components/readings/useReadingRequest";
 import { birthDetailsKey } from "@/lib/journal";
-import { chartView } from "@/lib/natal/view";
+import { chartView } from "@josefinaestevez/astrology";
+import type { SolarReturn, SolarReturnReading } from "@/lib/solar-return-reading";
 import type { ReturnPlace } from "@/lib/profiles";
 import { isSolarReturnReading } from "@/lib/readings/replies";
 import { findSavedReturn, type SavedReturn } from "@/lib/readings/requests";
 import { formatReturnMoment, solarReturnRequest } from "@/lib/readings/solar-return";
 import { solarReturnCopy } from "@/lib/solar-return-copy";
-import type { SolarReturn, SolarReturnReading } from "@/lib/solar-return";
 import type { BirthData, ChartSettings, SolarReturnComparison } from "@/types";
 
 /**
@@ -242,7 +243,7 @@ export function SolarReturnChart({
               role="note"
               className="mt-3 rounded-lg border border-accent/20 bg-accent/5 px-4 py-3 font-text text-xs leading-relaxed text-text/80"
             >
-              {t.approximate}
+              {solarReturn.chart.houses ? t.approximate : t.approximateMoment}
             </p>
           )}
         </div>
@@ -276,7 +277,11 @@ export function SolarReturnChart({
               idPrefix="solar-return"
               wheel={
                 <figure>
-                  <ChartWheel chart={chart} label={chart.houses ? t.wheelLabel : t.wheelLabelNoHouses} />
+                  <ChartWheel
+                    className={wheel}
+                    chart={chart}
+                    label={chart.houses ? t.wheelLabel : t.wheelLabelNoHouses}
+                  />
                   <figcaption className="mt-3 font-text text-xs text-text-muted">
                     {chart.angles ? base.chart.wheelLegend : base.chart.wheelLegendNoHouses}
                   </figcaption>
@@ -289,7 +294,8 @@ export function SolarReturnChart({
 
         {!comparing && (
           <>
-            {!chart.houses && (
+            {/* Without a birth time a place wouldn't bring them; the year at a glance says so. */}
+            {!chart.houses && chart.birthTimeKnown && (
               <p
                 role="note"
                 className="rounded-lg border border-accent/20 bg-accent/5 px-4 py-3 font-text text-xs leading-relaxed text-text/80"

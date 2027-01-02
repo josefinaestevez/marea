@@ -1,6 +1,6 @@
 "use client";
 
-import { formatOrb } from "@/lib/natal/format";
+import { formatOrb } from "@josefinaestevez/astrology";
 import ApproximateMark from "@/components/ApproximateMark";
 import { usePersonLanguage } from "@/components/ForSelf";
 import AspectSign from "@/components/readings/AspectSign";

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { birthDetailsKey, solarReturnId, solarReturnSnapshot } from "@/lib/journal";
-import { computeSolarReturn } from "@/lib/solar-return";
-import { getTransits } from "@/lib/transits/ephemeris-provider";
+import { solarReturnReading } from "@/lib/solar-return-reading";
+import { fetchTransits } from "@/lib/transits";
 import { checkBirthDetails, findSavedReturn, findSavedToday, isSavedToday, requestTransits } from "./requests";
 
 const latest = vi.hoisted(() => vi.fn());
@@ -34,7 +34,7 @@ describe("checkBirthDetails", () => {
 
 describe("requestTransits", () => {
   it("returns the result, a rejected field, or a failure", async () => {
-    const result = await getTransits(details, new Date("2026-12-14T12:00:00Z"));
+    const result = fetchTransits(details, new Date("2026-12-14T12:00:00Z"));
     answer(200, { data: result });
     expect(await requestTransits(details)).toEqual({ status: "ok", result: JSON.parse(JSON.stringify(result)) });
     answer(200, { data: { transits: [] } });
@@ -83,7 +83,7 @@ describe("isSavedToday", () => {
 
 describe("findSavedReturn", () => {
   it("reads the journal row this return would be saved under", async () => {
-    const snapshot = solarReturnSnapshot(computeSolarReturn(details, 2026, null), details, null);
+    const snapshot = solarReturnSnapshot(solarReturnReading(details, 2026, null), details, null);
     reading.mockResolvedValue({ reading: JSON.parse(JSON.stringify(snapshot)), profileId: "p" });
     expect(await findSavedReturn("u", snapshot)).toMatchObject({
       profileId: "p",

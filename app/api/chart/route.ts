@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { computeNatalChart } from "@/lib/natal/chart";
+import { computeNatalChart } from "@josefinaestevez/astrology";
 import { validateTransitRequest, validationErrorBody } from "@/lib/validation";
 import type { ChartResponse } from "@/types";
 import { calculationLimit } from "@/lib/calculation-limit";

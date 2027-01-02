@@ -8,6 +8,7 @@ for (const example of [
     language: "en",
     locale: "en-US",
     defaults: "Chart settings: Placidus houses · True node",
+    nodeOnly: "Chart settings: True node",
     wholeSign: "Chart settings: Whole Sign houses · True node",
     equalMean: "Chart settings: Equal houses · Mean node",
     wholeSignRadio: "Whole Sign",
@@ -27,6 +28,7 @@ for (const example of [
     language: "es",
     locale: "es-ES",
     defaults: "Configuración de la carta: Placidus · Nodo verdadero",
+    nodeOnly: "Configuración de la carta: Nodo verdadero",
     wholeSign: "Configuración de la carta: Signos enteros · Nodo verdadero",
     equalMean: "Configuración de la carta: Casas iguales · Nodo medio",
     wholeSignRadio: "Signos enteros",
@@ -95,12 +97,12 @@ for (const example of [
       await expect(page.getByText(example.synastryForm, { exact: true })).toBeVisible();
     });
 
-    test("show the house system on a solar return without a birth time, which still has houses", async ({ page }) => {
+    test("show only the node on a solar return without a birth time, which has no houses", async ({ page }) => {
       await page.goto(path("solar-return"));
       const readings = new ReadingsPage(page, example.language);
       await readings.fillBirthDetails("1990-06-15", "");
       await readings.submit("solarReturn");
-      await expect(page.locator("[data-results-bar]").getByText(example.defaults, { exact: true })).toBeVisible();
+      await expect(page.locator("[data-results-bar]").getByText(example.nodeOnly, { exact: true })).toBeVisible();
     });
 
     test("offer only the house system on transits, which places each transit in a house", async ({ page }) => {

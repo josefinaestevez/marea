@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { computeSynastry } from "@/lib/synastry";
+import { computeSynastry } from "@josefinaestevez/astrology";
 import { synastryErrorBody, validateSynastryRequest, type SynastryPerson } from "@/lib/synastry-request";
 import type { BirthDateRangeError } from "@/lib/birth-date";
 import type { BirthPlaceError, SynastryReading, TransitInputField } from "@/types";

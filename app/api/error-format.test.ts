@@ -22,14 +22,19 @@ vi.mock("@/lib/transits", async (importOriginal) => {
     },
   };
 });
-vi.mock("@/lib/natal/chart", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@/lib/natal/chart")>();
+vi.mock("@josefinaestevez/astrology", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@josefinaestevez/astrology")>();
+  const failing = <A extends unknown[], R>(calculate: (...args: A) => R) => {
+    return (...args: A) => {
+      if (failures.chart) throw new Error("chart failure");
+      return calculate(...args);
+    };
+  };
   return {
     ...actual,
-    computeNatalChart: (...args: Parameters<typeof actual.computeNatalChart>) => {
-      if (failures.chart) throw new Error("chart failure");
-      return actual.computeNatalChart(...args);
-    },
+    computeNatalChart: failing(actual.computeNatalChart),
+    computeSolarReturn: failing(actual.computeSolarReturn),
+    computeSynastry: failing(actual.computeSynastry),
   };
 });
 

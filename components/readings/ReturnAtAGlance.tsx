@@ -1,6 +1,6 @@
 "use client";
 
-import { formatOrb } from "@/lib/natal/format";
+import { formatOrb, PLANET_SYMBOLS, SIGN_SYMBOLS } from "@josefinaestevez/astrology";
 import { useContext, useMemo } from "react";
 import { cardVariants } from "@josefinaestevez/ui";
 import GlossaryLink from "@/components/GlossaryLink";
@@ -16,7 +16,6 @@ import { solarReturnCopy } from "@/lib/solar-return-copy";
 import { returnGlance } from "@/lib/solar-return-glance";
 import { returnOpening } from "@/lib/start-here";
 import { startHereCopy } from "@/lib/start-here-copy";
-import { PLANET_SYMBOLS, SIGN_SYMBOLS } from "@/lib/symbols";
 import type { ChartView } from "@/types";
 import { sectionTitle } from "@/components/readings/styles";
 

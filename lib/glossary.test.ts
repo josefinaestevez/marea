@@ -17,22 +17,15 @@ import {
 import { glossaryCopy } from "./glossary-copy";
 import { houseTheme } from "./natal/interpretations";
 import { names } from "./page-copy";
-import { ASPECTS, NATAL_PLANETS, TRANSIT_PLANETS } from "./transits/ephemeris-provider";
-import { ZODIAC_SIGNS } from "./zodiac";
+import { NATAL_ASPECT_ANGLES, NATAL_PLANETS, TRANSIT_PLANETS, ZODIAC_SIGNS } from "@josefinaestevez/astrology";
+import type { AspectType } from "@/types";
 
 const LANGUAGES = ["en", "es"] as const;
+const ASPECTS = Object.keys(NATAL_ASPECT_ANGLES) as AspectType[];
 
 describe("glossary data", () => {
   it("defines every engine term and every sign", () => {
-    const terms = [
-      ...ASPECTS.map((aspect) => aspect.type),
-      ...TRANSIT_PLANETS,
-      ...NATAL_PLANETS,
-      ...ZODIAC_SIGNS,
-      "transit",
-      "natal",
-      "orb",
-    ];
+    const terms = [...ASPECTS, ...TRANSIT_PLANETS, ...NATAL_PLANETS, ...ZODIAC_SIGNS, "transit", "natal", "orb"];
     for (const term of terms) expect(GLOSSARY_TERMS, term).toContain(term);
   });
 
@@ -96,7 +89,7 @@ describe("glossary data", () => {
   });
 
   it.each(LANGUAGES)("names planets, signs and aspects as the rest of the app does in %s", (language) => {
-    for (const term of [...TRANSIT_PLANETS, ...ZODIAC_SIGNS, ...ASPECTS.map((aspect) => aspect.type)]) {
+    for (const term of [...TRANSIT_PLANETS, ...ZODIAC_SIGNS, ...ASPECTS]) {
       expect(GLOSSARY[term][language].name.toLowerCase(), term).toBe(names[language](term).toLowerCase());
     }
   });

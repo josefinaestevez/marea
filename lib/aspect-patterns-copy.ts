@@ -1,7 +1,12 @@
 import { define, GLOSSARY } from "@/lib/glossary";
 import type { Language } from "@/lib/language";
-import { KEY_ASPECTS, type AspectPattern, type PatternShared } from "@/lib/natal/aspect-patterns";
-import type { Element, Modality } from "@/lib/natal/balance";
+import {
+  KEY_ASPECTS,
+  type AspectPattern,
+  type PatternShared,
+  type Element,
+  type Modality,
+} from "@josefinaestevez/astrology";
 import { names } from "@/lib/page-copy";
 import type { Planet } from "@/types";
 

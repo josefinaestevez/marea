@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { BIG_THREE_POINTS, bigThreeText, MOON_HALF_DAY_DEGREES, moonAlternativeSign } from "./big-three";
 import { bigThreeCopy } from "./big-three-copy";
-import { ZODIAC_SIGNS } from "@/lib/zodiac";
+import { ZODIAC_SIGNS } from "@josefinaestevez/astrology";
 import type { ChartView } from "@/types";
 
 const LANGUAGES = ["en", "es"] as const;

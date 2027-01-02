@@ -82,6 +82,15 @@ describe("validateTransitRequest", () => {
     }
   });
 
+  it("refuses a birth time without coordinates, which couldn't be read in its own timezone", () => {
+    expect(validateTransitRequest({ ...valid, birthTime: "14:30", language: "es" })).toEqual({
+      ok: false,
+      field: "birthPlace",
+      birthPlaceError: "notChosen",
+      error: "Escribe el lugar de nacimiento y elígelo de la lista.",
+    });
+  });
+
   it.each([
     [null, "Invalid request body."],
     [{ birthDate: "1990-06-15" }, "birthDate and birthPlace are required."],

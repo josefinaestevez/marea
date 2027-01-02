@@ -14,16 +14,17 @@ import {
   synastrySnapshot,
   synastrySnapshotSchema,
 } from "@/lib/journal";
-import { computeSynastry } from "@/lib/synastry";
-import { computeSolarReturn } from "@/lib/solar-return";
-import { getTransits } from "@/lib/transits/ephemeris-provider";
+import { computeSynastry } from "@josefinaestevez/astrology";
+import { solarReturnReading } from "@/lib/solar-return-reading";
+import { fetchTransits } from "@/lib/transits";
 
 describe("saved transit readings", () => {
-  const birth = { birthDate: "1990-06-15", birthPlace: "Buenos Aires", birthTime: "14:30" };
+  const timezone = "America/Argentina/Buenos_Aires";
+  const birth = { birthDate: "1990-06-15", birthPlace: "Buenos Aires", birthTime: "14:30", timezone };
   const day = new Date("2026-12-04T21:15:00Z");
 
   it("round trips a dated calculation without raw birth data", async () => {
-    const result = await getTransits(birth, day);
+    const result = fetchTransits(birth, day);
     const saved = JSON.parse(JSON.stringify(readingSnapshot(result, birth)));
     expect(readingSnapshotSchema.parse(saved)).toEqual({
       version: 1,
@@ -42,7 +43,7 @@ describe("saved transit readings", () => {
   });
 
   it("still opens a reading saved with an AI summary and explanations, without them", async () => {
-    const result = await getTransits(birth, day);
+    const result = fetchTransits(birth, day);
     const saved = {
       ...JSON.parse(JSON.stringify(readingSnapshot(result, birth))),
       summary: { language: "en", data: { summary: "Old text." } },
@@ -55,7 +56,7 @@ describe("saved transit readings", () => {
   });
 
   it("rejects unsupported snapshots", async () => {
-    const result = await getTransits(birth, day);
+    const result = fetchTransits(birth, day);
     expect(readingSnapshotSchema.safeParse({ ...readingSnapshot(result, birth), version: 2 }).success).toBe(false);
     expect(
       readingSnapshotSchema.safeParse({ ...readingSnapshot(result, birth), detailsKey: "1990-06-15" }).success
@@ -63,16 +64,16 @@ describe("saved transit readings", () => {
   });
 
   it("keeps the birth houses with a birth time and place (#290)", async () => {
-    const timed = { ...birth, lat: -34.6, lon: -58.38, timezone: "America/Argentina/Buenos_Aires" };
-    const result = await getTransits(timed, day);
+    const timed = { ...birth, lat: -34.6, lon: -58.38 };
+    const result = fetchTransits(timed, day);
     const saved = readingSnapshotSchema.parse(JSON.parse(JSON.stringify(readingSnapshot(result, timed))));
     expect(saved.natalHouses).toEqual(result.natalHouses);
     expect(saved.natalHouses?.placidus.cusps).toHaveLength(12);
   });
 
   it("keeps the sky and the birth angles for the transit wheel (#290)", async () => {
-    const timed = { ...birth, lat: -34.6, lon: -58.38, timezone: "America/Argentina/Buenos_Aires" };
-    const result = await getTransits(timed, day);
+    const timed = { ...birth, lat: -34.6, lon: -58.38 };
+    const result = fetchTransits(timed, day);
     const saved = readingSnapshotSchema.parse(JSON.parse(JSON.stringify(readingSnapshot(result, timed))));
     expect(saved.currentPositions).toEqual(result.currentPositions);
     expect(saved.currentPositions).toHaveLength(10);
@@ -81,7 +82,7 @@ describe("saved transit readings", () => {
   });
 
   it("still opens a reading saved before the wheel, without the sky or angles", async () => {
-    const result = await getTransits(birth, day);
+    const result = fetchTransits(birth, day);
     const older: Partial<ReturnType<typeof readingSnapshot>> = readingSnapshot(result, birth);
     delete older.currentPositions;
     const parsed = readingSnapshotSchema.parse(JSON.parse(JSON.stringify(older)));
@@ -90,7 +91,7 @@ describe("saved transit readings", () => {
   });
 
   it("parses readings saved before the details fingerprint", async () => {
-    const result = await getTransits(birth, day);
+    const result = fetchTransits(birth, day);
     const { detailsKey, ...older } = readingSnapshot(result, { ...birth, birthTime: undefined });
     expect(detailsKey).toBeDefined();
     expect(readingSnapshotSchema.parse(older)).toEqual({ ...older });
@@ -194,7 +195,7 @@ describe("saved solar returns", () => {
   const place = { lat: -34.6, lon: -58.4 };
 
   it("round trips through JSON, without raw birth details and within the row's size limit", () => {
-    const solarReturn = computeSolarReturn(birth, 2026, place);
+    const solarReturn = solarReturnReading(birth, 2026, place);
     const saved = JSON.parse(JSON.stringify(solarReturnSnapshot(solarReturn, birth, null)));
     expect(solarReturnSnapshotSchema.parse(saved)).toEqual({
       version: 1,
@@ -213,7 +214,7 @@ describe("saved solar returns", () => {
   });
 
   it("keeps the name of a place the reader chose, and a return with no houses", () => {
-    const solarReturn = computeSolarReturn({ ...birth, birthTime: undefined }, 2026, null);
+    const solarReturn = solarReturnReading({ ...birth, birthTime: undefined }, 2026, null);
     const saved = JSON.parse(JSON.stringify(solarReturnSnapshot(solarReturn, birth, "Madrid, España")));
     const parsed = solarReturnSnapshotSchema.parse(saved);
     expect(parsed.placeName).toBe("Madrid, España");
@@ -221,7 +222,7 @@ describe("saved solar returns", () => {
   });
 
   it("keeps the chart as computed, and still opens a return saved with an AI summary, without it", () => {
-    const solarReturn = computeSolarReturn(birth, 2026, place);
+    const solarReturn = solarReturnReading(birth, 2026, place);
     const saved = JSON.parse(JSON.stringify(solarReturnSnapshot(solarReturn, birth, null)));
     expect(solarReturnSnapshotSchema.parse(saved).chart).toEqual(solarReturn.chart);
     const older = solarReturnSnapshotSchema.parse({ ...saved, summary: { language: "en", data: { summary: "Old." } } });
@@ -230,7 +231,7 @@ describe("saved solar returns", () => {
   });
 
   it("is told apart from a transit reading by its kind", async () => {
-    const saved = JSON.parse(JSON.stringify(solarReturnSnapshot(computeSolarReturn(birth, 2026, place), birth, null)));
+    const saved = JSON.parse(JSON.stringify(solarReturnSnapshot(solarReturnReading(birth, 2026, place), birth, null)));
     expect(readingSnapshotSchema.safeParse(saved).success).toBe(false);
     expect(solarReturnSnapshotSchema.safeParse({ ...saved, kind: undefined }).success).toBe(false);
     expect(solarReturnSnapshotSchema.safeParse({ ...saved, chart: { ...saved.chart, planets: "x" } }).success).toBe(
@@ -240,7 +241,7 @@ describe("saved solar returns", () => {
 
   it("has one journal row for the same account, details, year and place", () => {
     const snapshot = (year: number, placeName: string | null) =>
-      solarReturnSnapshot(computeSolarReturn(birth, year, place), birth, placeName);
+      solarReturnSnapshot(solarReturnReading(birth, year, place), birth, placeName);
     const id = solarReturnId("user-1", snapshot(2026, null));
     expect(solarReturnId("user-1", snapshot(2026, null))).toBe(id);
     expect(solarReturnId("user-1", snapshot(2027, null))).not.toBe(id);
@@ -249,7 +250,7 @@ describe("saved solar returns", () => {
     expect(
       solarReturnId(
         "user-1",
-        solarReturnSnapshot(computeSolarReturn(birth, 2026, place), { ...birth, birthDate: "1991-06-15" }, null)
+        solarReturnSnapshot(solarReturnReading(birth, 2026, place), { ...birth, birthDate: "1991-06-15" }, null)
       )
     ).not.toBe(id);
     // A save attempt for it keeps that ID, even after a reset.

@@ -4,9 +4,11 @@
  * tense, how many are building or fading and which peaks next, and how many are slow or quick. Rule-based and
  * browser-safe, so saved readings get it too. Copy is in lib/transit-glance-copy.ts.
  */
-import { dependsOnBirthTime } from "@/lib/natal/time-sensitive";
-import { TRANSIT_PLANET_WEIGHTS, transitScore } from "@/lib/transits/rank";
+import { dependsOnBirthTime, TRANSIT_PLANET_WEIGHTS, transitScore } from "@josefinaestevez/astrology";
 import type { AspectType, Planet, Transit } from "@/types";
+
+/** How many transits lead the reading as its main themes. */
+export const MAIN_THEMES = 3;
 
 export type Tone = "easy" | "tense" | "meeting";
 

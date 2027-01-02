@@ -82,8 +82,17 @@ export function validateTransitRequest(body: unknown, now = new Date()): Validat
     };
   }
 
-  // Without the zone a birth time can't be placed, and the Moon, Ascendant and houses would be missing.
-  if (data.birthTime && data.lat != null && !data.timezone) {
+  // Without the zone a birth time can't be placed: the calculation would throw rather than read it as UTC.
+  if (data.birthTime && !data.timezone) {
+    // No coordinates: a place that was typed but never picked from the list.
+    if (data.lat == null) {
+      return {
+        ok: false,
+        error: pageCopy[requestLanguage(body) ?? "en"].birthPlaceError.notChosen,
+        field: "birthPlace",
+        birthPlaceError: "notChosen",
+      };
+    }
     // A broken lookup isn't the place's fault: with no field, the form offers to try again.
     if (lookupFailed) {
       return { ok: false, error: pageCopy[requestLanguage(body) ?? "en"].birthDetailsCheckFailed };

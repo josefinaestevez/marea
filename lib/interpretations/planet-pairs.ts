@@ -5,7 +5,7 @@
  * (lib/interpretations/synastry-pairs.ts), shown instead of the core when they exist. Browser-safe.
  */
 import type { Language } from "@/lib/language";
-import { HEAVY, isGenerational } from "@/lib/natal/aspect-weight";
+import { HEAVY, isGenerational } from "@josefinaestevez/astrology";
 import type { AspectType, Planet } from "@/types";
 import { PAIR_CORE } from "./planet-pairs-core";
 

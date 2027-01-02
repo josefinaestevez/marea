@@ -1,5 +1,5 @@
 import type { Language } from "@/lib/language";
-import { COMPARISON_ORBS } from "@/lib/natal/orbs";
+import { COMPARISON_ORBS } from "@josefinaestevez/astrology";
 import { EMPHASIS, type ThemeSource } from "@/lib/solar-return-themes";
 import { ANGULAR_ORB, type ReturnAngle } from "@/lib/solar-return-glance";
 
@@ -40,6 +40,8 @@ export const solarReturnCopy = {
       `The angles and houses need a place. Choose where ${forSelf ? "you are on your" : "they are on their"} birthday to see them.`,
     approximate:
       "Without a birth time the return moment is only close, so the angles and houses may be off by several hours of the day.",
+    /** The same without the angles and houses, which are left out of returns cast since #449. */
+    approximateMoment: "Without a birth time the return moment is only close: it could be off by up to half a day.",
     wheelLabel:
       "Chart wheel of the solar return: planets, signs, houses and aspects. The same details are listed below.",
     wheelLabelNoHouses:
@@ -54,14 +56,11 @@ export const solarReturnCopy = {
         "Inside: the birth chart, with its houses, Ascendant (AC) and Midheaven (MC). Outer ring, in blue: the solar return, with dashed lines for its own AC and MC. Lines in the middle: aspects between the two charts.",
       wheelLegendNoHouses:
         "0° Aries is on the left. Inside: the birth chart. Outer ring, in blue: the solar return. Lines in the middle: aspects between the two charts.",
-      wheelLegendReturnAngles:
-        "0° Aries is on the left. Inside: the birth chart. Outer ring, in blue: the solar return, with dashed lines for its Ascendant (AC) and Midheaven (MC). Lines in the middle: aspects between the two charts.",
       view: "Show",
       thisYear: "This year",
       against: (forSelf: boolean) => (forSelf ? "Against my birth chart" : "Against the birth chart"),
       highlights: "Highlights",
       focus: "The year’s focus",
-      focusApproximate: "Without a birth time this house is uncertain: it could be another.",
       focusText: (house: string, theme: string) =>
         `The year’s focus: in the year’s own chart the Sun is in the ${house} house (${theme}), where the year puts its weight.`,
       ascendantIn: (house: string, theme: string) =>
@@ -171,6 +170,8 @@ export const solarReturnCopy = {
       `Los ángulos y las casas necesitan un lugar. Elige dónde ${forSelf ? "estás el día de tu" : "está el día de su"} cumpleaños para verlos.`,
     approximate:
       "Sin hora de nacimiento, el momento del retorno es solo aproximado, así que los ángulos y las casas pueden desviarse varias horas del día.",
+    approximateMoment:
+      "Sin hora de nacimiento, el momento del retorno es solo aproximado: puede desviarse hasta medio día.",
     wheelLabel:
       "Rueda de la revolución solar con planetas, signos, casas y aspectos. Debajo se detallan los mismos datos.",
     wheelLabelNoHouses:
@@ -185,14 +186,11 @@ export const solarReturnCopy = {
         "Dentro: la carta natal, con sus casas, Ascendente (AC) y Medio Cielo (MC). En el anillo exterior, en azul: la revolución solar, con líneas punteadas para su propio AC y MC. Las líneas del centro son los aspectos entre las dos cartas.",
       wheelLegendNoHouses:
         "A la izquierda está 0° de Aries. Dentro: la carta natal. En el anillo exterior, en azul: la revolución solar. Las líneas del centro son los aspectos entre las dos cartas.",
-      wheelLegendReturnAngles:
-        "A la izquierda está 0° de Aries. Dentro: la carta natal. En el anillo exterior, en azul: la revolución solar, con líneas punteadas para su Ascendente (AC) y su Medio Cielo (MC). Las líneas del centro son los aspectos entre las dos cartas.",
       view: "Mostrar",
       thisYear: "Este año",
       against: (forSelf: boolean) => (forSelf ? "Frente a mi carta natal" : "Frente a la carta natal"),
       highlights: "Lo más destacado",
       focus: "El foco del año",
-      focusApproximate: "Sin hora de nacimiento, esta casa es incierta: podría ser otra.",
       focusText: (house: string, theme: string) =>
         `El foco del año: en la propia carta del año, el Sol está en la casa ${house} (${theme}), donde el año pone su peso.`,
       ascendantIn: (house: string, theme: string) =>

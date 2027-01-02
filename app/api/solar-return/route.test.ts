@@ -53,6 +53,9 @@ describe("POST /api/solar-return", () => {
     const { data } = await (await post({ ...valid, birthTime: undefined, year: 2026 })).json();
     expect(data.approximate).toBe(true);
     expect(data.chart.birthTimeKnown).toBe(false);
+    // Half a day off would make them arbitrary, even with a place.
+    expect(data.chart.houses).toBeUndefined();
+    expect(data.chart.angles).toBeUndefined();
   });
 
   it("calculates the return for a year, at the birthplace by default", async () => {

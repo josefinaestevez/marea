@@ -1,5 +1,5 @@
 import type { Language } from "@/lib/language";
-import { NATAL_ORBS } from "@/lib/natal/orbs";
+import { NATAL_ORBS } from "@josefinaestevez/astrology";
 
 // The orbs the note states, from the calculation itself so the two can't drift apart.
 const { luminary, other } = NATAL_ORBS.conjunction;

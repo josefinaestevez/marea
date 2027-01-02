@@ -3,7 +3,7 @@ import type { DetailsChoice } from "@/lib/readings/save";
 import { birthDetailsKey } from "@/lib/journal";
 import type { BirthData } from "@/types";
 
-export { dependsOnBirthTime } from "@/lib/natal/time-sensitive";
+export { dependsOnBirthTime } from "@josefinaestevez/astrology";
 
 /** HH:MM, 00:00–23:59: what the API accepts (lib/validation.ts) and a time input gives. */
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;

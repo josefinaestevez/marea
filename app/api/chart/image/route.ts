@@ -4,8 +4,7 @@ import { calculationLimit, chartImageLimit } from "@/lib/calculation-limit";
 import { chartImage } from "@/lib/chart-image";
 import { chartImageText } from "@/lib/chart-image-copy";
 import { requestLanguage } from "@/lib/language";
-import { computeNatalChart } from "@/lib/natal/chart";
-import { chartView, parseChartSettings } from "@/lib/natal/view";
+import { computeNatalChart, chartView, parseChartSettings } from "@josefinaestevez/astrology";
 import { siteUrl } from "@/lib/site-url";
 import { validateTransitRequest, validationErrorBody } from "@/lib/validation";
 

@@ -13,7 +13,7 @@ import {
   synastryAspectSchema,
   transitSchema,
 } from "@/lib/journal";
-import type { SolarReturnReading } from "@/lib/solar-return";
+import type { SolarReturnReading } from "@/lib/solar-return-reading";
 import type { NatalChart, SynastryReading, TransitInputField, TransitResult } from "@/types";
 
 const aspect = z.object({ type: aspectTypeSchema, orb: z.number() });
@@ -58,7 +58,7 @@ const synastryRejection = z.object({
   person: z.enum(["a", "b"]),
   field: z.optional(inputField),
   birthDateError: z.optional(z.enum(["tooEarly", "future"])),
-  birthPlaceError: z.optional(z.literal("noTimezone")),
+  birthPlaceError: z.optional(z.enum(["noTimezone", "notChosen"])),
 });
 /** /api/synastry's 400 for one person's details: whose, and the field to fix (none if the check itself failed). */
 export const isSynastryRejection = guard<z.infer<typeof synastryRejection>>(synastryRejection);

@@ -3,16 +3,22 @@
  * angles and planets fall in the birth chart's houses, which of the return's own houses holds its Sun,
  * the strongest contacts between the two charts (the year's planets on the birth angles among them)
  * and the areas of life the year comes back to more than once (#208). Dependency-free, like
- * lib/natal/view.ts, so it runs in the browser (settings switch instantly, saved returns get it too).
+ * chartView, so it runs in the browser (settings switch instantly, saved returns get it too).
  */
 import type { ChartSettings, ChartView, CrossAspect, Planet, SolarReturnComparison } from "@/types";
-import { angleContactOrb, findAngleContacts, type AngleContact } from "@/lib/natal/angle-contacts";
-import { houseOf } from "@/lib/natal/angles";
-import { angleContactWeight, aspectWeight, isGenerational } from "@/lib/natal/aspect-weight";
-import { comparisonOrb } from "@/lib/natal/orbs";
-import { chartRuler } from "@/lib/natal/overview";
-import { dependsOnBirthTime } from "@/lib/natal/time-sensitive";
-import { chartView } from "@/lib/natal/view";
+import {
+  angleContactOrb,
+  findAngleContacts,
+  type AngleContact,
+  houseOf,
+  angleContactWeight,
+  aspectWeight,
+  isGenerational,
+  comparisonOrb,
+  chartRuler,
+  dependsOnBirthTime,
+  chartView,
+} from "@josefinaestevez/astrology";
 import { EMPHASIS, type ThemeSource } from "@/lib/solar-return-themes";
 
 export { EMPHASIS, type ThemeSource };
@@ -69,7 +75,7 @@ export interface ReturnOverlay {
 }
 
 /**
- * How strong a contact is, for ranking: its weight (lib/natal/aspect-weight.ts) with the comparison
+ * How strong a contact is, for ranking: its weight (aspectWeight) with the comparison
  * orbs it was found with. A contact with a Moon calculated without a birth time counts half. Two kinds
  * score 0 because they say nothing about this year in particular: the year's Sun, which is back at the
  * birth Sun's degree and so makes the same contacts every year, and aspects between two outer planets,

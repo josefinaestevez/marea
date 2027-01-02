@@ -58,6 +58,26 @@
 }
 
 /*
+ * The chart wheels' colours (@josefinaestevez/astrology/react), from the roles and hues above. The sign glyphs sit a
+ * step back, so the planets come first.
+ */
+:root {
+  --astrology-text: var(--color-text);
+  --astrology-surface: var(--color-surface);
+  --astrology-accent: var(--color-accent);
+  --astrology-muted: var(--color-text-secondary);
+  --astrology-conjunction: var(--color-accent);
+  --astrology-sextile: var(--color-aspect-sextile);
+  --astrology-square: var(--color-aspect-square);
+  --astrology-trine: var(--color-aspect-trine);
+  --astrology-opposition: var(--color-aspect-opposition);
+  --astrology-fire: color-mix(in oklab, var(--color-element-fire) 70%, transparent);
+  --astrology-earth: color-mix(in oklab, var(--color-element-earth) 70%, transparent);
+  --astrology-air: color-mix(in oklab, var(--color-element-air) 70%, transparent);
+  --astrology-water: color-mix(in oklab, var(--color-element-water) 70%, transparent);
+}
+
+/*
  * The home page's motion (#366): the sky's zodiac ring turns and its tide lines drift (components/HomeSky.tsx), and
  * the intro and the reading cards rise into place. Used behind `motion-safe:`, so reduced motion keeps them still.
  */

@@ -2,27 +2,32 @@
 
 import { Disclosure } from "@josefinaestevez/ui";
 import ApproximateMark from "@/components/ApproximateMark";
-import ChartWheel from "@/components/ChartWheel";
+import { ChartWheel } from "@josefinaestevez/astrology/react";
 import Meaning from "@/components/readings/Meaning";
 import { usePersonLanguage } from "@/components/ForSelf";
 import AspectSign from "@/components/readings/AspectSign";
-import { QUADRANT_SYSTEMS } from "@/lib/composite";
+import {
+  QUADRANT_SYSTEMS,
+  formatDegree,
+  toZodiacDegree,
+  formatOrb,
+  PLANET_SYMBOLS,
+  SIGN_SYMBOLS,
+} from "@josefinaestevez/astrology";
 import { compositeCopy } from "@/lib/composite-copy";
 import { chartApproximate } from "@/lib/explain-sections";
 import { define, PLANET_ROLES } from "@/lib/glossary";
 import { pairCoreText, pairTone } from "@/lib/interpretations/planet-pairs";
-import { formatDegree, toZodiacDegree, formatOrb } from "@/lib/natal/format";
 import { houseTheme, ordinal } from "@/lib/natal/interpretations";
 import { synastryCopy } from "@/lib/synastry-copy";
-import { PLANET_SYMBOLS, SIGN_SYMBOLS } from "@/lib/symbols";
 import type { ChartView } from "@/types";
-import { sectionTitle, panel } from "@/components/readings/styles";
+import { sectionTitle, panel, wheel } from "@/components/readings/styles";
 
 const subTitle = "mb-1 font-text text-sm text-text";
 
 /**
  * The composite chart (#201): the relationship read as one chart, from the midpoints of the two
- * (lib/composite.ts). Its wheel, each planet's sign (and house, with both birth times) with what that
+ * (compositeChart in the package). Its wheel, each planet's sign (and house, with both birth times) with what that
  * planet brings, and the aspects within it, behind one toggle with each meaning under its line (#353).
  */
 export default function CompositeChart({ composite }: { composite: ChartView }) {
@@ -39,7 +44,7 @@ export default function CompositeChart({ composite }: { composite: ChartView }) 
         <p className="font-text text-sm leading-relaxed text-text-secondary">{define("composite", language)}</p>
 
         <figure>
-          <ChartWheel chart={composite} label={t.wheelLabel} nodes={false} />
+          <ChartWheel className={wheel} chart={composite} label={t.wheelLabel} nodes={false} />
           <figcaption className="mt-3 font-text text-xs text-text-muted">
             {composite.angles ? t.wheelLegend : t.wheelLegendNoHouses}
           </figcaption>

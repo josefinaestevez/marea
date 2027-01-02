@@ -11,10 +11,19 @@ import { startHereCopy } from "@/lib/start-here-copy";
 import { balanceCopy } from "@/lib/balance-copy";
 import { GLOSSARY } from "@/lib/glossary";
 import { balanceLines, chartCopy } from "@/lib/chart-copy";
-import { chartBalance, ELEMENTS, MODALITIES, type Balance } from "@/lib/natal/balance";
+import {
+  chartBalance,
+  ELEMENTS,
+  MODALITIES,
+  type Balance,
+  bigThree,
+  chartRuler,
+  hemispheres,
+  stelliums,
+  PLANET_SYMBOLS,
+  SIGN_SYMBOLS,
+} from "@josefinaestevez/astrology";
 import { ordinal } from "@/lib/natal/interpretations";
-import { bigThree, chartRuler, hemispheres, stelliums } from "@/lib/natal/overview";
-import { PLANET_SYMBOLS, SIGN_SYMBOLS } from "@/lib/symbols";
 import type { ChartView } from "@/types";
 import { sectionTitle } from "@/components/readings/styles";
 

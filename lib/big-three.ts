@@ -8,8 +8,7 @@
  * Browser-safe.
  */
 import type { Language } from "@/lib/language";
-import { toZodiacDegree } from "@/lib/natal/format";
-import { ZODIAC_SIGNS } from "@/lib/zodiac";
+import { toZodiacDegree, ZODIAC_SIGNS } from "@josefinaestevez/astrology";
 import type { ChartView, ZodiacSign } from "@/types";
 
 /** The three points, keyed as the panel labels them. */
@@ -296,7 +295,7 @@ export function bigThreeText(point: BigThreePoint, sign: ZodiacSign, language: L
 
 /**
  * How far the Moon can be from its noon position at either end of the birth day: its fastest daily
- * motion, about 15.4°, halved. Without a birth time the chart uses local noon (lib/natal/time-sensitive.ts).
+ * motion, about 15.4°, halved. Without a birth time the chart uses local noon (dependsOnBirthTime).
  */
 export const MOON_HALF_DAY_DEGREES = 7.7;
 

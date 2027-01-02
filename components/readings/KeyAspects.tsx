@@ -1,6 +1,6 @@
 "use client";
 
-import { formatOrb } from "@/lib/natal/format";
+import { formatOrb, aspectPatterns, keyAspects, patternApproximate, patternPlanets } from "@josefinaestevez/astrology";
 import { useContext, useMemo } from "react";
 import ApproximateMark from "@/components/ApproximateMark";
 import GlossaryLink from "@/components/GlossaryLink";
@@ -11,7 +11,6 @@ import { aspectPatternsCopy } from "@/lib/aspect-patterns-copy";
 import { chartApproximate } from "@/lib/explain-sections";
 import { MEANING_TOGGLE, type ChartContext } from "@/lib/aspect-meaning-copy";
 import { chartPairText } from "@/lib/interpretations/chart-pairs";
-import { aspectPatterns, keyAspects, patternApproximate, patternPlanets } from "@/lib/natal/aspect-patterns";
 import type { ChartView, NatalAspect } from "@/types";
 
 const subTitle = "mb-1 font-text text-sm font-medium text-text";

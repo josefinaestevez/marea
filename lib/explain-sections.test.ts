@@ -6,9 +6,7 @@ import {
   returnPlanetsSection,
   transitsSection,
 } from "./explain-sections";
-import { computeNatalChart } from "@/lib/natal/chart";
-import { toZodiacDegree } from "@/lib/natal/format";
-import { chartView, DEFAULT_SETTINGS } from "@/lib/natal/view";
+import { computeNatalChart, toZodiacDegree, chartView, DEFAULT_SETTINGS } from "@josefinaestevez/astrology";
 import type { BirthData, ChartView, NodeContact, Planet, PlanetPosition, Transit } from "@/types";
 
 const timed: BirthData = {

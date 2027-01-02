@@ -1,9 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { houseOf } from "@/lib/natal/angles";
-import { chartView, DEFAULT_SETTINGS } from "@/lib/natal/view";
-import { computeSolarReturn } from "./solar-return";
-import { compareWithBirthChart } from "./solar-return-comparison";
-import { angleContactOrb, findAngleContacts } from "@/lib/natal/angle-contacts";
+import {
+  houseOf,
+  chartView,
+  DEFAULT_SETTINGS,
+  computeSolarReturn,
+  compareWithBirthChart,
+  angleContactOrb,
+  findAngleContacts,
+  formatOrb,
+} from "@josefinaestevez/astrology";
 import {
   emphasizedHouses,
   isReturnAngleContact,
@@ -60,11 +65,11 @@ describe("returnOverlay", () => {
     expect(shown.focusHouse).toBe(view.planets.find((p) => p.planet === "Sun")!.house);
   });
 
-  it("has no birth chart houses without a birth time, and no focus or angles without a return place", () => {
+  it("has no houses, focus or angles without a birth time, and no focus or angles without a return place", () => {
     const untimed = overlay({ ...birth, birthTime: undefined }).overlay;
     expect(untimed.planetsInNatal).toBeUndefined();
     expect(untimed.anglesInNatal).toBeUndefined();
-    expect(untimed.focusHouse).toBeDefined();
+    expect(untimed.focusHouse).toBeUndefined();
 
     const placeless = overlay(birth, null).overlay;
     expect(placeless.focusHouse).toBeUndefined();
@@ -133,9 +138,9 @@ describe("returnOverlay on a fixed return (Buenos Aires 1985, Madrid 2024)", () 
   const { view, overlay: shown } = overlay(birth, madrid, DEFAULT_SETTINGS, 2024);
 
   it("finds the year's planets on the birth angles", () => {
-    expect(shown.angleContacts?.map(({ id, aspect }) => [id, aspect.orb])).toEqual([
-      ["year-Jupiter-opposition-birth-ascendant", 2.2],
-      ["year-Moon-conjunction-birth-midheaven", 3.3],
+    expect(shown.angleContacts?.map(({ id, aspect }) => [id, formatOrb(aspect.orb, "en")])).toEqual([
+      ["year-Jupiter-opposition-birth-ascendant", "2.2"],
+      ["year-Moon-conjunction-birth-midheaven", "3.3"],
     ]);
     expect(shown.angleContacts).toEqual(
       findAngleContacts(view.planets, shown.natal.angles!, angleContactOrb).map((contact) =>

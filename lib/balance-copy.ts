@@ -1,8 +1,8 @@
 import type { Language } from "@/lib/language";
-import { BALANCE_WEIGHTS, type Element, type Modality } from "@/lib/natal/balance";
+import { BALANCE_WEIGHTS, type Element, type Modality } from "@josefinaestevez/astrology";
 
 /**
- * Copy for an element and modality balance (lib/natal/balance.ts), on the Synastry page (#199) and the
+ * Copy for an element and modality balance (chartBalance), on the Synastry page (#199) and the
  * birth chart's overview (#203). What the elements and modalities mean is in the glossary
  * (`elements`, `modalities`), which the page links to rather than restating.
  */

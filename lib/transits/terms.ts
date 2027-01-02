@@ -1,5 +1,5 @@
 import type { GlossaryTerm } from "@/lib/glossary";
-import { ZODIAC_SIGNS } from "@/lib/zodiac";
+import { ZODIAC_SIGNS } from "@josefinaestevez/astrology";
 import type { AspectType, Planet, Transit } from "@/types";
 
 const ASPECTS: readonly AspectType[] = ["conjunction", "sextile", "square", "trine", "opposition"];

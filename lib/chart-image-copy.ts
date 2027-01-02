@@ -5,7 +5,7 @@
 import type { Language } from "@/lib/language";
 import { moonAlternativeSign } from "@/lib/big-three";
 import { names } from "@/lib/page-copy";
-import { bigThree } from "@/lib/natal/overview";
+import { bigThree } from "@josefinaestevez/astrology";
 import { formatDate, formatTime, parseIsoDate } from "@/lib/readings/format";
 import type { BirthData, ChartView, ZodiacSign } from "@/types";
 

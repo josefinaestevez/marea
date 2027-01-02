@@ -17,7 +17,8 @@ import { natalPositionsSection, transitsSection } from "@/lib/explain-sections";
 import { transitTerms } from "@/lib/transits/terms";
 import { dependsOnBirthTime } from "@/lib/readings/birth-time";
 import { formatTransitDegree } from "@/lib/transits/format";
-import { MAIN_THEMES, rankTransits } from "@/lib/transits/rank";
+import { MAIN_THEMES } from "@/lib/transits/glance";
+import { rankTransits } from "@josefinaestevez/astrology";
 import { useChartSettings } from "@/components/readings/useChartSettings";
 import type { HouseSystem, NatalAngles, NatalHouses, PlanetPosition, Transit } from "@/types";
 

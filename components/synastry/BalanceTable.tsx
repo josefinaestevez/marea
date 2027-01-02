@@ -12,11 +12,11 @@ import {
   type Balance,
   type Element,
   type Modality,
-} from "@/lib/natal/balance";
+} from "@josefinaestevez/astrology";
 
 /**
  * Each person's element and modality balance side by side, with the two together, and a few composed
- * lines on what stands out (#199). The counts come from lib/natal/balance.ts.
+ * lines on what stands out (#199). The counts come from chartBalance in the package.
  */
 export default function BalanceTable({
   names: [nameA, nameB],

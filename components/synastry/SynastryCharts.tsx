@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { Button, Disclosure } from "@josefinaestevez/ui";
-import BiWheel from "@/components/BiWheel";
+import { BiWheel } from "@josefinaestevez/astrology/react";
 import { usePersonLanguage } from "@/components/ForSelf";
 import { ChartExplainContext, Terms } from "@/components/NatalChartView";
 import { GoDeeper } from "@/components/readings/StartHere";
@@ -15,7 +15,7 @@ import { balanceCopy } from "@/lib/balance-copy";
 import { synastryCopy } from "@/lib/synastry-copy";
 import { SYNASTRY_THEMES, synastryOverlay } from "@/lib/synastry-overlay";
 import type { ChartSettings, SynastryReading } from "@/types";
-import { sectionTitle, panel } from "@/components/readings/styles";
+import { sectionTitle, panel, wheel } from "@/components/readings/styles";
 
 /**
  * Two charts compared, on screen or opened from the journal: the key contacts, the wheel and the balance, then
@@ -71,6 +71,7 @@ export default function SynastryCharts({
         {/* The id is where the jump-to bar's Wheel goes, on the Synastry page (#313). */}
         <figure id="synastry-wheel">
           <BiWheel
+            className={wheel}
             inner={overlay.a}
             outer={overlay.b}
             aspects={overlay.aspects.map(({ id, planetA, planetB, aspect }) => ({
